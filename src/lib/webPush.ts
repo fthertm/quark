@@ -24,13 +24,11 @@ import { pushTagPayload } from "$lib/utils/pushTag";
 
 const PUSH_GATEWAY_URL =
     (import.meta.env as Record<string, string | undefined>)
-        .VITE_PUSH_GATEWAY_URL ||
-    "https://sygnal.crafty.moe/_matrix/push/v1/notify";
+        .VITE_PUSH_GATEWAY_URL ?? "";
 
 const VAPID_PUBLIC_KEY =
     (import.meta.env as Record<string, string | undefined>)
-        .VITE_VAPID_PUBLIC_KEY ||
-    "BHDunEhVBbl-lVD3ICUfxPlIavtUGZtlMQ5fGCgkstZ-bzyINux5N_SNpoO5apHAaPNf5NSBzBIcTBWdZY1trwI";
+        .VITE_VAPID_PUBLIC_KEY ?? "";
 
 // app_id for the Sygnal webpush app (distinct from the FCM/Android one).
 const APP_ID = "moe.crafty.matrix.webpush";
@@ -47,7 +45,7 @@ export function webPushSupported(): boolean {
 }
 
 export function webPushConfigured(): boolean {
-    return !!VAPID_PUBLIC_KEY;
+    return !!VAPID_PUBLIC_KEY && !!PUSH_GATEWAY_URL;
 }
 
 export const WEBPUSH_APP_ID = APP_ID;
