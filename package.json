@@ -1,6 +1,6 @@
 {
     "name": "zam",
-    "version": "1.68.2",
+    "version": "1.69.0",
     "private": true,
     "main": "electron/main.cjs",
     "scripts": {
@@ -73,7 +73,8 @@
             ]
         },
         "nsis": {
-            "artifactName": "${productName}-Setup-${version}.${ext}"
+            "artifactName": "${productName}-Setup-${version}.${ext}",
+            "include": "electron/installer.nsh"
         },
         "portable": {
             "artifactName": "${productName}-Portable-${version}.${ext}"
@@ -105,6 +106,7 @@
     "devDependencies": {
         "@capacitor/cli": "^8.3.0",
         "@lofcz/deepfilternet-web": "0.1.0",
+        "@matrix-org/matrix-sdk-crypto-wasm": "^19.3.1",
         "@ruffle-rs/ruffle": "^0.7.1",
         "@sveltejs/adapter-auto": "^5.0.0",
         "@sveltejs/adapter-static": "^3.0.10",
@@ -121,7 +123,7 @@
         "core-js": "^3.50.0",
         "date-fns": "^4.1.0",
         "dompurify": "^3.4.11",
-        "electron": "^44.5.1",
+        "electron": "^45.7.0",
         "electron-builder": "^26.8.1",
         "emojibase-data": "^17.0.0",
         "fake-indexeddb": "^6.2.8",
@@ -135,7 +137,7 @@
         "livekit-client": "^2.20.1",
         "lucide-svelte": "^0.509.0",
         "marked": "^15.0.7",
-        "matrix-js-sdk": "^45.1.0",
+        "matrix-js-sdk": "^45.4.0",
         "mp4box": "^2.4.1",
         "postcss": "^8.5.3",
         "prettier": "^3.5.3",

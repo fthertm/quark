@@ -6,6 +6,26 @@ import type { MessageKey } from "../en";
 import type { LocaleCatalogue } from "../index";
 
 const messages: Partial<Record<MessageKey, string>> = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "Medienvorschau anzeigen",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "Bilder, Videos und Linkvorschauen in Nachrichten anzeigen.",
+    "messagesMediaSettings.mediaPreviewsAlways": "Immer",
+    "messagesMediaSettings.mediaPreviewsPrivate": "Nur in privaten Räumen",
+    "messagesMediaSettings.mediaPreviewsNever": "Nie",
+    "messagesMediaSettings.inviteAvatars": "Avatare bei Einladungen anzeigen",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "Den Avatar eines Raums anzeigen, zu dem du eingeladen wurdest.",
+    "settingsSearch.mediaPreviews": "Medienvorschau anzeigen",
+    "settingsSearch.inviteAvatars": "Avatare bei Einladungen anzeigen",
+    "roomSettings.mediaPreviews": "Medienvorschau",
+    "roomSettings.mediaPreviewsDefault": "Standard verwenden ({label})",
+    "mediaPreview.saveFailed":
+        "Die Einstellung für die Medienvorschau konnte nicht gespeichert werden",
+    "mediaPreview.hidden": "Medien ausgeblendet",
+    "mediaPreview.show": "Medien anzeigen",
+    "mediaPreview.hiddenInvite": "Einladungsavatar ausgeblendet",
+
     // Shared
     "common.turnOffCamera": "Kamera ausschalten",
     "common.turnOnCamera": "Kamera einschalten",
@@ -630,6 +650,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.category.chat": "Chat",
     "keybinds.category.voice": "Sprache und Anrufe",
     "keybinds.category.app": "App",
+    "keybinds.category.plugins": "Plugins",
     "keybinds.action.quickSwitcher": "Schnellwechsler",
     "keybinds.action.prevChannel": "Vorheriger Kanal",
     "keybinds.action.nextChannel": "Nächster Kanal",
@@ -706,6 +727,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.matrixUriRoomLinks": "Raumlinks als matrix:-URIs",
     "debugSettings.matrixUriRoomLinksHint":
         "Mit # gewählte Räume werden als matrix:-Links statt als matrix.to-Links gesendet. Manche anderen Clients können matrix:-Links nicht öffnen.",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "Systemmenü für Nachrichten auf dem Desktop",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "Ein Rechtsklick auf eine Nachricht öffnet das Systemmenü statt Zams Menü. Ohne diese Option zeigt ein weiterer Rechtsklick bei geöffnetem Zam-Menü das Systemmenü.",
     "debugSettings.imageMaxMegabytes": "Maximale Bildgröße (MB)",
     "debugSettings.imageMaxMegabytesHint":
         "Größere Bilder werden nicht geladen, sondern als Download-Karte angezeigt. 0 = keine Grenze.",
@@ -2106,6 +2131,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "Mehr über dich",
+    "profileFieldsEditor.cardPreview": "Kartenvorschau",
     "profileFieldsEditor.banner": "Banner",
     "profileFieldsEditor.yourBanner": "Dein Banner",
     "profileFieldsEditor.changeBanner": "Banner ändern",
@@ -2114,7 +2140,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "profileFieldsEditor.addsInACallToYour":
         "Fügt „Im Anruf“ zu deinem Profil hinzu, solange du mit einem Sprachanruf verbunden bist, und entfernt es, wenn du ihn verlässt.",
     "profileFieldsEditor.pronouns": "Pronomen",
-    "profileFieldsEditor.sheHerTheyThem": "sie/ihr, they/them",
+    "profileFieldsEditor.pronounsPlaceholder": "er/ihm, sie/ihr, they/them",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "Mit Kommas trennen, bevorzugtes zuerst.",
     "profileFieldsEditor.status": "Status",
@@ -2226,6 +2252,32 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Gib eine Raumadresse (#raum:server.de) oder Raum-ID (!id:server.de) ein",
     "quickActions.couldNotSendTheJoinRequest":
         "Beitrittsanfrage konnte nicht gesendet werden",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "Adresse wird gesucht…",
+    "joins.notFound": "Unter dieser Adresse wurde kein Raum gefunden",
+    "joins.space": "Space",
+    "joins.memberCount":
+        "{count, plural, one {{formatted} Mitglied} other {{formatted} Mitglieder}}",
+    "joins.alreadyJoined": "Du bist bereits in diesem Raum",
+    "joins.open": "Öffnen",
+    "joins.hintSlow":
+        "{name} hat {count} Mitglieder und dein Server ist noch nicht darin. Der Beitritt kann mehrere Minuten dauern.",
+    "joins.hintMaybe":
+        "Großer Raum. Falls dein Server noch nicht darin ist, kann der Beitritt mehrere Minuten dauern.",
+    "joins.phaseJoining": "Beitreten…",
+    "joins.phaseLoading": "Raum wird geladen…",
+    "joins.closeHint":
+        "Du kannst dies schließen. Der Beitritt läuft weiter und wird in deiner Raumliste angezeigt.",
+    "joins.continueInBackground": "Im Hintergrund fortsetzen",
+    "joins.tryAgain": "Erneut versuchen",
+    "joins.joined": "{name} beigetreten",
+    "joins.timedOut":
+        "Dein Server hat den Beitritt nach {elapsed} abgebrochen. Große Räume können länger dauern, als dein Server erlaubt. Versuche es erneut.",
+    "joins.timedOutShort": "Von deinem Server nach {elapsed} abgebrochen",
+    "joins.failed": "Dieser Raum konnte nicht betreten werden",
+    "joins.section": "Beitritt",
+    "joins.dismiss": "Schließen",
 
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "Reaktionen",
@@ -3164,6 +3216,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "themeColorEditor.fontInUse": "Aktuelle Schriftart: {name}",
     "themeColorEditor.fontTooLarge":
         "Schriftdateien dürfen höchstens 2 MB groß sein.",
+    "themeColorEditor.fontUnavailable":
+        "Diese Schriftart konnte auf diesem Gerät nicht geladen werden: {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "Der Browser hat das Laden dieser Schriftart nie abgeschlossen. Der Lockdown-Modus auf iPhone und iPad blockiert eigene Schriftarten.",
     "themeColorEditor.fontNotAFont":
         "Diese Datei ist keine verwendbare Schriftart.",
     "themeColorEditor.fontUnsupportedType":
@@ -4473,6 +4529,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageActionsMenu.pin": "Anheften",
     "messageActionsMenu.copyLink": "Nachrichtenlink kopieren",
     "messageActionsMenu.copyLinkAddress": "Linkadresse kopieren",
+    "messageActionsMenu.openLink": "Link öffnen",
+    "messageActionsMenu.copyImage": "Bild kopieren",
+    "messageActionsMenu.saveImage": "Bild speichern",
+    "messageActionsMenu.couldnTCopyImage":
+        "Das Bild konnte nicht kopiert werden",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "Linkadresse konnte nicht kopiert werden",
     "messageActionsMenu.viewReactions": "Reaktionen ansehen",
@@ -5476,6 +5537,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.panelTitle": "Widgets",
     "widgets.add": "Widget hinzufügen",
     "widgets.empty": "Keine Widgets in diesem Raum.",
+    "widgets.liveGames": "Laufende Spiele",
+    "widgets.liveGamesCount":
+        "{count, plural, one {# laufendes Spiel} other {# laufende Spiele}}",
+    "widgets.watchGame": "Zusehen",
+    "widgets.openGame": "Öffnen",
+    "widgets.gameActive": "Aktiv {time}",
+    "widgets.gameStarted": "Gestartet {time}",
     "widgets.back": "Zurück zu den Widgets",
     "widgets.resizePanel": "Größe des Widget-Bereichs ändern",
     "widgets.close": "Widgets schließen",

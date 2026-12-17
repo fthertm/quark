@@ -1,7 +1,10 @@
 // Right-click on a message row in the web/PWA build (no Electron menu bridge).
 // Zam's message options menu opens in place of the browser's menu, except where
 // the browser's own menu is what the user wants: selected text, links, media,
-// editable fields, or Shift held (the standard override).
+// editable fields, or Shift held (the standard override). On desktop
+// (Electron), links and media open Zam's menu too: it carries their own
+// actions (open/copy link, copy/save image), and a second right-click still
+// shows the native menu.
 
 const LINK_SELECTOR = "a[href]";
 const MEDIA_SELECTOR = "img, video, audio, canvas";
@@ -20,6 +23,8 @@ export interface WebMessageMenuInput {
     inLink: boolean;
     inMedia: boolean;
     inEditable: boolean;
+    /** Desktop shell: links and media open Zam's menu too. */
+    desktop?: boolean;
 }
 
 /** True when the right-click should open Zam's menu (and suppress the browser's). */
@@ -27,8 +32,7 @@ export function shouldOpenWebMessageMenu(input: WebMessageMenuInput): boolean {
     return !(
         input.shiftKey ||
         input.hasSelection ||
-        input.inLink ||
-        input.inMedia ||
+        (!input.desktop && (input.inLink || input.inMedia)) ||
         input.inEditable
     );
 }
@@ -93,4 +97,24 @@ export function installPointerTypeTracker(): void {
 /** True when the most recent pointer press was a mouse. */
 export function lastPointerWasMouse(): boolean {
     return lastPointerType === "mouse";
+}
+
+// Desktop with Zam's message menu on (a debug setting): a right-click while
+// that menu is open shows the native menu instead. The menu closes on the
+// press (dismissOnOutsidePointer), before the click's `contextmenu`, so the
+// press is noted here and read by the row's handler.
+const RIGHT_DISMISS_WINDOW_MS = 1000;
+let rightDismissAt = -Infinity;
+
+/** Zam's message menu was just closed by a right-button press outside it. */
+export function noteMenuRightDismiss(now = performance.now()): void {
+    rightDismissAt = now;
+}
+
+/** Whether this right-click follows a right press that closed Zam's menu.
+ *  Clears the note, so only the one right-click counts. */
+export function takeMenuRightDismiss(now = performance.now()): boolean {
+    const hit = now - rightDismissAt < RIGHT_DISMISS_WINDOW_MS;
+    rightDismissAt = -Infinity;
+    return hit;
 }

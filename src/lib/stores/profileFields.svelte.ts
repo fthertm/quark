@@ -91,7 +91,17 @@ function resolveNameColour(userId: string): string | undefined {
     const preference = parseColourPreference(
         readField(getCachedProfile(userId), PROFILE_FIELDS.usernameColour),
     );
-    if (!preference) return undefined;
+    return colourForPreference(preference);
+}
+
+/**
+ * The name colour a preference shows in the current theme, or undefined when
+ * name colours are off. For previews of an unsaved preference. Reactive.
+ */
+export function colourForPreference(
+    preference: ReturnType<typeof parseColourPreference>,
+): string | undefined {
+    if (!preference || !settingsState.showNameColours) return undefined;
     const { background } = resolveEffectiveColors(
         activeBase(),
         getPresetColors(settingsState.activePreset),
@@ -145,9 +155,12 @@ function pump(): void {
                 });
             })
             .catch(() => {
-                // Not found, forbidden or offline: try again later, quietly.
+                // Not found, forbidden or offline: preserve any previously
+                // loaded profile so transient errors do not wipe presence or
+                // fields to empty, and retry after FAILURE_TTL_MS.
+                const prev = cache.get(key);
                 putCache(key, {
-                    profile: {},
+                    profile: prev?.profile ?? {},
                     expires: Date.now() + FAILURE_TTL_MS,
                     fetched: Date.now(),
                 });

@@ -1,7 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import {
     ACCEPTED_FONT_MIMETYPES,
+    loadFontFace,
+    setFontLoadTimeoutForTests,
     THEME_FONT_MAX_BYTES,
+    bytesToBase64,
+    fontDataUrlSource,
+    fontFormatHint,
+    themeFontFailureReason,
     THEME_FONT_NAME_MAX,
     cleanThemeFontName,
     droppedThemeFonts,
@@ -151,6 +157,81 @@ describe("sniffFontMimetype", () => {
     it("returns null for anything else", () => {
         expect(sniffFontMimetype(bytes(0x89, 0x50, 0x4e, 0x47))).toBeNull();
         expect(sniffFontMimetype(bytes(1, 2))).toBeNull();
+    });
+});
+
+describe("fontFormatHint", () => {
+    it("maps each accepted mimetype to its CSS format keyword", () => {
+        expect(fontFormatHint("font/woff2")).toBe("woff2");
+        expect(fontFormatHint("font/woff")).toBe("woff");
+        expect(fontFormatHint("font/ttf")).toBe("truetype");
+        expect(fontFormatHint("font/otf")).toBe("opentype");
+        expect(fontFormatHint("application/x-font-ttf")).toBe("truetype");
+    });
+
+    it("returns null for anything else", () => {
+        expect(fontFormatHint("image/png")).toBeNull();
+        expect(fontFormatHint("")).toBeNull();
+    });
+});
+
+describe("bytesToBase64", () => {
+    it("matches the standard encoding for short input", () => {
+        const bytes = Uint8Array.from([0x77, 0x4f, 0x46, 0x32, 0xff]).buffer;
+        expect(bytesToBase64(bytes)).toBe(btoa("wOF2\xff"));
+    });
+
+    it("stays correct across chunk boundaries in a large buffer", () => {
+        const size = 0x2000 * 3 + 17;
+        const data = new Uint8Array(size);
+        for (let i = 0; i < size; i++) data[i] = (i * 131) & 0xff;
+        let binary = "";
+        for (const b of data) binary += String.fromCharCode(b);
+        expect(bytesToBase64(data.buffer)).toBe(btoa(binary));
+    });
+
+    it("encodes an empty buffer to an empty string", () => {
+        expect(bytesToBase64(new ArrayBuffer(0))).toBe("");
+    });
+});
+
+describe("fontDataUrlSource", () => {
+    const bytes = (...b: number[]) => Uint8Array.from(b).buffer;
+
+    it("builds a data: URL source with the sniffed mimetype and format", () => {
+        const src = fontDataUrlSource(bytes(0x77, 0x4f, 0x46, 0x32));
+        expect(src).toBe(
+            `url(data:font/woff2;base64,${btoa("wOF2")}) format("woff2")`,
+        );
+    });
+
+    it("uses the truetype format for a TTF header", () => {
+        const src = fontDataUrlSource(bytes(0, 1, 0, 0));
+        expect(src).toContain("data:font/ttf;base64,");
+        expect(src).toMatch(/format\("truetype"\)$/);
+    });
+
+    it("returns null for bytes that are not a font", () => {
+        expect(fontDataUrlSource(bytes(0x89, 0x50, 0x4e, 0x47))).toBeNull();
+    });
+});
+
+describe("themeFontFailureReason", () => {
+    it("uses the error message and strips markup characters", () => {
+        expect(themeFontFailureReason(new Error("bad <b>font</b>"))).toBe(
+            "bad bfont/b",
+        );
+    });
+
+    it("falls back for empty or non-error values", () => {
+        expect(themeFontFailureReason(new Error(""))).toBe("unknown error");
+        expect(themeFontFailureReason("oops")).toBe("oops");
+    });
+
+    it("caps the length", () => {
+        expect(themeFontFailureReason(new Error("x".repeat(500))).length).toBe(
+            160,
+        );
     });
 });
 
@@ -344,5 +425,85 @@ describe("presetFontMxcs / droppedThemeFonts", () => {
 
     it("never drops a font that only `after` carries", () => {
         expect(droppedThemeFonts(new Set(), new Set([MXC]))).toEqual([]);
+    });
+});
+
+describe("loadFontFace timeouts", () => {
+    type Behaviour = "never" | "loaded" | "error";
+    const created: { source: unknown; face: FakeFace }[] = [];
+    const realFontFace = (globalThis as { FontFace?: unknown }).FontFace;
+
+    class FakeFace {
+        status = "unloaded";
+        constructor(
+            public family: string,
+            public source: unknown,
+        ) {
+            created.push({ source: this.source, face: this });
+        }
+        behaviour: Behaviour = "never";
+        load(): Promise<FakeFace> {
+            if (this.behaviour === "never") {
+                this.status = "loading";
+                return new Promise(() => {});
+            }
+            if (this.behaviour === "error") {
+                this.status = "error";
+                return Promise.resolve(this);
+            }
+            this.status = "loaded";
+            return Promise.resolve(this);
+        }
+    }
+
+    /** Behaviour per source kind: ArrayBuffer first, data: URL second. */
+    function setup(buffer: Behaviour, dataUrl: Behaviour) {
+        created.length = 0;
+        (globalThis as { FontFace?: unknown }).FontFace = class extends (
+            FakeFace
+        ) {
+            constructor(family: string, source: unknown) {
+                super(family, source);
+                this.behaviour = typeof source === "string" ? dataUrl : buffer;
+            }
+        };
+        setFontLoadTimeoutForTests(10);
+    }
+
+    const WOFF = () =>
+        new Uint8Array([0x77, 0x4f, 0x46, 0x46, 1, 2, 3, 4]).buffer;
+
+    afterEach(() => {
+        setFontLoadTimeoutForTests(null);
+        (globalThis as { FontFace?: unknown }).FontFace = realFontFace;
+    });
+
+    it("falls back to the data: URL when the ArrayBuffer load never settles", async () => {
+        setup("never", "loaded");
+        const face = await loadFontFace("ZamTest", WOFF());
+        expect(face.status).toBe("loaded");
+        expect(created).toHaveLength(2);
+        expect(typeof created[1].source).toBe("string");
+        expect(String(created[1].source)).toContain("data:font/woff;base64,");
+    });
+
+    it("rejects with the timeout message when neither load settles", async () => {
+        setup("never", "never");
+        await expect(loadFontFace("ZamTest", WOFF())).rejects.toThrow(
+            /never finished loading.*status: loading\)/,
+        );
+    });
+
+    it("treats a load that resolves without status loaded as a failure", async () => {
+        setup("error", "error");
+        await expect(loadFontFace("ZamTest", WOFF())).rejects.toThrow(
+            "font status error",
+        );
+    });
+
+    it("uses the data: URL when the ArrayBuffer load ends in error", async () => {
+        setup("error", "loaded");
+        const face = await loadFontFace("ZamTest", WOFF());
+        expect(face.status).toBe("loaded");
     });
 });

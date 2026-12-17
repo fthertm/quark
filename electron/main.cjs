@@ -31,6 +31,7 @@ const { detectInstallSource } = require("./installSource.cjs");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 const {
     resolveStaticPath,
     isSafeExternalUrl,
@@ -49,7 +50,6 @@ const { createUpdateSchedule } = require("./updateSchedule.cjs");
 const { createCallPriority } = require("./callPriority.cjs");
 const { createGameGpuPause } = require("./gameGpuPause.cjs");
 const { createProxyManager } = require("./proxy.cjs");
-const { recordMemoryReport } = require("./memoryReport.cjs");
 const { createAutostart } = require("./autostart.cjs");
 const { createRichPresence } = require("./richPresence.cjs");
 const { createPresenceImages } = require("./presenceImages.cjs");
@@ -60,26 +60,16 @@ const { createObsHook } = require("./obsHook.cjs");
 const { resolveShareAudio } = require("./shareAudio.cjs");
 const { createFileLog } = require("./fileLog.cjs");
 const { createVault } = require("./vault.cjs");
-const {
-    readDiscordFavouriteGifs,
-    discordFavouriteDirs,
-} = require("./discordFavourites.cjs");
-const {
-    refreshAttachmentUrls,
-    downloadAttachment,
-} = require("./discordAttachments.cjs");
 const { fetchLinkPage, netRequestFetch } = require("./linkPage.cjs");
-const { fetchGitRefs } = require("./gitRefs.cjs");
 const dns = require("dns");
 const { createUpdateGuard } = require("./updateGuard.cjs");
 const {
     createFlatpakShellUpdate,
     AFTER_UPDATE_FLAG,
 } = require("./flatpakShellUpdate.cjs");
-const { launchOnHost } = require("./flatpakHostLaunch.cjs");
-const { createFlatpakUpdateMonitor } = require("./portalFlatpakUpdate.cjs");
 const {
     encodeCrashCounts,
+    recordEncodeCrashAttempt,
     gpuDriverKey,
     encodeCrashApplies,
 } = require("./encodeCrash.cjs");
@@ -248,6 +238,19 @@ function startServer() {
                 res.end(SSO_DONE_PAGE);
                 return;
             }
+            const urlPath = (req.url || "/").split("?")[0];
+            if (urlPath.startsWith("/twemoji/svg/")) {
+                // The desktop app ships Twemoji packed, not as loose files.
+                const svg = packedTwemoji(urlPath);
+                if (svg) {
+                    res.writeHead(200, {
+                        "Content-Type": MIME[".svg"],
+                        "Cache-Control": "public, max-age=3600",
+                    });
+                    res.end(svg);
+                    return;
+                }
+            }
             // Safely resolve and validate the requested path.
             let filePath = resolveStaticPath(webRoot, req.url || "/");
             if (!filePath) {
@@ -266,16 +269,8 @@ function startServer() {
                 filePath = path.join(filePath, "index.html");
                 stat = fs.existsSync(filePath) ? fs.statSync(filePath) : null;
             }
-            if (!stat) {
-                // The desktop app ships Twemoji packed, not as loose files.
-                const svg = packedTwemoji((req.url || "").split("?")[0]);
-                if (svg) {
-                    res.writeHead(200, { "Content-Type": MIME[".svg"] });
-                    res.end(svg);
-                    return;
-                }
-            }
-            if (!stat) {
+            const isFallback = !stat;
+            if (isFallback) {
                 // SPA fallback — the static adapter writes the fallback to index.html.
                 filePath = path.join(webRoot, "index.html");
             }
@@ -286,9 +281,14 @@ function startServer() {
                     return;
                 }
                 const ext = path.extname(filePath).toLowerCase();
-                res.writeHead(200, {
+                const headers = {
                     "Content-Type": MIME[ext] || "application/octet-stream",
-                });
+                };
+                if (!isFallback && urlPath.startsWith("/_app/immutable/")) {
+                    headers["Cache-Control"] =
+                        "public, max-age=31536000, immutable";
+                }
+                res.writeHead(200, headers);
                 res.end(data);
             });
         });
@@ -760,6 +760,8 @@ let flatpakShell = null;
 const FLATPAK_REPO_VERSION_URL = "https://az4521.github.io/Zam/version.json";
 
 function setupFlatpakUpdater() {
+    const { launchOnHost } = require("./flatpakHostLaunch.cjs");
+    const { createFlatpakUpdateMonitor } = require("./portalFlatpakUpdate.cjs");
     const log = (...a) =>
         updaterLog.info(
             `[flatpak] ${a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")}`,
@@ -1278,21 +1280,60 @@ ipcMain.on("updates:quit-and-install", () => {
         void restartIntoFlatpakUpdate();
         return;
     }
-    // Recorded before quitting, so a launch that still finds this version
-    // running knows the install did not take (updateGuard.cjs). The status is
-    // re-sent so the renderer stops offering to apply the same version again.
-    if (lastUpdateStatus?.version) {
-        updateGuard.beginInstall(lastUpdateStatus.version);
-        sendUpdateStatus(lastUpdateStatus);
+    const version = lastUpdateStatus?.version;
+    // A version that already failed to install once runs the installer with
+    // its window: whatever stops it (a file in use, a process it cannot close,
+    // a failed uninstall of the old version) is then on screen instead of
+    // silently leaving the old version in place again.
+    const silent = !updateGuard.isFailed(version);
+    // Recorded before the installer starts, so a launch that still finds this
+    // version running knows the install did not take (updateGuard.cjs).
+    if (version) {
+        let installer = null;
+        try {
+            installer = autoUpdater.installerPath
+                ? path.basename(autoUpdater.installerPath)
+                : null;
+        } catch {
+            installer = null;
+        }
+        updateGuard.beginInstall(version, {
+            installer,
+            exePath: process.execPath,
+        });
     }
     // The window's close handler hides to tray unless isQuitting is set, so
-    // set it first (mirrors the tray Quit item) or quitAndInstall would just
+    // set it first (mirrors the tray Quit item) or the quit below would just
     // minimise instead of restarting.
+    const wasQuitting = isQuitting;
     isQuitting = true;
-    // Silent + force-run: the NSIS installer otherwise opens its own UI and, for
-    // an update, does not relaunch the app, so a hidden or stalled installer
-    // looked like "restarted and still on the old version".
-    autoUpdater.quitAndInstall(true, true);
+    // Force-run: the installer starts the new version when it is done. This is
+    // quitAndInstall split in two, so a refused start (no installer file, a
+    // start already under way) neither leaves a marker that reads as a failed
+    // install next launch nor leaves the window set to quit on close.
+    let started = false;
+    try {
+        started = autoUpdater.install(silent, true);
+    } catch (err) {
+        updaterLog.error("could not start the installer:", err);
+    }
+    if (!started) {
+        updaterLog.warn(`installer for ${version} did not start`);
+        if (version) updateGuard.cancelInstall();
+        isQuitting = wasQuitting;
+        sendUpdateStatus({
+            phase: "error",
+            message: "The installer could not be started",
+        });
+        return;
+    }
+    // Re-sent so the renderer stops offering to apply the same version again.
+    if (lastUpdateStatus) sendUpdateStatus(lastUpdateStatus);
+    setImmediate(() => {
+        // What quitAndInstall emits; electron-updater listens for it.
+        require("electron").autoUpdater.emit("before-quit-for-update");
+        app.quit();
+    });
 });
 
 // --- Proxy (Settings > General > Network) ----------------------------------
@@ -1470,17 +1511,22 @@ app.on("will-quit", () => richPresence.stop());
 
 // Read-only read of Discord's synced favourite GIFs (discordFavourites.cjs).
 // The read itself makes no network requests; refresh and download below do.
-ipcMain.handle("discord-favourites:read", () =>
-    readDiscordFavouriteGifs({
+ipcMain.handle("discord-favourites:read", () => {
+    const {
+        readDiscordFavouriteGifs,
+        discordFavouriteDirs,
+    } = require("./discordFavourites.cjs");
+    return readDiscordFavouriteGifs({
         dirs: discordFavouriteDirs(app.getPath("appData")),
-    }),
-);
+    });
+});
 // Uploaded GIFs: refresh expiring links through the user's proxy and download
 // the bytes here, over net.fetch so the network proxy setting applies.
 ipcMain.handle("discord-favourites:refresh", (_e, proxyBase, urls, key) => {
     if (typeof proxyBase !== "string") {
         return { ok: false, error: "bad-proxy-url" };
     }
+    const { refreshAttachmentUrls } = require("./discordAttachments.cjs");
     return refreshAttachmentUrls(
         proxyBase,
         Array.isArray(urls) ? urls.filter((u) => typeof u === "string") : [],
@@ -1488,11 +1534,11 @@ ipcMain.handle("discord-favourites:refresh", (_e, proxyBase, urls, key) => {
         typeof key === "string" ? key : "",
     );
 });
-ipcMain.handle("discord-favourites:download", (_e, url) =>
-    typeof url === "string"
-        ? downloadAttachment(url, (u, o) => net.fetch(u, o))
-        : { ok: false, error: "bad-url" },
-);
+ipcMain.handle("discord-favourites:download", (_e, url) => {
+    if (typeof url !== "string") return { ok: false, error: "bad-url" };
+    const { downloadAttachment } = require("./discordAttachments.cjs");
+    return downloadAttachment(url, (u, o) => net.fetch(u, o));
+});
 
 // Link previews (linkPage.cjs): fetched here with a bot-style User-Agent and
 // the user's proxy applied. Never throws; any failure is null.
@@ -1507,9 +1553,10 @@ ipcMain.handle("link-page:fetch", (_e, url, mode) =>
 // Plugin branch -> SHA lookups (gitRefs.cjs): the git ref advertisement, read
 // with the git User-Agent through the same proxy-aware net fetch. Null on failure.
 const gitRefsFetch = netRequestFetch(net);
-ipcMain.handle("git-refs:fetch", (_e, owner, repo) =>
-    fetchGitRefs(owner, repo, { fetch: gitRefsFetch }),
-);
+ipcMain.handle("git-refs:fetch", (_e, owner, repo) => {
+    const { fetchGitRefs } = require("./gitRefs.cjs");
+    return fetchGitRefs(owner, repo, { fetch: gitRefsFetch });
+});
 
 // --- Call priority -------------------------------------------------------
 
@@ -1779,6 +1826,7 @@ let memoryReportRunning = null;
 function takeMemoryReport() {
     memoryReportRunning ??= (async () => {
         try {
+            const { recordMemoryReport } = require("./memoryReport.cjs");
             const processes = await recordMemoryReport(
                 contentTracing,
                 app.getPath("temp"),
@@ -1895,7 +1943,10 @@ function repaintGpu() {
 ipcMain.handle("gpu:repaint", () => repaintGpu());
 
 ipcMain.handle("gpu:set-hardware-acceleration", (_e, enabled) => {
-    writeGpuPrefs({ hardwareAcceleration: !!enabled });
+    writeGpuPrefs({
+        hardwareAcceleration: !!enabled,
+        ...(enabled ? { videoEncodeCrashAttempts: undefined } : {}),
+    });
 });
 
 // Read by zam.sh, which only takes "true".
@@ -1907,7 +1958,11 @@ ipcMain.handle("gpu:set-nvidia-encode", (_e, enabled) => {
 ipcMain.handle("gpu:set-video-encode", (_e, enabled) => {
     writeGpuPrefs(
         enabled
-            ? { videoEncode: undefined, videoEncodeCrashed: undefined }
+            ? {
+                  videoEncode: undefined,
+                  videoEncodeCrashed: undefined,
+                  videoEncodeCrashAttempts: undefined,
+              }
             : { videoEncode: false },
     );
 });
@@ -1992,8 +2047,8 @@ ipcMain.on("gpu:hardware-encoding", (_e, encoding) => {
     }
 });
 
-/** A crash recorded for another GPU or driver than this run's: forget it, so
- *  the next launch tries hardware encoding again. */
+/** A crash recorded for another GPU, driver, or Chromium build than this run's:
+ *  forget it, so hardware encoding is retried on the next launch. */
 async function forgetStaleEncodeCrash() {
     const record = readGpuPrefs().videoEncodeCrashed;
     if (!record) return;
@@ -2001,14 +2056,17 @@ async function forgetStaleEncodeCrash() {
     try {
         key = gpuDriverKey(await app.getGPUInfo("basic"));
     } catch {
-        return;
+        key = "";
     }
-    if (encodeCrashApplies(record, key)) return;
+    if (encodeCrashApplies(record, key, process.versions.chrome)) return;
     mainLog.info(
         "encodeCrash",
-        `GPU or driver changed (${record.driver} -> ${key}); hardware video encoding comes back on the next launch`,
+        `GPU/driver/Chromium changed (${record.driver} / ${record.chrome || "?"} -> ${key} / ${process.versions.chrome}); hardware video encoding re-enabled`,
     );
-    writeGpuPrefs({ videoEncodeCrashed: undefined });
+    writeGpuPrefs({
+        videoEncodeCrashed: undefined,
+        videoEncodeCrashAttempts: undefined,
+    });
 }
 
 // The GPU process never gives back what it has used: the video stack the
@@ -2313,17 +2371,31 @@ app.on("child-process-gone", (_e, details) => {
 // this run's calls off the GPU, later launches start without it.
 app.on("child-process-gone", (_e, details) => {
     if (details.type !== "GPU") return;
+    const now = Date.now();
     const counts = encodeCrashCounts({
         reason: details.reason,
         encoding: hardwareEncoding,
         stoppedAt: hardwareEncodingStoppedAt,
-        now: Date.now(),
+        now,
         repaint: isRepaintExit(),
+        isQuitting,
     });
     if (!counts || !hardwareAccelerationAtLaunch) return;
     hardwareEncoding = false;
     if (callActive && mainWindow && !mainWindow.isDestroyed()) {
         callPriority.set(true, mainWindow.webContents, { includeGpu: false });
+    }
+    const { attempts, tripped } = recordEncodeCrashAttempt(
+        readGpuPrefs().videoEncodeCrashAttempts,
+        now,
+    );
+    if (!tripped) {
+        writeGpuPrefs({ videoEncodeCrashAttempts: attempts });
+        mainLog.warn(
+            "encodeCrash",
+            `GPU process ${details.reason} while encoding video (${attempts.length}/2 before persistent software fallback)`,
+        );
+        return;
     }
     void app
         .getGPUInfo("basic")
@@ -2331,9 +2403,16 @@ app.on("child-process-gone", (_e, details) => {
         .then((driver) => {
             mainLog.warn(
                 "encodeCrash",
-                `GPU process ${details.reason} while encoding video on the GPU (${driver || "unknown GPU"}); hardware video encoding off`,
+                `GPU process ${details.reason} repeatedly while encoding video on the GPU (${driver || "unknown GPU"}); hardware video encoding off`,
             );
-            writeGpuPrefs({ videoEncodeCrashed: { driver, at: Date.now() } });
+            writeGpuPrefs({
+                videoEncodeCrashed: {
+                    driver,
+                    chrome: process.versions.chrome,
+                    at: now,
+                },
+                videoEncodeCrashAttempts: undefined,
+            });
             if (mainWindow && !mainWindow.isDestroyed())
                 mainWindow.webContents.send("gpu:encode-crashed");
         });
@@ -2445,6 +2524,12 @@ ipcMain.on("native-share:configure", (e, cfg) => {
     if (!mainWindow || e.sender !== mainWindow.webContents) return;
     nativeShare.configure(cfg);
 });
+// A capture setting changed mid-share: a new helper for the same window, with
+// the configuration the page just sent.
+ipcMain.handle("native-share:relaunch", (e) => {
+    if (!mainWindow || e.sender !== mainWindow.webContents) return false;
+    return nativeShare.relaunch({ webContents: e.sender });
+});
 // A reload or a crashed page can't stop its share or call any more.
 app.on("web-contents-created", (_e, contents) => {
     const end = () => {
@@ -2534,24 +2619,40 @@ function resolveShareRequest(requestId, sourceId, sourceName, audioChoice) {
           )
         : { kind: "none" };
     if (plan.kind === "loopback") streams.audio = "loopback";
-    try {
-        pending.callback(streams);
-        // Fire and forget: maybeStart resolves false (never throws) when
-        // native share does not apply, and the page keeps Chromium's capture.
-        if (mainWindow && !mainWindow.isDestroyed()) {
-            nativeShare
-                .maybeStart({
-                    requestId,
-                    sourceId,
-                    webContents: mainWindow.webContents,
-                })
-                .catch((err) =>
-                    console.error("native share start failed:", err),
-                );
+    // A window the native helper serves (nativeShare.cjs) is granted only
+    // once the helper has started (or failed). Chromium's window capture
+    // draws the yellow capture border for as long as it runs, and the
+    // helper's start can take seconds (the OBS hook waits 3 s for a frame
+    // from a non-game before falling back). With the helper running, Chromium
+    // gets Zam's own frame instead: tab capture draws no border, and its
+    // frames are never sent (the page's placeholder carries the helper's).
+    // Without it, the window itself is granted, as before.
+    const win = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+    const native = win
+        ? nativeShare
+              .maybeStart({ requestId, sourceId, webContents: win.webContents })
+              .catch((err) => {
+                  console.error("native share start failed:", err);
+                  return false;
+              })
+        : Promise.resolve(false);
+    void native.then((started) => {
+        try {
+            const frame =
+                started && mainWindow && !mainWindow.isDestroyed()
+                    ? mainWindow.webContents.mainFrame
+                    : null;
+            pending.callback(frame ? { ...streams, video: frame } : streams);
+        } catch (err) {
+            console.error("screen-share grant failed:", err);
         }
-    } catch (err) {
-        console.error("screen-share grant failed:", err);
-    }
+        startGrantedShareAudio(pending, plan, backend, requestId);
+    });
+}
+
+// The picked audio of a granted share: Zam's own capture, or a "none" or
+// "failed" notice so the page isn't left waiting.
+function startGrantedShareAudio(pending, plan, backend, requestId) {
     if (!pending.audio) return;
     if (plan.kind !== "capture" || !backend || !mainWindow) {
         sendShareAudioNone(requestId);
@@ -3431,8 +3532,19 @@ if (nvidiaVulkanVideo) {
 // fall back to software for the rest. Settings > Debug can turn it off for
 // drivers that produce broken streams.
 // Also off after the GPU encoder crashed the GPU process (encodeCrash.cjs).
+const rawEncodeCrash = readGpuPrefs().videoEncodeCrashed;
+const encodeCrashChromeStale =
+    !!rawEncodeCrash?.chrome &&
+    rawEncodeCrash.chrome !== process.versions.chrome;
+if (encodeCrashChromeStale) {
+    writeGpuPrefs({
+        videoEncodeCrashed: undefined,
+        videoEncodeCrashAttempts: undefined,
+    });
+}
 const videoEncodeOffAtLaunch =
-    readGpuPrefs().videoEncode === false || !!readGpuPrefs().videoEncodeCrashed;
+    readGpuPrefs().videoEncode === false ||
+    (!!rawEncodeCrash && !encodeCrashChromeStale);
 const hardwareVideoEncode =
     process.platform === "linux" &&
     hardwareAccelerationAtLaunch &&
@@ -3550,11 +3662,37 @@ const AFTER_UPDATE_WAIT_MS = 30 * 1000;
 const AFTER_UPDATE_RETRY_MS = 250;
 
 //
+// Zam opened again while the silent Windows installer it handed over to is
+// still running (nothing is on screen for that minute). Starting the old
+// version now would hold files the installer is replacing and read as a failed
+// install; step aside instead; the installer starts the new version when done.
+function windowsInstallerRunning(imageName) {
+    const out = execFileSync(
+        "tasklist",
+        ["/FI", `IMAGENAME eq ${imageName}`, "/FO", "CSV", "/NH"],
+        { encoding: "utf8", windowsHide: true, timeout: 5000 },
+    );
+    return out.toLowerCase().includes(`"${imageName.toLowerCase()}"`);
+}
+const STEP_ASIDE_FOR_INSTALLER =
+    process.platform === "win32" &&
+    app.isPackaged &&
+    !IS_PORTABLE &&
+    updateGuard.installInProgress(windowsInstallerRunning);
+
+const QUIT_FOR_UPDATE_FLAG = "--quit-for-update";
+const QUIT_FOR_UPDATE = process.argv.includes(QUIT_FOR_UPDATE_FLAG);
+
 // Asking for the lock is also how the old version learns this one started
 // (its second-instance handler), so ask only once ready: a start without a
 // display (flatpakShellUpdate restart) exits before that, and the old version
 // then stays instead of leaving the user with no Zam.
-if (process.argv.includes(AFTER_UPDATE_FLAG)) {
+if (QUIT_FOR_UPDATE) {
+    if (app.requestSingleInstanceLock()) app.exit(0);
+    else app.quit();
+} else if (STEP_ASIDE_FOR_INSTALLER) {
+    app.exit(0);
+} else if (process.argv.includes(AFTER_UPDATE_FLAG)) {
     app.whenReady().then(() => {
         const deadline = Date.now() + AFTER_UPDATE_WAIT_MS;
         const retry = () => {
@@ -3569,6 +3707,13 @@ else app.quit();
 
 function startApp() {
     app.on("second-instance", (_e, argv) => {
+        if (argv.includes(QUIT_FOR_UPDATE_FLAG)) {
+            isQuitting = true;
+            appAudio.stop();
+            nativeShare.stop();
+            app.quit();
+            return;
+        }
         // The update we just started, up and waiting for this process to quit.
         if (argv.includes(AFTER_UPDATE_FLAG)) flatpakShell?.newVersionStarted();
         else showWindow();

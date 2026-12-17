@@ -9,6 +9,7 @@
     import { Smile, X } from "lucide-svelte";
     import EmojiPicker from "$lib/components/ui/EmojiPicker.svelte";
     import ToggleSwitch from "$lib/components/ui/ToggleSwitch.svelte";
+    import UserProfileCard from "$lib/components/ui/UserProfileCard.svelte";
     import { auth } from "$lib/stores/auth.svelte";
     import { changeOwnStatusMessage } from "$lib/stores/presence.svelte";
     import {
@@ -42,6 +43,7 @@
         splitTimezone,
         timezoneCityLabel,
         planFieldWrite,
+        applyFieldOps,
         formatStatusMessage,
         planLegacyStatusMirror,
         pronounsToText,
@@ -62,8 +64,10 @@
     interface Props {
         capabilities: Capabilities | null;
         displayName: string;
+        /** The avatar as it stands, for the card preview. */
+        avatarSrc: string | null;
     }
-    let { capabilities, displayName }: Props = $props();
+    let { capabilities, displayName, avatarSrc }: Props = $props();
 
     // `extProfile` is the last server copy; the draft values are what the
     // inputs edit. Each field is dirty when its draft differs from the copy.
@@ -244,10 +248,9 @@
         connectionRows = connectionRows.filter((_, i) => i !== index);
     }
 
-    async function save() {
-        if (busy || !dirty || problem) return;
-        busy = true;
-        error = "";
+    // The writes Save would make. The card preview applies them to the saved
+    // profile, so it shows exactly what others will see after saving.
+    const pendingOps = $derived.by(() => {
         const ops: FieldOp[] = [];
         const plan = (
             field: FieldKeys,
@@ -292,6 +295,16 @@
             connectionsDirty,
             buildConnections(connectionRows),
         );
+        return ops;
+    });
+    const previewProfile = $derived(applyFieldOps(extProfile, pendingOps));
+
+    async function save() {
+        if (busy || !dirty || problem) return;
+        busy = true;
+        error = "";
+        const ops = pendingOps;
+        const status = buildStatus(statusText, statusEmoji);
         try {
             for (const op of ops) await setOwnProfileField(op.key, op.value);
             if (statusDirty && allowed(PROFILE_FIELDS.status)) {
@@ -339,6 +352,21 @@
         >
             {t("profileFieldsEditor.moreAboutYou")}
         </p>
+
+        <div>
+            <span class="text-sm text-zam-textPrimary"
+                >{t("profileFieldsEditor.cardPreview")}</span
+            >
+            <div class="mt-1">
+                <UserProfileCard
+                    preview={{
+                        profile: previewProfile,
+                        displayName,
+                        avatarSrc,
+                    }}
+                />
+            </div>
+        </div>
 
         {#if allowed(PROFILE_FIELDS.banner)}
             <div>
@@ -406,7 +434,7 @@
                 >
                 <input
                     bind:value={pronounsText}
-                    placeholder={t("profileFieldsEditor.sheHerTheyThem")}
+                    placeholder={t("profileFieldsEditor.pronounsPlaceholder")}
                     class="mt-1 {inputClass}"
                 />
                 <span class="text-xs text-zam-textMuted"

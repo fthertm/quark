@@ -6,6 +6,25 @@ import type { MessageKey } from "../en";
 import type { LocaleCatalogue } from "../index";
 
 const messages: Partial<Record<MessageKey, string>> = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "メディアプレビューを表示",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "メッセージ内の画像、動画、リンクプレビューを表示します。",
+    "messagesMediaSettings.mediaPreviewsAlways": "常に",
+    "messagesMediaSettings.mediaPreviewsPrivate": "プライベートなルームのみ",
+    "messagesMediaSettings.mediaPreviewsNever": "表示しない",
+    "messagesMediaSettings.inviteAvatars": "招待でアバターを表示",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "招待されたルームのアバターを表示します。",
+    "settingsSearch.mediaPreviews": "メディアプレビューを表示",
+    "settingsSearch.inviteAvatars": "招待でアバターを表示",
+    "roomSettings.mediaPreviews": "メディアプレビュー",
+    "roomSettings.mediaPreviewsDefault": "デフォルトを使用（{label}）",
+    "mediaPreview.saveFailed": "メディアプレビューの設定を保存できませんでした",
+    "mediaPreview.hidden": "メディアを非表示",
+    "mediaPreview.show": "メディアを表示",
+    "mediaPreview.hiddenInvite": "招待のアバターを非表示",
+
     "common.turnOffCamera": "カメラをオフにする",
     "common.turnOnCamera": "カメラをオンにする",
     "common.stopSharing": "共有を停止",
@@ -575,6 +594,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.category.chat": "チャット",
     "keybinds.category.voice": "音声と通話",
     "keybinds.category.app": "アプリ",
+    "keybinds.category.plugins": "プラグイン",
     "keybinds.action.quickSwitcher": "クイック切り替え",
     "keybinds.action.prevChannel": "前のチャンネル",
     "keybinds.action.nextChannel": "次のチャンネル",
@@ -648,6 +668,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.matrixUriRoomLinks": "ルームリンクを matrix: URI にする",
     "debugSettings.matrixUriRoomLinksHint":
         "# で選んだルームを matrix.to リンクではなく matrix: リンクで送信します。他のクライアントによっては matrix: リンクを開けません。",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "デスクトップでシステムのメッセージメニューを使う",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "メッセージを右クリックすると Zam のメニューではなくシステムのメニューが開きます。オフの場合は、Zam のメニューが開いている間にもう一度右クリックするとシステムのメニューが出ます。",
     "debugSettings.imageMaxMegabytes": "画像の最大サイズ（MB）",
     "debugSettings.imageMaxMegabytesHint":
         "これより大きい画像は読み込まず、ダウンロードカードを表示します。0 = 制限なし。",
@@ -1970,6 +1994,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "privacySafetySettings.neverLoadPreviewMediaAutomatically":
         "プレビューのメディアを自動で読み込まない",
     "profileFieldsEditor.moreAboutYou": "あなたについて",
+    "profileFieldsEditor.cardPreview": "カードのプレビュー",
     "profileFieldsEditor.banner": "バナー",
     "profileFieldsEditor.yourBanner": "あなたのバナー",
     "profileFieldsEditor.changeBanner": "バナーを変更",
@@ -1977,7 +2002,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "profileFieldsEditor.addsInACallToYour":
         "音声通話に接続している間、プロフィールに「通話中」を追加し、退出すると削除します。",
     "profileFieldsEditor.pronouns": "代名詞",
-    "profileFieldsEditor.sheHerTheyThem": "she/her, they/them",
+    "profileFieldsEditor.pronounsPlaceholder": "he/him, she/her, they/them",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "カンマで区切ってください。最も希望するものを先に。",
     "profileFieldsEditor.status": "ステータス",
@@ -2079,6 +2104,32 @@ const messages: Partial<Record<MessageKey, string>> = {
         "ルームのアドレス（#room:server.com）またはルームID（!id:server.com）を入力してください",
     "quickActions.couldNotSendTheJoinRequest":
         "参加リクエストを送信できませんでした",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "アドレスを検索中…",
+    "joins.notFound": "このアドレスにルームが見つかりません",
+    "joins.space": "スペース",
+    "joins.memberCount": "{count, plural, other {{formatted}人のメンバー}}",
+    "joins.alreadyJoined": "すでにこのルームに参加しています",
+    "joins.open": "開く",
+    "joins.hintSlow":
+        "{name}には{count}人のメンバーがいて、あなたのサーバーはまだ参加していません。参加には数分かかることがあります。",
+    "joins.hintMaybe":
+        "大規模なルームです。サーバーがまだ参加していない場合、参加には数分かかることがあります。",
+    "joins.phaseJoining": "参加中…",
+    "joins.phaseLoading": "ルームを読み込み中…",
+    "joins.closeHint":
+        "閉じても構いません。参加処理は続き、ルーム一覧に表示されます。",
+    "joins.continueInBackground": "バックグラウンドで続行",
+    "joins.tryAgain": "再試行",
+    "joins.joined": "{name}に参加しました",
+    "joins.timedOut":
+        "サーバーが{elapsed}後に参加を停止しました。大規模なルームは、サーバーの許容時間を超えることがあります。もう一度お試しください。",
+    "joins.timedOutShort": "{elapsed}後にサーバーが停止",
+    "joins.failed": "このルームに参加できませんでした",
+    "joins.section": "参加中",
+    "joins.dismiss": "閉じる",
+
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "リアクション",
     "reactionsViewer.count": "{count, plural, other {#件のリアクション}}",
@@ -2847,6 +2898,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "themeColorEditor.fontInUse": "現在のフォント: {name}",
     "themeColorEditor.fontTooLarge":
         "フォントファイルは 2 MB 以下にしてください。",
+    "themeColorEditor.fontUnavailable":
+        "この端末ではこのフォントを読み込めませんでした: {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "ブラウザーがこのフォントの読み込みを完了しませんでした。iPhone と iPad のロックダウンモードはカスタムフォントをブロックします。",
     "themeColorEditor.fontNotAFont":
         "このファイルは使用できるフォントではありません。",
     "themeColorEditor.fontUnsupportedType":
@@ -3935,6 +3990,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageActionsMenu.pin": "ピン留め",
     "messageActionsMenu.copyLink": "メッセージのリンクをコピー",
     "messageActionsMenu.copyLinkAddress": "リンクのアドレスをコピー",
+    "messageActionsMenu.openLink": "リンクを開く",
+    "messageActionsMenu.copyImage": "画像をコピー",
+    "messageActionsMenu.saveImage": "画像を保存",
+    "messageActionsMenu.couldnTCopyImage": "画像をコピーできませんでした",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "リンクのアドレスをコピーできませんでした",
     "messageActionsMenu.viewReactions": "リアクションを表示",
@@ -4878,6 +4937,12 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.panelTitle": "ウィジェット",
     "widgets.add": "ウィジェットを追加",
     "widgets.empty": "このルームにウィジェットはありません。",
+    "widgets.liveGames": "進行中のゲーム",
+    "widgets.liveGamesCount": "{count, plural, other {# 件の進行中のゲーム}}",
+    "widgets.watchGame": "観戦",
+    "widgets.openGame": "開く",
+    "widgets.gameActive": "{time}に活動中",
+    "widgets.gameStarted": "{time}に開始",
     "widgets.back": "ウィジェット一覧に戻る",
     "widgets.resizePanel": "ウィジェットパネルのサイズを変更",
     "widgets.close": "ウィジェットを閉じる",

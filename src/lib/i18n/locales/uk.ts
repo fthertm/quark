@@ -6,6 +6,27 @@ import type { MessageKey } from "../en";
 import type { LocaleCatalogue } from "../index";
 
 const messages: Partial<Record<MessageKey, string>> = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews":
+        "Показувати попередній перегляд медіа",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "Показувати зображення, відео та попередній перегляд посилань у повідомленнях.",
+    "messagesMediaSettings.mediaPreviewsAlways": "Завжди",
+    "messagesMediaSettings.mediaPreviewsPrivate": "Лише в приватних кімнатах",
+    "messagesMediaSettings.mediaPreviewsNever": "Ніколи",
+    "messagesMediaSettings.inviteAvatars": "Показувати аватари в запрошеннях",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "Показувати аватар кімнати, до якої вас запрошено.",
+    "settingsSearch.mediaPreviews": "Показувати попередній перегляд медіа",
+    "settingsSearch.inviteAvatars": "Показувати аватари в запрошеннях",
+    "roomSettings.mediaPreviews": "Попередній перегляд медіа",
+    "roomSettings.mediaPreviewsDefault": "Типово ({label})",
+    "mediaPreview.saveFailed":
+        "Не вдалося зберегти налаштування попереднього перегляду медіа",
+    "mediaPreview.hidden": "Медіа приховано",
+    "mediaPreview.show": "Показати медіа",
+    "mediaPreview.hiddenInvite": "Аватар запрошення приховано",
+
     // Shared
     "common.turnOffCamera": "Вимкнути камеру",
     "common.turnOnCamera": "Увімкнути камеру",
@@ -666,6 +687,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.category.chat": "Чат",
     "keybinds.category.voice": "Голос і виклики",
     "keybinds.category.app": "Застосунок",
+    "keybinds.category.plugins": "Плагіни",
     "keybinds.action.quickSwitcher": "Швидке перемикання",
     "keybinds.action.prevChannel": "Попередній канал",
     "keybinds.action.nextChannel": "Наступний канал",
@@ -745,6 +767,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.matrixUriRoomLinks": "Посилання на кімнати як URI matrix:",
     "debugSettings.matrixUriRoomLinksHint":
         "Кімнати, вибрані через #, надсилаються посиланнями matrix: замість посилань matrix.to. Деякі інші клієнти не вміють відкривати посилання matrix:.",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "Системне меню повідомлень на комп'ютері",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "Правий клік на повідомленні відкриває системне меню замість меню Zam. Без цього повторний правий клік при відкритому меню Zam показує системне меню.",
     "debugSettings.imageMaxMegabytes": "Максимальний розмір зображення (МБ)",
     "debugSettings.imageMaxMegabytesHint":
         "Більші зображення не завантажуються, натомість показується картка для завантаження. 0 = без обмеження.",
@@ -2285,6 +2311,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "Більше про вас",
+    "profileFieldsEditor.cardPreview": "Попередній перегляд картки",
     "profileFieldsEditor.banner": "Банер",
     "profileFieldsEditor.yourBanner": "Ваш банер",
     "profileFieldsEditor.changeBanner": "Змінити банер",
@@ -2292,7 +2319,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "profileFieldsEditor.addsInACallToYour":
         "Додає «У виклику» до вашого профілю, поки ви підключені до голосового виклику, і прибирає, коли ви виходите.",
     "profileFieldsEditor.pronouns": "Займенники",
-    "profileFieldsEditor.sheHerTheyThem": "вона/її, вони/їх",
+    "profileFieldsEditor.pronounsPlaceholder": "він/його, вона/її, вони/їх",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "Розділяйте комами, найбажаніші спершу.",
     "profileFieldsEditor.status": "Статус",
@@ -2402,6 +2429,32 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Введіть адресу кімнати (#room:server.com) або ID кімнати (!id:server.com)",
     "quickActions.couldNotSendTheJoinRequest":
         "Не вдалося надіслати запит на приєднання",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "Пошук адреси…",
+    "joins.notFound": "За цією адресою кімнату не знайдено",
+    "joins.space": "Простір",
+    "joins.memberCount":
+        "{count, plural, one {{formatted} учасник} few {{formatted} учасники} many {{formatted} учасників} other {{formatted} учасника}}",
+    "joins.alreadyJoined": "Ви вже в цій кімнаті",
+    "joins.open": "Відкрити",
+    "joins.hintSlow":
+        "У {name} {count} учасників, і вашого сервера в ній поки немає. Приєднання може тривати кілька хвилин.",
+    "joins.hintMaybe":
+        "Велика кімната. Якщо вашого сервера в ній ще немає, приєднання може тривати кілька хвилин.",
+    "joins.phaseJoining": "Приєднання…",
+    "joins.phaseLoading": "Завантаження кімнати…",
+    "joins.closeHint":
+        "Це вікно можна закрити. Приєднання триватиме, і кімната з’явиться у вашому списку.",
+    "joins.continueInBackground": "Продовжити у фоновому режимі",
+    "joins.tryAgain": "Спробувати знову",
+    "joins.joined": "Ви приєдналися до {name}",
+    "joins.timedOut":
+        "Ваш сервер перервав приєднання після {elapsed}. Великі кімнати можуть приєднуватися довше, ніж дозволяє сервер. Спробуйте ще раз.",
+    "joins.timedOutShort": "Перервано сервером після {elapsed}",
+    "joins.failed": "Не вдалося приєднатися до цієї кімнати",
+    "joins.section": "Приєднання",
+    "joins.dismiss": "Закрити",
 
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "Реакції",
@@ -3208,6 +3261,10 @@ const messages: Partial<Record<MessageKey, string>> = {
         "{name} готовий. Він завантажиться під час збереження.",
     "themeColorEditor.fontInUse": "Поточний шрифт: {name}",
     "themeColorEditor.fontTooLarge": "Файли шрифтів мають бути не більше 2 МБ.",
+    "themeColorEditor.fontUnavailable":
+        "Не вдалося завантажити цей шрифт на цьому пристрої: {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "Браузер так і не завершив завантаження цього шрифта. Режим блокування на iPhone і iPad блокує користувацькі шрифти.",
     "themeColorEditor.fontNotAFont": "Цей файл не є придатним шрифтом.",
     "themeColorEditor.fontUnsupportedType":
         "Виберіть шрифт .woff2, .woff, .ttf або .otf.",
@@ -4444,6 +4501,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageActionsMenu.pin": "Закріпити",
     "messageActionsMenu.copyLink": "Копіювати посилання на повідомлення",
     "messageActionsMenu.copyLinkAddress": "Копіювати адресу посилання",
+    "messageActionsMenu.openLink": "Відкрити посилання",
+    "messageActionsMenu.copyImage": "Копіювати зображення",
+    "messageActionsMenu.saveImage": "Зберегти зображення",
+    "messageActionsMenu.couldnTCopyImage": "Не вдалося скопіювати зображення",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "Не вдалося скопіювати адресу посилання",
     "messageActionsMenu.viewReactions": "Переглянути реакції",
@@ -5352,6 +5413,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.panelTitle": "Віджети",
     "widgets.add": "Додати віджет",
     "widgets.empty": "У цій кімнаті немає віджетів.",
+    "widgets.liveGames": "Ігри в процесі",
+    "widgets.liveGamesCount":
+        "{count, plural, one {# гра в процесі} few {# гри в процесі} many {# ігор в процесі} other {# гри в процесі}}",
+    "widgets.watchGame": "Дивитися",
+    "widgets.openGame": "Відкрити",
+    "widgets.gameActive": "Активна {time}",
+    "widgets.gameStarted": "Почата {time}",
     "widgets.back": "Назад до віджетів",
     "widgets.resizePanel": "Змінити розмір панелі віджетів",
     "widgets.close": "Закрити віджети",

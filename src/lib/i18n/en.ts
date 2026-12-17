@@ -4,6 +4,25 @@
 // Other languages (see ./aii.ts) must use the same keys and placeholders.
 
 export const en = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "Show media previews",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "Show images, videos and link previews in messages.",
+    "messagesMediaSettings.mediaPreviewsAlways": "Always",
+    "messagesMediaSettings.mediaPreviewsPrivate": "Only in private rooms",
+    "messagesMediaSettings.mediaPreviewsNever": "Never",
+    "messagesMediaSettings.inviteAvatars": "Show avatars on invites",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "Show the avatar of a room you have been invited to.",
+    "settingsSearch.mediaPreviews": "Show media previews",
+    "settingsSearch.inviteAvatars": "Show avatars on invites",
+    "roomSettings.mediaPreviews": "Media previews",
+    "roomSettings.mediaPreviewsDefault": "Use default ({label})",
+    "mediaPreview.saveFailed": "Could not save the media preview setting",
+    "mediaPreview.hidden": "Media hidden",
+    "mediaPreview.show": "Show media",
+    "mediaPreview.hiddenInvite": "Invite avatar hidden",
+
     // Scheduled send (stores/scheduledMessages, matrix/client)
     "scheduledMessages.cannotEncrypt":
         "Couldn't encrypt this message for scheduling.",
@@ -657,6 +676,7 @@ export const en = {
     "keybinds.category.chat": "Chat",
     "keybinds.category.voice": "Voice and calls",
     "keybinds.category.app": "App",
+    "keybinds.category.plugins": "Plugins",
     "keybinds.action.quickSwitcher": "Quick switcher",
     "keybinds.action.prevChannel": "Previous channel",
     "keybinds.action.nextChannel": "Next channel",
@@ -732,6 +752,10 @@ export const en = {
     "debugSettings.matrixUriRoomLinks": "Room links as matrix: URIs",
     "debugSettings.matrixUriRoomLinksHint":
         "Rooms picked with # are sent as matrix: links instead of matrix.to links. Some other clients can't open matrix: links.",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "Native message menu on desktop",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "Right-clicking a message opens the system menu instead of Zam's. Without this, right-click again while Zam's menu is open for the system menu.",
     "debugSettings.imageMaxMegabytes": "Max image size (MB)",
     "debugSettings.imageMaxMegabytesHint":
         "Larger images show a download card instead of loading. 0 = no limit.",
@@ -2258,6 +2282,7 @@ export const en = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "More about you",
+    "profileFieldsEditor.cardPreview": "Card preview",
     "profileFieldsEditor.banner": "Banner",
     "profileFieldsEditor.yourBanner": "Your banner",
     "profileFieldsEditor.changeBanner": "Change banner",
@@ -2265,7 +2290,7 @@ export const en = {
     "profileFieldsEditor.addsInACallToYour":
         'Adds "In a call" to your profile while you are connected to a voice call, and removes it when you leave.',
     "profileFieldsEditor.pronouns": "Pronouns",
-    "profileFieldsEditor.sheHerTheyThem": "she/her, they/them",
+    "profileFieldsEditor.pronounsPlaceholder": "he/him, she/her, they/them",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "Separate with commas, most preferred first.",
     "profileFieldsEditor.status": "Status",
@@ -2375,6 +2400,32 @@ export const en = {
         "Enter a room address (#room:server.com) or room ID (!id:server.com)",
     "quickActions.couldNotSendTheJoinRequest":
         "Could not send the join request",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "Looking up address…",
+    "joins.notFound": "No room found at this address",
+    "joins.space": "Space",
+    "joins.memberCount":
+        "{count, plural, one {{formatted} member} other {{formatted} members}}",
+    "joins.alreadyJoined": "You're already in this room",
+    "joins.open": "Open",
+    "joins.hintSlow":
+        "{name} has {count} members and your server isn't in it yet. Joining can take several minutes.",
+    "joins.hintMaybe":
+        "Large room. If your server isn't in it yet, joining can take several minutes.",
+    "joins.phaseJoining": "Joining…",
+    "joins.phaseLoading": "Loading room…",
+    "joins.closeHint":
+        "You can close this. The join keeps going and shows in your room list.",
+    "joins.continueInBackground": "Continue in background",
+    "joins.tryAgain": "Try again",
+    "joins.joined": "Joined {name}",
+    "joins.timedOut":
+        "Your server stopped the join after {elapsed}. Large rooms can take longer than your server allows. Try again.",
+    "joins.timedOutShort": "Stopped by your server after {elapsed}",
+    "joins.failed": "Couldn't join this room",
+    "joins.section": "Joining",
+    "joins.dismiss": "Dismiss",
 
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "Reactions",
@@ -3178,6 +3229,10 @@ export const en = {
         "{name} is ready. It uploads when you save.",
     "themeColorEditor.fontInUse": "Current font: {name}",
     "themeColorEditor.fontTooLarge": "Font files must be 2 MB or smaller.",
+    "themeColorEditor.fontUnavailable":
+        "This font could not be loaded on this device: {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "The browser never finished loading this font. Lockdown Mode on iPhone and iPad blocks custom fonts.",
     "themeColorEditor.fontNotAFont": "That file is not a usable font.",
     "themeColorEditor.fontUnsupportedType":
         "Choose a .woff2, .woff, .ttf or .otf font.",
@@ -4410,6 +4465,10 @@ export const en = {
     "messageActionsMenu.pin": "Pin",
     "messageActionsMenu.copyLink": "Copy message link",
     "messageActionsMenu.copyLinkAddress": "Copy link address",
+    "messageActionsMenu.openLink": "Open link",
+    "messageActionsMenu.copyImage": "Copy image",
+    "messageActionsMenu.saveImage": "Save image",
+    "messageActionsMenu.couldnTCopyImage": "Couldn't copy the image",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "Couldn't copy the link address",
     "messageActionsMenu.viewReactions": "View reactions",
@@ -5267,6 +5326,13 @@ export const en = {
     "widgets.panelTitle": "Widgets",
     "widgets.add": "Add widget",
     "widgets.empty": "No widgets in this room.",
+    "widgets.liveGames": "Live games",
+    "widgets.liveGamesCount":
+        "{count, plural, one {# live game} other {# live games}}",
+    "widgets.watchGame": "Watch",
+    "widgets.openGame": "Open",
+    "widgets.gameActive": "Active {time}",
+    "widgets.gameStarted": "Started {time}",
     "widgets.back": "Back to widgets",
     "widgets.resizePanel": "Resize widgets panel",
     "widgets.close": "Close widgets",

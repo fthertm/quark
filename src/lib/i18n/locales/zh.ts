@@ -6,6 +6,25 @@ import type { MessageKey } from "../en";
 import type { LocaleCatalogue } from "../index";
 
 const messages: Partial<Record<MessageKey, string>> = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "显示媒体预览",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "在消息中显示图片、视频和链接预览。",
+    "messagesMediaSettings.mediaPreviewsAlways": "始终",
+    "messagesMediaSettings.mediaPreviewsPrivate": "仅在私密房间中",
+    "messagesMediaSettings.mediaPreviewsNever": "从不",
+    "messagesMediaSettings.inviteAvatars": "在邀请中显示头像",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "显示你被邀请加入的房间的头像。",
+    "settingsSearch.mediaPreviews": "显示媒体预览",
+    "settingsSearch.inviteAvatars": "在邀请中显示头像",
+    "roomSettings.mediaPreviews": "媒体预览",
+    "roomSettings.mediaPreviewsDefault": "使用默认值（{label}）",
+    "mediaPreview.saveFailed": "无法保存媒体预览设置",
+    "mediaPreview.hidden": "媒体已隐藏",
+    "mediaPreview.show": "显示媒体",
+    "mediaPreview.hiddenInvite": "邀请头像已隐藏",
+
     // Shared
     "common.turnOffCamera": "关闭摄像头",
     "common.turnOnCamera": "开启摄像头",
@@ -634,6 +653,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.category.chat": "聊天",
     "keybinds.category.voice": "语音和通话",
     "keybinds.category.app": "应用",
+    "keybinds.category.plugins": "插件",
     "keybinds.action.quickSwitcher": "快速切换",
     "keybinds.action.prevChannel": "上一个频道",
     "keybinds.action.nextChannel": "下一个频道",
@@ -709,6 +729,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.matrixUriRoomLinks": "房间链接使用 matrix: URI",
     "debugSettings.matrixUriRoomLinksHint":
         "用 # 选择的房间以 matrix: 链接而不是 matrix.to 链接发送。部分其他客户端无法打开 matrix: 链接。",
+    "debugSettings.nativeMessageMenuOnDesktop": "桌面版使用系统消息菜单",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "右键点击消息会打开系统菜单，而不是 Zam 的菜单。关闭此项时，在 Zam 菜单打开时再次右键点击可显示系统菜单。",
     "debugSettings.imageMaxMegabytes": "图片大小上限（MB）",
     "debugSettings.imageMaxMegabytesHint":
         "更大的图片不会加载，而是显示下载卡片。0 = 不限制。",
@@ -2101,6 +2124,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "更多关于你的信息",
+    "profileFieldsEditor.cardPreview": "卡片预览",
     "profileFieldsEditor.banner": "横幅",
     "profileFieldsEditor.yourBanner": "你的横幅",
     "profileFieldsEditor.changeBanner": "更换横幅",
@@ -2108,7 +2132,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "profileFieldsEditor.addsInACallToYour":
         "在你连接到语音通话期间，在个人资料中加上“通话中”，离开后移除。",
     "profileFieldsEditor.pronouns": "代词",
-    "profileFieldsEditor.sheHerTheyThem": "she/her, they/them",
+    "profileFieldsEditor.pronounsPlaceholder": "he/him, she/her, they/them",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "用逗号分隔，最常用的放在前面。",
     "profileFieldsEditor.status": "状态",
@@ -2211,6 +2235,31 @@ const messages: Partial<Record<MessageKey, string>> = {
     "quickActions.enterARoomAddressRoomServer":
         "请输入房间地址（#room:server.com）或房间 ID（!id:server.com）",
     "quickActions.couldNotSendTheJoinRequest": "无法发送加入申请",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "正在查找地址…",
+    "joins.notFound": "此地址没有找到房间",
+    "joins.space": "空间",
+    "joins.memberCount": "{count, plural, other {{formatted} 位成员}}",
+    "joins.alreadyJoined": "你已经在这个房间里了",
+    "joins.open": "打开",
+    "joins.hintSlow":
+        "{name} 有 {count} 位成员，你的服务器尚未加入其中。加入可能需要几分钟。",
+    "joins.hintMaybe":
+        "大型房间。如果你的服务器尚未加入其中，加入可能需要几分钟。",
+    "joins.phaseJoining": "正在加入…",
+    "joins.phaseLoading": "正在加载房间…",
+    "joins.closeHint":
+        "你可以关闭此窗口。加入会继续进行，并显示在你的房间列表中。",
+    "joins.continueInBackground": "在后台继续",
+    "joins.tryAgain": "重试",
+    "joins.joined": "已加入 {name}",
+    "joins.timedOut":
+        "你的服务器在 {elapsed} 后停止了加入。大型房间可能需要的时间超过服务器允许的时长。请重试。",
+    "joins.timedOutShort": "{elapsed} 后被服务器停止",
+    "joins.failed": "无法加入此房间",
+    "joins.section": "正在加入",
+    "joins.dismiss": "忽略",
 
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "回应",
@@ -2952,7 +3001,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "themeColorEditor.fontReadyToSave": "{name} 已就绪，保存时上传。",
     "themeColorEditor.fontInUse": "当前字体：{name}",
     "themeColorEditor.fontTooLarge": "字体文件不能超过 2 MB。",
+    "themeColorEditor.fontUnavailable": "无法在此设备上加载该字体：{reason}",
     "themeColorEditor.fontNotAFont": "该文件不是可用的字体。",
+    "themeColorEditor.fontLoadTimedOut":
+        "浏览器始终未能完成加载此字体。iPhone 和 iPad 上的锁定模式会阻止自定义字体。",
     "themeColorEditor.fontUnsupportedType":
         "请选择 .woff2、.woff、.ttf 或 .otf 字体。",
     "themeColorEditor.fontUploadFailed": "无法上传字体，请重试。",
@@ -4059,6 +4111,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageActionsMenu.pin": "置顶",
     "messageActionsMenu.copyLink": "复制消息链接",
     "messageActionsMenu.copyLinkAddress": "复制链接地址",
+    "messageActionsMenu.openLink": "打开链接",
+    "messageActionsMenu.copyImage": "复制图片",
+    "messageActionsMenu.saveImage": "保存图片",
+    "messageActionsMenu.couldnTCopyImage": "无法复制图片",
     "messageActionsMenu.couldnTCopyLinkAddress": "无法复制链接地址",
     "messageActionsMenu.viewReactions": "查看回应",
     "messageActionsMenu.markUnread": "标为未读",
@@ -4871,6 +4927,12 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.panelTitle": "小组件",
     "widgets.add": "添加小组件",
     "widgets.empty": "此房间没有小组件。",
+    "widgets.liveGames": "进行中的游戏",
+    "widgets.liveGamesCount": "{count, plural, other {# 个进行中的游戏}}",
+    "widgets.watchGame": "观看",
+    "widgets.openGame": "打开",
+    "widgets.gameActive": "活跃于{time}",
+    "widgets.gameStarted": "开始于{time}",
     "widgets.back": "返回小组件列表",
     "widgets.resizePanel": "调整小组件面板大小",
     "widgets.close": "关闭小组件",

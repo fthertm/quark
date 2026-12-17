@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { guardInertImages } from "$lib/stores/mediaAuth.svelte";
     import { t } from "$lib/i18n";
     import { keybindsState, pickerForKey } from "$lib/stores/keybinds.svelte";
     import { onMount, tick, untrack } from "svelte";
@@ -31,7 +32,6 @@
         onTypingEvent,
         getOwnUserId,
         sendEmote,
-        joinRoomByAlias,
         leaveRoom,
         inviteUser,
         setRoomTopic,
@@ -54,7 +54,7 @@
         filePlayAsGif,
         reusableMediaOfFile,
     } from "$lib/matrix/favouriteFile";
-    import { addRoomWidget, canManageWidgets } from "$lib/matrix/widgetHost";
+    import { addRoomWidget, canManageWidgets } from "$lib/matrix/widgetState";
     import { parseAddWidgetArg } from "$lib/utils/widgetAdd";
     import { composerThreadKey } from "$lib/utils/threadContent";
     import {
@@ -106,7 +106,7 @@
         convertTrailingShortcode,
         replaceEmojiShortcodes,
     } from "$lib/data/emojiShortcodes";
-    import EmojiPicker from "$lib/components/ui/EmojiPicker.svelte";
+    import EmojiPicker from "$lib/components/ui/LazyEmojiPicker.svelte";
     import { recordRecentEmoji } from "$lib/stores/recentEmoji.svelte";
     import EmojiSuggestions from "$lib/components/messages/EmojiSuggestions.svelte";
     import { SUGGESTION_LIST_CLASS } from "$lib/components/messages/suggestionList";
@@ -250,6 +250,8 @@
     import { isFileTooLargeError } from "$lib/utils/uploadLimits";
     import { discardRoomSession } from "$lib/matrix/crypto";
     import { matrixErrorMessage } from "$lib/utils/knock";
+    import { parseJoinAddress } from "$lib/utils/joinProgress";
+    import { startJoin } from "$lib/stores/joins.svelte";
     import { policyErrorText } from "$lib/utils/policyRejection";
     import { isInviteBlockedError } from "$lib/utils/inviteBlocking";
     import { scrollBehavior } from "$lib/utils/motionPreference";
@@ -321,9 +323,21 @@
         autocompleteOpen = $bindable(false),
     }: Props = $props();
 
+    let destroyed = false;
+    onMount(() => () => {
+        destroyed = true;
+    });
+
     function snapTimelineToBottom() {
-        if (scrollEl && !keepScrollOnSend)
-            scrollEl.scrollTop = scrollEl.scrollHeight;
+        if (destroyed || keepScrollOnSend) return;
+        try {
+            const el = scrollEl;
+            if (!(el instanceof HTMLElement) || !el.isConnected) return;
+            el.scrollTop = el.scrollHeight;
+        } catch {
+            // A parent unmounted mid-send turns destructured props into Svelte's
+            // internal uninitialized symbol; ignore rather than failing the send.
+        }
     }
 
     const effComposerKey = $derived(composerKey ?? roomId);
@@ -1354,7 +1368,11 @@
     function renderComposer(caretOffset = getCaretOffset()): void {
         if (!textareaEl) return;
         renderingComposer = true;
-        replaceKeepingImages(textareaEl, decorateInline(text));
+        replaceKeepingImages(
+            textareaEl,
+            decorateInline(text),
+            guardInertImages,
+        );
         renderingComposer = false;
         setCaretOffset(caretOffset);
     }
@@ -1533,9 +1551,17 @@
 
     async function runSlashAction(command: SlashCommand, arg: string) {
         switch (command.name) {
-            case "join":
-                await joinRoomByAlias(arg.trim());
+            case "join": {
+                const target = parseJoinAddress(arg);
+                if (!target)
+                    throw new Error(
+                        t("quickActions.enterARoomAddressRoomServer"),
+                    );
+                // Not awaited: the join runs on in the room list, and a
+                // toast offers to open the room once it is in.
+                void startJoin({ address: target.address, attached: false });
                 break;
+            }
             case "part":
                 await leaveRoom(roomId);
                 break;
@@ -1803,7 +1829,8 @@
             );
         } finally {
             isSending = false;
-            textareaEl?.focus();
+            if (!destroyed && textareaEl instanceof HTMLElement)
+                textareaEl.focus();
         }
     }
 
@@ -2423,7 +2450,8 @@
                 isSending = false;
                 await tick();
                 snapTimelineToBottom();
-                textareaEl?.focus();
+                if (!destroyed && textareaEl instanceof HTMLElement)
+                    textareaEl.focus();
                 return;
             }
         }
@@ -2668,7 +2696,8 @@
         if (
             (e.key === "PageUp" || e.key === "PageDown") &&
             !e.shiftKey &&
-            scrollEl
+            scrollEl instanceof HTMLElement &&
+            scrollEl.isConnected
         ) {
             e.preventDefault();
             scrollEl.scrollBy({
@@ -2859,7 +2888,8 @@
             console.error("Failed to send sticker:", err);
         } finally {
             isSending = false;
-            textareaEl?.focus();
+            if (!destroyed && textareaEl instanceof HTMLElement)
+                textareaEl.focus();
         }
     }
 
@@ -2880,7 +2910,8 @@
             showErrorToast(t("soundPicker.sendFailed"));
         } finally {
             isSending = false;
-            textareaEl?.focus();
+            if (!destroyed && textareaEl instanceof HTMLElement)
+                textareaEl.focus();
         }
     }
 

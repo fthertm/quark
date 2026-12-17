@@ -4,6 +4,134 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
+## v1.69.0
+
+✨ **New**
+
+- **See a room before you join it, and watch the join happen.** The Join dialog now previews the room (name, avatar, topic, member count, whether it's a space) and shows each step while joining, with a heads-up when a large room may take several minutes.
+- **Joins keep going in the background.** You can close the Join dialog or use `/join`, and the join carries on in a new Joining section at the top of the room list, where it can be opened, retried or dismissed. Rows started from `/join` or the directory are named from the room summary, and a join your server gave up on says how long it ran.
+- **Media preview setting.** Choose whether images, videos, stickers and link preview images load on their own: always, only in private rooms, or never, with a per-room override and a Show media button on anything hidden. You can also hide avatars on room invites. The setting follows your account to other Matrix clients that support it (Matrix v1.20).
+- **Self-host Zam on your own domain.** The web build reads an optional `config.json` at startup for the default homeserver, a locked homeserver, your own push gateway and web push key, and other service settings, and a Docker image is published to GHCR with each release. See `SELF_HOSTING.md`.
+
+🐛 **Fixed**
+
+- **Security update for encryption.** Updated matrix-js-sdk and its crypto library, which include fixes for critical encryption vulnerabilities.
+- **Scheduled messages work on servers with stable delayed events.** Homeservers that follow Matrix v1.20 are now detected and used for scheduled sends and widget delayed events. Before, Zam didn't recognise these servers and hid scheduled send.
+- **No link preview requests when your server has turned them off.**
+- **Mention links follow the Matrix spec.** User IDs in mention links are now encoded, so other clients and matrix.to read them correctly.
+- **Join progress text is translated** into every supported language.
+
+## v1.68.11
+
+🐛 **Fixed**
+
+- **Matrix.org push notifications are no longer skipped as already read.** Push read checks now follow each account's chosen sync mode, using receipts and the recent room timeline under sliding sync and room unread counts under regular sync, so unread pushes on Synapse are delivered and already-read messages stay suppressed across Android and the web/iOS PWA.
+- **Android badge pushes no longer clear unread notifications on matrix.org.** Background notification cleanup now uses the same transport-aware read check instead of relying on Synapse's dummy sliding-sync zeros.
+
+## v1.68.10
+
+✨ **New**
+
+- **Profile card preview.** Account settings now shows a live preview of your profile card as others will see it, including unsaved changes to your name, avatar, banner, colour, pronouns, status, bio, timezone and links.
+- **Installed plugins are switched on.** Installing a plugin from Browse now enables it right away.
+
+🐛 **Fixed**
+
+- **Images and emotes load without a service worker.** In Tor Browser, Brave with workers off, or before the worker takes over, avatars, emotes, reactions, stickers and message images are fetched with your token straight away instead of failing first, and failed fetches are retried (also as soon as the connection returns) instead of staying broken.
+
+## v1.68.9
+
+✨ **New**
+
+- **Right-click menu in the lightbox.** Right-clicking an image or video in the fullscreen viewer now opens Zam's own menu (Copy image, Save image/Download, Copy link address, Open in browser, favourite toggle, zoom/fit controls, and Jump to message) instead of closing the viewer; hold Shift or right-click again on desktop for the system menu.
+
+🐛 **Fixed**
+
+- **Closed games no longer stream a black screen.** Windows screen sharing now exits cleanly when the shared game closes or exits instead of continuing on a black frame.
+- **Switching shared windows updates the video too.** Changing the shared source now flushes old queued frames and swaps smoothly to the new window's video alongside its audio.
+- **Clear screen shares regardless of tile size.** A screen share no longer drops to the blurry half-size layer on cramped or high-DPI layouts while other viewers see it sharp, and toggling Watch resets any previous quality cap.
+- **Screen-share audio sync and smoothness.** Screen-share video and audio share a synchronized stream across both CPU and GPU encoding, and startup/keyframe stalls on Windows shares are cleaned up.
+- **Manual Windows installer updates work while Zam is in the tray.** The setup installer now asks a running Zam to quit cleanly before replacing files.
+- **Hardware video encoding auto-disable is less hair-trigger.** Only repeated encoder crashes within 10 minutes turn off GPU encoding, and driver or Chromium updates clear stale crash flags automatically.
+- **More reliable profile presence on matrix.org.** Profile-based presence survives rate limits and transient fetch errors without locking out for the session.
+- **Rich presence stays hidden while invisible.** Going invisible immediately clears published rich presence activity and keeps it off until you return online.
+- **Smoother forward pagination when scrolling down through history.** Timeline scrolling anchors cleanly without jumping, prefetches ahead, and rejoins live chat smoothly.
+- **No error toast after sending an image.** Fixed `"Cannot create property 'scrollTop' on symbol 'Symbol(uninitialized)'"` when the composer unmounts right after sending.
+
+## v1.68.8
+
+✨ **New**
+
+- **Right-click menu on links and images in the desktop app.** Right-clicking a link or image now opens Zam's menu with Open link, Copy link address, Copy image, and Save image at the top; right-click again while it is open for the system menu.
+
+🐛 **Fixed**
+
+- **Lower memory use when streaming encrypted videos and files.** Integrity verification now hashes chunks incrementally instead of keeping the whole encrypted file in memory.
+- **Faster startup and smaller initial bundle.** On-demand panels, call views, emoji picker, and optional desktop modules now load only when needed, and the desktop static server caches immutable assets and serves packed Twemoji directly.
+- **Faster large file-transfer hashing and fewer cache evictions.** File-transfer hash trees compute synchronously, message shield lookups use LRU eviction, IndexedDB mirror dirty-key tracking is bounded, and an audio preview blob URL leak on unmount is fixed.
+
+## v1.68.7
+
+🐛 **Fixed**
+
+- **Windows updates survive reopening Zam.** Opening Zam again while an update installs no longer breaks the update, and retrying a failed update shows the installer.
+- **Animated JPEG XL images play smoothly.** They are shrunk to the size they are shown at, like other animations.
+- **Lighter JPEG XL images.** Unencrypted JPEG XL images show a tile-sized copy instead of the full image.
+- **Desktop app updated to Electron 45.7.0** (Chromium 156).
+
+## v1.68.6
+
+✨ **New**
+
+- **See games in progress.** The widgets panel lists the room's live games with Watch or Open, and the widgets button shows how many are running (on phones, a dot on the room menu button).
+- **Mention counters.** Rooms, DMs, spaces and Home show how many times you were mentioned, including in encrypted rooms.
+- **Double-click a voice channel to join it.**
+- **Exit button in full screen widgets.** A corner button leaves full screen, so phones are no longer stuck without Escape.
+- **JPEG XL decorations.** Plugins can ask Zam to decode images, so profile decorations in JPEG XL show on every device.
+
+🐛 **Fixed**
+
+- **Faster widget games.** Reopening a game widget no longer rereads the room's whole history; only what is new is fetched.
+- **Embedded videos download as videos.** Downloading a video from a link preview (such as an Instagram reel) saved a JSON file; it now saves the video, and a failed download shows an error instead.
+- **Video download button fades out** when the pointer is not over the video.
+- **Custom theme fonts on iPhone and iPad.** Fonts get a second way to load, and the theme editor says why a font could not be used (Lockdown Mode blocks custom fonts).
+- **Settings button above video nameplates.** A video nameplate no longer covers the buttons in the bottom-left panel.
+- **No yellow border while a window share starts.** The share border no longer flashes while the capture helper starts.
+
+## v1.68.5
+
+✨ **New**
+
+- **Zam's message menu on right-click in the desktop app.** Right-clicking a message opens Zam's own menu; right-click again while it is open to get the system menu. A debug setting switches back to the system menu by default.
+
+🐛 **Fixed**
+
+- **Load a plugin from a folder on Android.** Choosing a folder in the plugin developer options did nothing; it now uses the system folder picker and remembers the folder, so Reload picks up your changes.
+- **Borderless screen share of Steam and other non-game windows.** With OBS game capture on, these shares fell back to the bordered capture because the helper was stopped too early. Turning on borderless capture during a share now also applies straight away.
+- **Share settings stay on screen.** The screen share quality popover no longer spills off the edge of the window while its options load.
+- **Plugins work in "Viewing message context".** Emoji Stealer and other plugins can now find messages you jumped to, such as stealing a sticker from a search result.
+
+## v1.68.4
+
+✨ **New**
+
+- **Proxy on the sign-in screen.** On desktop and Android, Advanced options on the sign-in screen now has the proxy settings (SOCKS5, HTTP or PAC), so you can set one up before signing in for the first time.
+
+🐛 **Fixed**
+
+- **Favorite star stays on the picture.** On GIF-site, X and other image embeds the star and download buttons no longer float off to the side of the media. The star is now always the rightmost button, on uploaded videos and in the lightbox too.
+
+## v1.68.3
+
+✨ **New**
+
+- **Plugin shortcuts in the shortcuts list.** Ctrl+/ now has a Plugins section listing each plugin's keyboard shortcuts and what they do.
+
+🐛 **Fixed**
+
+- **GIFs from Tenor, Giphy and Klipy open full size.** Clicking one opens it in the lightbox as a looping silent GIF, and it shows the GIF badge and a download button. On uploaded GIF videos the badge and download button now appear on hover, like the favorite star.
+- **Plugin notices show up.** Messages plugins show (such as Double-tap reply's "failed to react") appear as a toast instead of going nowhere.
+
 ## v1.68.2
 
 🔧 **Changed**

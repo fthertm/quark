@@ -25,7 +25,7 @@ import {
 import {
     ClientWidgetApi,
     OpenIDRequestState,
-    SimpleObservable,
+    type SimpleObservable,
     Symbols,
     WidgetApiFromWidgetAction,
     Widget,
@@ -56,8 +56,9 @@ import {
 import { parseMatrixLink } from "$lib/utils/matrixLinks";
 import {
     getRoomDisplayName,
-    getRooms,
     holdSlidingSyncRoom,
+    sendDelayedRoomEvent,
+    updateDelayedEvent,
 } from "$lib/matrix/client";
 import {
     captureClient,
@@ -67,32 +68,48 @@ import {
 } from "$lib/matrix/runtime";
 import type { ClientOwnership } from "$lib/utils/clientGeneration";
 import { bypassProxyFor, configuredRtcFoci } from "$lib/matrix/livekitCall";
-import {
-    mxcToHttp,
-    fetchMediaBytes,
-    fetchDecryptedBytes,
-    uploadContent,
-    uploadEncryptedBytes,
-} from "$lib/matrix/media";
-import type { EncryptedFileInfo } from "$lib/utils/decryptAttachment";
+import { mxcToHttp, fetchMediaBytes, uploadContent } from "$lib/matrix/media";
 import { widgetUploadBodyToFile } from "$lib/utils/widgetUpload";
 import {
-    BUNDLE_FALLBACK_URL,
-    BUNDLE_MAX_BYTES,
-    buildBundleStateData,
-    bundleNameFromFilename,
-    readBundleManifest,
-    type WidgetBundleRef,
-    type WidgetBundleSource,
-} from "$lib/utils/widgetBundle";
-import {
     WIDGET_STATE_TYPES,
-    dedupeWidgets,
-    isCallWidget,
-    parseWidgetState,
     type RoomWidget,
-    type WidgetUrlContext,
-} from "$lib/utils/widgets";
+} from "$lib/utils/widgetStateParse";
+import {
+    APP_CLIENT_ID,
+    WIDGET_STATE_TYPE,
+    addBundleWidget,
+    addBundleWidgetFromFileContent,
+    addRoomWidget,
+    canManageWidgets,
+    isWidgetStateType,
+    listRoomWidgets,
+    listWidgetTargetRooms,
+    loadWidgetBundleHtml,
+    onRoomWidgetsChange,
+    prepareBundleFromBytes,
+    removeRoomWidget,
+    roomLabelFor,
+    updateBundleWidget,
+    uploadWidgetIcon,
+    widgetUrlContext,
+} from "$lib/matrix/widgetState";
+
+export {
+    addBundleWidget,
+    addBundleWidgetFromFileContent,
+    addRoomWidget,
+    canManageWidgets,
+    listRoomWidgets,
+    listWidgetTargetRooms,
+    loadWidgetBundleHtml,
+    onRoomWidgetsChange,
+    prepareBundleFromBytes,
+    removeRoomWidget,
+    roomLabelFor,
+    updateBundleWidget,
+    uploadWidgetIcon,
+    widgetUrlContext,
+};
 import { widgetClosed, widgetOpened } from "$lib/stores/richPresence.svelte";
 import { WIDGET_LAUNCH_ACTION } from "$lib/utils/widgetLaunch";
 import { framePoster, type FramePost } from "$lib/utils/widgetFrameRelay";
@@ -101,6 +118,12 @@ import {
     activeStickyEvents,
     emulateStickyMarker,
 } from "$lib/utils/stickyEmulation";
+import {
+    WidgetHistoryCache,
+    historyCacheKey,
+    joinNewestFirst,
+    sliceFromId,
+} from "$lib/utils/widgetHistoryCache";
 
 export type {
     IModalWidgetOpenRequestData,
@@ -109,22 +132,14 @@ export type {
     ModalButtonID,
 } from "matrix-widget-api";
 
-const WIDGET_STATE_TYPE = "im.vector.modular.widgets";
-const APP_CLIENT_ID = "moe.crafty.zam";
 /** Upper bound for a widget-initiated media download. */
 const MAX_WIDGET_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 
-/** A widget avatar must be an mxc URI (no http, no whitespace). */
-const MXC_URI = /^mxc:\/\/[^/\s]+\/[^/\s]+$/;
 /** Bounded memory for the event ids a live feed has already delivered. */
 const FED_ID_LIMIT = 500;
 /** History pages read to rebuild sticky state on a server without MSC4354. */
 const STICKY_HISTORY_PAGES = 10;
 const STICKY_HISTORY_PAGE_SIZE = 100;
-
-function isWidgetStateType(type: string): boolean {
-    return (WIDGET_STATE_TYPES as readonly string[]).includes(type);
-}
 
 /**
  * MSC4195 (LiveKit RTC) unstable prefix used by the MSC4533 widget actions as
@@ -259,337 +274,6 @@ export function concurrencyLimit(
 }
 
 // ---------------------------------------------------------------------------
-// Room state: reading, watching and writing widget entries.
-// ---------------------------------------------------------------------------
-
-/** The widgets in a room, without Element Call widgets, de-duplicated and sorted. */
-export function listRoomWidgets(roomId: string): RoomWidget[] {
-    const room = getClient()?.getRoom(roomId);
-    if (!room) return [];
-    const found: RoomWidget[] = [];
-    for (const type of WIDGET_STATE_TYPES) {
-        for (const ev of room.currentState.getStateEvents(type)) {
-            const w = parseWidgetState(
-                type,
-                ev.getStateKey() ?? "",
-                ev.getContent(),
-                ev.getSender() ?? "",
-            );
-            if (w && !isCallWidget(w)) found.push(w);
-        }
-    }
-    return dedupeWidgets(found);
-}
-
-/** Calls `cb` when a widget state entry in `roomId` changes. Returns the unsubscribe. */
-export function onRoomWidgetsChange(
-    roomId: string,
-    cb: () => void,
-): () => void {
-    const client = getClient();
-    if (!client) return () => {};
-    const handler = (event: MatrixEvent) => {
-        if (event.getRoomId() !== roomId) return;
-        if (!isWidgetStateType(event.getType())) return;
-        cb();
-    };
-    client.on(RoomStateEvent.Events as never, handler as never);
-    return () => {
-        client.off(RoomStateEvent.Events as never, handler as never);
-    };
-}
-
-/** Whether the current user may add or remove widgets in `roomId`. */
-export function canManageWidgets(roomId: string): boolean {
-    const client = getClient();
-    const me = client?.getUserId();
-    const room = client?.getRoom(roomId);
-    if (!client || !me || !room) return false;
-    return room.currentState.maySendStateEvent(WIDGET_STATE_TYPE, me);
-}
-
-/**
- * Joined rooms where the current user may add widgets, with display names,
- * sorted by name. Used by pickers that add a widget to a chosen room.
- */
-export function listWidgetTargetRooms(): { roomId: string; name: string }[] {
-    return getRooms()
-        .filter((r) => canManageWidgets(r.roomId))
-        .map((r) => ({ roomId: r.roomId, name: getRoomDisplayName(r) }))
-        .sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/**
- * Writes one widget state entry under `state.id` in `roomId`, with the current
- * user as creator. Shared by new widgets and in-place updates. Throws on failure.
- */
-async function sendRoomWidgetState(
-    roomId: string,
-    state: {
-        stateType: string;
-        id: string;
-        type: string;
-        url: string;
-        name: string;
-        data: object;
-        waitForIframeLoad: boolean;
-        /** The widget's avatar (mxc); omitted from the content when absent. */
-        avatarUrl?: string | null;
-    },
-): Promise<void> {
-    const client = ownedClientOrThrow(captureClient());
-    const me = client.getUserId();
-    if (!me) throw new Error("not logged in");
-    const content = {
-        type: state.type,
-        url: state.url.trim(),
-        name: state.name.trim(),
-        data: state.data,
-        creatorUserId: me,
-        id: state.id,
-        waitForIframeLoad: state.waitForIframeLoad,
-        ...(state.avatarUrl && MXC_URI.test(state.avatarUrl)
-            ? { avatar_url: state.avatarUrl }
-            : {}),
-    };
-    if (!parseWidgetState(state.stateType, state.id, content, me)) {
-        throw new Error("widget url must be an http(s) address");
-    }
-    await client.sendStateEvent(
-        roomId,
-        state.stateType as never,
-        content as never,
-        state.id,
-    );
-}
-
-/** Sends a new widget state entry for `roomId` and returns its generated id. Throws on failure. */
-async function sendNewRoomWidget(
-    roomId: string,
-    fields: {
-        type: string;
-        url: string;
-        name: string;
-        data: object;
-        avatarUrl?: string | null;
-    },
-): Promise<string> {
-    const id = `zam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-    await sendRoomWidgetState(roomId, {
-        ...fields,
-        stateType: WIDGET_STATE_TYPE,
-        id,
-        waitForIframeLoad: true,
-    });
-    return id;
-}
-
-/** Adds a widget entry to `roomId` and returns its generated id. Throws on failure. */
-export async function addRoomWidget(
-    roomId: string,
-    opts: { url: string; name: string; type?: string },
-): Promise<string> {
-    return sendNewRoomWidget(roomId, {
-        type: opts.type ?? "m.custom",
-        url: opts.url,
-        name: opts.name,
-        data: {},
-    });
-}
-
-/**
- * Adds a bundle widget: the state carries only the encrypted file pointer,
- * and `url` is the fallback page other clients show. Returns its id.
- */
-export async function addBundleWidget(
-    roomId: string,
-    opts: {
-        name: string;
-        file: EncryptedFileInfo & { url: string };
-        source?: WidgetBundleSource;
-        /** The widget's icon (mxc), shown as its avatar. */
-        avatarUrl?: string | null;
-    },
-): Promise<string> {
-    return sendNewRoomWidget(roomId, {
-        type: "m.custom",
-        url: BUNDLE_FALLBACK_URL,
-        name: opts.name,
-        data: buildBundleStateData(opts.file, opts.source),
-        avatarUrl: opts.avatarUrl,
-    });
-}
-
-/**
- * Uploads a widget icon (PNG bytes) unencrypted to the media repo and returns
- * its mxc URI. Icons are public avatars, so they are not encrypted.
- */
-export async function uploadWidgetIcon(bytes: ArrayBuffer): Promise<string> {
-    const owner = captureClient();
-    const uri = await uploadContent(
-        new File([bytes], "icon.png", { type: "image/png" }),
-    );
-    ownedClientOrThrow(owner);
-    return uri;
-}
-
-/**
- * Replaces the file and name of an existing bundle widget. The state event
- * keeps the widget's type, id and state key (the url is reset to the current
- * fallback page), so the widget's stored data
- * (keyed by room and widget id) carries over. The updater becomes the creator,
- * since they chose this content. Throws on failure.
- */
-export async function updateBundleWidget(
-    roomId: string,
-    widget: RoomWidget,
-    opts: {
-        name: string;
-        file: EncryptedFileInfo & { url: string };
-        source?: WidgetBundleSource;
-        /** A new icon (mxc). When absent, the widget keeps its current avatar. */
-        avatarUrl?: string | null;
-    },
-): Promise<void> {
-    await sendRoomWidgetState(roomId, {
-        stateType: widget.stateType,
-        id: widget.id,
-        type: widget.type,
-        // The current fallback url, so a widget added before it gained its
-        // template variables picks them up on its next update.
-        url: BUNDLE_FALLBACK_URL,
-        name: opts.name,
-        data: buildBundleStateData(opts.file, opts.source),
-        waitForIframeLoad: widget.waitForIframeLoad,
-        avatarUrl: opts.avatarUrl ?? widget.avatarUrl,
-    });
-}
-
-/**
- * Prepares a widget bundle from its HTML bytes. Rejects files over
- * BUNDLE_MAX_BYTES. Reads the optional manifest name, then reuses `existing`
- * (an encrypted file already in the media repo) or encrypts and uploads the
- * bytes.
- */
-export async function prepareBundleFromBytes(
-    html: ArrayBuffer,
-    existing?: EncryptedFileInfo & { url: string },
-): Promise<{ name?: string; file: EncryptedFileInfo & { url: string } }> {
-    if (html.byteLength > BUNDLE_MAX_BYTES) {
-        throw new Error("Widget file is too large (10 MB limit)");
-    }
-    const text = new TextDecoder("utf-8", { fatal: false }).decode(html);
-    const { name } = readBundleManifest(text);
-    const owner = captureClient();
-    const file = existing ?? (await uploadEncryptedBytes(owner, html));
-    ownedClientOrThrow(owner);
-    return { name, file };
-}
-
-/** Downloads and decrypts a bundle's HTML. Throws if the integrity hash fails. */
-export async function loadWidgetBundleHtml(
-    bundle: WidgetBundleRef,
-    signal?: AbortSignal,
-): Promise<string> {
-    const bytes = await fetchDecryptedBytes(
-        bundle.file,
-        BUNDLE_MAX_BYTES,
-        signal,
-    );
-    return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-}
-
-/**
- * Adds a room HTML file (an `m.file` message) as a bundle widget. An encrypted
- * file is reused in place, so the bytes are not uploaded again; a plain one is
- * downloaded and re-encrypted. Returns the new widget id.
- */
-export async function addBundleWidgetFromFileContent(
-    roomId: string,
-    content: {
-        body?: string;
-        filename?: string;
-        url?: string;
-        file?: EncryptedFileInfo & { url: string };
-    },
-): Promise<string> {
-    const owner = captureClient();
-    let bytes: ArrayBuffer;
-    if (content.file) {
-        bytes = await fetchDecryptedBytes(content.file, BUNDLE_MAX_BYTES);
-    } else {
-        const http = mxcToHttp(content.url);
-        if (!http) throw new Error("file has no media url");
-        bytes = await fetchMediaBytes(http, BUNDLE_MAX_BYTES);
-    }
-    const { name, file } = await prepareBundleFromBytes(bytes, content.file);
-    ownedClientOrThrow(owner);
-    return addBundleWidget(roomId, {
-        name:
-            name ??
-            bundleNameFromFilename(content.filename ?? content.body ?? ""),
-        file,
-    });
-}
-
-/** Removes a widget entry by sending an empty state event for its key. */
-export async function removeRoomWidget(
-    roomId: string,
-    w: RoomWidget,
-): Promise<void> {
-    const client = ownedClientOrThrow(captureClient());
-    await client.sendStateEvent(
-        roomId,
-        w.stateType as never,
-        {} as never,
-        w.id,
-    );
-}
-
-/** The template variables for `roomId`, taken from the current user and client. */
-export function widgetUrlContext(
-    roomId: string,
-    theme: "light" | "dark",
-    language: string,
-): WidgetUrlContext | null {
-    const client = getClient();
-    const userId = client?.getUserId();
-    if (!client || !userId) return null;
-    const ownMember = client
-        .getRoom(roomId)
-        ?.currentState.getStateEvents("m.room.member", userId);
-    const content = ownMember?.getContent() ?? {};
-    const displayName =
-        typeof content.displayname === "string" && content.displayname
-            ? content.displayname
-            : userId;
-    // The mxc string is passed through, as Element does.
-    const avatarUrl =
-        typeof content.avatar_url === "string" ? content.avatar_url : "";
-    return {
-        userId,
-        displayName,
-        avatarUrl,
-        roomId,
-        deviceId: client.getDeviceId() ?? "",
-        baseUrl: client.baseUrl,
-        theme,
-        language,
-        clientId: APP_CLIENT_ID,
-    };
-}
-
-/**
- * The name of a room the user is in, or its id. Used to label the timeline
- * capabilities a widget asks for in the consent dialogs.
- */
-export function roomLabelFor(roomId: string): string {
-    const room = getClient()?.getRoom(roomId);
-    if (!room || room.getMyMembership() !== "join") return roomId;
-    return getRoomDisplayName(room) || roomId;
-}
-
-// ---------------------------------------------------------------------------
 // Timeline and state reads.
 // ---------------------------------------------------------------------------
 
@@ -660,13 +344,219 @@ function capTimeline(events: MatrixEvent[], q: TimelineQuery): MatrixEvent[] {
 }
 
 /**
+ * One event the backfill holds: its id, and the mapped event (decryption
+ * attempted). The history cache stores these.
+ */
+interface CachedTimelineEvent {
+    id: string;
+    event: MatrixEvent;
+}
+
+/**
+ * Server history that backfill reads have fetched, per room, user and type
+ * filter. A repeated read fetches only what is newer than the cached history
+ * and then continues older from where the cached scan stopped. Entries belong
+ * to the client that fetched them (the cache drops any other client's).
+ */
+const widgetHistory = new WidgetHistoryCache<
+    CachedTimelineEvent,
+    MatrixClient
+>();
+
+/** Drops every cached history (tests, and when the client changes). */
+export function clearWidgetHistoryCache(): void {
+    widgetHistory.clear();
+}
+
+/** One backfill read: the scan so far, and what it has taken. */
+interface BackfillScan {
+    /** Matches found so far, newest first. */
+    matches: MatrixEvent[];
+    /** Every event fetched from the server by this read, newest first. */
+    fetched: CachedTimelineEvent[];
+    /** Match ids taken, loaded events included, so none is taken twice. */
+    seen: Set<string>;
+    reachedSince: boolean;
+}
+
+interface BackfillCtx {
+    client: MatrixClient;
+    room: Room;
+    q: TimelineQuery;
+    /** Matches still wanted (Infinity with `since`). */
+    need: number;
+    deadline: number;
+    filter: Filter;
+    mapper: ReturnType<MatrixClient["getEventMapper"]>;
+    /** Server pages fetched by this read, across every phase. */
+    pages: number;
+}
+
+function newBackfillScan(local: LocalTimelineRead): BackfillScan {
+    return {
+        matches: [],
+        fetched: [],
+        seen: new Set(local.matched.map((e) => e.getId() ?? "")),
+        reachedSince: false,
+    };
+}
+
+function takeBackfillMatch(
+    ctx: BackfillCtx,
+    scan: BackfillScan,
+    ev: MatrixEvent,
+): void {
+    const id = ev.getId() ?? "";
+    if (scan.seen.has(id) || !matchesTimelineQuery(ev, ctx.q)) return;
+    scan.seen.add(id);
+    scan.matches.push(ev);
+}
+
+interface BackfillPageStep {
+    /** The walk stops after this page: `since`, the room start, or no more events. */
+    stop: boolean;
+    /** Set when the page reached an event the cache already holds. */
+    overlapId?: string;
+    /** Where the next older page starts; null at the start of the room. */
+    next: string | null;
+}
+
+/**
+ * Fetches one older page of the filtered history into `scan`. Stops at `since`
+ * and, when `cachedIds` is given, at the first event the cache holds.
+ */
+async function fetchBackfillPage(
+    ctx: BackfillCtx,
+    scan: BackfillScan,
+    from: string,
+    cachedIds: ReadonlySet<string> | undefined,
+): Promise<BackfillPageStep> {
+    const res = await ctx.client.createMessagesRequest(
+        ctx.room.roomId,
+        from,
+        BACKFILL_PAGE_SIZE,
+        Direction.Backward,
+        ctx.filter,
+    );
+    ctx.pages++;
+    const batch: MatrixEvent[] = [];
+    let stop: BackfillPageStep | null = null;
+    for (const raw of res.chunk) {
+        if (ctx.q.since && raw.event_id === ctx.q.since) {
+            scan.reachedSince = true;
+            // The page holding `since` is the next one a later read starts from,
+            // so its older half is read again then (duplicates drop out).
+            stop = { stop: true, next: from };
+            break;
+        }
+        if (cachedIds?.has(raw.event_id)) {
+            stop = { stop: true, overlapId: raw.event_id, next: null };
+            break;
+        }
+        batch.push(ctx.mapper({ ...raw, room_id: ctx.room.roomId }));
+    }
+    // Once the budget has passed, no more decryption starts: encrypted events
+    // then stay undecrypted and match nothing. Plain matches on the page still
+    // count. The page's encrypted events decrypt together, not one by one.
+    if (Date.now() < ctx.deadline) {
+        await Promise.all(
+            batch
+                .filter((ev) => ev.isEncrypted())
+                .map((ev) => ctx.client.decryptEventIfNeeded(ev)),
+        );
+    }
+    for (const ev of batch) {
+        scan.fetched.push({ id: ev.getId() ?? "", event: ev });
+        takeBackfillMatch(ctx, scan, ev);
+    }
+    if (stop) return stop;
+    // A page with no events, or with no end token, is the start of the room.
+    const next = res.chunk.length === 0 ? null : (res.end ?? null);
+    return { stop: next === null, next };
+}
+
+/**
+ * Pages the server from `from` until the scan holds `need` matches, the
+ * budget or page limit is spent, `since` or the room start is reached, or
+ * (with `cachedIds`) a cached event turns up. Returns where the walk stopped.
+ */
+async function walkBackfillServer(
+    ctx: BackfillCtx,
+    scan: BackfillScan,
+    from: string | null,
+    cachedIds?: ReadonlySet<string>,
+): Promise<{ next: string | null; overlapId?: string }> {
+    let next = from;
+    while (
+        next !== null &&
+        ctx.pages < BACKFILL_MAX_PAGES &&
+        scan.matches.length < ctx.need &&
+        Date.now() < ctx.deadline
+    ) {
+        const step = await fetchBackfillPage(ctx, scan, next, cachedIds);
+        if (step.overlapId !== undefined)
+            return { next, overlapId: step.overlapId };
+        next = step.next;
+        if (step.stop) break;
+    }
+    return { next };
+}
+
+/**
+ * Walks cached history (newest first, from the overlap) for matches. Returns
+ * true when the walk reached the bottom of the cached tail with matches still
+ * wanted, so older history has to come from the server.
+ */
+async function walkCachedTail(
+    ctx: BackfillCtx,
+    scan: BackfillScan,
+    tail: readonly CachedTimelineEvent[],
+): Promise<boolean> {
+    for (
+        let i = 0;
+        i < tail.length && scan.matches.length < ctx.need;
+        i += BACKFILL_PAGE_SIZE
+    ) {
+        const chunk = tail.slice(i, i + BACKFILL_PAGE_SIZE);
+        // Events that failed to decrypt earlier get another try (a no-op when
+        // they are decrypted). Same budget rule as a server page.
+        if (Date.now() < ctx.deadline) {
+            await Promise.all(
+                chunk
+                    .filter((it) => it.event.isEncrypted())
+                    .map((it) => ctx.client.decryptEventIfNeeded(it.event)),
+            );
+        }
+        for (const it of chunk) {
+            if (ctx.q.since && it.id === ctx.q.since) {
+                scan.reachedSince = true;
+                return false;
+            }
+            takeBackfillMatch(ctx, scan, it.event);
+        }
+    }
+    return !scan.reachedSince && scan.matches.length < ctx.need;
+}
+
+/** The nearest `need` matches of a newest-first scan, oldest first. */
+function nearestMatches(matches: MatrixEvent[], need: number): MatrixEvent[] {
+    return matches.slice(0, need).reverse();
+}
+
+/**
  * The matching events older than the loaded timeline of `room`, oldest first,
- * read from the server with a type filter (so they are cheap even far back).
- * Read-only: nothing is added to the room's timeline. Empty when the start of
- * the room is loaded, when the loaded events already hold `limit` matches
- * (without `since`), when `since` is loaded, or when the request fails (logged).
+ * read from the server with a type filter (so they are cheap even far back),
+ * and from the history cache where it holds them. Read-only: nothing is added
+ * to the room's timeline. Empty when the start of the room is loaded, when the
+ * loaded events already hold `limit` matches (without `since`), when `since` is
+ * loaded, or when the request fails (logged; the cache is left as it was).
  * No page starts after `deadline` (a `Date.now()` value); the matches found
  * by then are returned.
+ *
+ * With a cache entry the server scan runs only until it meets an event the
+ * cache holds (the overlap). The cached events from there on are walked, and
+ * older pages are fetched from the entry's `olderToken` when more are needed.
+ * A scan that finds no overlap replaces the entry only if it covers more.
  */
 async function backfillTimeline(
     client: MatrixClient,
@@ -680,14 +570,13 @@ async function backfillTimeline(
     const cap = q.limit > 0 ? q.limit : Number.POSITIVE_INFINITY;
     if (!q.since && local.matched.length >= cap) return [];
     // A null token means the start of the room is already loaded.
-    let from = room.getLiveTimeline().getPaginationToken(Direction.Backward);
-    if (!from) return [];
+    const start = room.getLiveTimeline().getPaginationToken(Direction.Backward);
+    if (!start) return [];
     // With `since` every match back to it is wanted, so the scan runs to it.
     const need = q.since
         ? Number.POSITIVE_INFINITY
         : cap - local.matched.length;
 
-    const seen = new Set(local.matched.map((e) => e.getId()));
     const types = [q.eventType];
     // Encrypted events keep the type m.room.encrypted on the server, so they
     // are fetched too and matched after decryption. Redactions are never
@@ -698,59 +587,74 @@ async function backfillTimeline(
         client.isRoomEncrypted(room.roomId)
     )
         types.push("m.room.encrypted");
+    const userId = client.getUserId() ?? "";
+    const key = historyCacheKey(userId, room.roomId, types);
     const filter = new Filter(client.getUserId());
     filter.setDefinition({ room: { timeline: { types } } });
 
-    // Pages run newest first; `found` is in that order.
-    const found: MatrixEvent[] = [];
     try {
         // Not re-emitted: these old events must not reach the app's own
         // decryption listeners (unread counts and the like).
-        const mapper = client.getEventMapper({ preventReEmit: true });
-        for (
-            let page = 0;
-            page < BACKFILL_MAX_PAGES && found.length < need;
-            page++
-        ) {
-            if (Date.now() >= deadline) break;
-            const res = await client.createMessagesRequest(
-                room.roomId,
-                from,
-                BACKFILL_PAGE_SIZE,
-                Direction.Backward,
-                filter,
-            );
-            const batch: MatrixEvent[] = [];
-            let reachedSince = false;
-            for (const raw of res.chunk) {
-                if (q.since && raw.event_id === q.since) {
-                    reachedSince = true;
-                    break;
-                }
-                batch.push(mapper({ ...raw, room_id: room.roomId }));
-            }
-            // Once the budget has passed, no more decryption starts: encrypted
-            // events then stay undecrypted and match nothing. Plain matches on
-            // the page still count. The page's encrypted events decrypt
-            // together, not one after another.
-            const expired = Date.now() >= deadline;
-            if (!expired) {
-                await Promise.all(
-                    batch
-                        .filter((ev) => ev.isEncrypted())
-                        .map((ev) => client.decryptEventIfNeeded(ev)),
-                );
-            }
-            for (const ev of batch) {
-                const id = ev.getId();
-                if (seen.has(id) || !matchesTimelineQuery(ev, q)) continue;
-                seen.add(id);
-                found.push(ev);
-            }
-            if (expired || reachedSince || !res.end || res.chunk.length === 0)
-                break;
-            from = res.end;
+        const ctx: BackfillCtx = {
+            client,
+            room,
+            q,
+            need,
+            deadline,
+            filter,
+            mapper: client.getEventMapper({ preventReEmit: true }),
+            pages: 0,
+        };
+        const cached = widgetHistory.get(key, client);
+        const scan = newBackfillScan(local);
+        const walk = await walkBackfillServer(ctx, scan, start, cached?.idSet);
+
+        if (!cached || walk.overlapId === undefined) {
+            // No overlap: this scan covers the events from the loaded timeline
+            // down to `walk.next`. It replaces the cached history only if larger.
+            widgetHistory.putIfLarger(key, client, {
+                events: scan.fetched,
+                olderToken: walk.next,
+            });
+            return nearestMatches(scan.matches, need);
         }
+
+        // Overlap: the scan's events are newer than the cached `tail`, which
+        // holds everything from the overlap down to the cache's bottom.
+        const splitAt = scan.fetched.length;
+        const tail = sliceFromId(cached.events, walk.overlapId) ?? [];
+        const exhausted = await walkCachedTail(ctx, scan, tail);
+        let olderToken = cached.olderToken;
+        if (exhausted) {
+            if (cached.truncated) {
+                // The cache lost the events below its tail, so it cannot say
+                // where older history continues. Scan the server without it.
+                const fresh = newBackfillScan(local);
+                const full = await walkBackfillServer(ctx, fresh, start);
+                widgetHistory.putIfLarger(key, client, {
+                    events: fresh.fetched,
+                    olderToken: full.next,
+                });
+                return nearestMatches(fresh.matches, need);
+            }
+            // Older history: continue from the entry's token (null when the
+            // start of the room is cached).
+            olderToken =
+                cached.olderToken === null
+                    ? null
+                    : (await walkBackfillServer(ctx, scan, cached.olderToken))
+                          .next;
+        }
+        widgetHistory.put(key, client, {
+            events: joinNewestFirst(
+                scan.fetched.slice(0, splitAt),
+                tail,
+                scan.fetched.slice(splitAt),
+            ),
+            olderToken,
+            truncated: cached.truncated,
+        });
+        return nearestMatches(scan.matches, need);
     } catch (e) {
         console.warn(
             "[zam] widget timeline backfill failed; using the loaded timeline",
@@ -758,8 +662,6 @@ async function backfillTimeline(
         );
         return [];
     }
-    // The nearest `need` matches, oldest first.
-    return found.slice(0, need).reverse();
 }
 
 // ---------------------------------------------------------------------------
@@ -1054,24 +956,15 @@ export class ZamWidgetDriver extends WidgetDriver {
         roomId: string | null = null,
     ): Promise<ISendDelayedEventDetails> {
         const target = this.resolveRoom(roomId);
-        const client = this.client();
-        const res =
-            stateKey === null
-                ? await client._unstable_sendDelayedEvent(
-                      target,
-                      delay,
-                      null,
-                      eventType as never,
-                      content as never,
-                  )
-                : await client._unstable_sendDelayedStateEvent(
-                      target,
-                      delay,
-                      eventType as never,
-                      content as never,
-                      stateKey,
-                  );
-        return { roomId: target, delayId: res.delay_id };
+        const delayId = await sendDelayedRoomEvent(
+            target,
+            delay,
+            eventType,
+            content as Record<string, unknown>,
+            stateKey === null ? {} : { stateKey },
+            this.deps.owner,
+        );
+        return { roomId: target, delayId };
     }
 
     /** Delayed and sticky; a plain delayed event without sticky support. */
@@ -1083,17 +976,16 @@ export class ZamWidgetDriver extends WidgetDriver {
         roomId: string | null = null,
     ): Promise<ISendDelayedEventDetails> {
         const target = this.resolveRoom(roomId);
-        const client = this.client();
         try {
-            const res = await client._unstable_sendStickyDelayedEvent(
+            const delayId = await sendDelayedRoomEvent(
                 target,
-                stickyDurationMs,
                 delay,
-                null,
-                eventType as never,
-                content as never,
+                eventType,
+                content as Record<string, unknown>,
+                { stickyDurationMs },
+                this.deps.owner,
             );
-            return { roomId: target, delayId: res.delay_id };
+            return { roomId: target, delayId };
         } catch (e) {
             if (!(e instanceof UnsupportedStickyEventsEndpointError)) throw e;
             return this.sendDelayedEvent(
@@ -1107,17 +999,17 @@ export class ZamWidgetDriver extends WidgetDriver {
     }
 
     override async cancelScheduledDelayedEvent(delayId: string): Promise<void> {
-        await this.client()._unstable_cancelScheduledDelayedEvent(delayId);
+        await updateDelayedEvent(delayId, "cancel", this.deps.owner);
     }
 
     override async restartScheduledDelayedEvent(
         delayId: string,
     ): Promise<void> {
-        await this.client()._unstable_restartScheduledDelayedEvent(delayId);
+        await updateDelayedEvent(delayId, "restart", this.deps.owner);
     }
 
     override async sendScheduledDelayedEvent(delayId: string): Promise<void> {
-        await this.client()._unstable_sendScheduledDelayedEvent(delayId);
+        await updateDelayedEvent(delayId, "send", this.deps.owner);
     }
 
     /**
@@ -1424,6 +1316,28 @@ export class ZamWidgetDriver extends WidgetDriver {
             );
         }
         return out;
+    }
+
+    /**
+     * The event `eventId` of `roomId` when a backfill read already holds it
+     * (decrypted now if needed), else undefined. Events still encrypted after
+     * the try are not returned, so the caller asks the server for them.
+     */
+    async readCachedEvent(
+        roomId: string,
+        eventId: string,
+    ): Promise<MatrixEvent | undefined> {
+        const client = this.client();
+        const item = widgetHistory.find(
+            `${client.getUserId() ?? ""}|${roomId}|`,
+            eventId,
+            client,
+        );
+        if (!item) return undefined;
+        if (item.event.isEncrypted())
+            await client.decryptEventIfNeeded(item.event);
+        if (item.event.getType() === "m.room.encrypted") return undefined;
+        return item.event;
     }
 
     /**
@@ -1993,6 +1907,81 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
             }
         })();
     });
+
+    // One event by id, for widgets that keep their games as a DAG of events.
+    // The viewed room by default; another room only when a timeline capability
+    // covers it. The history cache answers first, then the server. Only events
+    // the widget may receive (the same rules as its live feed) are returned.
+    api.on(
+        "action:moe.crafty.read_event",
+        (ev: CustomEvent<IWidgetApiRequest>) => {
+            ev.preventDefault();
+            const data = ev.detail.data as {
+                event_id?: unknown;
+                room_id?: unknown;
+            };
+            const eventId =
+                typeof data.event_id === "string" ? data.event_id : "";
+            const roomId =
+                typeof data.room_id === "string" ? data.room_id : opts.roomId;
+            if (!eventId) {
+                api.transport.reply(ev.detail, {
+                    error: { message: "an event id is needed" },
+                });
+                return;
+            }
+            if (roomId !== opts.roomId && !api.canUseRoomTimeline(roomId)) {
+                api.transport.reply(ev.detail, {
+                    error: { message: "Cannot read this event" },
+                });
+                return;
+            }
+            void (async () => {
+                try {
+                    let mev = await driver.readCachedEvent(roomId, eventId);
+                    if (!mev) {
+                        const client = ownedClientOrThrow(owner);
+                        const raw = await client.fetchRoomEvent(
+                            roomId,
+                            eventId,
+                        );
+                        const mapper = client.getEventMapper({
+                            preventReEmit: true,
+                        });
+                        mev = mapper({ ...raw, room_id: roomId } as never);
+                        if (mev.isEncrypted())
+                            await client.decryptEventIfNeeded(mev);
+                        ownedClientOrThrow(owner);
+                    }
+                    const stateKey = mev.getStateKey();
+                    const allowed =
+                        stateKey !== undefined
+                            ? api.canReceiveStateEvent(mev.getType(), stateKey)
+                            : api.canReceiveRoomEvent(
+                                  mev.getType(),
+                                  mev.getContent().msgtype,
+                              );
+                    if (!allowed) {
+                        api.transport.reply(ev.detail, {
+                            error: { message: "Cannot read this event" },
+                        });
+                        return;
+                    }
+                    api.transport.reply(ev.detail, { event: toRaw(mev) });
+                } catch (e) {
+                    api.transport.reply(ev.detail, {
+                        error: {
+                            message:
+                                e instanceof Error
+                                    ? e.message
+                                    : "event not read",
+                            ...driver.processError(e),
+                        },
+                    });
+                }
+            })();
+        },
+    );
 
     // Always on screen: widgets stay mounted while open, so this is acknowledged.
     api.on(

@@ -9,8 +9,10 @@
 // The font is registered from an ArrayBuffer (the FontFace binary constructor),
 // never from a URL, so the production CSP `font-src` does not apply to it.
 
+import { t } from "$lib/i18n";
 import { parseMxc } from "./mxcUri";
 import { setThemeFontFamily } from "./messageDisplay";
+import { themeFontStatus } from "./themeFontStatus.svelte";
 
 /** Largest font accepted, both when picked and when copied from a share code. */
 export const THEME_FONT_MAX_BYTES = 2 * 1024 * 1024;
@@ -18,6 +20,17 @@ export const THEME_FONT_MAX_BYTES = 2 * 1024 * 1024;
 export const THEME_FONT_NAME_MAX = 80;
 /** Longest mxc URI accepted. */
 const MXC_MAX = 255;
+/** How long a FontFace may take to reach a settled state before it is
+ *  treated as failed. WebKit can leave load() pending forever (for example a
+ *  font its Lockdown Mode policy denies), so an unbounded await hangs. */
+export const FONT_LOAD_TIMEOUT_MS = 8000;
+let fontLoadTimeoutMs = FONT_LOAD_TIMEOUT_MS;
+
+/** Tests only: shorten the load timeout. Pass null to restore the default. */
+export function setFontLoadTimeoutForTests(ms: number | null): void {
+    fontLoadTimeoutMs = ms ?? FONT_LOAD_TIMEOUT_MS;
+}
+
 /** Family name used by the preview line in the editor. */
 export const THEME_FONT_PREVIEW_FAMILY = "ZamThemeFontPreview";
 
@@ -258,16 +271,122 @@ function fontSet(): FontFaceSet | null {
     return set ?? null;
 }
 
+/** Pure: the CSS `format()` keyword for a font mimetype, or null. */
+export function fontFormatHint(mimetype: string): string | null {
+    switch (mimetype.toLowerCase()) {
+        case "font/woff2":
+        case "application/font-woff2":
+            return "woff2";
+        case "font/woff":
+        case "application/font-woff":
+            return "woff";
+        case "font/ttf":
+        case "application/x-font-ttf":
+            return "truetype";
+        case "font/otf":
+        case "application/x-font-otf":
+            return "opentype";
+        default:
+            return null;
+    }
+}
+
+/**
+ * Pure: standard base64 of the bytes. Encoded in fixed-size chunks so a large
+ * font never becomes one huge argument list (String.fromCharCode(...all)).
+ */
+export function bytesToBase64(bytes: ArrayBuffer | Uint8Array): string {
+    const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const CHUNK = 0x2000;
+    const parts: string[] = [];
+    for (let i = 0; i < view.length; i += CHUNK) {
+        const slice = view.subarray(i, i + CHUNK);
+        parts.push(String.fromCharCode(...slice));
+    }
+    return btoa(parts.join(""));
+}
+
+/**
+ * Pure: a CSS `src` value that embeds the font as a data: URL, with the
+ * mimetype and format sniffed from the bytes. Null when the bytes are not a
+ * font this app accepts. Used as the fallback source when the ArrayBuffer
+ * FontFace constructor fails (WebKit has been seen to reject it).
+ */
+export function fontDataUrlSource(bytes: ArrayBuffer): string | null {
+    try {
+        const mimetype = sniffFontMimetype(bytes);
+        const format = mimetype ? fontFormatHint(mimetype) : null;
+        if (!mimetype || !format) return null;
+        return `url(data:${mimetype};base64,${bytesToBase64(bytes)}) format("${format}")`;
+    } catch {
+        return null;
+    }
+}
+
+/** Pure: a short, markup-free reason for why a font could not be applied. */
+export function themeFontFailureReason(err: unknown): string {
+    const raw = err instanceof Error ? err.message : String(err ?? "");
+    const cleaned = raw
+        .replace(/[\u0000-\u001f\u007f<>]/g, "")
+        .trim()
+        .slice(0, 160);
+    return cleaned || "unknown error";
+}
+
+/**
+ * Wait for face.load(), but no longer than the load timeout. On timeout the
+ * rejection says the browser never finished loading the font, with the
+ * face's status for diagnosis. The timer is cleared once load settles.
+ */
+async function loadWithTimeout(face: FontFace): Promise<FontFace> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+            reject(
+                new Error(
+                    `${t("themeColorEditor.fontLoadTimedOut")} (status: ${face.status})`,
+                ),
+            );
+        }, fontLoadTimeoutMs);
+    });
+    try {
+        await Promise.race([face.load(), timeout]);
+    } finally {
+        clearTimeout(timer);
+    }
+    return face;
+}
+
 /**
  * Build a FontFace from bytes and wait until it parses. Rejects for bytes
  * that are not a usable font. The face is NOT added to the document.
+ *
+ * The first attempt gets a copy of the buffer, since WebKit may detach or
+ * consume what it is given. If that fails (throws, or does not reach
+ * "loaded", or does not settle within FONT_LOAD_TIMEOUT_MS), one retry uses a
+ * data: URL source built from a sniffed copy of the same bytes, with its own
+ * timeout. The error of the last attempt is what gets thrown.
  */
 export async function loadFontFace(
     family: string,
     bytes: ArrayBuffer,
 ): Promise<FontFace> {
-    const face = new FontFace(family, bytes);
-    await face.load();
+    let firstError: unknown;
+    try {
+        const face = new FontFace(family, bytes.slice(0));
+        await loadWithTimeout(face);
+        if (face.status === "loaded") return face;
+        firstError = new Error(`font status ${face.status}`);
+    } catch (err) {
+        firstError = err;
+    }
+    const source = fontDataUrlSource(bytes);
+    if (source === null) throw firstError;
+    const face = new FontFace(family, source);
+    await loadWithTimeout(face);
+    if (face.status !== "loaded") {
+        throw new Error(`font status ${face.status}`);
+    }
     return face;
 }
 
@@ -326,10 +445,12 @@ async function refreshThemeFont(): Promise<void> {
     const want = wanted;
     if (!want || !loader) {
         detachThemeFont();
+        themeFontStatus.error = null;
         return;
     }
     if (applied?.mxc === want.mxc) {
         setThemeFontFamily(applied.family);
+        themeFontStatus.error = null;
         return;
     }
     const family = themeFontFamily(want.mxc);
@@ -341,9 +462,11 @@ async function refreshThemeFont(): Promise<void> {
         fontSet()?.add(face);
         applied = { mxc: want.mxc, family, face };
         setThemeFontFamily(family);
+        themeFontStatus.error = null;
     } catch (err) {
         if (mine !== generation) return;
         console.warn("Theme font unavailable, using the default font", err);
         detachThemeFont();
+        themeFontStatus.error = themeFontFailureReason(err);
     }
 }

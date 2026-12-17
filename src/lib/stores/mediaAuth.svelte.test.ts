@@ -17,13 +17,16 @@ vi.mock("$lib/stores/accounts.svelte", () => ({
 
 import { flushSync } from "svelte";
 import { runSessionTeardown } from "$lib/utils/sessionCleanup";
+import { BLANK_GIF, DEFERRED_SRC_ATTR } from "$lib/utils/sanitizeHtml";
 import {
     accountMediaBlobUrl,
     authedMediaBlobResult,
     avatarBlobs,
     createMediaRetry,
     downloadUrlForThumbnail,
+    guardInertImages,
     installMediaHealer,
+    isImageHealing,
     isTransientMediaStatus,
     markSwMediaReady,
     mediaRetryDelayMs,
@@ -44,9 +47,19 @@ function flush() {
     return new Promise((r) => setTimeout(r, 0));
 }
 
+// The token guard (installMediaTokenGuard) takes over `img.src`; an image that
+// 401ed anyway (set before the guard, or by markup) is set through the raw
+// setter here.
+const RAW_SRC = Object.getOwnPropertyDescriptor(
+    HTMLImageElement.prototype,
+    "src",
+)!;
+const RAW_GET = Element.prototype.getAttribute;
+const raw = (el: Element, name: string) => RAW_GET.call(el, name);
+
 function failingImg(src: string, parent: HTMLElement = document.body) {
     const img = document.createElement("img");
-    img.src = src;
+    RAW_SRC.set!.call(img, src);
     parent.appendChild(img);
     img.dispatchEvent(new Event("error"));
     return img;
@@ -104,9 +117,283 @@ describe("installMediaHealer", () => {
 
     it("does not clobber a src the element switched to meanwhile", async () => {
         const img = failingImg(MEDIA + "old");
-        img.src = MEDIA + "new";
+        RAW_SRC.set!.call(img, MEDIA + "new");
         await flush();
         expect(img.src).toBe(MEDIA + "new");
+    });
+});
+
+describe("installMediaHealer retries", () => {
+    const ok = () => ({
+        ok: true,
+        status: 200,
+        blob: async () => new Blob(["x"], { type: "image/png" }),
+    });
+    const status = (code: number) => ({
+        ok: false,
+        status: code,
+        headers: { get: () => null },
+        blob: async () => new Blob([]),
+    });
+    beforeAll(() => {
+        URL.createObjectURL = () => `blob:healed-${++blobN}`;
+        installMediaHealer();
+    });
+    beforeEach(() => {
+        document.body.innerHTML = "";
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it("retries a heal that failed transiently, then shows the image", async () => {
+        const fetch = vi
+            .fn()
+            .mockRejectedValueOnce(new TypeError("network"))
+            .mockResolvedValueOnce(status(502))
+            .mockResolvedValue(ok());
+        vi.stubGlobal("fetch", fetch);
+        const img = failingImg(MEDIA + "flaky");
+        expect(isImageHealing(img)).toBe(true);
+        await vi.advanceTimersByTimeAsync(0);
+        expect(img.src).toBe(MEDIA + "flaky");
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(img.src).toMatch(/^blob:healed-/);
+        expect(isImageHealing(img)).toBe(false);
+    });
+
+    it("does not retry a permanent failure", async () => {
+        const fetch = vi.fn().mockResolvedValue(status(403));
+        vi.stubGlobal("fetch", fetch);
+        const img = failingImg(MEDIA + "gone");
+        await vi.advanceTimersByTimeAsync(120_000);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(isImageHealing(img)).toBe(false);
+        expect(img.src).toBe(MEDIA + "gone");
+    });
+
+    it("stops retrying once the <img> leaves the page", async () => {
+        const fetch = vi.fn().mockRejectedValue(new TypeError("network"));
+        vi.stubGlobal("fetch", fetch);
+        const img = failingImg(MEDIA + "removed");
+        await vi.advanceTimersByTimeAsync(0);
+        img.remove();
+        await vi.advanceTimersByTimeAsync(120_000);
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("deferred images (sanitizeMatrixHtml deferSrc)", () => {
+    beforeAll(() => {
+        URL.createObjectURL = () => `blob:healed-${++blobN}`;
+        installMediaHealer();
+    });
+    beforeEach(() => {
+        document.body.innerHTML = "";
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    function deferred(url: string): HTMLImageElement {
+        const img = document.createElement("img");
+        img.src = BLANK_GIF;
+        img.setAttribute(DEFERRED_SRC_ATTR, url);
+        document.body.appendChild(img);
+        img.dispatchEvent(new Event("load"));
+        return img;
+    }
+
+    it("fetches the parked URL with the token once the placeholder loads", async () => {
+        const fetch = vi.fn(async () => ({
+            ok: true,
+            status: 200,
+            blob: async () => new Blob(["x"], { type: "image/png" }),
+        }));
+        vi.stubGlobal("fetch", fetch);
+        const img = deferred(MEDIA + "emote");
+        await flush();
+        await flush();
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(fetch.mock.calls[0]).toEqual([
+            MEDIA + "emote",
+            { headers: { Authorization: "Bearer tok" }, priority: "low" },
+        ]);
+        expect(raw(img, "src")).toMatch(/^blob:healed-/);
+        expect(img.src).toBe(MEDIA + "emote");
+        expect(img.hasAttribute(DEFERRED_SRC_ATTR)).toBe(false);
+    });
+
+    it("falls back to the URL itself when the fetch fails for good", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => ({
+                ok: false,
+                status: 404,
+                headers: { get: () => null },
+                blob: async () => new Blob([]),
+            })),
+        );
+        const img = deferred(MEDIA + "missing");
+        await flush();
+        await flush();
+        expect(raw(img, "src")).toBe(MEDIA + "missing");
+    });
+
+    it("never sends the token to another host", async () => {
+        const fetch = vi.fn();
+        vi.stubGlobal("fetch", fetch);
+        const img = deferred("https://evil.example/x.png");
+        await flush();
+        expect(fetch).not.toHaveBeenCalled();
+        expect(img.src).toBe("https://evil.example/x.png");
+    });
+});
+
+describe("token guard (no service worker to add the token)", () => {
+    const okFetch = () =>
+        vi.fn(async () => ({
+            ok: true,
+            status: 200,
+            blob: async () => new Blob(["x"], { type: "image/png" }),
+        }));
+    beforeAll(() => {
+        URL.createObjectURL = () => `blob:healed-${++blobN}`;
+        installMediaHealer();
+    });
+    beforeEach(() => {
+        document.body.innerHTML = "";
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("never lets an <img> request authed media itself, however its src is set", async () => {
+        const fetch = okFetch();
+        vi.stubGlobal("fetch", fetch);
+        const byProp = document.createElement("img");
+        byProp.src = MEDIA + "prop";
+        const byAttr = document.createElement("img");
+        byAttr.setAttribute("src", MEDIA + "attr");
+        for (const img of [byProp, byAttr]) {
+            expect(RAW_SRC.get!.call(img)).toBe(BLANK_GIF);
+        }
+        // Reading it back gives what the page set.
+        expect(byProp.src).toBe(MEDIA + "prop");
+        await flush();
+        await flush();
+        expect(fetch).toHaveBeenCalledTimes(2);
+        for (const call of fetch.mock.calls as unknown as [
+            string,
+            RequestInit,
+        ][])
+            expect(call[1].headers).toEqual({ Authorization: "Bearer tok" });
+        expect(RAW_SRC.get!.call(byProp)).toMatch(/^blob:healed-/);
+        expect(RAW_SRC.get!.call(byAttr)).toMatch(/^blob:healed-/);
+    });
+
+    it("treats setting the same URL again as no change", async () => {
+        const fetch = okFetch();
+        vi.stubGlobal("fetch", fetch);
+        const img = document.createElement("img");
+        img.setAttribute("src", MEDIA + "same");
+        await flush();
+        await flush();
+        const shown = raw(img, "src");
+        expect(shown).toMatch(/^blob:healed-/);
+        img.setAttribute("src", img.getAttribute("src")!);
+        img.src = MEDIA + "same";
+        expect(raw(img, "src")).toBe(shown);
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("hides the placeholder's load from the page", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(() => new Promise(() => {})),
+        );
+        const img = document.createElement("img");
+        const onload = vi.fn();
+        img.addEventListener("load", onload);
+        document.body.appendChild(img);
+        img.src = MEDIA + "slow";
+        img.dispatchEvent(new Event("load"));
+        expect(onload).not.toHaveBeenCalled();
+    });
+
+    it("guards video posters and media sources too", async () => {
+        const fetch = okFetch();
+        vi.stubGlobal("fetch", fetch);
+        const video = document.createElement("video");
+        video.poster = MEDIA + "poster";
+        video.setAttribute("src", MEDIA + "clip");
+        expect(raw(video, "poster")).toBeNull();
+        expect(raw(video, "src")).toBeNull();
+        expect(video.getAttribute("poster")).toBe(MEDIA + "poster");
+        await flush();
+        await flush();
+        expect(fetch).toHaveBeenCalledTimes(2);
+        expect(raw(video, "poster")).toMatch(/^blob:healed-/);
+        expect(raw(video, "src")).toMatch(/^blob:healed-/);
+        // Still reads as the URL the page set, as with a service worker.
+        expect(video.getAttribute("src")).toBe(MEDIA + "clip");
+    });
+
+    it("guards images in inert parsed HTML before they reach the page", async () => {
+        const fetch = okFetch();
+        vi.stubGlobal("fetch", fetch);
+        const tpl = document.createElement("template");
+        tpl.innerHTML = `<img src="${MEDIA}inert" alt=":e:">`;
+        guardInertImages(tpl.content);
+        const img = tpl.content.querySelector("img")!;
+        expect(raw(img, "src")).toBe(BLANK_GIF);
+        await flush();
+        await flush();
+        expect(raw(img, "src")).toMatch(/^blob:healed-/);
+    });
+
+    it("leaves other hosts and local URLs alone", () => {
+        const fetch = vi.fn();
+        vi.stubGlobal("fetch", fetch);
+        const a = document.createElement("img");
+        a.src = "https://cdn.example/a.png";
+        const b = document.createElement("img");
+        b.src = "blob:local";
+        expect(RAW_SRC.get!.call(a)).toBe("https://cdn.example/a.png");
+        expect(RAW_SRC.get!.call(b)).toBe("blob:local");
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("retries a transient failure and stops once the element leaves the page", async () => {
+        vi.useFakeTimers();
+        try {
+            const fetch = vi
+                .fn()
+                .mockRejectedValueOnce(new TypeError("network"))
+                .mockResolvedValue({
+                    ok: true,
+                    status: 200,
+                    blob: async () => new Blob(["x"], { type: "image/png" }),
+                });
+            vi.stubGlobal("fetch", fetch);
+            const img = document.createElement("img");
+            document.body.appendChild(img);
+            img.src = MEDIA + "flaky-guard";
+            await vi.advanceTimersByTimeAsync(0);
+            expect(RAW_SRC.get!.call(img)).toBe(BLANK_GIF);
+            await vi.advanceTimersByTimeAsync(5_000);
+            expect(RAW_SRC.get!.call(img)).toMatch(/^blob:healed-/);
+
+            const gone = vi.fn().mockRejectedValue(new TypeError("network"));
+            vi.stubGlobal("fetch", gone);
+            const img2 = document.createElement("img");
+            document.body.appendChild(img2);
+            img2.src = MEDIA + "removed-guard";
+            await vi.advanceTimersByTimeAsync(0);
+            img2.remove();
+            await vi.advanceTimersByTimeAsync(120_000);
+            expect(gone).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 

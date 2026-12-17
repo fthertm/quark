@@ -9,8 +9,38 @@
     import MembershipLine from "$lib/components/messages/MembershipLine.svelte";
     import MessageInput from "$lib/components/messages/MessageInput.svelte";
     import MemberList from "$lib/components/layout/MemberList.svelte";
-    import DebugPanel from "$lib/components/debug/DebugPanel.svelte";
     import DebugEventItem from "$lib/components/debug/DebugEventItem.svelte";
+
+    function lazy<T>(load: () => Promise<T>): () => Promise<T> {
+        let pending: Promise<T> | null = null;
+        return () =>
+            (pending ??= load().catch((e) => {
+                pending = null;
+                throw e;
+            }));
+    }
+
+    const loadDebugPanel = lazy(
+        () => import("$lib/components/debug/DebugPanel.svelte"),
+    );
+    const loadPinnedMessagesPanel = lazy(
+        () => import("$lib/components/layout/PinnedMessagesPanel.svelte"),
+    );
+    const loadNotificationsPanel = lazy(
+        () => import("$lib/components/layout/NotificationsPanel.svelte"),
+    );
+    const loadMessageSearchPanel = lazy(
+        () => import("$lib/components/layout/MessageSearchPanel.svelte"),
+    );
+    const loadThreadsListPanel = lazy(
+        () => import("$lib/components/layout/ThreadsListPanel.svelte"),
+    );
+    const loadRoomMediaPanel = lazy(
+        () => import("$lib/components/layout/RoomMediaPanel.svelte"),
+    );
+    const loadWidgetsPanel = lazy(
+        () => import("$lib/components/layout/WidgetsPanel.svelte"),
+    );
     import { settingsState } from "$lib/stores/settings.svelte";
     import {
         getTimelineMessages,
@@ -99,19 +129,17 @@
         lastEditableOwnMessage,
     } from "$lib/utils/editableMessage";
     import { sedEditLastMessage } from "$lib/matrix/editMessage";
-    import PinnedMessagesPanel from "$lib/components/layout/PinnedMessagesPanel.svelte";
-    import NotificationsPanel from "$lib/components/layout/NotificationsPanel.svelte";
     import ThreadPanel from "$lib/components/layout/ThreadPanel.svelte";
-    import MessageSearchPanel from "$lib/components/layout/MessageSearchPanel.svelte";
-    import ThreadsListPanel from "$lib/components/layout/ThreadsListPanel.svelte";
-    import RoomMediaPanel from "$lib/components/layout/RoomMediaPanel.svelte";
-    import WidgetsPanel from "$lib/components/layout/WidgetsPanel.svelte";
     import {
         canManageWidgets,
         listRoomWidgets,
         onRoomWidgetsChange,
-    } from "$lib/matrix/widgetHost";
+    } from "$lib/matrix/widgetState";
     import { widgetsState, bumpWidgetsTick } from "$lib/stores/widgets.svelte";
+    import {
+        watchRoomGames,
+        readLiveGames,
+    } from "$lib/stores/liveGames.svelte";
     import { searchState } from "$lib/stores/search.svelte";
     import UserProfileCard from "$lib/components/ui/UserProfileCard.svelte";
     import {
@@ -150,8 +178,10 @@
     } from "$lib/utils/historyEdge";
     import {
         BACKFILL_BUFFER_ROWS,
+        BACKFILL_MIN_EVENTS,
         INITIAL_VISIBLE_RATIO,
         countRowsAbove,
+        countRowsBelow,
         nextBackfillLimit,
         shouldTryIndexJump,
         updateVisibleRatio,
@@ -251,7 +281,7 @@
     // then warm its custom emoji in the background.
     const EMOJI_PRELOAD_DEFER_MS = 1200;
 
-    let scrollEl: HTMLDivElement | undefined = $state();
+    let scrollEl: HTMLDivElement | undefined = $state(undefined);
     let bottomAnchorEl: HTMLDivElement | undefined = $state();
     let topSentinelEl: HTMLDivElement | undefined = $state();
     let messageInputEl: ReturnType<typeof MessageInput> | undefined = $state();
@@ -418,10 +448,13 @@
     let isDragOver = $state(false);
     let intervalId: NodeJS.Timeout | undefined = $state();
     let scrollStopTimeout: NodeJS.Timeout | undefined = $state();
+    let stopScrollListeners: (() => void) | null = null;
 
     // Stop any in-flight "keep scrolling into view" loop (started by
     // scrollToMessage). Safe to call repeatedly.
     function stopScrollIntoView() {
+        stopScrollListeners?.();
+        stopScrollListeners = null;
         if (intervalId !== undefined) {
             clearInterval(intervalId);
             intervalId = undefined;
@@ -508,6 +541,17 @@
             canManageWidgets(room.roomId)
         );
     });
+    // Live games in this room (their count shows on the Widgets button).
+    $effect(() => watchRoomGames(room.roomId));
+    const liveGameCount = $derived.by(() => {
+        void widgetsState.tick;
+        return readLiveGames(room.roomId, listRoomWidgets(room.roomId)).length;
+    });
+    const widgetsButtonLabel = $derived(
+        liveGameCount > 0
+            ? `${t("messageArea.widgets")}, ${t("widgets.liveGamesCount", { count: liveGameCount })}`
+            : t("messageArea.widgets"),
+    );
     $effect(() => {
         const rid = room.roomId;
         return onRoomWidgetsChange(rid, bumpWidgetsTick);
@@ -633,6 +677,17 @@
     );
     const headerHiddenKeys = $derived(new Set(headerKeys.slice(headerInline)));
     const showHeaderMore = $derived(headerHiddenKeys.size > 0);
+    // Live games behind the "⋯" button: its dot and label show them when the
+    // Widgets button is not in the header (phones always, and desktop when
+    // the header folds it away).
+    const moreLiveGames = $derived(
+        headerInlineKeys.has("widgets") ? 0 : liveGameCount,
+    );
+    const moreButtonLabel = $derived(
+        moreLiveGames > 0
+            ? `${t("messageArea.moreRoomOptions")}, ${t("widgets.liveGamesCount", { count: moreLiveGames })}`
+            : t("messageArea.moreRoomOptions"),
+    );
 
     // Each header button colours itself accent while its own panel is open.
     // The "⋯" trigger stands in for the folded ones, so it has to carry that
@@ -849,8 +904,23 @@
         // Keep it centred while things around it settle (images, previews,
         // rows mounting), but only re-aim when it actually moved in the list:
         // re-issuing a smooth scroll every 50ms restarted the animation each
-        // time, so the jump crawled and stuttered.
+        // time, so the jump crawled and stuttered. Cancel immediately if the
+        // user scrolls, drags the scrollbar, or navigates via keyboard.
         let lastTop = listTop(target);
+        if (scrollEl) {
+            const abortPin = () => {
+                stopScrollIntoView();
+                catchUpContextView();
+            };
+            const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
+            const elRef = scrollEl;
+            for (const type of inputs)
+                elRef.addEventListener(type, abortPin, { passive: true });
+            stopScrollListeners = () => {
+                for (const type of inputs)
+                    elRef.removeEventListener(type, abortPin);
+            };
+        }
         intervalId = setInterval(() => {
             const top = listTop(target);
             if (Math.abs(top - lastTop) < 1) return;
@@ -863,7 +933,7 @@
         scrollStopTimeout = setTimeout(() => {
             target.classList.remove("message-highlight");
             stopScrollIntoView();
-            // A short context window can sit at the bottom without ever
+            // A short context window can sit near the bottom without ever
             // scrolling, so onScroll would never page it forward.
             catchUpContextView();
         }, 2000);
@@ -1986,6 +2056,7 @@
                 markAsReadIfDisplayable();
             }
             backfillFromTop();
+            if (isContextView && needsNewerMessages()) void maybeLoadNewer();
         });
     });
 
@@ -2548,7 +2619,7 @@
     function anchoringActive(): boolean {
         return (
             !!scrollEl &&
-            !isAtBottom &&
+            !stickToBottom &&
             !loadingOlder &&
             intervalId === undefined &&
             jumpingToEventId === null
@@ -2589,7 +2660,8 @@
         // is off screen, so Chromium had no anchor at all and rows mounting
         // above shifted the view by hundreds of pixels.
         const flushBottom =
-            isAtBottom &&
+            stickToBottom &&
+            !unreadMarkerEventId &&
             scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight <
                 2;
         const nominate = nativeAnchoring && !flushBottom;
@@ -2716,11 +2788,9 @@
         if (!loadingOlder && hasOlderToLoad() && needsOlderMessages())
             void backfillFromTop();
         // Loading newer messages (and rejoining live) is driven here: while in a
-        // jumped-to context view, approaching the bottom pages the window forward.
-        if (isContextView) {
-            const distanceToBottom = scrollHeight - scrollTop - clientHeight;
-            if (distanceToBottom < 600) void maybeLoadNewer();
-        }
+        // jumped-to context view, approaching the bottom (or having fewer than
+        // BACKFILL_BUFFER_ROWS rows below the viewport) pages forward seamlessly.
+        if (needsNewerMessages()) void maybeLoadNewer();
     }
 
     // When a touch selection appears, remember where the timeline was; clear the
@@ -2980,24 +3050,28 @@
         }
     }
 
+    const CONTEXT_FWD_MAX_EMPTY_STREAK = 6;
+
     // Extend a jumped-to context window towards newer messages as the user
-    // scrolls down. Once the window reaches the live edge AND the user is at the
-    // bottom, hand back to the live timeline so new messages append and the
-    // "Viewing message context" banner clears — the seamless "scroll down to
-    // rejoin the present" that jumping to an old message used to lack.
+    // scrolls down. Once the window reaches the live tail AND the user is at the
+    // bottom, hand back to the live timeline seamlessly — keeping `windowKeys`
+    // and scroll position aligned in a single tick.
     async function maybeLoadNewer() {
         if (loadingNewer || !isContextView || !contextWindow) return;
         const win = contextWindow;
         if (contextWindowCanPaginate(win, true)) {
             loadingNewer = true;
             let grew = false;
+            let refId: string | undefined;
+            let prevTop: number | undefined;
             try {
                 const limit = nextBackfillLimit(
-                    BACKFILL_BUFFER_ROWS,
+                    BACKFILL_BUFFER_ROWS - rowsBelowViewport(),
                     contextFwdRatio,
                     contextFwdEmptyStreak,
                 );
-                const prevCount = contextMessages?.length ?? 0;
+                const prevList = contextMessages ?? [];
+                const prevCount = prevList.length;
                 grew = await paginateContextWindow(win, true, limit);
                 if (contextWindow !== win) return; // left the view mid-load
                 const next = getContextWindowEvents(win);
@@ -3010,18 +3084,80 @@
                 contextFwdEmptyStreak =
                     gained === 0 ? contextFwdEmptyStreak + 1 : 0;
                 if (!contextMessages || !sameEventList(next, contextMessages)) {
+                    // Capture post-load reference right before mutating contextMessages
+                    // so top-eviction when TimelineWindow hits windowLimit is compensated.
+                    const refEl = backfillReferenceRow();
+                    refId = (refEl as HTMLElement | null)?.dataset.eventId;
+                    prevTop = refEl?.getBoundingClientRect().top;
+
+                    if (canWindow && windowKeys && next.length > 0) {
+                        const prevTailKey =
+                            prevCount > 0
+                                ? rowKey(prevList[prevCount - 1])
+                                : null;
+                        const tailWasMounted =
+                            prevTailKey !== null &&
+                            windowKeys.last === prevTailKey;
+                        const nextKeys = new Map<string, number>();
+                        for (let k = 0; k < next.length; k++) {
+                            nextKeys.set(rowKey(next[k]), k);
+                        }
+                        let firstIdx = nextKeys.get(windowKeys.first) ?? -1;
+                        let lastIdx = nextKeys.get(windowKeys.last) ?? -1;
+                        if (firstIdx < 0) {
+                            const oldFirst = prevList.findIndex(
+                                (e) => rowKey(e) === windowKeys!.first,
+                            );
+                            if (oldFirst >= 0) {
+                                for (
+                                    let k = oldFirst + 1;
+                                    k < prevList.length;
+                                    k++
+                                ) {
+                                    const found = nextKeys.get(
+                                        rowKey(prevList[k]),
+                                    );
+                                    if (found !== undefined) {
+                                        firstIdx = found;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        if (tailWasMounted && next.length > 0) {
+                            const base = Math.max(0, firstIdx);
+                            lastIdx = Math.min(
+                                next.length - 1,
+                                Math.max(
+                                    lastIdx,
+                                    base + INITIAL_WINDOW_ROWS + 80,
+                                ),
+                            );
+                        }
+                        if (firstIdx >= 0 && lastIdx >= firstIdx) {
+                            windowKeys = {
+                                first: rowKey(next[firstIdx]),
+                                last: rowKey(next[lastIdx]),
+                            };
+                        } else {
+                            windowKeys = null;
+                        }
+                    }
+
                     contextMessages = next;
                 }
             } finally {
                 loadingNewer = false;
             }
-            // Only onScroll drives this, and a window whose content still fits
-            // (or sits at the bottom) produces no further scroll events, so
-            // keep going until it overflows or reaches the live edge. Re-measure
-            // rather than trust isAtBottom: rows added below don't move
-            // scrollTop, so no scroll event clears it, and a stale true chained
-            // pages all the way to live and rejoined there.
             await tick();
+            if (contextWindow !== win) return;
+            if (refId && prevTop !== undefined && scrollEl) {
+                const el = scrollEl.querySelector<HTMLElement>(
+                    `[data-event-id="${CSS.escape(refId)}"]`,
+                );
+                const shift = el ? el.getBoundingClientRect().top - prevTop : 0;
+                if (shift >= 1 || shift <= -1) scrollEl.scrollTop += shift;
+            }
             if (scrollEl) {
                 const { scrollTop, clientHeight, scrollHeight } = scrollEl;
                 isAtBottom = isNearBottom(
@@ -3030,8 +3166,21 @@
                     scrollHeight,
                 );
             }
-            if (grew && contextWindow === win && isAtBottom)
+            const canStillPaginate = contextWindowCanPaginate(win, true);
+            if (
+                canStillPaginate &&
+                grew &&
+                contextFwdEmptyStreak < CONTEXT_FWD_MAX_EMPTY_STREAK &&
+                needsNewerMessages()
+            ) {
                 void maybeLoadNewer();
+            } else if (
+                !canStillPaginate &&
+                isAtBottom &&
+                intervalId === undefined
+            ) {
+                void rejoinLive(true);
+            }
         } else if (isAtBottom && intervalId === undefined) {
             // Not while a jump's scroll-into-view loop is still pinning the
             // target: rejoining scrolls to the bottom and would yank it away.
@@ -3041,53 +3190,105 @@
 
     // Something new happened in this room while a context view is showing
     // (live message, sync caught up, timeline reset). The view ignores live
-    // events, so a user parked at its bottom saw nothing new arrive — the
+    // events, so a user parked near/at its bottom saw nothing new arrive — the
     // notification-tap case where newer messages never loaded. Page the window
-    // forward / hand back to live exactly as scrolling to the bottom would.
+    // forward / hand back to live as needed.
     function catchUpContextView() {
         if (!isContextView) return;
         // Measured, not the state: a jump scrolls without always updating it.
         isAtBottom = measureAtBottom();
-        if (!isAtBottom) return;
+        if (!isAtBottom && !needsNewerMessages()) return;
         void maybeLoadNewer();
     }
 
     // Leave context view and return to the live timeline. The banner's button
     // goes to the present. The automatic handoff (keepPosition) keeps the
-    // message on screen where it is: the window counts as caught up once its
-    // newest event is anywhere in the live timeline, not only its tail, so
-    // scrolling to the bottom there threw a reader in history down to the
-    // present whenever a new message arrived.
+    // visible message anchored at its viewport offset: if live only holds a
+    // few events (sliding sync), backfill older live events in the background
+    // first so swapping never wipes messages above the viewport.
     async function rejoinLive(keepPosition = false) {
-        const live = getTimelineMessages(room);
-        let anchor: { eventId: string; top: number } | null = null;
         if (keepPosition) {
-            // A message on screen that the live timeline also holds; the
-            // window's older rows may not be in it.
+            const initialAnchor = visibleRowAnchors()[0] ?? null;
+            if (!initialAnchor) return;
+            const startWin = contextWindow;
+            const rid = room.roomId;
+            let live = getTimelineMessages(room);
+            let hasAnchor = live.some(
+                (e) => e.getId() === initialAnchor.eventId,
+            );
+            for (
+                let tries = 0;
+                !hasAnchor && canLoadMore(rid) && tries < 5;
+                tries++
+            ) {
+                const loaded = await loadPreviousMessages(
+                    room,
+                    BACKFILL_MIN_EVENTS * 2,
+                );
+                if (room.roomId !== rid || contextWindow !== startWin) return;
+                live = getTimelineMessages(room);
+                hasAnchor = live.some(
+                    (e) => e.getId() === initialAnchor.eventId,
+                );
+                if (!loaded) break;
+            }
             const liveIds = new Set(live.map((e) => e.getId()));
-            anchor =
+            const anchor =
                 visibleRowAnchors().find((a) => liveIds.has(a.eventId)) ?? null;
             // Swapping now would lose the reader's place: stay in the window.
             if (!anchor) return;
             // Not at the bottom of the live timeline until measured: a stale
             // true pins the swap to the bottom (stick, bottom anchor, rows).
             isAtBottom = false;
+            const anchorIdx = live.findIndex(
+                (e) => e.getId() === anchor.eventId,
+            );
+            if (canWindow && anchorIdx >= 0 && live.length > 0) {
+                const w = windowAround(
+                    anchorIdx,
+                    live.length,
+                    INITIAL_WINDOW_ROWS * 2,
+                );
+                windowKeys = {
+                    first: rowKey(live[w.start]),
+                    last: rowKey(live[w.end - 1]),
+                };
+            } else {
+                windowKeys = null;
+            }
+            contextWindow = null;
+            contextMessages = null;
+            contextAtReadPosition = false;
+            loadingNewer = false;
+            resetContextBackfill();
+            setMessages(roomId, live);
+            await tick();
+            const el =
+                scrollEl?.querySelector<HTMLElement>(
+                    `[data-event-id="${CSS.escape(anchor.eventId)}"]`,
+                ) ?? (await revealRow(anchor.eventId));
+            if (!el || !scrollEl) {
+                scrollToBottom(true);
+            } else {
+                const shift = el.getBoundingClientRect().top - anchor.top;
+                if (shift >= 1 || shift <= -1) scrollEl.scrollTop += shift;
+                isAtBottom = measureAtBottom();
+            }
+            // Landing at the present from a window opened at the read position
+            // reads the room; no scroll event follows to say so.
+            if (isAtBottom && unreadMarkerEventId) markAsReadIfDisplayable();
+            return;
         }
+        const live = getTimelineMessages(room);
         contextWindow = null;
         contextMessages = null;
         contextAtReadPosition = false;
+        loadingNewer = false;
         resetContextBackfill();
+        windowKeys = null;
         setMessages(roomId, live);
         await tick();
-        const el = anchor ? await revealRow(anchor.eventId) : null;
-        if (!el || !scrollEl) {
-            scrollToBottom(true);
-        } else {
-            scrollEl.scrollTop += el.getBoundingClientRect().top - anchor!.top;
-            isAtBottom = measureAtBottom();
-        }
-        // Landing at the present from a window opened at the read position
-        // reads the room; no scroll event follows to say so.
+        scrollToBottom(true);
         if (isAtBottom && unreadMarkerEventId) markAsReadIfDisplayable();
     }
 
@@ -3136,6 +3337,28 @@
                 scrollEl.querySelectorAll("[data-event-id]"),
                 scrollEl.getBoundingClientRect().top,
             )
+        );
+    }
+
+    function rowsBelowViewport(): number {
+        if (!scrollEl) return 0;
+        // Rows after the window are all below it.
+        return (
+            Math.max(0, messages.length - rowWindow.end) +
+            countRowsBelow(
+                scrollEl.querySelectorAll("[data-event-id]"),
+                scrollEl.getBoundingClientRect().bottom,
+            )
+        );
+    }
+
+    function needsNewerMessages(): boolean {
+        if (!scrollEl || !isContextView) return false;
+        const { scrollTop, clientHeight, scrollHeight } = scrollEl;
+        const distanceToBottom = scrollHeight - scrollTop - clientHeight;
+        return (
+            distanceToBottom < 1200 ||
+            rowsBelowViewport() < BACKFILL_BUFFER_ROWS
         );
     }
 
@@ -3672,13 +3895,19 @@
                     <!-- Room widgets (desktop only; mobile has a row in the "⋯" sheet) -->
                     <button
                         onclick={() => toggleSidebar("widgets")}
-                        class="p-1.5 rounded transition-colors {showWidgetsPanel
+                        class="relative p-1.5 rounded transition-colors {showWidgetsPanel
                             ? 'text-zam-accent bg-zam-messageHover'
                             : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
-                        title={t("messageArea.widgets")}
-                        aria-label={t("messageArea.widgets")}
+                        title={widgetsButtonLabel}
+                        aria-label={widgetsButtonLabel}
                     >
                         <LayoutGrid size={20} />
+                        {#if liveGameCount > 0}
+                            <span
+                                class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 rounded-full bg-zam-accent text-white text-[10px] font-semibold leading-4 text-center"
+                                >{liveGameCount}</span
+                            >
+                        {/if}
                     </button>
                 {/if}
                 {#each pluginHeaderBtns.filter( (b) => headerInlineKeys.has(b.key) ) as btn (btn.entryId)}
@@ -3713,11 +3942,16 @@
                         ? 'text-zam-accent bg-zam-messageHover'
                         : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
                     title={t("messageArea.more")}
-                    aria-label={t("messageArea.moreRoomOptions")}
+                    aria-label={moreButtonLabel}
                     aria-haspopup="menu"
                     aria-expanded={overflowOpen}
                 >
                     <MoreHorizontal size={20} />
+                    {#if moreLiveGames > 0}
+                        <span
+                            class="absolute bottom-0.5 end-0.5 w-2 h-2 rounded-full bg-zam-accent ring-2 ring-zam-backgroundSecondary"
+                        ></span>
+                    {/if}
                     <!-- Only while the threads button is folded away; otherwise
                          it badges itself. -->
                     {#if headerHiddenKeys.has("threads") && threadRollup.mentions > 0}
@@ -3940,6 +4174,16 @@
                 style:height="{spacerHeights.bottom}px"
             ></div>
 
+            {#if isContextView && loadingNewer}
+                <div class="flex justify-center py-3 flex-shrink-0">
+                    <div
+                        class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                        role="status"
+                        aria-label={t("messageArea.loadingHistory")}
+                    ></div>
+                </div>
+            {/if}
+
             <!-- Room upgrade tombstone banner -->
             {#if tombstone}
                 <div
@@ -4128,7 +4372,11 @@
 
     <!-- Debug panel (toggleDebug keybind, Ctrl+Alt+Shift+D by default) -->
     <div class="contents" dir={uiDir}>
-        <DebugPanel {room} />
+        {#if interfaceState.debugOpen}
+            {#await loadDebugPanel() then { default: DebugPanel }}
+                <DebugPanel {room} />
+            {/await}
+        {/if}
 
         <!-- User profile card (opened from the member list or a message header) -->
         <UserProfileCard {room} />
@@ -4141,7 +4389,9 @@
                 class="absolute inset-0 z-40 flex flex-col bg-zam-backgroundSecondary"
                 style="padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);"
             >
-                <WidgetsPanel {room} onClose={closeSidebar} />
+                {#await loadWidgetsPanel() then { default: WidgetsPanel }}
+                    <WidgetsPanel {room} onClose={closeSidebar} />
+                {/await}
             </div>
         {:else if isMobile}
             <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
@@ -4168,67 +4418,89 @@
                 aria-hidden={rightPanelClosed ? "true" : undefined}
             >
                 {#if showNotificationsPanel}
-                    <NotificationsPanel
-                        onClose={closeSidebar}
-                        onJumpTo={(_rid, eid) => scrollToMessage(eid)}
-                    />
+                    {#await loadNotificationsPanel() then { default: NotificationsPanel }}
+                        <NotificationsPanel
+                            onClose={closeSidebar}
+                            onJumpTo={(_rid, eid) => scrollToMessage(eid)}
+                        />
+                    {/await}
                 {:else if showSearchPanel}
-                    <MessageSearchPanel
-                        {room}
-                        onClose={closeSidebar}
-                        onJumpTo={scrollToMessage}
-                    />
+                    {#await loadMessageSearchPanel() then { default: MessageSearchPanel }}
+                        <MessageSearchPanel
+                            {room}
+                            onClose={closeSidebar}
+                            onJumpTo={scrollToMessage}
+                        />
+                    {/await}
                 {:else if showThreadsPanel}
-                    <ThreadsListPanel
-                        {room}
-                        onClose={closeSidebar}
-                        onOpenThread={openThread}
-                    />
+                    {#await loadThreadsListPanel() then { default: ThreadsListPanel }}
+                        <ThreadsListPanel
+                            {room}
+                            onClose={closeSidebar}
+                            onOpenThread={openThread}
+                        />
+                    {/await}
                 {:else if showMediaPanel}
-                    <RoomMediaPanel
-                        {room}
-                        onClose={closeSidebar}
-                        onJumpTo={scrollToMessage}
-                    />
-                {:else}
-                    <PinnedMessagesPanel
-                        {room}
-                        onClose={closeSidebar}
-                        onJumpTo={scrollToMessage}
-                    />
+                    {#await loadRoomMediaPanel() then { default: RoomMediaPanel }}
+                        <RoomMediaPanel
+                            {room}
+                            onClose={closeSidebar}
+                            onJumpTo={scrollToMessage}
+                        />
+                    {/await}
+                {:else if showPinnedPanel || !rightPanelClosed}
+                    {#await loadPinnedMessagesPanel() then { default: PinnedMessagesPanel }}
+                        <PinnedMessagesPanel
+                            {room}
+                            onClose={closeSidebar}
+                            onJumpTo={scrollToMessage}
+                        />
+                    {/await}
                 {/if}
             </div>
         {:else if showNotificationsPanel}
-            <NotificationsPanel
-                onClose={closeSidebar}
-                onJumpTo={(_rid, eid) => scrollToMessage(eid)}
-            />
+            {#await loadNotificationsPanel() then { default: NotificationsPanel }}
+                <NotificationsPanel
+                    onClose={closeSidebar}
+                    onJumpTo={(_rid, eid) => scrollToMessage(eid)}
+                />
+            {/await}
         {:else if showSearchPanel}
-            <MessageSearchPanel
-                {room}
-                onClose={closeSidebar}
-                onJumpTo={scrollToMessage}
-            />
+            {#await loadMessageSearchPanel() then { default: MessageSearchPanel }}
+                <MessageSearchPanel
+                    {room}
+                    onClose={closeSidebar}
+                    onJumpTo={scrollToMessage}
+                />
+            {/await}
         {:else if showThreadsPanel}
-            <ThreadsListPanel
-                {room}
-                onClose={closeSidebar}
-                onOpenThread={openThread}
-            />
+            {#await loadThreadsListPanel() then { default: ThreadsListPanel }}
+                <ThreadsListPanel
+                    {room}
+                    onClose={closeSidebar}
+                    onOpenThread={openThread}
+                />
+            {/await}
         {:else if showMediaPanel}
-            <RoomMediaPanel
-                {room}
-                onClose={closeSidebar}
-                onJumpTo={scrollToMessage}
-            />
+            {#await loadRoomMediaPanel() then { default: RoomMediaPanel }}
+                <RoomMediaPanel
+                    {room}
+                    onClose={closeSidebar}
+                    onJumpTo={scrollToMessage}
+                />
+            {/await}
         {:else if showWidgetsPanel}
-            <WidgetsPanel {room} onClose={closeSidebar} />
+            {#await loadWidgetsPanel() then { default: WidgetsPanel }}
+                <WidgetsPanel {room} onClose={closeSidebar} />
+            {/await}
         {:else if showPinnedPanel}
-            <PinnedMessagesPanel
-                {room}
-                onClose={closeSidebar}
-                onJumpTo={scrollToMessage}
-            />
+            {#await loadPinnedMessagesPanel() then { default: PinnedMessagesPanel }}
+                <PinnedMessagesPanel
+                    {room}
+                    onClose={closeSidebar}
+                    onJumpTo={scrollToMessage}
+                />
+            {/await}
         {/if}
 
         <!-- Member list sidebar (animated overlay on mobile, inline on desktop) -->
@@ -4377,6 +4649,7 @@
         threadAnyUnread={threadRollup.anyUnread}
         {pinnedCount}
         {hasWidgets}
+        liveGames={liveGameCount}
         pluginRows={pluginOverflowRows}
         onChoose={chooseOverflowItem}
         onChoosePlugin={choosePluginOverflow}

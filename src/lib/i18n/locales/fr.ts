@@ -6,6 +6,29 @@ import type { MessageKey } from "../en";
 import type { LocaleCatalogue } from "../index";
 
 const messages: Partial<Record<MessageKey, string>> = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "Afficher les aperçus multimédias",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "Affiche les images, vidéos et aperçus de liens dans les messages.",
+    "messagesMediaSettings.mediaPreviewsAlways": "Toujours",
+    "messagesMediaSettings.mediaPreviewsPrivate":
+        "Uniquement dans les salons privés",
+    "messagesMediaSettings.mediaPreviewsNever": "Jamais",
+    "messagesMediaSettings.inviteAvatars":
+        "Afficher les avatars dans les invitations",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "Affiche l'avatar d'un salon auquel vous êtes invité.",
+    "settingsSearch.mediaPreviews": "Afficher les aperçus multimédias",
+    "settingsSearch.inviteAvatars": "Afficher les avatars dans les invitations",
+    "roomSettings.mediaPreviews": "Aperçus multimédias",
+    "roomSettings.mediaPreviewsDefault":
+        "Utiliser la valeur par défaut ({label})",
+    "mediaPreview.saveFailed":
+        "Impossible d'enregistrer le paramètre d'aperçu multimédia",
+    "mediaPreview.hidden": "Médias masqués",
+    "mediaPreview.show": "Afficher les médias",
+    "mediaPreview.hiddenInvite": "Avatar d'invitation masqué",
+
     // Shared
     "common.turnOffCamera": "Désactiver la caméra",
     "common.turnOnCamera": "Activer la caméra",
@@ -620,6 +643,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.category.chat": "Discussion",
     "keybinds.category.voice": "Voix et appels",
     "keybinds.category.app": "Application",
+    "keybinds.category.plugins": "Plugins",
     "keybinds.action.quickSwitcher": "Sélecteur rapide",
     "keybinds.action.prevChannel": "Salon précédent",
     "keybinds.action.nextChannel": "Salon suivant",
@@ -698,6 +722,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.matrixUriRoomLinks": "Liens de salon en URI matrix:",
     "debugSettings.matrixUriRoomLinksHint":
         "Les salons choisis avec # sont envoyés en liens matrix: au lieu de liens matrix.to. Certains autres clients ne savent pas ouvrir les liens matrix:.",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "Menu de message système sur ordinateur",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "Un clic droit sur un message ouvre le menu système au lieu de celui de Zam. Sinon, refaites un clic droit pendant que le menu de Zam est ouvert pour le menu système.",
     "debugSettings.imageMaxMegabytes": "Taille maximale d'image (Mo)",
     "debugSettings.imageMaxMegabytesHint":
         "Les images plus grandes affichent une carte de téléchargement au lieu de se charger. 0 = aucune limite.",
@@ -2084,6 +2112,7 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "En savoir plus sur vous",
+    "profileFieldsEditor.cardPreview": "Aperçu de la carte",
     "profileFieldsEditor.banner": "Bannière",
     "profileFieldsEditor.yourBanner": "Votre bannière",
     "profileFieldsEditor.changeBanner": "Changer la bannière",
@@ -2091,7 +2120,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "profileFieldsEditor.addsInACallToYour":
         "Ajoute « En appel » à votre profil quand vous êtes connecté à un appel vocal, et le retire quand vous partez.",
     "profileFieldsEditor.pronouns": "Pronoms",
-    "profileFieldsEditor.sheHerTheyThem": "elle, iel",
+    "profileFieldsEditor.pronounsPlaceholder": "il, elle, iel",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "Séparez par des virgules, le préféré en premier.",
     "profileFieldsEditor.status": "Statut",
@@ -2202,6 +2231,32 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Saisissez une adresse de salon (#salon:serveur.fr) ou un identifiant (!id:serveur.fr)",
     "quickActions.couldNotSendTheJoinRequest":
         "Impossible d'envoyer la demande d'accès",
+
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "Recherche de l'adresse…",
+    "joins.notFound": "Aucun salon trouvé à cette adresse",
+    "joins.space": "Espace",
+    "joins.memberCount":
+        "{count, plural, one {{formatted} membre} other {{formatted} membres}}",
+    "joins.alreadyJoined": "Vous êtes déjà dans ce salon",
+    "joins.open": "Ouvrir",
+    "joins.hintSlow":
+        "{name} compte {count} membres et votre serveur n'y est pas encore. Rejoindre peut prendre plusieurs minutes.",
+    "joins.hintMaybe":
+        "Salon volumineux. Si votre serveur n'y est pas encore, rejoindre peut prendre plusieurs minutes.",
+    "joins.phaseJoining": "Connexion…",
+    "joins.phaseLoading": "Chargement du salon…",
+    "joins.closeHint":
+        "Vous pouvez fermer cette fenêtre. L'adhésion se poursuit et apparaît dans votre liste de salons.",
+    "joins.continueInBackground": "Continuer en arrière-plan",
+    "joins.tryAgain": "Réessayer",
+    "joins.joined": "Vous avez rejoint {name}",
+    "joins.timedOut":
+        "Votre serveur a interrompu l'adhésion après {elapsed}. Les grands salons peuvent prendre plus de temps que ne l'autorise votre serveur. Réessayez.",
+    "joins.timedOutShort": "Interrompu par votre serveur après {elapsed}",
+    "joins.failed": "Impossible de rejoindre ce salon",
+    "joins.section": "Adhésions",
+    "joins.dismiss": "Ignorer",
 
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "Réactions",
@@ -3139,6 +3194,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "themeColorEditor.fontInUse": "Police actuelle : {name}",
     "themeColorEditor.fontTooLarge":
         "Les fichiers de police doivent faire 2 Mo maximum.",
+    "themeColorEditor.fontUnavailable":
+        "Cette police n'a pas pu être chargée sur cet appareil : {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "Le navigateur n'a jamais fini de charger cette police. Le mode Isolement sur iPhone et iPad bloque les polices personnalisées.",
     "themeColorEditor.fontNotAFont":
         "Ce fichier n'est pas une police utilisable.",
     "themeColorEditor.fontUnsupportedType":
@@ -4442,6 +4501,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageActionsMenu.pin": "Épingler",
     "messageActionsMenu.copyLink": "Copier le lien du message",
     "messageActionsMenu.copyLinkAddress": "Copier l'adresse du lien",
+    "messageActionsMenu.openLink": "Ouvrir le lien",
+    "messageActionsMenu.copyImage": "Copier l'image",
+    "messageActionsMenu.saveImage": "Enregistrer l'image",
+    "messageActionsMenu.couldnTCopyImage": "Impossible de copier l'image",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "Impossible de copier l'adresse du lien",
     "messageActionsMenu.viewReactions": "Voir les réactions",
@@ -5447,6 +5510,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.panelTitle": "Widgets",
     "widgets.add": "Ajouter un widget",
     "widgets.empty": "Aucun widget dans ce salon.",
+    "widgets.liveGames": "Parties en cours",
+    "widgets.liveGamesCount":
+        "{count, plural, one {# partie en cours} other {# parties en cours}}",
+    "widgets.watchGame": "Regarder",
+    "widgets.openGame": "Ouvrir",
+    "widgets.gameActive": "Active {time}",
+    "widgets.gameStarted": "Commencée {time}",
     "widgets.back": "Retour aux widgets",
     "widgets.resizePanel": "Redimensionner le panneau des widgets",
     "widgets.close": "Fermer les widgets",

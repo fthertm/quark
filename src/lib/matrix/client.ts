@@ -6,6 +6,7 @@ import {
     type ReactionDetailGroup,
 } from "$lib/utils/reactionDetails";
 import type { Sound, SoundPackContent } from "$lib/utils/soundboard";
+import type { GameEventInput } from "$lib/utils/liveGames";
 import { soundMessageContent } from "$lib/utils/soundMessage";
 import { AUDIT_EVENT_TYPES, type RawAuditEvent } from "$lib/utils/auditLog";
 import type { DelayedEventItem } from "$lib/utils/scheduledMessages";
@@ -95,6 +96,12 @@ import {
     type KeywordRuleView,
 } from "$lib/utils/keywordRules";
 import { pickViaServers } from "$lib/utils/roomVia";
+import {
+    isSummaryEndpointMissing,
+    parseRoomSummary,
+    type JoinPhase,
+    type JoinRoomPreview,
+} from "$lib/utils/joinProgress";
 import { ANCHOR_WINDOW_TTL_MS } from "$lib/utils/roomPrefetch";
 import {
     BUSY_PRESENCE_FEATURE,
@@ -206,6 +213,7 @@ import {
 } from "$lib/matrix/registration";
 import { resolveDisplayName } from "$lib/utils/displayName";
 import { nestedSpaceIds, topLevelSpaceOf } from "$lib/utils/spaceTree";
+import { contextWindowCaughtUpToLive } from "$lib/utils/timelineWindow";
 import {
     CHANNEL_KEY,
     parseBridgedChannel,
@@ -279,7 +287,16 @@ import {
     notificationBodyHidden,
 } from "$lib/stores/settings.svelte";
 import { classifyWellKnown } from "$lib/utils/wellKnown";
-import { hasUnstableFeature } from "$lib/utils/serverCapabilities";
+import {
+    hasUnstableFeature,
+    isUrlPreviewDisabled,
+} from "$lib/utils/serverCapabilities";
+import {
+    maxDelayFromCaps,
+    pickDelayedEventsMode,
+    stableDelayedItem,
+    type DelayedEventsMode,
+} from "$lib/utils/delayedEvents";
 import {
     type InviteBlockingSupport,
     inviteBlockingContent,
@@ -623,8 +640,23 @@ declare module "matrix-js-sdk" {
         "moe.crafty.matrix.active_session": ActiveSessionHeartbeat;
         "moe.crafty.matrix.plugins": PluginSyncAccountData;
         "moe.crafty.pinned_rooms": { rooms: string[] };
+        "m.media_preview_config": MediaPreviewConfigContent;
+    }
+    interface RoomAccountDataEvents {
+        "m.media_preview_config": MediaPreviewConfigContent;
     }
 }
+
+/** Content of `m.media_preview_config` (MSC4278), global or per room. Values
+ *  are kept as raw strings; utils/mediaPreviewConfig does the parsing. */
+export interface MediaPreviewConfigContent {
+    media_previews?: string;
+    invite_avatars?: string;
+    [key: string]: unknown;
+}
+
+const MEDIA_PREVIEW_CONFIG_TYPE = "m.media_preview_config";
+const JOIN_RULES_TYPE = "m.room.join_rules";
 
 export { getClient };
 
@@ -2519,6 +2551,86 @@ export function onAccountData(callback: (type: string) => void): () => void {
     const handler = (event: MatrixEvent) => callback(event.getType());
     matrixClient.on(ClientEvent.AccountData, handler as never);
     return () => matrixClient?.off(ClientEvent.AccountData, handler as never);
+}
+
+// ── Media preview configuration (MSC4278, m.media_preview_config) ─────────
+
+/** The global `m.media_preview_config` content, or null when absent. */
+export function getGlobalMediaPreviewConfig(): unknown {
+    if (!matrixClient) return null;
+    return (
+        matrixClient.getAccountData(MEDIA_PREVIEW_CONFIG_TYPE)?.getContent() ??
+        null
+    );
+}
+
+/** The room's `m.media_preview_config` content, or null when absent. Invites
+ *  have none; callers fall back to the global value for them. */
+export function getRoomMediaPreviewConfig(roomId: string): unknown {
+    const room = matrixClient?.getRoom(roomId);
+    if (!room) return null;
+    return room.getAccountData(MEDIA_PREVIEW_CONFIG_TYPE)?.getContent() ?? null;
+}
+
+/** The room's `m.room.join_rules` value, or null when the room or the state
+ *  event is missing. Unlike getJoinRule this does not default to "invite", so
+ *  the caller can treat a missing rule as public. */
+export function getRoomJoinRuleForMediaPreview(roomId: string): string | null {
+    const room = matrixClient?.getRoom(roomId);
+    if (!room) return null;
+    const rule = room
+        .getLiveTimeline()
+        .getState(EventTimeline.FORWARDS)
+        ?.getStateEvents(JOIN_RULES_TYPE, "")
+        ?.getContent()?.join_rule;
+    return typeof rule === "string" ? rule : null;
+}
+
+/** Whether our membership in the room is an invite. */
+export function isInvitedRoom(roomId: string): boolean {
+    return matrixClient?.getRoom(roomId)?.getMyMembership() === "invite";
+}
+
+export async function setGlobalMediaPreviewConfig(
+    content: MediaPreviewConfigContent,
+): Promise<void> {
+    if (!matrixClient) return;
+    await matrixClient.setAccountData(MEDIA_PREVIEW_CONFIG_TYPE, content);
+}
+
+export async function setRoomMediaPreviewConfig(
+    roomId: string,
+    content: MediaPreviewConfigContent,
+): Promise<void> {
+    if (!matrixClient) return;
+    await matrixClient.setRoomAccountData(
+        roomId,
+        MEDIA_PREVIEW_CONFIG_TYPE,
+        content,
+    );
+}
+
+/** Calls back when the media preview config changes (global or any room) or
+ *  when a room's join rules change, since "private" depends on them. */
+export function onMediaPreviewConfigChange(cb: () => void): () => void {
+    if (!matrixClient) return () => {};
+    const onGlobal = (event: MatrixEvent) => {
+        if (event.getType() === MEDIA_PREVIEW_CONFIG_TYPE) cb();
+    };
+    const onRoom = (event: MatrixEvent) => {
+        if (event.getType() === MEDIA_PREVIEW_CONFIG_TYPE) cb();
+    };
+    const onState = (event: MatrixEvent) => {
+        if (event.getType() === JOIN_RULES_TYPE) cb();
+    };
+    matrixClient.on(ClientEvent.AccountData, onGlobal as never);
+    matrixClient.on(RoomEvent.AccountData as never, onRoom as never);
+    matrixClient.on(RoomStateEvent.Events as never, onState as never);
+    return () => {
+        matrixClient?.off(ClientEvent.AccountData, onGlobal as never);
+        matrixClient?.off(RoomEvent.AccountData as never, onRoom as never);
+        matrixClient?.off(RoomStateEvent.Events as never, onState as never);
+    };
 }
 
 /** The account's current active-session heartbeat, or null when absent or
@@ -5466,6 +5578,7 @@ export async function initServiceWorker(): Promise<void> {
         deviceId: devId,
         oauth: plainOauth(sameAccount?.oauth),
         accessTokenExpiresAt: plainExpiresAt(sameAccount?.accessTokenExpiresAt),
+        slidingSync: uid ? isSlidingSyncEnabled(uid) : false,
     };
     const notifMsg = {
         type: "SET_NOTIF_PRIVACY",
@@ -5536,6 +5649,7 @@ export function updateServiceWorkerAuth(accessToken?: string): void {
         deviceId: matrixClient?.getDeviceId() ?? undefined,
         oauth: plainOauth(sameAccount?.oauth),
         accessTokenExpiresAt: plainExpiresAt(sameAccount?.accessTokenExpiresAt),
+        slidingSync: uid ? isSlidingSyncEnabled(uid) : false,
     };
     // Keep the controllerchange re-post on the new account's token.
     latestSwAuthMessage = authMsg;
@@ -5692,12 +5806,31 @@ async function requestUrlPreview(
     );
 }
 
+/**
+ * False when the homeserver has turned URL previews off with the spec v1.20
+ * `m.preview_url` capability (`enabled: false`); the request would only be
+ * refused. A missing capability or a failed capabilities read allows them.
+ * The SDK caches the capabilities response, so this costs no request per link.
+ */
+async function urlPreviewsAllowed(client: MatrixClient): Promise<boolean> {
+    try {
+        const caps = (await client.getCapabilities()) as Record<
+            string,
+            unknown
+        >;
+        return !isUrlPreviewDisabled(caps);
+    } catch {
+        return true;
+    }
+}
+
 export async function getUrlPreview(
     url: string,
     signal?: AbortSignal,
 ): Promise<UrlPreview | null> {
     if (!matrixClient) return null;
     try {
+        if (!(await urlPreviewsAllowed(matrixClient))) return null;
         const data = await requestUrlPreview(matrixClient, url, signal);
         const ogImage = data["og:image"] as string | undefined;
         // Only surface homeserver-rehosted (mxc://) preview media. A raw non-mxc
@@ -6148,10 +6281,9 @@ export async function getRoomVersionCapability(): Promise<{
  *   `org.matrix.msc4143.rtc_foci` key in `.well-known/matrix/client` (reuses
  *   the same well-known fetch the voice-join path uses).
  * - `delayedEvents`: delayed events, which let a crashed call's membership
- *   self-expire in ~8s instead of lingering up to ~4h. True when `/versions`
- *   `unstable_features` advertises `org.matrix.msc4140`, or `/capabilities`
- *   has `m.delayed_events` (spec) or `org.matrix.msc4140.delayed_events`
- *   with `enabled: true`. Failures count as false.
+ *   self-expire in ~8s instead of lingering up to ~4h. True when
+ *   delayedEventsMode() finds a delayed-events API (stable `m.delayed_events`
+ *   capability or the MSC4140 unstable flag / capability). Failures count as false.
  */
 export async function probeCallingSupport(): Promise<{
     rtcFoci: boolean;
@@ -6167,26 +6299,176 @@ export async function probeCallingSupport(): Promise<{
     return { rtcFoci, delayedEvents };
 }
 
-/** Whether the homeserver advertises delayed events (MSC4140 or the spec
- *  `m.delayed_events` capability). Failures count as false. */
+/** Whether the homeserver offers delayed events by either API. Failures count as false. */
 export async function delayedEventsAdvertised(): Promise<boolean> {
-    if (!matrixClient) return false;
-    return Promise.all([
-        getServerVersions()
-            .then(({ unstableFeatures }) =>
-                hasUnstableFeature(unstableFeatures, "org.matrix.msc4140"),
-            )
-            .catch(() => false),
-        getServerCapabilities()
-            .then((caps) =>
-                ["m.delayed_events", "org.matrix.msc4140.delayed_events"]
-                    .map((name) => caps[name])
-                    .some((cap) => cap?.enabled === true),
-            )
-            .catch(() => false),
-    ]).then(
-        ([fromVersions, fromCapabilities]) => fromVersions || fromCapabilities,
+    return (await delayedEventsMode()) !== null;
+}
+
+/** Per-client cache of the delayed-events API. Only a successful read is
+ *  cached: a failed /versions or /capabilities call is retried next time. */
+const delayedEventsModeCache = new WeakMap<MatrixClient, DelayedEventsMode>();
+
+/** Which delayed-events API this homeserver speaks (see pickDelayedEventsMode).
+ *  `owner` pins the account (a widget driver passes its own). */
+export async function delayedEventsMode(
+    owner?: ClientOwnership<MatrixClient>,
+): Promise<DelayedEventsMode> {
+    if (!owner) {
+        if (!matrixClient) return null;
+        owner = captureClient();
+    }
+    const client = owner.client;
+    const cached = delayedEventsModeCache.get(client);
+    if (cached !== undefined) return cached;
+    let mode: DelayedEventsMode;
+    try {
+        const [versions, caps] = await Promise.all([
+            client.getVersions(),
+            client.getCapabilities(),
+        ]);
+        mode = pickDelayedEventsMode(
+            versions.unstable_features ?? {},
+            caps as Record<string, Record<string, unknown>>,
+        );
+    } catch {
+        return null;
+    }
+    if (!ownedClient(owner)) return null;
+    delayedEventsModeCache.set(client, mode);
+    return mode;
+}
+
+/** The server's maximum scheduled delay in ms (stable capability), if advertised. */
+export async function delayedEventsMaxDelay(): Promise<number | undefined> {
+    if (!matrixClient) return undefined;
+    try {
+        return maxDelayFromCaps(
+            (await matrixClient.getCapabilities()) as Record<
+                string,
+                Record<string, unknown>
+            >,
+        );
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Send a delayed event in whichever API the server speaks; returns the delay
+ * id. `stateKey` makes a delayed state event, `stickyDurationMs` a sticky one
+ * (on the unstable path an unsupported server throws
+ * UnsupportedStickyEventsEndpointError for the caller to fall back on).
+ */
+export async function sendDelayedRoomEvent(
+    roomId: string,
+    delayMs: number,
+    type: string,
+    content: Record<string, unknown>,
+    opts: { stateKey?: string; stickyDurationMs?: number } = {},
+    owner: ClientOwnership<MatrixClient> = captureClient(),
+): Promise<string> {
+    const mode = await delayedEventsMode(owner);
+    const client = ownedClientOrThrow(owner);
+    if (mode === "stable") {
+        const body: Record<string, unknown> = { delay_ms: delayMs, content };
+        if (opts.stateKey !== undefined) body.state_key = opts.stateKey;
+        if (opts.stickyDurationMs !== undefined) {
+            body.sticky_duration_ms = opts.stickyDurationMs;
+        }
+        const txnId = client.makeTxnId();
+        const res = await client.http.authedRequest<{ delay_id: string }>(
+            Method.Put,
+            `/rooms/${encodeURIComponent(roomId)}/delayed_event/${encodeURIComponent(type)}/${encodeURIComponent(txnId)}`,
+            undefined,
+            body,
+            { prefix: ClientPrefix.V3 },
+        );
+        return res.delay_id;
+    }
+    if (opts.stateKey !== undefined) {
+        const res = await client._unstable_sendDelayedStateEvent(
+            roomId,
+            delayMs,
+            type as never,
+            content as never,
+            opts.stateKey,
+        );
+        return res.delay_id;
+    }
+    if (opts.stickyDurationMs !== undefined) {
+        const res = await client._unstable_sendStickyDelayedEvent(
+            roomId,
+            opts.stickyDurationMs,
+            delayMs,
+            null,
+            type as never,
+            content as never,
+        );
+        return res.delay_id;
+    }
+    const res = await client._unstable_sendDelayedEvent(
+        roomId,
+        delayMs,
+        null,
+        type as never,
+        content as never,
     );
+    return res.delay_id;
+}
+
+/** Cancel, send now or restart a delayed event in whichever API the server speaks. */
+export async function updateDelayedEvent(
+    delayId: string,
+    action: "cancel" | "send" | "restart",
+    owner: ClientOwnership<MatrixClient> = captureClient(),
+): Promise<void> {
+    const mode = await delayedEventsMode(owner);
+    const client = ownedClientOrThrow(owner);
+    if (mode === "stable") {
+        await client.http.authedRequest(
+            Method.Post,
+            `/delayed_events/${encodeURIComponent(delayId)}/${action}`,
+            undefined,
+            undefined,
+            { prefix: ClientPrefix.V1 },
+        );
+        return;
+    }
+    if (action === "cancel") {
+        await client._unstable_cancelScheduledDelayedEvent(delayId);
+    } else if (action === "send") {
+        await client._unstable_sendScheduledDelayedEvent(delayId);
+    } else {
+        await client._unstable_restartScheduledDelayedEvent(delayId);
+    }
+}
+
+/**
+ * One delayed event by id (stable API). Null when the server has no such
+ * event (404) or it is finalised. Any other failure throws, so a caller
+ * refreshing a list never mistakes a network error for "gone".
+ */
+export async function getDelayedEvent(
+    delayId: string,
+): Promise<DelayedEventItem | null> {
+    const owner = captureClient();
+    let json: unknown;
+    try {
+        json = await ownedClientOrThrow(owner).http.authedRequest<unknown>(
+            Method.Get,
+            `/delayed_events/${encodeURIComponent(delayId)}`,
+            undefined,
+            undefined,
+            { prefix: ClientPrefix.V1 },
+        );
+    } catch (e) {
+        const err = e as { errcode?: unknown; httpStatus?: unknown };
+        if (err.errcode === "M_NOT_FOUND" || err.httpStatus === 404) {
+            return null;
+        }
+        throw e;
+    }
+    return stableDelayedItem(json);
 }
 
 // ── Scheduled send (MSC4140 delayed events) ────────────────────────────────
@@ -6236,19 +6518,26 @@ export async function scheduleRoomMessage(
         type = event.getWireType();
         wire = event.getWireContent();
     }
-    const res = await client._unstable_sendDelayedEvent(
-        roomId,
-        delayMs,
-        null,
-        type as never,
-        wire as never,
-    );
-    return res.delay_id;
+    return sendDelayedRoomEvent(roomId, delayMs, type, wire);
 }
 
-/** Every delayed event this account has scheduled, across all pages. */
-export async function listScheduledEvents(): Promise<DelayedEventItem[]> {
+/**
+ * The account's scheduled delayed events. Unstable API: every page of the
+ * server's list. Stable API: there is no list endpoint, so each of
+ * `knownDelayIds` (this device's record) is fetched and the ones still pending
+ * are kept; any other device's schedules are not visible.
+ */
+export async function listScheduledEvents(
+    knownDelayIds: string[] = [],
+): Promise<DelayedEventItem[]> {
     const owner = captureClient();
+    if ((await delayedEventsMode(owner)) === "stable") {
+        const items = await Promise.all(
+            knownDelayIds.map((id) => getDelayedEvent(id)),
+        );
+        ownedClientOrThrow(owner);
+        return items.filter((item): item is DelayedEventItem => item !== null);
+    }
     const out: DelayedEventItem[] = [];
     let from: string | undefined;
     for (let page = 0; page < 50; page++) {
@@ -6278,13 +6567,11 @@ export async function listScheduledEvents(): Promise<DelayedEventItem[]> {
 }
 
 export async function cancelScheduledEvent(delayId: string): Promise<void> {
-    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
-    await matrixClient._unstable_cancelScheduledDelayedEvent(delayId);
+    await updateDelayedEvent(delayId, "cancel");
 }
 
 export async function sendScheduledEventNow(delayId: string): Promise<void> {
-    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
-    await matrixClient._unstable_sendScheduledDelayedEvent(delayId);
+    await updateDelayedEvent(delayId, "send");
 }
 
 /** Whether the homeserver advertises sticky events (MSC4354) in `/versions`
@@ -6595,6 +6882,63 @@ export function getKnownUserAvatarUrl(userId: string): string | null {
 /** A user's display name from any room the SDK has seen them in, or null. */
 export function getKnownUserDisplayName(userId: string): string | null {
     return matrixClient?.getUser(userId)?.displayName ?? null;
+}
+
+/**
+ * The room's loaded live timeline as plain events for the live-games rules
+ * (utils/liveGames). Reads only what is already loaded: no network. Events that
+ * are still encrypted (not decrypted, or undecryptable) are skipped.
+ */
+export function getRoomGameEvents(roomId: string): GameEventInput[] {
+    const room = matrixClient?.getRoom(roomId);
+    if (!room) return [];
+    const out: GameEventInput[] = [];
+    for (const ev of room.getLiveTimeline().getEvents()) {
+        if (ev.isDecryptionFailure() || ev.getType() === "m.room.encrypted") {
+            continue;
+        }
+        const eventId = ev.getId();
+        const sender = ev.getSender();
+        if (!eventId || !sender) continue;
+        out.push({
+            eventId,
+            sender,
+            ts: ev.getTs(),
+            content: ev.getContent(),
+        });
+    }
+    return out;
+}
+
+/**
+ * Calls back when a room's live timeline gains, loses or decrypts an event, or
+ * when one of its events is redacted. Returns the unsubscribe function. Used to
+ * re-read getRoomGameEvents; the callback carries no event.
+ */
+export function onRoomTimelineActivity(
+    roomId: string,
+    callback: () => void,
+): () => void {
+    const client = matrixClient;
+    if (!client) return () => {};
+    const onTimeline = (_event: MatrixEvent, room?: Room) => {
+        if (room?.roomId === roomId) callback();
+    };
+    const onDecrypted = (event: MatrixEvent) => {
+        if (event.getRoomId() === roomId) callback();
+    };
+    const onRedaction = () => callback();
+    client.on(RoomEvent.Timeline as never, onTimeline as never);
+    client.on(RoomEvent.TimelineReset as never, onTimeline as never);
+    client.on(MatrixEventEvent.Decrypted as never, onDecrypted as never);
+    const room = client.getRoom(roomId);
+    room?.on(RoomEvent.Redaction as never, onRedaction as never);
+    return () => {
+        client.off(RoomEvent.Timeline as never, onTimeline as never);
+        client.off(RoomEvent.TimelineReset as never, onTimeline as never);
+        client.off(MatrixEventEvent.Decrypted as never, onDecrypted as never);
+        room?.off(RoomEvent.Redaction as never, onRedaction as never);
+    };
 }
 
 export function getRoomMembers(room: Room): RoomMember[] {
@@ -8806,11 +9150,22 @@ export function contextWindowCanPaginate(
     if (forwards) {
         // The window lives in its own timeline set, so it never links up with
         // the live timeline the way a window in the room's set did. It has
-        // caught up once its newest event is one the live view holds.
+        // caught up only once its newest event reaches the live timeline's
+        // tail (not merely any earlier event inside live).
         const room = contextWindowRooms.get(window);
         const events = window.getEvents();
         const newestId = events[events.length - 1]?.getId();
-        if (room && newestId && isInLiveTimeline(room, newestId)) return false;
+        if (
+            room &&
+            contextWindowCaughtUpToLive(
+                newestId,
+                room
+                    .getLiveTimeline()
+                    .getEvents()
+                    .map((e) => e.getId()),
+            )
+        )
+            return false;
         return window.canPaginate(EventTimeline.FORWARDS);
     }
     return window.canPaginate(EventTimeline.BACKWARDS);
@@ -9671,7 +10026,15 @@ export function getTombstone(room: Room): RoomTombstone | null {
     };
 }
 
-export async function joinRoom(roomId: string, via?: string[]): Promise<void> {
+/**
+ * Join a room by id. `onPhase("loading")` fires once `/join` returned, while
+ * the room's state is fetched (see utils/joinProgress).
+ */
+export async function joinRoom(
+    roomId: string,
+    via?: string[],
+    onPhase?: (phase: JoinPhase) => void,
+): Promise<void> {
     if (!matrixClient) throw new Error(t("client.notLoggedIn"));
     // Claim the room as landable up front: `/sync` won't confirm the join for
     // a few hundred ms, and any refresh in that window would otherwise decide
@@ -9702,17 +10065,76 @@ export async function joinRoom(roomId: string, via?: string[]): Promise<void> {
             throw err;
         }
     }
+    onPhase?.("loading");
     await seedRoomStateIfMissing(roomId);
     scheduleJoinedRoomsReconcile();
 }
 
-export async function joinRoomByAlias(alias: string): Promise<string> {
+/**
+ * Join a room by alias or id and load its first messages. `onPhase("loading")`
+ * fires once `/join` returned (see utils/joinProgress).
+ */
+export async function joinRoomByAlias(
+    alias: string,
+    opts: { via?: string[]; onPhase?: (phase: JoinPhase) => void } = {},
+): Promise<string> {
     if (!matrixClient) throw new Error(t("client.notLoggedIn"));
-    const result = await matrixClient.joinRoom(alias);
+    const result = await matrixClient.joinRoom(
+        alias,
+        opts.via?.length ? { viaServers: opts.via } : undefined,
+    );
+    opts.onPhase?.("loading");
     await seedRoomStateIfMissing(result.roomId);
     const room = matrixClient.getRoom(result.roomId);
     if (room) await matrixClient.scrollback(room, 30).catch(() => {});
     return result.roomId;
+}
+
+/**
+ * The room summary (MSC3266) of a room the account may not be in, for the
+ * Join dialog's preview. Null when the server names no room.
+ *
+ * Not the SDK's getRoomSummary: that picks its path from /versions and lands
+ * on `unstable/im.nheko.summary/summary/{id}` for any server that does not
+ * list exactly "v1.15", a path continuwuity answers 404. The stable path is
+ * tried first, then the other unstable path servers implement.
+ */
+export async function getRoomPreview(
+    roomIdOrAlias: string,
+): Promise<JoinRoomPreview | null> {
+    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
+    const client = matrixClient;
+    const id = encodeURIComponent(roomIdOrAlias);
+    let raw: unknown;
+    try {
+        raw = await client.http.authedRequest<unknown>(
+            Method.Get,
+            `/room_summary/${id}`,
+            undefined,
+            undefined,
+            { prefix: ClientPrefix.V1 },
+        );
+    } catch (err) {
+        if (!isSummaryEndpointMissing(err)) throw err;
+        raw = await client.http.authedRequest<unknown>(
+            Method.Get,
+            `/rooms/${id}/summary`,
+            undefined,
+            undefined,
+            { prefix: "/_matrix/client/unstable/im.nheko.summary" },
+        );
+    }
+    return parseRoomSummary(raw);
+}
+
+/**
+ * Whether the server lists the account as joined to `roomId`. A join the
+ * server finished after the client's request was cut off shows up here.
+ */
+export async function isJoinedOnServer(roomId: string): Promise<boolean> {
+    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
+    const { joined_rooms } = await matrixClient.getJoinedRooms();
+    return joined_rooms.includes(roomId);
 }
 
 /**
@@ -14691,9 +15113,11 @@ export function onTimelineReset(room: Room, callback: () => void): () => void {
     return () => room.off(RoomEvent.TimelineReset as never, callback as never);
 }
 
+/** An event from any timeline the room holds: the SDK's own sets (live and
+ *  threads) and, unlike `room.findEventById`, the jump-view context set. */
 export function findEventById(room: Room, eventId: string): MatrixEvent | null {
     return (
-        room.getUnfilteredTimelineSet().findEventById(eventId) ??
+        room.findEventById(eventId) ??
         contextTimelineSets.get(room.roomId)?.findEventById(eventId) ??
         null
     );
@@ -15331,6 +15755,7 @@ export {
     setScreenShareEnabled,
     changeScreenShareSource,
     setScreenShareQuality,
+    applyScreenShareCaptureSettings,
     startFileShare,
     stopFileShare,
     setCameraEnabled,

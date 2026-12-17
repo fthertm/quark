@@ -1,6 +1,29 @@
 <script module lang="ts">
     import { createLruMemo } from "$lib/utils/lruMemo";
     import { isPendingSendStatus } from "$lib/utils/pendingSend";
+    import { lazyOnce } from "$lib/utils/lazyOnce";
+
+    const loadMidiPlayer = lazyOnce(
+        () => import("$lib/components/ui/MidiPlayer.svelte"),
+    );
+    const loadLocationBody = lazyOnce(
+        () => import("$lib/components/messages/LocationBody.svelte"),
+    );
+    const loadSwfEmbed = lazyOnce(
+        () => import("$lib/components/ui/SwfEmbed.svelte"),
+    );
+    const loadForwardMessageDialog = lazyOnce(
+        () => import("$lib/components/messages/ForwardMessageDialog.svelte"),
+    );
+    const loadReactionsViewer = lazyOnce(
+        () => import("./ReactionsViewer.svelte"),
+    );
+    const loadViewSourceDialog = lazyOnce(
+        () => import("$lib/components/messages/ViewSourceDialog.svelte"),
+    );
+    const loadEditHistoryDialog = lazyOnce(
+        () => import("$lib/components/messages/EditHistoryDialog.svelte"),
+    );
 
     // Module scope is deliberate: a room switch unmounts every MessageItem and
     // re-mounts them, so an instance-scoped cache would die before it could
@@ -15,7 +38,7 @@
     import { t, getLocale } from "$lib/i18n";
     import type { MatrixEvent, Room } from "matrix-js-sdk";
     import Avatar from "$lib/components/ui/Avatar.svelte";
-    import EmojiPicker from "$lib/components/ui/EmojiPicker.svelte";
+    import EmojiPicker from "$lib/components/ui/LazyEmojiPicker.svelte";
     import PollBody from "$lib/components/messages/PollBody.svelte";
     import FileOfferCard from "$lib/components/messages/FileOfferCard.svelte";
     import GameInviteCard from "$lib/components/messages/GameInviteCard.svelte";
@@ -33,7 +56,12 @@
         PROGRESSIVE_IMAGE_MIN_BYTES,
     } from "$lib/matrix/progressiveImage";
     import { createFrameRelay, frameSink } from "$lib/utils/frameRelay";
-    import { createTileImage } from "$lib/utils/tileImage";
+    import {
+        createTileImage,
+        TILE_MAX_H,
+        TILE_MAX_W,
+    } from "$lib/utils/tileImage";
+    import { hasNativeJxl, isJxlMedia } from "$lib/utils/jxl";
     import { isAnimatedImageInfo } from "$lib/utils/imageThumbnail";
     import {
         cacheDecryptedImage,
@@ -54,20 +82,21 @@
         DownloadSizeError,
         type DownloadProgress,
     } from "$lib/utils/downloadProgress";
-    import LocationBody from "$lib/components/messages/LocationBody.svelte";
     import VerificationRequestMessage from "$lib/components/messages/VerificationRequestMessage.svelte";
     import CallEventCard from "$lib/components/messages/CallEventCard.svelte";
     import VoiceMessagePlayer from "$lib/components/messages/VoiceMessagePlayer.svelte";
     import SoundMessageChip from "$lib/components/messages/SoundMessageChip.svelte";
-    import MidiPlayer from "$lib/components/ui/MidiPlayer.svelte";
-    import ForwardMessageDialog from "$lib/components/messages/ForwardMessageDialog.svelte";
-    import EditHistoryDialog from "$lib/components/messages/EditHistoryDialog.svelte";
     import MessageReportAction from "$lib/components/messages/MessageReportAction.svelte";
     import MessageRedactAction from "$lib/components/messages/MessageRedactAction.svelte";
     import MessageActionsSheet from "$lib/components/messages/MessageActionsSheet.svelte";
-    import MessageActionsPopover from "$lib/components/messages/MessageActionsPopover.svelte";
+    import MessageActionsPopover, {
+        type ContextTargetRow,
+    } from "$lib/components/messages/MessageActionsPopover.svelte";
+    import {
+        copyContextImage,
+        saveContextImage,
+    } from "$lib/desktopContextMenu";
     import QuickReactionGlyph from "$lib/components/messages/QuickReactionGlyph.svelte";
-    import ViewSourceDialog from "$lib/components/messages/ViewSourceDialog.svelte";
     import {
         messageActionsMenu,
         type MessageActionKey,
@@ -91,6 +120,10 @@
         ImageOff,
         Image as ImageIcon,
         RotateCw,
+        ExternalLink,
+        Link as LinkIcon,
+        Copy as CopyIcon,
+        Download,
     } from "lucide-svelte";
     import {
         bridgedThreadForEvent,
@@ -99,9 +132,14 @@
     import Reactions from "$lib/components/messages/Reactions.svelte";
     import MessageStickerLayer from "$lib/components/messages/MessageStickerLayer.svelte";
     import ReactorPopover from "./ReactorPopover.svelte";
-    import ReactionsViewer from "./ReactionsViewer.svelte";
     import LinkPreview from "$lib/components/messages/LinkPreview.svelte";
     import MessageEmbed from "$lib/components/messages/MessageEmbed.svelte";
+    import HiddenMediaPlaceholder from "$lib/components/messages/HiddenMediaPlaceholder.svelte";
+    import {
+        isMediaRevealed,
+        revealMedia,
+        shouldShowMediaInRoom,
+    } from "$lib/stores/mediaPreview.svelte";
     import { orderReadReceipts } from "$lib/utils/readReceipts";
     import {
         receiptGlide,
@@ -110,7 +148,6 @@
     } from "$lib/actions/receiptGlide";
     import { eventFavouriteKey } from "$lib/matrix/favouriteFile";
     import LazyLightbox from "$lib/components/ui/LazyLightbox.svelte";
-    import SwfEmbed from "$lib/components/ui/SwfEmbed.svelte";
     import {
         getMemberName,
         getKnownUserDisplayName,
@@ -174,6 +211,7 @@
         lastPointerWasMouse,
         linkHrefOf,
         shouldOpenWebMessageMenu,
+        takeMenuRightDismiss,
     } from "$lib/utils/messageContextMenu";
 
     installPointerTypeTracker();
@@ -231,7 +269,12 @@
     import { isGifVideoInfo } from "$lib/utils/gifVideo";
     import { formatMediaSize, videoPoster } from "$lib/utils/roomMedia";
     import { placeholderStyle } from "$lib/utils/imagePlaceholder";
-    import { createMediaRetry } from "$lib/stores/mediaAuth.svelte";
+    import {
+        createMediaRetry,
+        deferForToken,
+        holdMediaUrl,
+        shrunkMediaUrl,
+    } from "$lib/stores/mediaAuth.svelte";
     import {
         DECRYPTING_MESSAGE_TEXT,
         isDecryptionPending,
@@ -328,7 +371,7 @@
     import {
         addBundleWidgetFromFileContent,
         canManageWidgets,
-    } from "$lib/matrix/widgetHost";
+    } from "$lib/matrix/widgetState";
     import { isWidgetHtmlFile } from "$lib/utils/widgetBundle";
     import type { EncryptedFileInfo } from "$lib/utils/decryptAttachment";
     import {
@@ -970,6 +1013,8 @@
     // Set when the menu was opened by a right-click (web): it opens at this
     // viewport point rather than under the ⋯ button.
     let menuPoint = $state<{ x: number; y: number } | null>(null);
+    // Desktop right-click on a link or image: its own actions, atop the menu.
+    let menuTargetRows = $state.raw<ContextTargetRow[]>([]);
     let moreBtnEl = $state<HTMLButtonElement | undefined>(undefined);
     let rowHovered = $state(false);
     let rowFocused = $state(false);
@@ -995,6 +1040,21 @@
     );
 
     const isOwnMessage = $derived(event.getSender() === auth.userId);
+    // Media preview setting (MSC4278): in a room that holds media back, the
+    // timeline neither shows nor fetches this event's media until it is
+    // revealed. Own media always shows.
+    const mediaHidden = $derived(
+        !isOwnMessage &&
+            !shouldShowMediaInRoom(room.roomId) &&
+            !isMediaRevealed(eventId),
+    );
+    // The media's natural size, for the placeholder's box.
+    const hiddenMediaDims = $derived.by(() => {
+        const info = content?.info as { w?: unknown; h?: unknown } | undefined;
+        return typeof info?.w === "number" && typeof info?.h === "number"
+            ? { width: info.w, height: info.h }
+            : null;
+    });
     const bubble = $derived(
         resolveBubbleLayout({
             isOwn: isOwnMessage,
@@ -1467,6 +1527,7 @@
             return;
         }
         menuPoint = null;
+        menuTargetRows = [];
         slotToken = openModal("message-actions", () => {
             showMoreMenu = false;
         });
@@ -1639,28 +1700,97 @@
         });
     }
 
-    // Desktop right-click: hand the native menu this row's actions (plugin
+    // Native right-click: hand the native menu this row's actions (plugin
     // actions before the destructive rows) and run whichever one is picked.
     // Web/PWA (no Electron bridge): Zam's options menu at the pointer, in
     // place of the browser's. Selection, links, media, fields and Shift keep
-    // the browser's menu (messageContextMenu.ts).
-    function openWebMessageMenu(e: MouseEvent) {
+    // the browser's menu (messageContextMenu.ts). Desktop opens Zam's menu
+    // too; right-clicking again while it is open (on it or outside it) shows
+    // the native one. The nativeMessageMenuOnDesktop debug setting skips
+    // Zam's menu there.
+    /** True when Zam's menu opened (and the browser's was suppressed). */
+    function openWebMessageMenu(e: MouseEvent): boolean {
         const target = classifyContextTarget(e.target);
         const hasSelection = hasTextSelection(window.getSelection());
+        const desktop = !!window.desktop?.contextMenu;
         if (
             !shouldOpenWebMessageMenu({
                 shiftKey: e.shiftKey,
                 hasSelection,
+                desktop,
                 ...target,
             })
         )
-            return;
+            return false;
         e.preventDefault();
+        menuTargetRows = desktop ? contextTargetRows(e.target) : [];
         menuPoint = { x: e.clientX, y: e.clientY };
         slotToken = openModal("message-actions", () => {
             showMoreMenu = false;
         });
         showMoreMenu = true;
+        return true;
+    }
+
+    /** Link and image actions for what a desktop right-click landed on. */
+    function contextTargetRows(target: EventTarget | null): ContextTargetRow[] {
+        const rows: ContextTargetRow[] = [];
+        const href = linkHrefOf(target);
+        const anchor =
+            target instanceof Element
+                ? target.closest<HTMLElement>("a[href]")
+                : null;
+        if (href && anchor) {
+            rows.push(
+                {
+                    key: "open-link",
+                    label: t("messageActionsMenu.openLink"),
+                    icon: ExternalLink,
+                    // As a left-click would: in-app links route here, the
+                    // rest open in the browser.
+                    run: () => anchor.click(),
+                },
+                {
+                    key: "copy-link-address",
+                    label: t("messageActionsMenu.copyLinkAddress"),
+                    icon: LinkIcon,
+                    run: () => void copyLinkAddress(href),
+                },
+            );
+        }
+        if (target instanceof HTMLImageElement) {
+            const img = target;
+            rows.push(
+                {
+                    key: "copy-image",
+                    label: t("messageActionsMenu.copyImage"),
+                    icon: CopyIcon,
+                    run: () => {
+                        copyContextImage(img).catch((err) => {
+                            console.error("Failed to copy image", err);
+                            showErrorToast(
+                                t("messageActionsMenu.couldnTCopyImage"),
+                            );
+                        });
+                    },
+                },
+                {
+                    key: "save-image",
+                    label: t("messageActionsMenu.saveImage"),
+                    icon: Download,
+                    run: () => saveContextImage(img),
+                },
+            );
+        }
+        return rows;
+    }
+
+    /** Right-click on Zam's open menu (desktop): close it and let the
+     *  native menu open with this message's actions. */
+    function onMenuContextMenu() {
+        if (!window.desktop?.contextMenu) return;
+        closeModal();
+        publishNativeMessageMenu(null);
     }
 
     let clearPublishedMenu: (() => void) | null = null;
@@ -1687,6 +1817,19 @@
             if (e.button === 2 || e.ctrlKey) openWebMessageMenu(e);
             return;
         }
+        if (
+            !settingsState.nativeMessageMenuOnDesktop &&
+            !takeMenuRightDismiss() &&
+            (e.button === 2 || e.ctrlKey) &&
+            openWebMessageMenu(e)
+        )
+            return;
+        publishNativeMessageMenu(e.target);
+    }
+
+    /** Offer this row's actions to the native menu the current right-click
+     *  opens. `target`: what was clicked, for a link's own address. */
+    function publishNativeMessageMenu(target: EventTarget | null) {
         // Taken now, so the indexes in the submenu's keys still point at the
         // same entries when the pick comes back.
         const recents = canQuickReact
@@ -1713,7 +1856,7 @@
         };
         // Right-clicking a link offers its address first, so "Copy link" is
         // never ambiguous between the link and this message's permalink.
-        const href = linkHrefOf(e.target);
+        const href = linkHrefOf(target);
         const linkRows: DesktopMenuItem[] = href
             ? [
                   {
@@ -1966,7 +2109,7 @@
 
     // Sticker URL
     const stickerHttpUrl = $derived(() => {
-        if (eventType !== "m.sticker") return null;
+        if (eventType !== "m.sticker" || mediaHidden) return null;
         return mxcToHttp(content?.url as string);
     });
 
@@ -2052,7 +2195,7 @@
         return mxcToHttp(content?.url as string);
     });
     const imageThumbUrl = $derived(() => {
-        if (msgtype !== "m.image") return null;
+        if (msgtype !== "m.image" || mediaHidden) return null;
         // An original too big to decode for a tile is not loaded until the
         // viewer is opened (utils/oversizedImage); the tile shows a stand-in.
         if (oversizedTile) return null;
@@ -2081,7 +2224,7 @@
     // server for it, and swap in the download card if it is over the limit.
     // The <img> starts loading meanwhile; dropping it cancels that.
     $effect(() => {
-        if (content?.file || oversizedTile) return;
+        if (content?.file || oversizedTile || mediaHidden) return;
         const full = imageFullUrl();
         if (!full || imageThumbUrl() !== full) return;
         const size = (content?.info as { size?: unknown } | undefined)?.size;
@@ -2184,9 +2327,66 @@
     // re-fetches with the token and swaps to a blob URL so it heals without a
     // manual reload. A message is image XOR sticker, so one src is null and a
     // single instance covers both. See mediaAuth.svelte.
-    const mediaImgSrc = $derived(
-        encryptedImageThumbUrl ?? imageThumbUrl() ?? stickerHttpUrl(),
-    );
+    // An unencrypted JPEG XL tile loads the original (servers can't thumbnail
+    // it), and Chromium decodes every frame of an animated one at full canvas
+    // size on each loop: several times the CPU of the same animation as WebP.
+    // Show a tile-sized copy instead (animated WebP for an animation, see
+    // utils/tileImage), as encrypted tiles get. The tile waits for it rather
+    // than download the original twice; where the engine has no JXL decoder
+    // nothing could be shrunk, so the original goes straight to the <img>.
+    const jxlTileSource = $derived.by(() => {
+        if (
+            msgtype !== "m.image" ||
+            content?.file ||
+            oversizedTile ||
+            mediaHidden
+        )
+            return null;
+        const full = imageFullUrl();
+        if (!full || imageThumbUrl() !== full) return null;
+        const info = content?.info as { mimetype?: unknown } | undefined;
+        return isJxlMedia(
+            info?.mimetype,
+            mediaFilename,
+            content?.body as string | undefined,
+        )
+            ? full
+            : null;
+    });
+    let jxlTileUrl = $state<string | null>(null);
+    let jxlTilePending = $state(false);
+    $effect(() => {
+        const src = jxlTileSource;
+        jxlTileUrl = null;
+        jxlTilePending = !!src;
+        if (!src) return;
+        let live = true;
+        let release = () => {};
+        void (async () => {
+            const url = (await hasNativeJxl())
+                ? await shrunkMediaUrl(src, TILE_MAX_W, TILE_MAX_H)
+                : null;
+            if (!live) return;
+            if (url) {
+                release = holdMediaUrl(url);
+                jxlTileUrl = url;
+            }
+            jxlTilePending = false;
+        })();
+        return () => {
+            live = false;
+            release();
+        };
+    });
+
+    const mediaImgSrc = $derived.by(() => {
+        if (mediaHidden) return null;
+        if (encryptedImageThumbUrl) return encryptedImageThumbUrl;
+        if (jxlTileSource) {
+            return jxlTilePending ? null : (jxlTileUrl ?? jxlTileSource);
+        }
+        return imageThumbUrl() ?? stickerHttpUrl();
+    });
     const mediaImgRetry = createMediaRetry(
         () => mediaImgSrc,
         () => imageMime,
@@ -2212,7 +2412,7 @@
     // (where displayContent allocates a fresh object on every timelineTick)
     // do not tear down and re-decrypt the image or churn ObjectURLs.
     const encryptedImageKey = $derived.by(() => {
-        if (msgtype !== "m.image") return null;
+        if (msgtype !== "m.image" || mediaHidden) return null;
         const file = content?.file as EncryptedFile | undefined;
         return file?.url ? `${file.url}\0${file.iv ?? ""}` : null;
     });
@@ -2492,7 +2692,9 @@
             thumbnailPrefixLength(content?.info) !== null,
     );
     const senderThumbSrc = $derived(
-        msgtype === "m.image" && !prefixedImage ? videoPoster(content) : null,
+        msgtype === "m.image" && !prefixedImage && !mediaHidden
+            ? videoPoster(content)
+            : null,
     );
     let encryptedSenderThumbUrl = $state<string | null>(null);
     const senderThumbUrl = $derived(
@@ -3144,7 +3346,11 @@
     }
 
     function sanitize(html: string): string {
-        if (!html) return sanitizeMatrixHtml(html, { resolveMxc: mxcToHttp });
+        if (!html)
+            return sanitizeMatrixHtml(html, {
+                resolveMxc: mxcToHttp,
+                deferSrc: deferForToken,
+            });
         // Key on (homeserver base URL, raw html): sanitize rewrites mxc:// URIs to
         // absolute homeserver media URLs via mxcToHttp, so the SAME body resolves
         // differently across an account switch. A NUL (U+0000) is a safe
@@ -3171,6 +3377,7 @@
                             sanitizeCache.get(key, () =>
                                 sanitizeMatrixHtml(html, {
                                     resolveMxc: mxcToHttp,
+                                    deferSrc: deferForToken,
                                     emoticonSprite: hasEmoticons
                                         ? (mxc) => spriteFor("emoji", mxc)
                                         : undefined,
@@ -3770,13 +3977,15 @@
                             ></audio>
                             {#if !audioStreamReady}{@render audioBar()}{/if}
                         {:else if audioIsMidi && audioBlobUrl}
-                            <MidiPlayer
-                                midiUrl={audioBlobUrl}
-                                onfail={() => {
-                                    audioBlobUrl = null;
-                                    audioFailed = true;
-                                }}
-                            />
+                            {#await loadMidiPlayer() then { default: MidiPlayer }}
+                                <MidiPlayer
+                                    midiUrl={audioBlobUrl}
+                                    onfail={() => {
+                                        audioBlobUrl = null;
+                                        audioFailed = true;
+                                    }}
+                                />
+                            {/await}
                         {:else if audioBlobUrl}
                             <!-- For trackers, this <audio>'s own
                              download saves the rendered WAV; the button
@@ -3868,6 +4077,9 @@
                             <LinkPreview
                                 {url}
                                 bundled={readBundledPreview(content, url)}
+                                roomId={room.roomId}
+                                {eventId}
+                                own={isOwnMessage}
                             />
                         {/each}
                     {/if}
@@ -3973,6 +4185,13 @@
                                 >
                             {/if}
                         </div>
+                    {:else if eventType === "m.sticker" && mediaHidden}
+                        <HiddenMediaPlaceholder
+                            kind="sticker"
+                            width={hiddenMediaDims?.width}
+                            height={hiddenMediaDims?.height}
+                            onreveal={() => revealMedia(eventId)}
+                        />
                     {:else if eventType === "m.sticker"}
                         {#if mediaImgRetry.src && !mediaImgRetry.failed}
                             {#if stickerBox}
@@ -4002,6 +4221,12 @@
                         {:else if mediaImgRetry.failed}
                             {@render mediaLoadFailed()}
                         {/if}
+                    {:else if isGallery && mediaHidden}
+                        {@render mediaCaption()}
+                        <HiddenMediaPlaceholder
+                            kind="image"
+                            onreveal={() => revealMedia(eventId)}
+                        />
                     {:else if isGallery}
                         {@render mediaCaption()}
                         <GalleryBody
@@ -4009,6 +4234,14 @@
                             {eventId}
                             sender={senderId}
                             ts={timestamp}
+                        />
+                    {:else if msgtype === "m.image" && mediaHidden}
+                        {@render mediaCaption()}
+                        <HiddenMediaPlaceholder
+                            kind="image"
+                            width={hiddenMediaDims?.width}
+                            height={hiddenMediaDims?.height}
+                            onreveal={() => revealMedia(eventId)}
                         />
                     {:else if msgtype === "m.image"}
                         {@render mediaCaption()}
@@ -4302,6 +4535,14 @@
                                 onClose={() => (imageLightboxOpen = false)}
                             />
                         {/if}
+                    {:else if msgtype === "m.video" && mediaHidden}
+                        {@render mediaCaption()}
+                        <HiddenMediaPlaceholder
+                            kind="video"
+                            width={hiddenMediaDims?.width}
+                            height={hiddenMediaDims?.height}
+                            onreveal={() => revealMedia(eventId)}
+                        />
                     {:else if msgtype === "m.video"}
                         {@render mediaCaption()}
                         <MessageVideo
@@ -4313,9 +4554,7 @@
                                 {@render favouriteStar(
                                     mediaIsFavourited,
                                     toggleMediaFavourite,
-                                    where === "player"
-                                        ? "top-2 end-11 opacity-0 group-hover/vid:opacity-100 focus-visible:opacity-100"
-                                        : "top-1.5 end-1.5 opacity-0 group-hover/vid:opacity-100 focus-visible:opacity-100",
+                                    "top-1.5 end-1.5 opacity-0 group-hover/vid:opacity-100 focus-visible:opacity-100",
                                 )}
                             {/snippet}
                         </MessageVideo>
@@ -4356,12 +4595,14 @@
                             isOwn={isOwnMessage}
                         />
                     {:else if msgtype === "m.location"}
-                        <LocationBody
-                            {content}
-                            senderName={displayName}
-                            senderAvatarUrl={avatarSrc}
-                            isSelf={isOwnMessage}
-                        />
+                        {#await loadLocationBody() then { default: LocationBody }}
+                            <LocationBody
+                                {content}
+                                senderName={displayName}
+                                senderAvatarUrl={avatarSrc}
+                                isSelf={isOwnMessage}
+                            />
+                        {/await}
                     {:else if msgtype === "m.file"}
                         {@const file = content?.file as
                             EncryptedFile | undefined}
@@ -4373,19 +4614,23 @@
                         {@const isSwf = fileName.toLowerCase().endsWith(".swf")}
                         {@render mediaCaption()}
                         {#if isSwf && (file || fileUrl)}
-                            <SwfEmbed
-                                getSrc={() =>
-                                    file
-                                        ? fetchDecryptedAttachmentBlob(
-                                              file,
-                                              (
-                                                  content?.info as
-                                                      | { mimetype?: string }
-                                                      | undefined
-                                              )?.mimetype,
-                                          )
-                                        : fetchAttachmentBlob(fileUrl!)}
-                            />
+                            {#await loadSwfEmbed() then { default: SwfEmbed }}
+                                <SwfEmbed
+                                    getSrc={() =>
+                                        file
+                                            ? fetchDecryptedAttachmentBlob(
+                                                  file,
+                                                  (
+                                                      content?.info as
+                                                          | {
+                                                                mimetype?: string;
+                                                            }
+                                                          | undefined
+                                                  )?.mimetype,
+                                              )
+                                            : fetchAttachmentBlob(fileUrl!)}
+                                />
+                            {/await}
                         {/if}
                         {#if audioIsTracker || audioIsMidi}
                             {@render audioCard()}
@@ -4538,6 +4783,9 @@
                                 <LinkPreview
                                     {url}
                                     bundled={readBundledPreview(content, url)}
+                                    roomId={room.roomId}
+                                    {eventId}
+                                    own={isOwnMessage}
                                 />
                             {/each}
                         {/if}
@@ -5371,29 +5619,39 @@
 {#if showMoreMenu && (menuPoint || (moreBtnEl && !interfaceState.isTouchscreen))}
     <MessageActionsPopover
         rows={overflowRows}
+        targetRows={menuPoint ? menuTargetRows : []}
         pluginRows={pluginActionViews}
         anchor={menuPoint ? null : moreBtnEl}
         point={menuPoint}
         onChoose={handleActionChoose}
         onChoosePlugin={handlePluginAction}
         onClose={closeModal}
+        onContextMenu={menuPoint ? onMenuContextMenu : undefined}
     />
 {/if}
 
 {#if showForwardDialog}
-    <ForwardMessageDialog {event} />
+    {#await loadForwardMessageDialog() then { default: ForwardMessageDialog }}
+        <ForwardMessageDialog {event} />
+    {/await}
 {/if}
 
 {#if showReactionsViewer}
-    <ReactionsViewer {room} {eventId} onClose={closeModal} />
+    {#await loadReactionsViewer() then { default: ReactionsViewer }}
+        <ReactionsViewer {room} {eventId} onClose={closeModal} />
+    {/await}
 {/if}
 
 {#if showViewSourceDialog}
-    <ViewSourceDialog {event} />
+    {#await loadViewSourceDialog() then { default: ViewSourceDialog }}
+        <ViewSourceDialog {event} />
+    {/await}
 {/if}
 
 {#if showEditHistory}
-    <EditHistoryDialog roomId={room.roomId} {eventId} />
+    {#await loadEditHistoryDialog() then { default: EditHistoryDialog }}
+        <EditHistoryDialog roomId={room.roomId} {eventId} />
+    {/await}
 {/if}
 
 <style>
