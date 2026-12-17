@@ -16,6 +16,8 @@ import {
     scheduleRoomMessage,
     sendScheduledEventNow,
 } from "$lib/matrix/client";
+import { isRoomEncryptedForSend } from "$lib/matrix/crypto";
+import { getClient } from "$lib/matrix/runtime";
 import { auth } from "$lib/stores/auth.svelte";
 import { isDelayTooLarge } from "$lib/utils/delayedEvents";
 import { readScoped, writeScoped } from "$lib/utils/scopedStorage";
@@ -122,6 +124,13 @@ export async function scheduleMessage(
     sendAt: number,
     previewBody: string,
 ): Promise<void> {
+    // scheduleRoomMessage queues plaintext when crypto is unavailable
+    if (
+        (await isRoomEncryptedForSend(roomId)) &&
+        !(await getClient()?.getCrypto()?.isEncryptionEnabledInRoom(roomId))
+    ) {
+        throw new Error(t("scheduledMessages.cannotEncrypt"));
+    }
     let delayId: string;
     try {
         delayId = await scheduleRoomMessage(

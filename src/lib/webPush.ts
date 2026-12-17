@@ -28,13 +28,11 @@ import { subscriptionUsesKey, vapidKeyBytes } from "$lib/utils/vapidKey";
 // Build-time defaults; config.json overrides each one at runtime.
 const BUILD_PUSH_GATEWAY_URL =
     (import.meta.env as Record<string, string | undefined>)
-        .VITE_PUSH_GATEWAY_URL ||
-    "https://sygnal.crafty.moe/_matrix/push/v1/notify";
+        .VITE_PUSH_GATEWAY_URL ?? "";
 
 const BUILD_VAPID_PUBLIC_KEY =
     (import.meta.env as Record<string, string | undefined>)
-        .VITE_VAPID_PUBLIC_KEY ||
-    "BHDunEhVBbl-lVD3ICUfxPlIavtUGZtlMQ5fGCgkstZ-bzyINux5N_SNpoO5apHAaPNf5NSBzBIcTBWdZY1trwI";
+        .VITE_VAPID_PUBLIC_KEY ?? "";
 
 // app_id for the Sygnal webpush app (distinct from the FCM/Android one).
 const BUILD_APP_ID = "moe.crafty.matrix.webpush";
@@ -65,7 +63,7 @@ export function webPushSupported(): boolean {
 }
 
 export function webPushConfigured(): boolean {
-    return !!vapidPublicKey();
+    return !!vapidPublicKey() && !!pushGatewayUrl();
 }
 
 // Set once this page has registered its pusher, so the service worker is
