@@ -1,0 +1,31 @@
+name: Sync upstream-master
+
+on:
+  schedule:
+    - cron: "0 4 * * *" # Her gün UTC 04:00 (TR 07:00)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-master
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: upstream-master
+          fetch-depth: 0
+
+      - name: Sync upstream-master from az4521/zam
+        run: |
+          git config user.name "fthertm"
+          git config user.email "fthertm@users.noreply.github.com"
+          git remote add upstream https://github.com/az4521/zam.git
+          git fetch --no-tags upstream master
+          git merge --ff-only upstream/master
+          git push origin HEAD:upstream-master
