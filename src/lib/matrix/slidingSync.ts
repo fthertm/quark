@@ -12,6 +12,7 @@ import { t } from "$lib/i18n";
 import { NotificationCountType, SlidingSyncEvent } from "matrix-js-sdk";
 import type { EventTimeline, MatrixClient } from "matrix-js-sdk";
 import {
+    ExtensionState,
     SlidingSync,
     SlidingSyncState,
     MSC3575_STATE_KEY_ME,
@@ -287,6 +288,11 @@ export async function buildSlidingSync(
         onDroppedTimelines: (roomIds: string[]) => void;
         /** Every room a completed response carried data for. */
         onRoomsUpdated: (roomIds: string[]) => void;
+        /**
+         * The receipts step of a response has run for these rooms (every room
+         * it carried data for), so their read receipts are in memory.
+         */
+        onReceiptsApplied: (roomIds: string[]) => void;
         /**
          * A gap skipped messages that may have deserved an alert (see
          * shouldRecoverSkippedEvents): the ones before `fromToken`, back to
@@ -579,6 +585,55 @@ export async function buildSlidingSync(
         },
     );
 
+    // The SDK applies the receipts and account-data extensions only after it has
+    // processed every room in the response and fired SlidingSyncState.Complete,
+    // so a room is in the client for a while with no receipts. Collect the rooms
+    // and list-complete signal from this response, then release them only once
+    // the post-process stage (receipts + account data) has finished. Never sent:
+    // onRequest's undefined drops out of the request JSON.
+    let receiptRooms: string[] = [];
+    let pendingUpdatedRooms: string[] = [];
+    let pendingListComplete = false;
+    sliding.on(SlidingSyncEvent.RoomData, (roomId: string) => {
+        receiptRooms.push(roomId);
+    });
+    sliding.registerExtension({
+        name: () => "zam_receipts_applied",
+        when: () => ExtensionState.PostProcess,
+        onRequest: async () => undefined as never,
+        onResponse: async () => {},
+        onResponseComplete: async () => {
+            const roomIds = receiptRooms;
+            const updated = pendingUpdatedRooms;
+            const listDone = pendingListComplete;
+            receiptRooms = [];
+            pendingUpdatedRooms = [];
+            pendingListComplete = false;
+            if (activeSlidingSync !== sliding) return;
+            if (roomIds.length > 0) {
+                try {
+                    hooks.onReceiptsApplied(roomIds);
+                } catch (e) {
+                    console.error("[sync] receipts hook failed", e);
+                }
+            }
+            if (updated.length > 0) {
+                try {
+                    hooks.onRoomsUpdated(updated);
+                } catch (e) {
+                    console.error("[sync] room update hook failed", e);
+                }
+            }
+            if (listDone) {
+                try {
+                    hooks.onListComplete();
+                } catch (e) {
+                    console.error("[sync] list complete hook failed", e);
+                }
+            }
+        },
+    });
+
     let bootResponseMarked = false;
     let unsupportedNoted = false;
     // Per completed response: grow every list one page until it covers all the
@@ -626,9 +681,11 @@ export async function buildSlidingSync(
                         sliding.setListRanges(key, [[0, next]]);
                     }
                 }
-                // Every window already covered its list: the room list is whole.
+                // Every window already covered its list: the room list is whole
+                // once this response's post-process extensions (receipts,
+                // account data) have finished applying.
                 if (!growing && activeSlidingSync === sliding)
-                    hooks.onListComplete();
+                    pendingListComplete = true;
             } catch (e) {
                 console.error("[sync] list growth failed", e);
                 logSync(`list growth failed: ${describeSyncError(e)}`);
@@ -652,7 +709,7 @@ export async function buildSlidingSync(
             try {
                 const updated = Object.keys(resp?.rooms ?? {});
                 if (updated.length > 0 && activeSlidingSync === sliding)
-                    hooks.onRoomsUpdated(updated);
+                    pendingUpdatedRooms.push(...updated);
             } catch (e) {
                 console.error("[sync] room update hook failed", e);
             }

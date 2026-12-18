@@ -218,7 +218,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "Показувати кольори імен",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Малювати імена людей кольором, який вони вибрали у своєму профілі. Вимкніть, щоб для всіх використовувався звичайний колір тексту.",
+    "appearanceSettings.splitHomeDms":
+        "Відокремити особисті повідомлення від головної",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Особисті повідомлення показуються під окремою кнопкою в панелі просторів, а на головній лише кімнати.",
     "appearanceSettings.keepRoomListOpen": "Тримати список кімнат відкритим",
+    "appearanceSettings.roomListStyle": "Вигляд списку кімнат",
+    "appearanceSettings.roomListStyleHint":
+        "Канали показує кімнати в порядку їхнього простору. Класичний збирає все в один список за останньою активністю, з зображеннями й останнім повідомленням, а на Головній додає особисті повідомлення.",
+    "appearanceSettings.roomListChannels": "Канали",
+    "appearanceSettings.roomListClassic": "Класичний",
     "appearanceSettings.donTAutoCloseTheRoom":
         "Не закривати список кімнат автоматично під час перемикання між просторами чи Домівкою. Відкриття кімнати або особистого чату завжди закриває його.",
     "appearanceSettings.timestamps": "Позначки часу",
@@ -281,6 +290,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "У Домівці порожньо",
     "appShell.allOfYourRoomsLiveIn":
         "Усі ваші кімнати містяться в просторах - відкрийте один із них, щоб їх побачити. Кімнати та особисті повідомлення поза просторами показуються тут.",
+    "appShell.noDmOpen": "Жодну розмову не відкрито",
+    "appShell.noDmOpenDesc":
+        "Оберіть особисте повідомлення у списку або почніть нове.",
     "appShell.openRoomList": "Відкрити список кімнат",
     "appShell.someone": "Хтось",
     "appShell.isCalling": "{name} телефонує",
@@ -1997,6 +2009,57 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.unavailable": "Недоступно",
     "notificationSettings.enable": "Увімкнути",
     "notificationSettings.pushService": "Служба push",
+    "notificationSettings.iosPushTitle": "Push-сповіщення iOS",
+    "notificationSettings.iosPushModeLabel": "Ретранслятор push",
+    "notificationSettings.iosPushModeDescription":
+        "Сторонні збірки iOS отримують сповіщення через зовнішній застосунок-ретранслятор або супутній веб-застосунок.",
+    "notificationSettings.iosPushModeOff": "Вимкнено",
+    "notificationSettings.iosPushModeBark": "Bark (Рекомендовано для дзвінків)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Супутній push-застосунок (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "URL push Bark",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Встановіть Bark з App Store, потім вставте сюди URL вашого сервера Bark та ключ пристрою.",
+    "notificationSettings.iosPushNtfyUrlLabel": "URL топіка ntfy",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Встановіть ntfy з App Store, підпишіться на важковгаданий топік і вставте сюди його повний URL.",
+    "notificationSettings.iosPushNtfyTokenLabel":
+        "Токен доступу (необов'язково)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Зберегти та зареєструвати",
+    "notificationSettings.iosPushSaving": "Збереження...",
+    "notificationSettings.iosPushSaved": "Ретранслятор push зареєстровано.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Введіть дійсний URL Bark https://, включно з ключем пристрою.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Введіть дійсний URL топіка ntfy https://.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "Токен доступу не повинен містити переносів рядків.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Надсилати деталі незашифрованих повідомлень через ретранслятор push",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Включати імена відправників, назви кімнат і текст незашифрованих повідомлень у банери Bark або ntfy замість загальних сповіщень.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        'Попередження про конфіденційність: увімкнення цього параметра надсилає імена відправників, назви кімнат і текст повідомлень із незашифрованих кімнат через шлюз push Sygnal, Bark/ntfy та Apple APNs. Зашифровані кімнати й надалі розкривають лише метадані відправника й кімнати та відображають "Зашифроване повідомлення". Залиште цей параметр вимкненим, щоб пуши містили лише ID події.',
+    "notificationSettings.iosPushPwaDescription":
+        'Отримуйте повні сповіщення, що містять лише ID події, з прев\'ю відправника та повідомлення через Web Push. Відкрийте це посилання в Safari, натисніть "Поділитися", потім "На початковий екран" і один раз увійдіть там.',
+    "notificationSettings.iosPushPwaOpenSafari":
+        "Відкрити посилання налаштування",
+    "notificationSettings.iosPushPwaCopyLink": "Копіювати посилання",
+    "notificationSettings.iosPushPwaCopied": "Посилання скопійовано",
+    "notificationSettings.iosPushActiveBark":
+        "Активно: ретранслятор Bark зареєстровано.",
+    "notificationSettings.iosPushActiveNtfy":
+        "Активно: ретранслятор ntfy зареєстровано.",
+    "notificationSettings.iosPushActivePwa":
+        "Активно: керується супутнім push-застосунком.",
+    "notificationSettings.iosPushActiveOff":
+        "Push-сповіщення вимкнено на цьому пристрої iOS.",
     "notificationSettings.pushServiceLabel": "Доставка через",
     "notificationSettings.pushServiceDescription":
         "Як сповіщення надходять на цей пристрій, поки застосунок закрито. UnifiedPush працює без служб Google через застосунок-дистриб’ютор, наприклад ntfy.",
@@ -2533,6 +2596,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "Спершу непрочитані",
     "roomList.dmSortOnline": "Спершу в мережі",
     "roomList.dmSortName": "За ім'ям (А–Я)",
+    "roomList.sortRoomsBy": "Сортувати кімнати",
+    "roomList.roomSortManual": "За замовчуванням",
+    "roomList.roomSortRecent": "Останнє повідомлення",
+    "roomList.roomSortUnread": "Спочатку непрочитані",
+    "roomList.roomSortMentions": "Спочатку згадки",
+    "roomList.roomSortName": "За ім'ям (А–Я)",
+    "roomList.roomSortCreatedOldest": "За датою створення (спочатку старі)",
+    "roomList.roomSortCreatedNewest": "За датою створення (спочатку нові)",
     "roomList.pendingInvites": "Запрошення в очікуванні",
     "roomList.inVoice": "{name} - у голосовому",
     "roomList.orderValue": "Значення порядку",
@@ -2549,8 +2620,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Ви не можете приєднатися до цієї кімнати напряму - попросити дозволу приєднатися?",
     "roomList.notNow": "Не зараз",
     "roomList.requestToJoin": "Попросити приєднатися",
+    "roomList.muted": "Без звуку",
     "roomList.directMessages": "Особисті повідомлення",
     "roomList.previewYou": "Ви: {text}",
+    "roomList.search": "Пошук кімнат",
+    "roomList.oldRooms": "Старі кімнати",
+    "roomList.filterPlaceholder": "Знайти кімнату",
+    "roomList.filterNoMatches": "Немає відповідних кімнат",
+    "roomList.filterClear": "Очистити",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Розмови",
     "roomList.noRoomsYet": "Кімнат ще немає",
     "roomList.emptyCategory": "Немає кімнат",
     "roomList.copyRoomLink": "Копіювати посилання на кімнату",
@@ -3160,6 +3239,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.thatRoom": "ту кімнату",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Особисті повідомлення",
     "spaceSidebar.home": "Домівка",
     "spaceSidebar.addASpace": "Додати простір",
     "spaceSidebar.exploreRooms": "Огляд кімнат",
@@ -4810,7 +4890,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "Запускати разом із системою",
     "settingsSearch.proxy": "Проксі",
     "settingsSearch.reduceMotion": "Зменшити анімацію",
+    "settingsSearch.splitHomeDms":
+        "Відокремити особисті повідомлення від головної",
     "settingsSearch.keepRoomListOpen": "Тримати список кімнат відкритим",
+    "settingsSearch.roomListStyle": "Вигляд списку кімнат",
     "settingsSearch.customEmotes": "Власні емодзі",
     "settingsSearch.pushNotificationsPermission": "Дозвіл на push-сповіщення",
     "settingsSearch.notificationSound": "Звук сповіщення",
@@ -5100,6 +5183,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.confirm": "Продовжити",
     "qrLogin.waitingApproval":
         "Схваліть вхід на вашому іншому пристрої, щоб завершити.",
+    "qrLogin.approvalCode": "Якщо інший пристрій попросить код, введіть цей:",
     "qrLogin.notVerified":
         "Ви ввійшли, але цей сеанс не зміг отримати ваші ключі шифрування. Верифікуйте його в налаштуваннях, щоб читати старіші зашифровані повідомлення.",
     "qrLogin.linkConnecting": "З’єднання з новим пристроєм...",
@@ -5523,6 +5607,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "Віджет додано",
     "widgets.addDialog.failed": "Не вдалося додати віджет",
     "widgets.bundle.loadFailed": "Не вдалося завантажити цей віджет.",
+    "widgets.jitsi.loginFailed":
+        "Не вдалося увійти на сервер Jitsi. Для входу йому потрібна ваша ідентичність Matrix.",
     "widgets.bundle.storedInRoom": "Файл віджета, збережений у цій кімнаті.",
     "widgets.bundle.added": "Віджет додано до цієї кімнати",
     "widgets.bundle.addFailed": "Не вдалося додати цей файл як віджет.",
@@ -5709,6 +5795,15 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Містить результати з іншого пристрою",
     "messageSearchPanel.noOtherDevice":
         "Локальне індексування вимкнено, і жоден інший підтверджений пристрій не відповів, тому пошук зашифрованих повідомлень неможливий.",
+    "quickActions.createSubspace": "Створити підпростір",
+    "quickActions.createSubspaceInNamedSpace": "Створити підпростір у {name}",
+    "quickActions.createRoomInNamedSpace": "Створити кімнату у {name}",
+    "quickActions.subspaceHint":
+        "Групує кімнати у згортану категорію всередині цього простору.",
+    "quickActions.subspaceName": "Назва підпростору",
+    "quickActions.mySubspace": "Мій підпростір",
+    "spaceSidebar.createSubspace": "Створити підпростір",
+    "roomList.createRoomInSubspace": "Створити кімнату в підпросторі",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: uk };

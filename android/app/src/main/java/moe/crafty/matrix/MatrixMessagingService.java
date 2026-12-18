@@ -423,6 +423,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                         String[] inviteText = inviteNotification(invite);
                         Bitmap inviteIcon = inviteText[2] != null
                             ? fetchMxcThumbnail(hs, token, inviteText[2], 128) : null;
+                        refreshSelfIcon(ctx, hs, token, selfUserId);
                         if (sessionIsActive && MainActivity.isInForeground()) {
                             PushLog.log(ctx, tag + "skipped: app came to the front during enrichment");
                             return;
@@ -633,6 +634,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                         senderIcon = fetchMxcThumbnail(hs, token, senderMxc, 128);
                     }
                 }
+                // The account's own avatar, for the "You" side of the
+                // conversation (a reply typed into the notification).
+                refreshSelfIcon(ctx, hs, token, selfUserId);
             }
         } catch (Throwable t) {
             // Any failure → fall back to the generic notification.
@@ -964,6 +968,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle("Reply not sent")
+            .setSubText(accountSubText(ctx, userId))
             .setContentText("Tap to open it in Zam.")
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
@@ -1583,8 +1588,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setSubText(accountSubText(ctx, postedBy))
             .setContentIntent(pending);
-        if (icon != null) builder.setLargeIcon(icon);
+        if (icon != null) builder.setLargeIcon(withAccountBadge(ctx, icon, postedBy));
         // Accept / Decline, only when attributable (same guard as the tap).
         if (postedBy != null && !postedBy.isEmpty()) {
             Intent accept = new Intent(ctx, MainActivity.class);
@@ -1611,6 +1617,127 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         } catch (SecurityException e) {
             PushLog.log(ctx, "post refused (no notification permission) for room "
                 + PushLog.shortId(roomId));
+        }
+    }
+
+    // ── The account's own avatar ────────────────────────────────────────────
+    // The "You" Person's icon, kept as a PNG per account in the cache folder.
+    // Its profile avatar is re-read at most every SELF_ICON_TTL_MS, so pushes
+    // do not each pay for the request.
+
+    private static final long SELF_ICON_TTL_MS = 6L * 60 * 60 * 1000;
+    private static final String SELF_ICON_PREFS = "self_avatar";
+
+    private static java.io.File selfIconFile(Context ctx, String userId) {
+        java.io.File dir = new java.io.File(ctx.getCacheDir(), "self_avatar");
+        return new java.io.File(dir, Integer.toHexString(userId.hashCode()) + ".png");
+    }
+
+    /**
+     * With several accounts signed in, the account a notification is for (its
+     * user id), for the notification's header. Null with one account: then
+     * there is nothing to tell apart.
+     */
+    static String accountSubText(Context ctx, String userId) {
+        if (userId == null || userId.isEmpty()) return null;
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return accountCount(prefs) > 1 ? userId : null;
+    }
+
+    /**
+     * With several accounts signed in, `base` with the account's own avatar
+     * as a small badge in its bottom corner, so which account a conversation
+     * is on shows at a glance. `base` unchanged with one account, or when the
+     * account's avatar is not cached yet.
+     */
+    static Bitmap withAccountBadge(Context ctx, Bitmap base, String userId) {
+        if (base == null || accountSubText(ctx, userId) == null) return base;
+        Bitmap self = cachedSelfIcon(ctx, userId);
+        if (self == null) return base;
+        try {
+            int size = Math.max(base.getWidth(), base.getHeight());
+            Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+            android.graphics.Paint paint = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG
+                    | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(base, null,
+                new android.graphics.Rect(0, 0, size, size), paint);
+            float badge = size * 0.42f;
+            float ring = size * 0.04f;
+            float cx = size - badge / 2f;
+            float cy = size - badge / 2f;
+            // Punch a ring around the badge so it reads on any picture.
+            android.graphics.Paint clear = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG);
+            clear.setXfermode(new android.graphics.PorterDuffXfermode(
+                android.graphics.PorterDuff.Mode.CLEAR));
+            canvas.drawCircle(cx, cy, badge / 2f + ring, clear);
+            canvas.drawBitmap(self, null, new android.graphics.RectF(
+                cx - badge / 2f, cy - badge / 2f, cx + badge / 2f, cy + badge / 2f), paint);
+            return out;
+        } catch (Throwable t) {
+            return base;
+        }
+    }
+
+    /** The cached own avatar for this account, or null. Never touches the network. */
+    static Bitmap cachedSelfIcon(Context ctx, String userId) {
+        if (userId == null || userId.isEmpty()) return null;
+        try {
+            java.io.File f = selfIconFile(ctx, userId);
+            return f.isFile() ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Re-read the account's profile avatar when the cached copy is older than
+     * SELF_ICON_TTL_MS: the image is fetched again only when its mxc changed.
+     * No avatar removes the cached one. Failures keep what is cached.
+     */
+    private static void refreshSelfIcon(Context ctx, String hs, String token, String userId) {
+        if (userId == null || userId.isEmpty()) return;
+        try {
+            SharedPreferences prefs =
+                ctx.getSharedPreferences(SELF_ICON_PREFS, Context.MODE_PRIVATE);
+            long checked = prefs.getLong(userId + "|checked", 0L);
+            long now = System.currentTimeMillis();
+            java.io.File f = selfIconFile(ctx, userId);
+            String knownMxc = prefs.getString(userId + "|mxc", "");
+            if (now - checked < SELF_ICON_TTL_MS && now >= checked
+                    && (knownMxc.isEmpty() || f.isFile())) return;
+            String json = httpGet(hs + "/_matrix/client/v3/profile/" + enc(userId)
+                + "/avatar_url", token);
+            String mxc = "";
+            if (json != null) {
+                mxc = new JSONObject(json).optString("avatar_url", "");
+                if (!mxc.startsWith("mxc://")) mxc = "";
+            } else if (!knownMxc.isEmpty()) {
+                // 404 (no avatar) and network failures look the same here:
+                // keep the cached one and try again next time.
+                return;
+            }
+            if (mxc.isEmpty()) {
+                f.delete();
+            } else if (!mxc.equals(knownMxc) || !f.isFile()) {
+                Bitmap bmp = fetchMxcThumbnail(hs, token, mxc, 128);
+                if (bmp == null) return;
+                java.io.File dir = f.getParentFile();
+                if (dir != null) dir.mkdirs();
+                java.io.File tmp = new java.io.File(f.getPath() + ".tmp");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+                if (!tmp.renameTo(f)) {
+                    f.delete();
+                    if (!tmp.renameTo(f)) return;
+                }
+            }
+            prefs.edit().putString(userId + "|mxc", mxc).putLong(userId + "|checked", now).apply();
+        } catch (Throwable ignored) {
+            // The notification goes out with whatever is cached.
         }
     }
 
@@ -2333,6 +2460,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setSubText(accountSubText(ctx, postedBy))
             .setContentIntent(pending);
         // A backfilled line replaces a "new message" the user was already
         // alerted for: update it without buzzing again.
@@ -2395,7 +2523,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             builder.addAction(0, "Mark as read", markReadPending);
         }
 
-        if (largeIcon != null) builder.setLargeIcon(largeIcon);
+        if (largeIcon != null) builder.setLargeIcon(withAccountBadge(ctx, largeIcon, postedBy));
 
         int notificationId = roomId != null ? key.hashCode() : (int) System.currentTimeMillis();
 
@@ -2405,7 +2533,13 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         // survives this service being restarted between pushes.
         if (roomId != null && postedBy != null && !postedBy.isEmpty()) {
             try {
-                Person me = new Person.Builder().setName("You").setKey(postedBy).build();
+                Person.Builder meBuilder = new Person.Builder().setName("You").setKey(postedBy);
+                // Without an icon Android draws a blank avatar beside a reply
+                // typed into the notification. Read from the cache only: no
+                // network here, so an unreadable push still gets it.
+                Bitmap selfIcon = cachedSelfIcon(ctx, postedBy);
+                if (selfIcon != null) meBuilder.setIcon(IconCompat.createWithBitmap(selfIcon));
+                Person me = meBuilder.build();
                 // No sender name (the event was not fetched): the room's name
                 // when it was fetched, else the app's label. A bare
                 // DEFAULT_TITLE would draw as a fake "N" avatar.
@@ -2546,8 +2680,12 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                 builder.addExtras(stamp);
                 // Lets the system treat it as a conversation: a per-person
                 // entry in the share sheet and in notification settings.
+                // The conversation picture Android 11+ draws: badged with
+                // the account when several are signed in.
                 builder.setShortcutId(publishShortcut(ctx, roomId, title,
-                    dm ? (senderIcon != null ? senderIcon : largeIcon) : largeIcon,
+                    withAccountBadge(ctx,
+                        dm ? (senderIcon != null ? senderIcon : largeIcon) : largeIcon,
+                        postedBy),
                     dm ? authorPerson : null, postedBy));
             } catch (Throwable ignored) {
                 // Plain BigText notification already set above.

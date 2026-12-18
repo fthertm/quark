@@ -205,7 +205,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "名前の色を表示",
     "appearanceSettings.drawPeopleSNamesInThe":
         "プロフィールで設定した色で名前を表示します。オフにすると全員が通常の文字色になります。",
+    "appearanceSettings.splitHomeDms": "ホームからダイレクトメッセージを分ける",
+    "appearanceSettings.splitHomeDmsDesc":
+        "ダイレクトメッセージはスペースバーの専用ボタンに表示し、ホームにはルームだけを表示します。",
     "appearanceSettings.keepRoomListOpen": "ルーム一覧を開いたままにする",
+    "appearanceSettings.roomListStyle": "ルーム一覧のスタイル",
+    "appearanceSettings.roomListStyleHint":
+        "チャンネルはスペースの順にルームを表示します。クラシックはすべてを最新のアクティビティ順の1つの一覧にまとめ、画像と最新メッセージを表示し、ホームではDMも含めます。",
+    "appearanceSettings.roomListChannels": "チャンネル",
+    "appearanceSettings.roomListClassic": "クラシック",
     "appearanceSettings.donTAutoCloseTheRoom":
         "スペースやホームを切り替えてもルーム一覧を自動で閉じません。ルームやダイレクトメッセージを開くと常に閉じます。",
     "appearanceSettings.timestamps": "タイムスタンプ",
@@ -254,6 +262,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "ホームに何もありません",
     "appShell.allOfYourRoomsLiveIn":
         "すべてのルームはスペース内にあります。スペースを開くと表示されます。スペース外のルームとダイレクトメッセージはここに表示されます。",
+    "appShell.noDmOpen": "開いている会話はありません",
+    "appShell.noDmOpenDesc":
+        "一覧からダイレクトメッセージを選ぶか、新しく始めてください。",
     "appShell.openRoomList": "ルーム一覧を開く",
     "appShell.someone": "だれか",
     "appShell.isCalling": "{name} から着信中",
@@ -1807,6 +1818,55 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.turnOn": "オンにする",
     "notificationSettings.couldNotTurnOnNotifications":
         "通知をオンにできませんでした",
+    "notificationSettings.iosPushTitle": "iOSプッシュ通知",
+    "notificationSettings.iosPushModeLabel": "プッシュ中継",
+    "notificationSettings.iosPushModeDescription":
+        "サイドロードされたiOSビルドは、外部の中継アプリまたはコンパニオンWebアプリを介して通知を受け取ります。",
+    "notificationSettings.iosPushModeOff": "オフ",
+    "notificationSettings.iosPushModeBark": "Bark (通話の着信に推奨)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "コンパニオン プッシュ PWA (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "BarkプッシュURL",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "App StoreからBarkをインストールし、BarkサーバーのURLとデバイスキーをここに貼り付けてください。",
+    "notificationSettings.iosPushNtfyUrlLabel": "ntfyトピックURL",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "App Storeからntfyをインストールし、推測されにくいトピックを購読して、その完全なURLをここに貼り付けてください。",
+    "notificationSettings.iosPushNtfyTokenLabel": "アクセストークン (任意)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "保存して登録",
+    "notificationSettings.iosPushSaving": "保存中...",
+    "notificationSettings.iosPushSaved": "プッシュ中継が登録されました。",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "デバイスキーを含む有効なhttps:// Bark URLを入力してください。",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "有効なhttps:// ntfyトピックURLを入力してください。",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "アクセストークンに改行を含めることはできません。",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "暗号化されていないメッセージの詳細をプッシュ中継経由で送信",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "一般的なアラートの代わりに、送信者名、ルーム名、暗号化されていないメッセージのテキストをBark/ntfyバナーに含めます。",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        "プライバシーに関する警告: これを有効にすると、暗号化されていないルームの送信者名、ルーム名、メッセージテキストがSygnalプッシュゲートウェイ、Bark/ntfy、Apple APNsを経由して送信されます。暗号化されたルームは引き続き送信者とルームのメタデータのみを公開し、「暗号化されたメッセージ」と表示します。プッシュをイベントIDのみに保つには、これをオフのままにしてください。",
+    "notificationSettings.iosPushPwaDescription":
+        "Web Push経由で、送信者とメッセージのプレビューを含むイベントIDのみの通知をフル受信します。このリンクをSafariで開き、[共有]をタップしてから[ホーム画面に追加]をタップし、そこで一度サインインしてください。",
+    "notificationSettings.iosPushPwaOpenSafari": "セットアップリンクを開く",
+    "notificationSettings.iosPushPwaCopyLink": "リンクをコピー",
+    "notificationSettings.iosPushPwaCopied": "リンクをコピーしました",
+    "notificationSettings.iosPushActiveBark":
+        "有効: Bark中継が登録されています。",
+    "notificationSettings.iosPushActiveNtfy":
+        "有効: ntfy中継が登録されています。",
+    "notificationSettings.iosPushActivePwa":
+        "有効: コンパニオン プッシュ PWAによって管理されています。",
+    "notificationSettings.iosPushActiveOff":
+        "このiOSデバイスではプッシュ通知がオフになっています。",
     "notificationsPanel.clearAll": "すべて消去",
     "notificationsPanel.couldNotRefreshServerNotificationsTap":
         "サーバーの通知を更新できませんでした。タップで再試行。",
@@ -2188,6 +2248,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "未読を先に",
     "roomList.dmSortOnline": "オンラインを先に",
     "roomList.dmSortName": "名前順（A–Z）",
+    "roomList.sortRoomsBy": "ルームの並び順",
+    "roomList.roomSortManual": "標準の順序",
+    "roomList.roomSortRecent": "最新のメッセージ順",
+    "roomList.roomSortUnread": "未読を先に",
+    "roomList.roomSortMentions": "メンションを先に",
+    "roomList.roomSortName": "名前順（A–Z）",
+    "roomList.roomSortCreatedOldest": "作成日順（古い順）",
+    "roomList.roomSortCreatedNewest": "作成日順（新しい順）",
     "roomList.pendingInvites": "保留中の招待",
     "roomList.inVoice": "{name} - 通話中",
     "roomList.orderValue": "並び順の値",
@@ -2204,8 +2272,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "このルームには直接参加できません。代わりに参加をリクエストしますか？",
     "roomList.notNow": "あとで",
     "roomList.requestToJoin": "参加をリクエスト",
+    "roomList.muted": "ミュート",
     "roomList.directMessages": "ダイレクトメッセージ",
     "roomList.previewYou": "あなた: {text}",
+    "roomList.search": "ルームを検索",
+    "roomList.oldRooms": "古いルーム",
+    "roomList.filterPlaceholder": "ルームを探す",
+    "roomList.filterNoMatches": "一致するルームはありません",
+    "roomList.filterClear": "クリア",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "会話",
     "roomList.noRoomsYet": "ルームはまだありません",
     "roomList.emptyCategory": "ルームなし",
     "roomList.copyRoomLink": "ルームのリンクをコピー",
@@ -2780,6 +2856,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.couldnTJoinTryItFrom":
         "{value} に参加できませんでした。ルーム一覧の「ルームを探す」から試してください。",
     "spaceLandingPanel.thatRoom": "そのルーム",
+    "spaceSidebar.directMessages": "ダイレクトメッセージ",
     "spaceSidebar.home": "ホーム",
     "spaceSidebar.addASpace": "スペースを追加",
     "spaceSidebar.exploreRooms": "ルームを探す",
@@ -4235,7 +4312,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "起動時に実行",
     "settingsSearch.proxy": "プロキシ",
     "settingsSearch.reduceMotion": "モーションを減らす",
+    "settingsSearch.splitHomeDms": "ホームからダイレクトメッセージを分ける",
     "settingsSearch.keepRoomListOpen": "ルームリストを開いたままにする",
+    "settingsSearch.roomListStyle": "ルーム一覧のスタイル",
     "settingsSearch.customEmotes": "カスタム絵文字",
     "settingsSearch.pushNotificationsPermission": "プッシュ通知の権限",
     "settingsSearch.notificationSound": "通知音",
@@ -4492,6 +4571,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.confirm": "続行",
     "qrLogin.waitingApproval":
         "完了するには、もう一方のデバイスでサインインを承認してください。",
+    "qrLogin.approvalCode":
+        "もう一方のデバイスでコードを求められたら、これを入力してください:",
     "qrLogin.notVerified":
         "サインインしましたが、このセッションは暗号鍵を受け取れませんでした。過去の暗号化メッセージを読むには、設定から検証してください。",
     "qrLogin.linkConnecting": "新しいデバイスに接続中…",
@@ -5047,6 +5128,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "ウィジェットを追加しました",
     "widgets.addDialog.failed": "ウィジェットを追加できませんでした",
     "widgets.bundle.loadFailed": "このウィジェットを読み込めませんでした。",
+    "widgets.jitsi.loginFailed":
+        "Jitsiサーバーにサインインできませんでした。参加するにはMatrixのIDが必要です。",
     "widgets.bundle.storedInRoom":
         "このルームに保存されたウィジェットファイルです。",
     "widgets.bundle.added": "ウィジェットをこのルームに追加しました",
@@ -5226,6 +5309,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageSearchPanel.includesOtherDevice": "他のデバイスの結果を含みます",
     "messageSearchPanel.noOtherDevice":
         "ローカルインデックスがオフで、他の認証済みデバイスからも応答がなかったため、暗号化メッセージを検索できませんでした。",
+    "quickActions.createSubspace": "サブスペースを作成",
+    "quickActions.createSubspaceInNamedSpace": "{name}内にサブスペースを作成",
+    "quickActions.createRoomInNamedSpace": "{name}内に部屋を作成",
+    "quickActions.subspaceHint":
+        "このスペース内で部屋を折りたたみ可能なカテゴリとしてグループ化します。",
+    "quickActions.subspaceName": "サブスペース名",
+    "quickActions.mySubspace": "マイサブスペース",
+    "spaceSidebar.createSubspace": "サブスペースを作成",
+    "roomList.createRoomInSubspace": "サブスペース内に部屋を作成",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: ja };

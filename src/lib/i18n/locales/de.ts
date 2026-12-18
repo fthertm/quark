@@ -224,7 +224,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "Namensfarben anzeigen",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Namen in der Farbe anzeigen, die im jeweiligen Profil gewählt wurde. Ausschalten, um für alle die normale Textfarbe zu verwenden.",
+    "appearanceSettings.splitHomeDms": "Direktnachrichten von Start trennen",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Direktnachrichten erscheinen unter einer eigenen Schaltfläche in der Serverleiste, unter Start nur Räume.",
     "appearanceSettings.keepRoomListOpen": "Raumliste geöffnet lassen",
+    "appearanceSettings.roomListStyle": "Stil der Raumliste",
+    "appearanceSettings.roomListStyleHint":
+        "Kanäle zeigt Räume in der Reihenfolge ihres Space. Klassisch zeigt alles in einer Liste nach letzter Aktivität, mit Bildern und der neuesten Nachricht, und auf Start auch die Direktnachrichten.",
+    "appearanceSettings.roomListChannels": "Kanäle",
+    "appearanceSettings.roomListClassic": "Klassisch",
     "appearanceSettings.donTAutoCloseTheRoom":
         "Raumliste beim Wechsel zwischen Spaces oder zur Startseite nicht automatisch schließen. Das Öffnen eines Raums oder einer Direktnachricht schließt sie immer.",
     "appearanceSettings.timestamps": "Zeitstempel",
@@ -280,6 +288,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "Nichts auf der Startseite",
     "appShell.allOfYourRoomsLiveIn":
         "Alle deine Räume befinden sich in Spaces - öffne einen, um sie zu sehen. Räume und Direktnachrichten außerhalb eines Space erscheinen hier.",
+    "appShell.noDmOpen": "Keine Unterhaltung geöffnet",
+    "appShell.noDmOpenDesc":
+        "Wähle eine Direktnachricht aus der Liste oder beginne eine neue.",
     "appShell.openRoomList": "Raumliste öffnen",
     "appShell.someone": "Jemand",
     "appShell.isCalling": "{name} ruft an",
@@ -1941,6 +1952,54 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.turnOn": "Einschalten",
     "notificationSettings.couldNotTurnOnNotifications":
         "Benachrichtigungen konnten nicht eingeschaltet werden",
+    "notificationSettings.iosPushTitle": "iOS-Push-Benachrichtigungen",
+    "notificationSettings.iosPushModeLabel": "Push-Relay",
+    "notificationSettings.iosPushModeDescription":
+        "Sideloaded-iOS-Builds erhalten Benachrichtigungen über eine externe Relay-App oder die Begleit-Web-App.",
+    "notificationSettings.iosPushModeOff": "Aus",
+    "notificationSettings.iosPushModeBark":
+        "Bark (Empfohlen für Anrufklingeln)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Begleit-Push-PWA (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "Bark-Push-URL",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Installiere Bark aus dem App Store und füge hier deine Bark-Server-URL und deinen Geräteschlüssel ein.",
+    "notificationSettings.iosPushNtfyUrlLabel": "ntfy-Themen-URL",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Installiere ntfy aus dem App Store, abonniere ein schwer zu erratendes Thema und füge hier seine vollständige URL ein.",
+    "notificationSettings.iosPushNtfyTokenLabel": "Zugriffstoken (optional)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Speichern und registrieren",
+    "notificationSettings.iosPushSaving": "Wird gespeichert...",
+    "notificationSettings.iosPushSaved": "Push-Relay registriert.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Gib eine gültige https://-Bark-URL einschließlich deines Geräteschlüssels ein.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Gib eine gültige https://-ntfy-Themen-URL ein.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "Das Zugriffstoken darf keine Zeilenumbrüche enthalten.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Unverschlüsselte Nachrichtendetails über Push-Relay senden",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Namen von Absendern, Räumen und unverschlüsselter Nachrichtentext in Bark- oder ntfy-Bannern anstelle von allgemeinen Hinweisen anzeigen.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        "Datenschutzwarnung: Wenn du dies aktivierst, werden Absendernamen, Raumamen und Nachrichtentexte aus unverschlüsselten Räumen über das Sygnal-Push-Gateway, Bark, ntfy und Apple APNs gesendet. Verschlüsselte Räume geben weiterhin nur Absender- und Raummetadaten preis und zeigen „Verschlüsselte Nachricht“ an. Lass dies deaktiviert, um Pushes auf Event-IDs zu beschränken.",
+    "notificationSettings.iosPushPwaDescription":
+        "Vollständige Benachrichtigungen nur mit Event-IDs, Absender- und Nachrichtenvorschau über Web Push empfangen. Öffne diesen Link in Safari, tippe auf Teilen und dann auf Zum Home-Bildschirm und melde dich dort einmal an.",
+    "notificationSettings.iosPushPwaOpenSafari": "Einrichtungslink öffnen",
+    "notificationSettings.iosPushPwaCopyLink": "Link kopieren",
+    "notificationSettings.iosPushPwaCopied": "Link kopiert",
+    "notificationSettings.iosPushActiveBark": "Aktiv: Bark-Relay registriert.",
+    "notificationSettings.iosPushActiveNtfy": "Aktiv: ntfy-Relay registriert.",
+    "notificationSettings.iosPushActivePwa":
+        "Aktiv: Verwaltet durch die Begleit-Push-PWA.",
+    "notificationSettings.iosPushActiveOff":
+        "Push-Benachrichtigungen sind auf diesem iOS-Gerät ausgeschaltet.",
     "notificationSettings.failedToDeleteKeyword":
         "Schlüsselwort konnte nicht gelöscht werden",
 
@@ -2350,6 +2409,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "Ungelesene zuerst",
     "roomList.dmSortOnline": "Online zuerst",
     "roomList.dmSortName": "Name (A–Z)",
+    "roomList.sortRoomsBy": "Räume sortieren nach",
+    "roomList.roomSortManual": "Standardreihenfolge",
+    "roomList.roomSortRecent": "Letzte Nachricht",
+    "roomList.roomSortUnread": "Ungelesene zuerst",
+    "roomList.roomSortMentions": "Erwähnungen zuerst",
+    "roomList.roomSortName": "Name (A–Z)",
+    "roomList.roomSortCreatedOldest": "Erstellungsdatum (älteste zuerst)",
+    "roomList.roomSortCreatedNewest": "Erstellungsdatum (neueste zuerst)",
     "roomList.pendingInvites": "Ausstehende Einladungen",
     "roomList.inVoice": "{name} - im Sprachkanal",
     "roomList.orderValue": "Sortierwert",
@@ -2366,8 +2433,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Du kannst diesem Raum nicht direkt beitreten - stattdessen den Beitritt anfragen?",
     "roomList.notNow": "Nicht jetzt",
     "roomList.requestToJoin": "Beitritt anfragen",
+    "roomList.muted": "Stummgeschaltet",
     "roomList.directMessages": "Direktnachrichten",
     "roomList.previewYou": "Du: {text}",
+    "roomList.search": "Räume durchsuchen",
+    "roomList.oldRooms": "Alte Räume",
+    "roomList.filterPlaceholder": "Raum finden",
+    "roomList.filterNoMatches": "Keine passenden Räume",
+    "roomList.filterClear": "Leeren",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Unterhaltungen",
     "roomList.noRoomsYet": "Noch keine Räume",
     "roomList.emptyCategory": "Keine Räume",
     "roomList.copyRoomLink": "Raumlink kopieren",
@@ -2939,6 +3014,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.confirm": "Weiter",
     "qrLogin.waitingApproval":
         "Bestätige die Anmeldung auf deinem anderen Gerät, um abzuschließen.",
+    "qrLogin.approvalCode":
+        "Wenn dein anderes Gerät nach einem Code fragt, gib diesen ein:",
     "qrLogin.notVerified":
         "Du bist angemeldet, aber diese Sitzung konnte deine Verschlüsselungsschlüssel nicht empfangen. Verifiziere sie in den Einstellungen, um ältere verschlüsselte Nachrichten zu lesen.",
     "qrLogin.linkConnecting": "Verbindung zum neuen Gerät wird hergestellt...",
@@ -3088,6 +3165,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.thatRoom": "diesem Raum",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Direktnachrichten",
     "spaceSidebar.home": "Startseite",
     "spaceSidebar.addASpace": "Space hinzufügen",
     "spaceSidebar.exploreRooms": "Räume entdecken",
@@ -4846,7 +4924,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "Beim Systemstart ausführen",
     "settingsSearch.proxy": "Proxy",
     "settingsSearch.reduceMotion": "Bewegung reduzieren",
+    "settingsSearch.splitHomeDms": "Direktnachrichten von Start trennen",
     "settingsSearch.keepRoomListOpen": "Raumliste geöffnet lassen",
+    "settingsSearch.roomListStyle": "Stil der Raumliste",
     "settingsSearch.customEmotes": "Eigene Emotes",
     "settingsSearch.pushNotificationsPermission":
         "Berechtigung für Push-Benachrichtigungen",
@@ -5647,6 +5727,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "Widget hinzugefügt",
     "widgets.addDialog.failed": "Das Widget konnte nicht hinzugefügt werden",
     "widgets.bundle.loadFailed": "Dieses Widget konnte nicht geladen werden.",
+    "widgets.jitsi.loginFailed":
+        "Anmeldung am Jitsi-Server fehlgeschlagen. Er braucht deine Matrix-Identität, damit du beitreten kannst.",
     "widgets.bundle.storedInRoom":
         "Eine Widget-Datei, die in diesem Raum gespeichert ist.",
     "widgets.bundle.added": "Widget zu diesem Raum hinzugefügt",
@@ -5844,6 +5926,15 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Enthält Ergebnisse von einem anderen Gerät",
     "messageSearchPanel.noOtherDevice":
         "Die lokale Indizierung ist ausgeschaltet und kein anderes verifiziertes Gerät hat geantwortet, daher konnten verschlüsselte Nachrichten nicht durchsucht werden.",
+    "quickActions.createSubspace": "Unterraum erstellen",
+    "quickActions.createSubspaceInNamedSpace": "Unterraum in {name} erstellen",
+    "quickActions.createRoomInNamedSpace": "Raum in {name} erstellen",
+    "quickActions.subspaceHint":
+        "Gruppiert Räume als einklappbare Kategorie innerhalb dieses Raums.",
+    "quickActions.subspaceName": "Unterraum-Name",
+    "quickActions.mySubspace": "Mein Unterraum",
+    "spaceSidebar.createSubspace": "Unterraum erstellen",
+    "roomList.createRoomInSubspace": "Raum im Unterraum erstellen",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: de };

@@ -25,7 +25,7 @@ jobs:
     # entitlements so the sideloading tool sees what the app asks for (the App
     # Group the extensions share).
     ios:
-        runs-on: macos-15
+        runs-on: macos-latest
         steps:
             - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
             - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -61,14 +61,14 @@ jobs:
               run: |
                   set -euo pipefail
                   APP="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app"
-                  # Inside out: embedded frameworks, extensions, then the app.
+                  # Inside out: strip APNs-only NotificationService.appex (sideloaded
+                  # builds use Bark/ntfy/PWA push and save an App ID slot), then
+                  # sign embedded frameworks, ShareExtension, and the main app.
+                  rm -rf "$APP/PlugIns/NotificationService.appex"
                   if [ -d "$APP/Frameworks" ]; then
                     find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
                       -exec codesign --force --sign - {} \;
                   fi
-                  codesign --force --sign - \
-                    --entitlements ios/App/NotificationService/NotificationService.entitlements \
-                    "$APP/PlugIns/NotificationService.appex"
                   codesign --force --sign - \
                     --entitlements ios/App/ShareExtension/ShareExtension.entitlements \
                     "$APP/PlugIns/ShareExtension.appex"

@@ -19,18 +19,25 @@ import { flushSync } from "svelte";
 import { runSessionTeardown } from "$lib/utils/sessionCleanup";
 import { BLANK_GIF, DEFERRED_SRC_ATTR } from "$lib/utils/sanitizeHtml";
 import {
+    accountMediaBlobResult,
     accountMediaBlobUrl,
     authedMediaBlobResult,
     avatarBlobs,
+    cachedAccountMediaBlobUrl,
+    createAccountMediaRetry,
     createMediaRetry,
     downloadUrlForThumbnail,
     guardInertImages,
+    holdAccountMediaUrl,
     installMediaHealer,
     isImageHealing,
     isTransientMediaStatus,
     markSwMediaReady,
     mediaRetryDelayMs,
     noteSyncStateForMedia,
+    peekAccountMediaBlobUrl,
+    prefetchAuthedAvatar,
+    rewriteAuthedMediaOrigin,
     swMediaAuth,
     type MediaRetry,
 } from "./mediaAuth.svelte";
@@ -1138,5 +1145,238 @@ describe("thumbnail to download fallback", () => {
         const r = await authedMediaBlobResult(THUMB);
         expect(r).toEqual({ url: null, transient: false });
         expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe("cachedAccountMediaBlobUrl & prefetchAuthedAvatar", () => {
+    const alice = {
+        userId: "@alice:other.example",
+        accessToken: "alice-tok",
+        homeserverUrl: "https://other.example",
+    };
+    const bob = {
+        userId: "@bob:other.example",
+        accessToken: "bob-tok",
+        homeserverUrl: "https://other.example",
+    };
+    const OTHER_MEDIA =
+        "https://other.example/_matrix/client/v1/media/thumbnail/other.example/av";
+    let revoked: string[] = [];
+
+    beforeAll(() => {
+        vi.stubGlobal("fetch", fetchMock);
+        URL.createObjectURL = () => `blob:cached-${++blobN}`;
+        URL.revokeObjectURL = (u: string) => {
+            revoked.push(u);
+        };
+    });
+
+    beforeEach(() => {
+        fetchMock.mockClear();
+        revoked = [];
+        runSessionTeardown();
+    });
+
+    it("caches per (userId, url) and exposes synchronous peek hits", async () => {
+        expect(
+            peekAccountMediaBlobUrl(OTHER_MEDIA, alice.userId),
+        ).toBeUndefined();
+        const first = await cachedAccountMediaBlobUrl(OTHER_MEDIA, alice);
+        expect(first).toMatch(/^blob:cached-/);
+        expect(peekAccountMediaBlobUrl(OTHER_MEDIA, alice.userId)).toBe(first);
+        expect(
+            peekAccountMediaBlobUrl(OTHER_MEDIA, bob.userId),
+        ).toBeUndefined();
+
+        const second = await cachedAccountMediaBlobUrl(OTHER_MEDIA, alice);
+        expect(second).toBe(first);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        const third = await cachedAccountMediaBlobUrl(OTHER_MEDIA, bob);
+        expect(third).toMatch(/^blob:cached-/);
+        expect(third).not.toBe(first);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not cache failed fetches so subsequent attempts retry", async () => {
+        fetchMock
+            .mockImplementationOnce(async () => ({
+                ok: false,
+                status: 401,
+                blob: async () => new Blob(),
+            }))
+            .mockImplementationOnce(async () => ({
+                ok: false,
+                status: 401,
+                blob: async () => new Blob(),
+            }))
+            .mockImplementationOnce(async () => ({
+                ok: true,
+                status: 200,
+                blob: async () => new Blob(["ok"], { type: "image/png" }),
+            }));
+
+        const failed = await cachedAccountMediaBlobUrl(OTHER_MEDIA, alice);
+        expect(failed).toBeNull();
+        expect(
+            peekAccountMediaBlobUrl(OTHER_MEDIA, alice.userId),
+        ).toBeUndefined();
+
+        const retried = await cachedAccountMediaBlobUrl(OTHER_MEDIA, alice);
+        expect(retried).toMatch(/^blob:cached-/);
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
+    it("defers revoking held URLs across session teardown until released", async () => {
+        const url = await cachedAccountMediaBlobUrl(OTHER_MEDIA, alice);
+        expect(url).toBeTruthy();
+        const release = holdAccountMediaUrl(url);
+
+        runSessionTeardown();
+        expect(
+            peekAccountMediaBlobUrl(OTHER_MEDIA, alice.userId),
+        ).toBeUndefined();
+        expect(revoked).not.toContain(url);
+
+        release();
+        expect(revoked).toContain(url);
+    });
+
+    it("prefetchAuthedAvatar warms avatarBlobs for authed URLs and ignores others", async () => {
+        prefetchAuthedAvatar("https://cdn.example/public.png");
+        expect(fetchMock).not.toHaveBeenCalled();
+
+        const authedUrl = `${MEDIA}prefetch-avatar`;
+        prefetchAuthedAvatar(authedUrl);
+        await vi.waitFor(() => {
+            expect(avatarBlobs.peek(authedUrl)).toMatch(/^blob:cached-/);
+        });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        // Already cached: second prefetch is a no-op.
+        prefetchAuthedAvatar(authedUrl);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("rewriteAuthedMediaOrigin & active-account fallback", () => {
+    const other = {
+        userId: "@other:other.example",
+        accessToken: "other-tok",
+        homeserverUrl: "https://other.example",
+    };
+    const OTHER_THUMB =
+        "https://other.example/_matrix/client/v1/media/thumbnail/other.example/av?width=64&height=64&method=crop";
+
+    beforeAll(() => {
+        vi.stubGlobal("fetch", fetchMock);
+        URL.createObjectURL = () => `blob:fallback-${++blobN}`;
+        URL.revokeObjectURL = () => {};
+    });
+
+    beforeEach(() => {
+        fetchMock.mockClear();
+        runSessionTeardown();
+    });
+
+    it("rewrites only matching-origin authed media paths", () => {
+        expect(
+            rewriteAuthedMediaOrigin(
+                OTHER_THUMB,
+                "https://other.example",
+                "https://hs.example",
+            ),
+        ).toBe(
+            "https://hs.example/_matrix/client/v1/media/thumbnail/other.example/av?width=64&height=64&method=crop",
+        );
+        expect(
+            rewriteAuthedMediaOrigin(
+                "https://evil.example/_matrix/client/v1/media/download/x/y",
+                "https://other.example",
+                "https://hs.example",
+            ),
+        ).toBeNull();
+        expect(
+            rewriteAuthedMediaOrigin(
+                "https://other.example/_matrix/client/v3/profile/@a:b",
+                "https://other.example",
+                "https://hs.example",
+            ),
+        ).toBeNull();
+    });
+
+    it("falls back to the active homeserver and token when the inactive token returns 401", async () => {
+        fetchMock
+            .mockImplementationOnce(async () => ({
+                ok: false,
+                status: 401,
+                blob: async () => new Blob(),
+            }))
+            .mockImplementationOnce(async () => ({
+                ok: true,
+                status: 200,
+                blob: async () => new Blob(["png"], { type: "image/png" }),
+            }));
+
+        const res = await accountMediaBlobResult(OTHER_THUMB, other);
+        expect(res.url).toMatch(/^blob:fallback-/);
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(fetchMock.mock.calls[0]).toEqual([
+            OTHER_THUMB,
+            { headers: { Authorization: "Bearer other-tok" }, priority: "low" },
+        ]);
+        expect(fetchMock.mock.calls[1]).toEqual([
+            "https://hs.example/_matrix/client/v1/media/thumbnail/other.example/av?width=64&height=64&method=crop",
+            { headers: { Authorization: "Bearer tok" }, priority: "low" },
+        ]);
+    });
+
+    it("createAccountMediaRetry reads cache hits synchronously and retries transient failures", async () => {
+        const pre = await cachedAccountMediaBlobUrl(OTHER_THUMB, other);
+        expect(pre).toMatch(/^blob:fallback-/);
+        fetchMock.mockClear();
+
+        let hitRetry!: { readonly src: string | null };
+        const stopHit = $effect.root(() => {
+            hitRetry = createAccountMediaRetry(
+                () => OTHER_THUMB,
+                () => other,
+            );
+        });
+        flushSync();
+        expect(hitRetry.src).toBe(pre);
+        expect(fetchMock).not.toHaveBeenCalled();
+        stopHit();
+
+        runSessionTeardown();
+        vi.useFakeTimers();
+        try {
+            fetchMock
+                .mockRejectedValueOnce(new TypeError("offline"))
+                .mockRejectedValueOnce(new TypeError("offline"))
+                .mockImplementation(async () => ({
+                    ok: true,
+                    status: 200,
+                    blob: async () => new Blob(["ok"], { type: "image/png" }),
+                }));
+
+            let retry!: { readonly src: string | null };
+            const stop = $effect.root(() => {
+                retry = createAccountMediaRetry(
+                    () => OTHER_THUMB,
+                    () => other,
+                );
+            });
+            flushSync();
+            await vi.advanceTimersByTimeAsync(0);
+            expect(retry.src).toBeNull();
+            expect(fetchMock).toHaveBeenCalledTimes(2);
+
+            await vi.advanceTimersByTimeAsync(1_500);
+            expect(retry.src).toMatch(/^blob:fallback-/);
+            stop();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

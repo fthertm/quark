@@ -1,3 +1,7 @@
+<script module>
+    let handledLaunchDeepLink: string | null = null;
+</script>
+
 <script lang="ts">
     import { policyErrorText } from "$lib/utils/policyRejection";
     import { localeInfo, t } from "$lib/i18n";
@@ -268,6 +272,7 @@
         reloadNotificationsFromStorage,
         getNotificationCount,
         queueNotificationForget,
+        notificationsState,
     } from "$lib/stores/notifications.svelte";
     import { queueRedactedForget } from "$lib/matrix/roomListCache";
     import {
@@ -307,6 +312,8 @@
         clearReadThreadCounts,
         onTimelineEvent,
         onAnyReceiptEvent,
+        onAnyReceiptsLoaded,
+        isRoomReceiptsLoaded,
         onMarkedUnreadChange,
         getClient,
         acceptInvite,
@@ -438,11 +445,15 @@
     } from "$lib/nativeSession";
     import { onNativeCallEvent } from "$lib/nativeCall";
     import {
+        onNativeNotificationTap,
         startPushDecryptResponder,
+        takePendingNativeTap,
         type NotificationReplyOutcome,
     } from "$lib/pushDecrypt";
+    import type { NativeNotificationTap } from "$lib/utils/nativeNotificationTap";
     import { Capacitor } from "@capacitor/core";
     import { App } from "@capacitor/app";
+    import { parseZamDeepLinkUrl } from "$lib/utils/iosSideloadPush";
     import { isSlidingSyncEnabled } from "$lib/matrix/slidingSyncPref";
 
     // Room shown in the RoomSettings modal (covers both room and space settings).
@@ -2389,6 +2400,48 @@
             openRoomFromNotification(roomId, userId, joinCall, eventId);
         };
 
+        const runNativeNotificationTap = (tap: NativeNotificationTap) => {
+            if (tap.action === "reply") {
+                if (tap.replyDraft) {
+                    void openUnsentReplyFromNotification(
+                        tap.roomId,
+                        tap.userId,
+                        tap.replyText,
+                        tap.eventId,
+                    );
+                } else {
+                    void quickReplyFromNotification(
+                        tap.roomId,
+                        tap.userId,
+                        tap.replyText,
+                        tap.eventId,
+                    );
+                }
+                return;
+            }
+            if (tap.action === "invite") {
+                void inviteFromNotification(
+                    tap.roomId,
+                    tap.userId,
+                    !!tap.acceptInvite,
+                );
+                return;
+            }
+            if (tap.action === "markread") {
+                void quickMarkReadFromNotification(tap.roomId, tap.userId);
+                return;
+            }
+            openRoomFromNotification(
+                tap.roomId,
+                tap.userId,
+                !!tap.joinCall,
+                tap.eventId,
+            );
+        };
+        const unsubNativeTap = onNativeNotificationTap(
+            runNativeNotificationTap,
+        );
+
         // Android: a ringing DM call answered from a headset, the car or a
         // watch. Same path, and same account guard, as Accept on the
         // notification.
@@ -2892,6 +2945,27 @@
         });
         reloadLastLocationFromStorage();
         reloadNotificationsFromStorage();
+        {
+            const uid = getOwnUserId();
+            if (uid) {
+                for (const roomId of Object.keys(notificationsState.byRoom)) {
+                    if (!isRoomReceiptsLoaded(roomId)) continue;
+                    const room = getLiveRoom(roomId);
+                    if (room) clearReadNotifications(room, uid);
+                }
+            }
+        }
+        const unsubReceiptsLoaded = onAnyReceiptsLoaded((roomIds) => {
+            const uid = getOwnUserId();
+            if (uid) {
+                for (const roomId of roomIds) {
+                    if (!notificationsState.byRoom[roomId]?.length) continue;
+                    const room = getLiveRoom(roomId);
+                    if (room) clearReadNotifications(room, uid);
+                }
+            }
+            bumpUnreadTick();
+        });
         // PWA cold-start deep-link. When a notification is tapped with no
         // focused client, the service worker opens `/#room=<id>&event=<id>`
         // (static/sw.js). The in-app SW postMessage path only reaches an
@@ -2961,6 +3035,9 @@
             markRoomLaunchedUnread(pendingRoute.roomId);
             navigateToRoom(pendingRoute.roomId, pendingRoute.eventId);
         }
+        void takePendingNativeTap().then((tap) => {
+            if (tap) runNativeNotificationTap(tap);
+        });
 
         if (auth.userId) {
             (async () => {
@@ -3114,9 +3191,39 @@
         // when there's nothing left to dismiss.
         // Web: intercept popstate against a pushed history "guard" entry.
         let nativeBackHandle: { remove: () => void } | undefined;
+        let nativeUrlHandle: { remove: () => void } | undefined;
         let onPopState: (() => void) | undefined;
 
         if (Capacitor.isNativePlatform()) {
+            const handleZamDeepLink = (rawUrl: string) => {
+                const parsed = parseZamDeepLinkUrl(rawUrl);
+                if (!parsed) return;
+                const resolvedUserId =
+                    parsed.userId ??
+                    (parsed.pushTag
+                        ? accountsState.registry.accounts.find(
+                              (a) => a.pushTag === parsed.pushTag,
+                          )?.userId
+                        : undefined);
+                openRoomFromNotification(
+                    parsed.roomId,
+                    resolvedUserId,
+                    parsed.joinCall,
+                    parsed.eventId,
+                );
+            };
+            App.getLaunchUrl()
+                .then((launch) => {
+                    if (!launch?.url || launch.url === handledLaunchDeepLink)
+                        return;
+                    if (!parseZamDeepLinkUrl(launch.url)) return;
+                    handledLaunchDeepLink = launch.url;
+                    handleZamDeepLink(launch.url);
+                })
+                .catch(() => {});
+            App.addListener("appUrlOpen", (e) => handleZamDeepLink(e.url)).then(
+                (h) => (nativeUrlHandle = h),
+            );
             App.addListener("backButton", () => {
                 if (handleBack()) return;
                 App.exitApp();
@@ -3172,6 +3279,7 @@
             unsubMissedNotify();
             unsubCustomNotify();
             unsubReceipts();
+            unsubReceiptsLoaded();
             unsubMarkedUnread();
             unsubReadConfirmed();
             unsubFavourites();
@@ -3212,6 +3320,7 @@
                 window.removeEventListener(type, onUserInput);
             window.clearTimeout(heartbeatTimer);
             nativeBackHandle?.remove();
+            nativeUrlHandle?.remove();
             if (onPopState) window.removeEventListener("popstate", onPopState);
             delete (window as any).__matrixOpenRoom;
             delete (window as any).__matrixInviteFromNotification;
@@ -3223,6 +3332,7 @@
             stopAccountPoller?.();
             stopAccountPoller = null;
             unsubNativeAnswer();
+            unsubNativeTap();
             if ("serviceWorker" in navigator) {
                 navigator.serviceWorker.removeEventListener(
                     "message",
@@ -3391,10 +3501,7 @@
                 style="width: calc(4.5rem + {roomListWidth}px);"
             >
                 <div class="flex flex-1 min-h-0 overflow-hidden">
-                    <SpaceSidebar
-                        onHomeClick={() => setActiveSpace(null)}
-                        onOpenSpaceSettings={openRoomSettings}
-                    />
+                    <SpaceSidebar onOpenSpaceSettings={openRoomSettings} />
                     <div class="contents" dir={uiDir}>
                         <RoomList
                             onOpenSpaceSettings={openRoomSettings}
@@ -3457,10 +3564,7 @@
                 aria-hidden={leftDrawerClosed ? "true" : undefined}
             >
                 <div class="flex flex-1 min-h-0 overflow-hidden">
-                    <SpaceSidebar
-                        onHomeClick={() => setActiveSpace(null)}
-                        onOpenSpaceSettings={openRoomSettings}
-                    />
+                    <SpaceSidebar onOpenSpaceSettings={openRoomSettings} />
                     <div class="contents" dir={uiDir}>
                         <RoomList
                             onOpenSpaceSettings={openRoomSettings}
@@ -3545,7 +3649,17 @@
                     <!-- Only a spaceless account is genuinely empty. With
                          spaces joined, Home being empty just means every room
                          lives in one — saying "no rooms yet" would be a lie. -->
-                    {#if roomsState.spaces.length === 0}
+                    {#if settingsState.splitHomeDms && roomsState.homeSection === "dms"}
+                        <!-- The split DMs section is open, so the copy is about DMs. -->
+                        <h2
+                            class="text-2xl font-bold text-zam-textPrimary mb-2"
+                        >
+                            {t("appShell.noDmOpen")}
+                        </h2>
+                        <p class="text-zam-textMuted max-w-sm">
+                            {t("appShell.noDmOpenDesc")}
+                        </p>
+                    {:else if roomsState.spaces.length === 0}
                         <h2
                             class="text-2xl font-bold text-zam-textPrimary mb-2"
                         >

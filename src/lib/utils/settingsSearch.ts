@@ -434,6 +434,26 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
         keywords: ["sidebar", "drawer"],
         anchor: "appearance-keepsidebar",
     },
+    {
+        tab: "appearance",
+        label: t("settingsSearch.roomListStyle"),
+        keywords: [
+            "classic",
+            "channels",
+            "sort",
+            "recent",
+            "avatars",
+            "preview",
+            "lightning",
+        ],
+        anchor: "appearance-roomliststyle",
+    },
+    {
+        tab: "appearance",
+        label: t("settingsSearch.splitHomeDms"),
+        keywords: ["dm", "direct", "messages", "home", "space bar", "split"],
+        anchor: "appearance-splithomedms",
+    },
     // emotes
     {
         tab: "emotes",

@@ -237,7 +237,15 @@ export const en = {
     "appearanceSettings.showNameColours": "Show name colours",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Draw people's names in the colour they picked in their profile. Turn off to use the normal text colour for everyone.",
+    "appearanceSettings.splitHomeDms": "Separate Direct Messages from Home",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Show direct messages under their own button in the space bar, and only rooms under Home.",
     "appearanceSettings.keepRoomListOpen": "Keep room list open",
+    "appearanceSettings.roomListStyle": "Room list style",
+    "appearanceSettings.roomListStyleHint":
+        "Channels lists rooms in their space's order. Classic puts everything in one list by latest activity, with pictures and the newest message, and DMs mixed in on Home.",
+    "appearanceSettings.roomListChannels": "Channels",
+    "appearanceSettings.roomListClassic": "Classic",
     "appearanceSettings.donTAutoCloseTheRoom":
         "Don't auto-close the room list when switching between spaces or Home. Opening a room or DM always closes it.",
     "appearanceSettings.timestamps": "Timestamps",
@@ -298,6 +306,9 @@ export const en = {
     "appShell.nothingInHome": "Nothing in Home",
     "appShell.allOfYourRoomsLiveIn":
         "All of your rooms live in spaces - open one to see them. Rooms and direct messages outside a space show up here.",
+    "appShell.noDmOpen": "No conversation open",
+    "appShell.noDmOpenDesc":
+        "Pick a direct message from the list, or start a new one.",
     "appShell.openRoomList": "Open Room List",
     "appShell.someone": "Someone",
     "appShell.isCalling": "{name} is calling",
@@ -2040,6 +2051,54 @@ export const en = {
     "notificationSettings.turnOn": "Turn on",
     "notificationSettings.couldNotTurnOnNotifications":
         "Couldn't turn notifications on",
+    "notificationSettings.iosPushTitle": "iOS push notifications",
+    "notificationSettings.iosPushModeLabel": "Push relay",
+    "notificationSettings.iosPushModeDescription":
+        "Sideloaded iOS builds receive notifications through an external relay app or the companion web app.",
+    "notificationSettings.iosPushModeOff": "Off",
+    "notificationSettings.iosPushModeBark":
+        "Bark (Recommended for call ringing)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Companion Push PWA (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "Bark push URL",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Install Bark from the App Store, then paste your Bark server URL and device key here.",
+    "notificationSettings.iosPushNtfyUrlLabel": "ntfy topic URL",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Install ntfy from the App Store, subscribe to a hard-to-guess topic, and paste its full URL here.",
+    "notificationSettings.iosPushNtfyTokenLabel": "Access token (optional)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Save & register",
+    "notificationSettings.iosPushSaving": "Saving...",
+    "notificationSettings.iosPushSaved": "Push relay registered.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Enter a valid https:// Bark URL including your device key.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Enter a valid https:// ntfy topic URL.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "Access token cannot contain line breaks.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Send unencrypted message details through push relay",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Include sender names, room names, and unencrypted message text in Bark/ntfy banners instead of generic alerts.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        'Privacy warning: Turning this on sends sender names, room names, and message text from unencrypted rooms through the Sygnal push gateway, Bark/ntfy, and Apple APNs. Encrypted rooms still only expose sender and room metadata and display "Encrypted message". Leave this off to keep pushes event-ID only.',
+    "notificationSettings.iosPushPwaDescription":
+        "Receive full event-ID-only notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, and sign in once there.",
+    "notificationSettings.iosPushPwaOpenSafari": "Open setup link",
+    "notificationSettings.iosPushPwaCopyLink": "Copy link",
+    "notificationSettings.iosPushPwaCopied": "Link copied",
+    "notificationSettings.iosPushActiveBark": "Active: Bark relay registered.",
+    "notificationSettings.iosPushActiveNtfy": "Active: ntfy relay registered.",
+    "notificationSettings.iosPushActivePwa":
+        "Active: managed by the Companion Push PWA.",
+    "notificationSettings.iosPushActiveOff":
+        "Push notifications are turned off on this iOS device.",
 
     // src/lib/components/layout/NotificationsPanel.svelte
     "notificationsPanel.clearAll": "Clear all",
@@ -2504,6 +2563,14 @@ export const en = {
     "roomList.dmSortUnread": "Unread first",
     "roomList.dmSortOnline": "Online first",
     "roomList.dmSortName": "Name (A–Z)",
+    "roomList.sortRoomsBy": "Sort rooms by",
+    "roomList.roomSortManual": "Default order",
+    "roomList.roomSortRecent": "Latest message",
+    "roomList.roomSortUnread": "Unread first",
+    "roomList.roomSortMentions": "Mentions first",
+    "roomList.roomSortName": "Name (A–Z)",
+    "roomList.roomSortCreatedOldest": "Date created (oldest first)",
+    "roomList.roomSortCreatedNewest": "Date created (newest first)",
     "roomList.pendingInvites": "Pending Invites",
     "roomList.inVoice": "{name} - in voice",
     "roomList.orderValue": "Order value",
@@ -2520,8 +2587,16 @@ export const en = {
         "You can't join this room directly - request to join instead?",
     "roomList.notNow": "Not now",
     "roomList.requestToJoin": "Request to join",
+    "roomList.muted": "Muted",
     "roomList.directMessages": "Direct Messages",
     "roomList.previewYou": "You: {text}",
+    "roomList.search": "Search rooms",
+    "roomList.oldRooms": "Old rooms",
+    "roomList.filterPlaceholder": "Find a room",
+    "roomList.filterNoMatches": "No rooms match",
+    "roomList.filterClear": "Clear",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Conversations",
     "roomList.noRoomsYet": "No rooms yet",
     "roomList.emptyCategory": "No rooms",
     "roomList.copyRoomLink": "Copy Room Link",
@@ -3106,6 +3181,7 @@ export const en = {
     "spaceLandingPanel.thatRoom": "that room",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Direct messages",
     "spaceSidebar.home": "Home",
     "spaceSidebar.addASpace": "Add a space",
     "spaceSidebar.exploreRooms": "Explore rooms",
@@ -4759,7 +4835,9 @@ export const en = {
     "settingsSearch.runAtStartup": "Run at startup",
     "settingsSearch.proxy": "Proxy",
     "settingsSearch.reduceMotion": "Reduce motion",
+    "settingsSearch.splitHomeDms": "Separate Direct Messages from Home",
     "settingsSearch.keepRoomListOpen": "Keep room list open",
+    "settingsSearch.roomListStyle": "Room list style",
     "settingsSearch.customEmotes": "Custom emotes",
     "settingsSearch.pushNotificationsPermission":
         "Push notifications permission",
@@ -5043,6 +5121,8 @@ export const en = {
     "qrLogin.confirm": "Continue",
     "qrLogin.waitingApproval":
         "Approve the sign-in on your other device to finish.",
+    "qrLogin.approvalCode":
+        "If your other device asks for a code, enter this one:",
     "qrLogin.notVerified":
         "You are signed in, but this session could not receive your encryption keys. Verify it from Settings to read older encrypted messages.",
     "qrLogin.linkConnecting": "Connecting to the new device...",
@@ -5432,6 +5512,8 @@ export const en = {
     "widgets.addDialog.added": "Widget added",
     "widgets.addDialog.failed": "Could not add the widget",
     "widgets.bundle.loadFailed": "This widget could not be loaded.",
+    "widgets.jitsi.loginFailed":
+        "Could not sign in to the Jitsi server. It needs your Matrix identity to let you join.",
     "widgets.bundle.storedInRoom": "A widget file stored in this room.",
     "widgets.bundle.added": "Widget added to this room",
     "widgets.bundle.addFailed": "Could not add this file as a widget.",
@@ -5527,6 +5609,16 @@ export const en = {
     "soundMessage.addToMine": "Add {name} to my sounds",
     "soundMessage.alreadyMine": "Already in your sounds",
     "soundMessage.added": "Added {name} to your sounds.",
+    // Sub-space / subspace support
+    "quickActions.createSubspace": "Create sub-space",
+    "quickActions.createSubspaceInNamedSpace": "Create sub-space in {name}",
+    "quickActions.createRoomInNamedSpace": "Create room in {name}",
+    "quickActions.subspaceHint":
+        "Groups rooms as a collapsible category inside this space.",
+    "quickActions.subspaceName": "Sub-space name",
+    "quickActions.mySubspace": "My Sub-space",
+    "spaceSidebar.createSubspace": "Create Sub-space",
+    "roomList.createRoomInSubspace": "Create room in sub-space",
 };
 
 export type MessageKey = keyof typeof en;

@@ -220,7 +220,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "Показывать цвета имён",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Показывать имена людей цветом, выбранным в их профиле. Выключите, чтобы все имена были обычного цвета текста.",
+    "appearanceSettings.splitHomeDms": "Отделить личные сообщения от главной",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Личные сообщения показываются под отдельной кнопкой в панели пространств, а на главной только комнаты.",
     "appearanceSettings.keepRoomListOpen": "Не закрывать список комнат",
+    "appearanceSettings.roomListStyle": "Вид списка комнат",
+    "appearanceSettings.roomListStyleHint":
+        "Каналы показывает комнаты в порядке их пространства. Классический собирает всё в один список по последней активности, с картинками и последним сообщением, а на Главной добавляет личные сообщения.",
+    "appearanceSettings.roomListChannels": "Каналы",
+    "appearanceSettings.roomListClassic": "Классический",
     "appearanceSettings.donTAutoCloseTheRoom":
         "Не закрывать список комнат автоматически при переключении между пространствами или «Домом». Открытие комнаты или личного чата всегда закрывает его.",
     "appearanceSettings.timestamps": "Метки времени",
@@ -283,6 +291,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "В «Доме» пусто",
     "appShell.allOfYourRoomsLiveIn":
         "Все ваши комнаты находятся в пространствах - откройте одно из них, чтобы их увидеть. Комнаты и личные чаты вне пространств показываются здесь.",
+    "appShell.noDmOpen": "Личный чат не открыт",
+    "appShell.noDmOpenDesc":
+        "Выберите личное сообщение в списке или начните новый.",
     "appShell.openRoomList": "Открыть список комнат",
     "appShell.someone": "Кто-то",
     "appShell.isCalling": "{name} звонит",
@@ -1969,6 +1980,56 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.unavailable": "Недоступно",
     "notificationSettings.enable": "Включить",
     "notificationSettings.pushService": "Push-служба",
+    "notificationSettings.iosPushTitle": "Push-уведомления iOS",
+    "notificationSettings.iosPushModeLabel": "Ретранслятор push",
+    "notificationSettings.iosPushModeDescription":
+        "Установленные вне магазинов сборки iOS получают уведомления через внешнее приложение-ретранслятор или сопутствующее веб-приложение.",
+    "notificationSettings.iosPushModeOff": "Выключено",
+    "notificationSettings.iosPushModeBark": "Bark (Рекомендуется для звонков)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Сопутствующее Web Push приложение (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "URL push Bark",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Установите Bark из App Store, затем вставьте сюда URL вашего сервера Bark и ключ устройства.",
+    "notificationSettings.iosPushNtfyUrlLabel": "URL топика ntfy",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Установите ntfy из App Store, подпишитесь на трудноугадываемый топик и вставьте сюда его полный URL.",
+    "notificationSettings.iosPushNtfyTokenLabel":
+        "Токен доступа (необязательно)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Сохранить и зарегистрировать",
+    "notificationSettings.iosPushSaving": "Сохранение...",
+    "notificationSettings.iosPushSaved": "Ретранслятор push зарегистрирован.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Введите действительный URL Bark https://, включая ключ устройства.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Введите действительный URL топика ntfy https://.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "Токен доступа не должен содержать переносов строк.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Отправлять детали незашифрованных сообщений через ретранслятор push",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Включать имена отправителей, названия комнат и текст незашифрованных сообщений в баннеры Bark или ntfy вместо общих оповещений.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        'Предупреждение о конфиденциальности: включение этой настройки отправляет имена отправителей, названия комнат и текст сообщений из незашифрованных комнат через шлюз push Sygnal, Bark/ntfy и Apple APNs. Зашифрованные комнаты по-прежнему раскрывают только метаданные отправителя и комнаты и отображают "Зашифрованное сообщение". Оставьте эту настройку выключенной, чтобы пуши содержали только ID события.',
+    "notificationSettings.iosPushPwaDescription":
+        'Получайте полные уведомления, содержащие только ID события, с превью отправителя и сообщения через Web Push. Откройте эту ссылку в Safari, нажмите "Поделиться", затем "На экран «Домой»" и один раз войдите там.',
+    "notificationSettings.iosPushPwaOpenSafari": "Открыть ссылку настройки",
+    "notificationSettings.iosPushPwaCopyLink": "Копировать ссылку",
+    "notificationSettings.iosPushPwaCopied": "Ссылка скопирована",
+    "notificationSettings.iosPushActiveBark":
+        "Активно: ретранслятор Bark зарегистрирован.",
+    "notificationSettings.iosPushActiveNtfy":
+        "Активно: ретранслятор ntfy зарегистрирован.",
+    "notificationSettings.iosPushActivePwa":
+        "Активно: управляется сопутствующим Web Push приложением.",
+    "notificationSettings.iosPushActiveOff":
+        "Push-уведомления отключены на этом устройстве iOS.",
     "notificationSettings.pushServiceLabel": "Доставка через",
     "notificationSettings.pushServiceDescription":
         "Как уведомления доходят до этого устройства, пока приложение закрыто. UnifiedPush работает без сервисов Google, через приложение-дистрибьютор, например ntfy.",
@@ -2507,6 +2568,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "Сначала непрочитанные",
     "roomList.dmSortOnline": "Сначала в сети",
     "roomList.dmSortName": "По имени (А–Я)",
+    "roomList.sortRoomsBy": "Сортировать комнаты",
+    "roomList.roomSortManual": "По умолчанию",
+    "roomList.roomSortRecent": "Последнее сообщение",
+    "roomList.roomSortUnread": "Сначала непрочитанные",
+    "roomList.roomSortMentions": "Сначала упоминания",
+    "roomList.roomSortName": "По имени (А–Я)",
+    "roomList.roomSortCreatedOldest": "По дате создания (сначала старые)",
+    "roomList.roomSortCreatedNewest": "По дате создания (сначала новые)",
     "roomList.pendingInvites": "Ожидающие приглашения",
     "roomList.inVoice": "{name} - в голосовой",
     "roomList.orderValue": "Значение порядка",
@@ -2523,8 +2592,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Вы не можете присоединиться к этой комнате напрямую - запросить вступление?",
     "roomList.notNow": "Не сейчас",
     "roomList.requestToJoin": "Запросить вступление",
+    "roomList.muted": "Без звука",
     "roomList.directMessages": "Личные сообщения",
     "roomList.previewYou": "Вы: {text}",
+    "roomList.search": "Поиск комнат",
+    "roomList.oldRooms": "Старые комнаты",
+    "roomList.filterPlaceholder": "Найти комнату",
+    "roomList.filterNoMatches": "Нет подходящих комнат",
+    "roomList.filterClear": "Очистить",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Беседы",
     "roomList.noRoomsYet": "Комнат пока нет",
     "roomList.emptyCategory": "Нет комнат",
     "roomList.copyRoomLink": "Копировать ссылку на комнату",
@@ -3136,6 +3213,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.thatRoom": "этой комнате",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Личные сообщения",
     "spaceSidebar.home": "Дом",
     "spaceSidebar.addASpace": "Добавить пространство",
     "spaceSidebar.exploreRooms": "Обзор комнат",
@@ -4814,7 +4892,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "Запускать при старте системы",
     "settingsSearch.proxy": "Прокси",
     "settingsSearch.reduceMotion": "Уменьшить анимацию",
+    "settingsSearch.splitHomeDms": "Отделить личные сообщения от главной",
     "settingsSearch.keepRoomListOpen": "Не закрывать список комнат",
+    "settingsSearch.roomListStyle": "Вид списка комнат",
     "settingsSearch.customEmotes": "Свои эмодзи",
     "settingsSearch.pushNotificationsPermission":
         "Разрешение на push-уведомления",
@@ -5107,6 +5187,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.confirm": "Продолжить",
     "qrLogin.waitingApproval":
         "Подтвердите вход на другом устройстве, чтобы завершить.",
+    "qrLogin.approvalCode":
+        "Если другое устройство запросит код, введите этот:",
     "qrLogin.notVerified":
         "Вы вошли, но этот сеанс не смог получить ваши ключи шифрования. Подтвердите его в настройках, чтобы читать старые зашифрованные сообщения.",
     "qrLogin.linkConnecting": "Подключение к новому устройству...",
@@ -5528,6 +5610,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "Виджет добавлен",
     "widgets.addDialog.failed": "Не удалось добавить виджет",
     "widgets.bundle.loadFailed": "Не удалось загрузить этот виджет.",
+    "widgets.jitsi.loginFailed":
+        "Не удалось войти на сервер Jitsi. Для входа ему нужна ваша личность Matrix.",
     "widgets.bundle.storedInRoom": "Файл виджета, сохранённый в этой комнате.",
     "widgets.bundle.added": "Виджет добавлен в эту комнату",
     "widgets.bundle.addFailed": "Не удалось добавить этот файл как виджет.",
@@ -5711,6 +5795,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Включает результаты с другого устройства",
     "messageSearchPanel.noOtherDevice":
         "Локальная индексация выключена, и ни одно другое подтверждённое устройство не ответило, поэтому поиск по зашифрованным сообщениям не выполнен.",
+    "quickActions.createSubspace": "Создать подпространство",
+    "quickActions.createSubspaceInNamedSpace":
+        "Создать подпространство в {name}",
+    "quickActions.createRoomInNamedSpace": "Создать комнату в {name}",
+    "quickActions.subspaceHint":
+        "Группирует комнаты в сворачиваемую категорию внутри этого пространства.",
+    "quickActions.subspaceName": "Имя подпространства",
+    "quickActions.mySubspace": "Мое подпространство",
+    "spaceSidebar.createSubspace": "Создать подпространство",
+    "roomList.createRoomInSubspace": "Создать комнату в подпространстве",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: ru };

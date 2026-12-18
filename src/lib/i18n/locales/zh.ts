@@ -207,7 +207,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "显示名称颜色",
     "appearanceSettings.drawPeopleSNamesInThe":
         "用每个人在个人资料中选择的颜色显示其名称。关闭后，所有人都使用普通文字颜色。",
+    "appearanceSettings.splitHomeDms": "将私信与主页分开",
+    "appearanceSettings.splitHomeDmsDesc":
+        "在空间栏中为私信单独显示一个按钮，主页下只显示房间。",
     "appearanceSettings.keepRoomListOpen": "保持房间列表打开",
+    "appearanceSettings.roomListStyle": "房间列表样式",
+    "appearanceSettings.roomListStyleHint":
+        "频道按空间中的顺序列出房间。经典将所有内容按最近活动排成一个列表，显示头像和最新消息，并在主页中混入私信。",
+    "appearanceSettings.roomListChannels": "频道",
+    "appearanceSettings.roomListClassic": "经典",
     "appearanceSettings.donTAutoCloseTheRoom":
         "在空间或主页之间切换时不自动关闭房间列表。打开房间或私信时始终会关闭它。",
     "appearanceSettings.timestamps": "时间戳",
@@ -266,6 +274,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "主页中空空如也",
     "appShell.allOfYourRoomsLiveIn":
         "你的所有房间都在空间中，打开一个空间即可查看。不在任何空间内的房间和私信会显示在这里。",
+    "appShell.noDmOpen": "没有打开的会话",
+    "appShell.noDmOpenDesc": "从列表中选择一条私信，或发起一条新私信。",
     "appShell.openRoomList": "打开房间列表",
     "appShell.someone": "某人",
     "appShell.isCalling": "{name} 正在呼叫",
@@ -1845,6 +1855,51 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.unavailable": "不可用",
     "notificationSettings.enable": "启用",
     "notificationSettings.pushService": "推送服务",
+    "notificationSettings.iosPushTitle": "iOS 推送通知",
+    "notificationSettings.iosPushModeLabel": "推送中继",
+    "notificationSettings.iosPushModeDescription":
+        "side-loaded 的 iOS 构建通过外部中继应用或 companion Web 应用接收通知。",
+    "notificationSettings.iosPushModeOff": "关闭",
+    "notificationSettings.iosPushModeBark": "Bark（推荐用于呼叫振铃）",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Companion 推送 PWA (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "Bark 推送 URL",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "从 App Store 安装 Bark，然后在此粘贴您的 Bark 服务器 URL 和设备密钥。",
+    "notificationSettings.iosPushNtfyUrlLabel": "ntfy 话题 URL",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "从 App Store 安装 ntfy，订阅一个难以猜测的话题，并在此粘贴其完整 URL。",
+    "notificationSettings.iosPushNtfyTokenLabel": "访问令牌（可选）",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "保存并注册",
+    "notificationSettings.iosPushSaving": "正在保存...",
+    "notificationSettings.iosPushSaved": "推送中继已注册。",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "请输入包含设备密钥的有效 https:// Bark URL。",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "请输入有效的 https:// ntfy 话题 URL。",
+    "notificationSettings.iosPushInvalidNtfyToken": "访问令牌不能包含换行符。",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "通过推送中继发送未加密的消息详情",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "在 Bark 或 ntfy 横幅中包含发送者名称、房间名称和未加密的消息文本，而不是通用警报。",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        "隐私警告：开启此功能会通过 Sygnal 推送网关、Bark/ntfy 和 Apple APNs 发送来自未加密房间的发送者名称、房间名称和消息文本。加密房间仍只暴露发送者和房间元数据并显示“加密消息”。请保持此项关闭以使推送仅包含事件 ID。",
+    "notificationSettings.iosPushPwaDescription":
+        "通过 Web Push 接收仅包含事件 ID 的完整通知以及发送者和消息预览。在 Safari 中打开此链接，点击“共享”然后点击“添加到主屏幕”，并在那里登录一次。",
+    "notificationSettings.iosPushPwaOpenSafari": "打开设置链接",
+    "notificationSettings.iosPushPwaCopyLink": "复制链接",
+    "notificationSettings.iosPushPwaCopied": "链接已复制",
+    "notificationSettings.iosPushActiveBark": "活动：已注册 Bark 中继。",
+    "notificationSettings.iosPushActiveNtfy": "活动：已注册 ntfy 中继。",
+    "notificationSettings.iosPushActivePwa":
+        "活动：由 Companion 推送 PWA 管理。",
+    "notificationSettings.iosPushActiveOff": "此 iOS 设备上的推送通知已关闭。",
     "notificationSettings.pushServiceLabel": "送达方式",
     "notificationSettings.pushServiceDescription":
         "应用关闭时，通知如何送达此设备。UnifiedPush 无需 Google 服务，通过 ntfy 之类的分发器应用工作。",
@@ -2334,6 +2389,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "未读优先",
     "roomList.dmSortOnline": "在线优先",
     "roomList.dmSortName": "名称（A–Z）",
+    "roomList.sortRoomsBy": "房间排序方式",
+    "roomList.roomSortManual": "默认顺序",
+    "roomList.roomSortRecent": "最新消息",
+    "roomList.roomSortUnread": "未读优先",
+    "roomList.roomSortMentions": "提及优先",
+    "roomList.roomSortName": "名称（A–Z）",
+    "roomList.roomSortCreatedOldest": "创建时间（最早优先）",
+    "roomList.roomSortCreatedNewest": "创建时间（最新优先）",
     "roomList.pendingInvites": "待处理的邀请",
     "roomList.inVoice": "{name} - 语音中",
     "roomList.orderValue": "排序值",
@@ -2349,8 +2412,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.youCanTJoinThisRoom": "你无法直接加入此房间，改为申请加入吗？",
     "roomList.notNow": "暂不",
     "roomList.requestToJoin": "申请加入",
+    "roomList.muted": "已静音",
     "roomList.directMessages": "私信",
     "roomList.previewYou": "你：{text}",
+    "roomList.search": "搜索房间",
+    "roomList.oldRooms": "旧房间",
+    "roomList.filterPlaceholder": "查找房间",
+    "roomList.filterNoMatches": "没有匹配的房间",
+    "roomList.filterClear": "清除",
+    "roomList.previewSender": "{name}：{text}",
+    "roomList.conversations": "对话",
     "roomList.noRoomsYet": "还没有房间",
     "roomList.emptyCategory": "没有房间",
     "roomList.copyRoomLink": "复制房间链接",
@@ -2906,6 +2977,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.thatRoom": "该房间",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "私信",
     "spaceSidebar.home": "主页",
     "spaceSidebar.addASpace": "添加空间",
     "spaceSidebar.exploreRooms": "探索房间",
@@ -4397,7 +4469,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "开机启动",
     "settingsSearch.proxy": "代理",
     "settingsSearch.reduceMotion": "减少动态效果",
+    "settingsSearch.splitHomeDms": "将私信与主页分开",
     "settingsSearch.keepRoomListOpen": "保持房间列表打开",
+    "settingsSearch.roomListStyle": "房间列表样式",
     "settingsSearch.customEmotes": "自定义表情",
     "settingsSearch.pushNotificationsPermission": "推送通知权限",
     "settingsSearch.notificationSound": "通知声音",
@@ -4655,6 +4729,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.numberLabel": "数字",
     "qrLogin.confirm": "继续",
     "qrLogin.waitingApproval": "请在你的另一台设备上批准登录以完成。",
+    "qrLogin.approvalCode": "如果你的另一台设备要求输入代码，请输入此代码：",
     "qrLogin.notVerified":
         "你已登录，但此会话未能收到你的加密密钥。请在“设置”中验证它，以读取较早的加密消息。",
     "qrLogin.linkConnecting": "正在连接新设备...",
@@ -5026,6 +5101,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "小组件已添加",
     "widgets.addDialog.failed": "无法添加小组件",
     "widgets.bundle.loadFailed": "无法加载此小组件。",
+    "widgets.jitsi.loginFailed":
+        "无法登录 Jitsi 服务器。它需要你的 Matrix 身份才能让你加入。",
     "widgets.bundle.storedInRoom": "存储在此房间中的小组件文件。",
     "widgets.bundle.added": "小组件已添加到此房间",
     "widgets.bundle.addFailed": "无法将此文件添加为小组件。",
@@ -5176,6 +5253,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageSearchPanel.includesOtherDevice": "包含来自其他设备的结果",
     "messageSearchPanel.noOtherDevice":
         "本地索引已关闭且没有其他已验证设备响应，因此无法搜索加密消息。",
+    "quickActions.createSubspace": "创建子空间",
+    "quickActions.createSubspaceInNamedSpace": "在 {name} 中创建子空间",
+    "quickActions.createRoomInNamedSpace": "在 {name} 中创建房间",
+    "quickActions.subspaceHint": "在此空间内将房间分组为可折叠的分类。",
+    "quickActions.subspaceName": "子空间名称",
+    "quickActions.mySubspace": "我的子空间",
+    "spaceSidebar.createSubspace": "创建子空间",
+    "roomList.createRoomInSubspace": "在子空间中创建房间",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: zhCN };

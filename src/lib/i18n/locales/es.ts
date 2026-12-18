@@ -220,7 +220,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.showNameColours": "Mostrar los colores de los nombres",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Muestra los nombres de las personas en el color que eligieron en su perfil. Desactívalo para usar el color de texto normal para todos.",
+    "appearanceSettings.splitHomeDms":
+        "Separar los mensajes directos de Inicio",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Muestra los mensajes directos con su propio botón en la barra de espacios, y solo las salas en Inicio.",
     "appearanceSettings.keepRoomListOpen": "Mantener abierta la lista de salas",
+    "appearanceSettings.roomListStyle": "Estilo de la lista de salas",
+    "appearanceSettings.roomListStyleHint":
+        "Canales muestra las salas en el orden de su espacio. Clásico lo pone todo en una lista por actividad reciente, con imágenes y el último mensaje, y en Inicio incluye los mensajes directos.",
+    "appearanceSettings.roomListChannels": "Canales",
+    "appearanceSettings.roomListClassic": "Clásico",
     "appearanceSettings.donTAutoCloseTheRoom":
         "No cerrar automáticamente la lista de salas al cambiar entre espacios o Inicio. Abrir una sala o un mensaje directo siempre la cierra.",
     "appearanceSettings.timestamps": "Marcas de tiempo",
@@ -277,6 +286,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appShell.nothingInHome": "No hay nada en Inicio",
     "appShell.allOfYourRoomsLiveIn":
         "Todas tus salas están en espacios: abre uno para verlas. Aquí aparecen las salas y los mensajes directos que no pertenecen a ningún espacio.",
+    "appShell.noDmOpen": "No hay ninguna conversación abierta",
+    "appShell.noDmOpenDesc":
+        "Elige un mensaje directo de la lista o inicia uno nuevo.",
     "appShell.openRoomList": "Abrir la lista de salas",
     "appShell.someone": "Alguien",
     "appShell.isCalling": "{name} te está llamando",
@@ -1955,6 +1967,56 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.turnOn": "Activar",
     "notificationSettings.couldNotTurnOnNotifications":
         "No se pudieron activar las notificaciones",
+    "notificationSettings.iosPushTitle": "Notificaciones push de iOS",
+    "notificationSettings.iosPushModeLabel": "Relay de push",
+    "notificationSettings.iosPushModeDescription":
+        "Las compilaciones de iOS cargadas mediante sideload reciben notificaciones a través de una aplicación de relay externa o de la aplicación web complementaria.",
+    "notificationSettings.iosPushModeOff": "Desactivado",
+    "notificationSettings.iosPushModeBark": "Bark (Recomendado para llamadas)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "PWA de push complementaria (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "URL de push de Bark",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Instala Bark desde la App Store, luego pega la URL de tu servidor Bark y la clave de dispositivo aquí.",
+    "notificationSettings.iosPushNtfyUrlLabel": "URL de tópico de ntfy",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Instala ntfy desde la App Store, suscríbete a un tópico difícil de adivinar y pega su URL completa aquí.",
+    "notificationSettings.iosPushNtfyTokenLabel": "Token de acceso (opcional)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Guardar y registrar",
+    "notificationSettings.iosPushSaving": "Guardando...",
+    "notificationSettings.iosPushSaved": "Relay de push registrado.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Introduce una URL de Bark https:// válida que incluya la clave de tu dispositivo.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Introduce una URL de tópico de ntfy https:// válida.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "El token de acceso no puede contener saltos de línea.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Enviar detalles de mensajes sin cifrar a través del relay de push",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Incluir nombres de remitentes, nombres de salas y texto de mensajes sin cifrar en los banners de Bark o ntfy en lugar de alertas genéricas.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        'Advertencia de privacidad: Activar esto envía los nombres de remitentes, nombres de salas y el texto de los mensajes de salas sin cifrar a través de la pasarela de push de Sygnal, Bark, ntfy y Apple APNs. Las salas cifradas siguen exponiendo únicamente metadatos de remitente y sala y muestran "Mensaje cifrado". Deja esto desactivado para mantener las push limitadas solo al ID del evento.',
+    "notificationSettings.iosPushPwaDescription":
+        "Recibe notificaciones completas solo con el ID del evento y vistas previas de remitente y mensaje mediante Web Push. Abre este enlace en Safari, toca Compartir y luego Añadir a la pantalla de inicio, e inicia sesión una vez allí.",
+    "notificationSettings.iosPushPwaOpenSafari":
+        "Abrir enlace de configuración",
+    "notificationSettings.iosPushPwaCopyLink": "Copiar enlace",
+    "notificationSettings.iosPushPwaCopied": "Enlace copiado",
+    "notificationSettings.iosPushActiveBark":
+        "Activo: Relay de Bark registrado.",
+    "notificationSettings.iosPushActiveNtfy":
+        "Activo: Relay de ntfy registrado.",
+    "notificationSettings.iosPushActivePwa":
+        "Activo: Gestionado por la PWA de push complementaria.",
+    "notificationSettings.iosPushActiveOff":
+        "Las notificaciones push están desactivadas en este dispositivo iOS.",
 
     // src/lib/components/layout/NotificationsPanel.svelte
     "notificationsPanel.clearAll": "Borrar todo",
@@ -2386,6 +2448,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomList.dmSortUnread": "No leídos primero",
     "roomList.dmSortOnline": "En línea primero",
     "roomList.dmSortName": "Nombre (A–Z)",
+    "roomList.sortRoomsBy": "Ordenar salas por",
+    "roomList.roomSortManual": "Orden predeterminado",
+    "roomList.roomSortRecent": "Último mensaje",
+    "roomList.roomSortUnread": "No leídos primero",
+    "roomList.roomSortMentions": "Menciones primero",
+    "roomList.roomSortName": "Nombre (A–Z)",
+    "roomList.roomSortCreatedOldest":
+        "Fecha de creación (más antiguas primero)",
+    "roomList.roomSortCreatedNewest":
+        "Fecha de creación (más recientes primero)",
     "roomList.pendingInvites": "Invitaciones pendientes",
     "roomList.inVoice": "{name} - en voz",
     "roomList.orderValue": "Valor de orden",
@@ -2402,8 +2474,16 @@ const messages: Partial<Record<MessageKey, string>> = {
         "No puedes unirte directamente a esta sala. ¿Quieres solicitar acceso?",
     "roomList.notNow": "Ahora no",
     "roomList.requestToJoin": "Solicitar acceso",
+    "roomList.muted": "Silenciado",
     "roomList.directMessages": "Mensajes directos",
     "roomList.previewYou": "Tú: {text}",
+    "roomList.search": "Buscar salas",
+    "roomList.oldRooms": "Salas antiguas",
+    "roomList.filterPlaceholder": "Buscar una sala",
+    "roomList.filterNoMatches": "Ninguna sala coincide",
+    "roomList.filterClear": "Borrar",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Conversaciones",
     "roomList.noRoomsYet": "Todavía no hay salas",
     "roomList.emptyCategory": "No hay salas",
     "roomList.copyRoomLink": "Copiar el enlace de la sala",
@@ -2973,6 +3053,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.confirm": "Continuar",
     "qrLogin.waitingApproval":
         "Aprueba el inicio de sesión en tu otro dispositivo para terminar.",
+    "qrLogin.approvalCode":
+        "Si tu otro dispositivo pide un código, introduce este:",
     "qrLogin.notVerified":
         "Has iniciado sesión, pero esta sesión no pudo recibir tus claves de cifrado. Verifícala desde Ajustes para leer mensajes cifrados anteriores.",
     "qrLogin.linkConnecting": "Conectando con el nuevo dispositivo...",
@@ -3128,6 +3210,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceLandingPanel.thatRoom": "esa sala",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Mensajes directos",
     "spaceSidebar.home": "Inicio",
     "spaceSidebar.addASpace": "Añadir un espacio",
     "spaceSidebar.exploreRooms": "Explorar salas",
@@ -4867,7 +4950,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.runAtStartup": "Ejecutar al iniciar",
     "settingsSearch.proxy": "Proxy",
     "settingsSearch.reduceMotion": "Reducir el movimiento",
+    "settingsSearch.splitHomeDms": "Separar los mensajes directos de Inicio",
     "settingsSearch.keepRoomListOpen": "Mantener abierta la lista de salas",
+    "settingsSearch.roomListStyle": "Estilo de la lista de salas",
     "settingsSearch.customEmotes": "Emotes personalizados",
     "settingsSearch.pushNotificationsPermission":
         "Permiso de notificaciones push",
@@ -5597,6 +5682,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.addDialog.added": "Widget añadido",
     "widgets.addDialog.failed": "No se pudo añadir el widget",
     "widgets.bundle.loadFailed": "No se pudo cargar este widget.",
+    "widgets.jitsi.loginFailed":
+        "No se pudo iniciar sesión en el servidor de Jitsi. Necesita tu identidad de Matrix para dejarte entrar.",
     "widgets.bundle.storedInRoom":
         "Un archivo de widget guardado en esta sala.",
     "widgets.bundle.added": "Widget añadido a esta sala",
@@ -5785,6 +5872,15 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Incluye resultados de otro dispositivo",
     "messageSearchPanel.noOtherDevice":
         "La indexación local está desactivada y ningún otro dispositivo verificado respondió, así que no se pudieron buscar los mensajes cifrados.",
+    "quickActions.createSubspace": "Crear subespacio",
+    "quickActions.createSubspaceInNamedSpace": "Crear subespacio en {name}",
+    "quickActions.createRoomInNamedSpace": "Crear sala en {name}",
+    "quickActions.subspaceHint":
+        "Agrupa salas como una categoría colapsable dentro de este espacio.",
+    "quickActions.subspaceName": "Nombre del subespacio",
+    "quickActions.mySubspace": "Mi subespacio",
+    "spaceSidebar.createSubspace": "Crear subespacio",
+    "roomList.createRoomInSubspace": "Crear sala en el subespacio",
 };
 
 const catalogue: LocaleCatalogue = { messages, dateLocale: es };
