@@ -2004,7 +2004,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushSendUnencryptedWarning":
         'Advertencia de privacidad: Activar esto envía los nombres de remitentes, nombres de salas y el texto de los mensajes de salas sin cifrar a través de la pasarela de push de Sygnal, Bark, ntfy y Apple APNs. Las salas cifradas siguen exponiendo únicamente metadatos de remitente y sala y muestran "Mensaje cifrado". Deja esto desactivado para mantener las push limitadas solo al ID del evento.',
     "notificationSettings.iosPushPwaDescription":
-        "Recibe notificaciones completas solo con el ID del evento y vistas previas de remitente y mensaje mediante Web Push. Abre este enlace en Safari, toca Compartir y luego Añadir a la pantalla de inicio, e inicia sesión una vez allí.",
+        "Recibe notificaciones completas cifradas de extremo a extremo con vistas previas de remitente y mensaje mediante Web Push. Abre este enlace en Safari, toca Compartir y luego Añadir a la pantalla de inicio, y abre Zam Push desde tu pantalla de inicio para iniciar sesión, verificar el cifrado y activar las notificaciones push.",
     "notificationSettings.iosPushPwaOpenSafari":
         "Abrir enlace de configuración",
     "notificationSettings.iosPushPwaCopyLink": "Copiar enlace",
@@ -5649,6 +5649,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Al abrirlo se comparten tu ID de usuario, tu nombre, tu avatar y el ID de esta sala con {host}. No puede leer ni cambiar nada más hasta que lo permitas.",
     "widgets.consent.open": "Abrir widget",
     "widgets.consent.once": "Solo esta vez",
+    "widgets.consent.media": "Permitir cámara, micrófono y compartir pantalla",
     "widgets.origin.title": "¿Cargar {widget}?",
     "widgets.origin.from": "Este widget se carga desde:",
     "widgets.origin.warning":
@@ -5670,6 +5671,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Permisos restablecidos. El widget volverá a preguntar.",
     "widgets.permissions.resetHint":
         "Recarga el widget y vuelve a preguntar la próxima vez que lo necesite.",
+    "widgets.permissions.media": "Cámara, micrófono y compartir pantalla",
+    "widgets.permissions.mediaHint":
+        "El widget se recarga cuando cambias esta opción.",
     "widgets.openId.title": "{widget} quiere verificarte",
     "widgets.openId.description":
         "{host} quiere confirmar tu ID de usuario de Matrix. Recibirá un token de corta duración que puede comprobar con tu servidor.",

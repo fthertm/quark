@@ -1976,7 +1976,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushSendUnencryptedWarning":
         "Avertissement de confidentialité : Activer cette option envoie les noms d'expéditeurs, les noms de salons et le texte des messages des salons non chiffrés via la passerelle push Sygnal, Bark, ntfy et Apple APNs. Les salons chiffrés n'exposent toujours que les métadonnées d'expéditeur et de salon et affichent \"Message chiffré\". Laissez ceci désactivé pour que les notifications push restent limitées à l'ID d'événement.",
     "notificationSettings.iosPushPwaDescription":
-        "Recevez des notifications complètes avec ID d'événement uniquement, aperçus d'expéditeur et de message via Web Push. Ouvrez ce lien dans Safari, touchez Partager puis Sur l'écran d'accueil, et connectez-vous une fois là-bas.",
+        "Recevez des notifications complètes chiffrées de bout en bout avec aperçu de l'expéditeur et du message via Web Push. Ouvrez ce lien dans Safari, touchez Partager puis Sur l'écran d'accueil, puis ouvrez Zam Push depuis votre écran d'accueil pour vous connecter, vérifier le chiffrement et activer les notifications push.",
     "notificationSettings.iosPushPwaOpenSafari":
         "Ouvrir le lien de configuration",
     "notificationSettings.iosPushPwaCopyLink": "Copier le lien",
@@ -5670,6 +5670,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "L'ouverture partage votre ID utilisateur, votre nom affiché, votre avatar et l'ID de ce salon avec {host}. Il ne peut rien lire ni modifier d'autre tant que vous ne l'autorisez pas.",
     "widgets.consent.open": "Ouvrir le widget",
     "widgets.consent.once": "Juste cette fois",
+    "widgets.consent.media":
+        "Autoriser la caméra, le micro et le partage d'écran",
     "widgets.origin.title": "Charger {widget} ?",
     "widgets.origin.from": "Ce widget se charge depuis :",
     "widgets.origin.warning":
@@ -5691,6 +5693,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Autorisations réinitialisées. Le widget vous demandera à nouveau.",
     "widgets.permissions.resetHint":
         "Recharge le widget et redemande la prochaine fois qu'il en a besoin.",
+    "widgets.permissions.media": "Caméra, micro et partage d'écran",
+    "widgets.permissions.mediaHint":
+        "Le widget se recharge lorsque vous modifiez ce réglage.",
     "widgets.openId.title": "{widget} veut vous vérifier",
     "widgets.openId.description":
         "{host} veut confirmer votre identifiant utilisateur Matrix. Il reçoit un jeton de courte durée qu'il peut vérifier auprès de votre serveur.",

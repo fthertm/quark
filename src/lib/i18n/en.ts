@@ -2089,7 +2089,7 @@ export const en = {
     "notificationSettings.iosPushSendUnencryptedWarning":
         'Privacy warning: Turning this on sends sender names, room names, and message text from unencrypted rooms through the Sygnal push gateway, Bark/ntfy, and Apple APNs. Encrypted rooms still only expose sender and room metadata and display "Encrypted message". Leave this off to keep pushes event-ID only.',
     "notificationSettings.iosPushPwaDescription":
-        "Receive full event-ID-only notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, and sign in once there.",
+        "Receive full end-to-end encrypted notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, then open Zam Push from your Home Screen to sign in, verify encryption, and enable push.",
     "notificationSettings.iosPushPwaOpenSafari": "Open setup link",
     "notificationSettings.iosPushPwaCopyLink": "Copy link",
     "notificationSettings.iosPushPwaCopied": "Link copied",
@@ -5480,6 +5480,7 @@ export const en = {
         "Opening it shares your user ID, display name, avatar and this room's ID with {host}. It cannot read or change anything else until you allow it.",
     "widgets.consent.open": "Open widget",
     "widgets.consent.once": "Just this once",
+    "widgets.consent.media": "Allow camera, microphone and screen sharing",
     "widgets.origin.title": "Load {widget}?",
     "widgets.origin.from": "This widget loads from:",
     "widgets.origin.warning":
@@ -5501,6 +5502,8 @@ export const en = {
         "Permissions reset. The widget will ask again.",
     "widgets.permissions.resetHint":
         "Reloads the widget and asks again next time it needs something.",
+    "widgets.permissions.media": "Camera, microphone and screen sharing",
+    "widgets.permissions.mediaHint": "The widget reloads when you change this.",
     "widgets.openId.title": "{widget} wants to verify you",
     "widgets.openId.description":
         "{host} wants to confirm your Matrix user ID. It gets a short-lived token it can check with your homeserver.",

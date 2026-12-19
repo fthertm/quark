@@ -1855,7 +1855,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushSendUnencryptedWarning":
         "プライバシーに関する警告: これを有効にすると、暗号化されていないルームの送信者名、ルーム名、メッセージテキストがSygnalプッシュゲートウェイ、Bark/ntfy、Apple APNsを経由して送信されます。暗号化されたルームは引き続き送信者とルームのメタデータのみを公開し、「暗号化されたメッセージ」と表示します。プッシュをイベントIDのみに保つには、これをオフのままにしてください。",
     "notificationSettings.iosPushPwaDescription":
-        "Web Push経由で、送信者とメッセージのプレビューを含むイベントIDのみの通知をフル受信します。このリンクをSafariで開き、[共有]をタップしてから[ホーム画面に追加]をタップし、そこで一度サインインしてください。",
+        "Web Push経由で、送信者とメッセージのプレビューを含むエンドツーエンド暗号化された通知を受信します。このリンクをSafariで開き、[共有]をタップしてから[ホーム画面に追加]をタップし、ホーム画面からZam Pushを開いてサインイン、暗号化の検証、プッシュ通知の有効化を行ってください。",
     "notificationSettings.iosPushPwaOpenSafari": "セットアップリンクを開く",
     "notificationSettings.iosPushPwaCopyLink": "リンクをコピー",
     "notificationSettings.iosPushPwaCopied": "リンクをコピーしました",
@@ -5095,6 +5095,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "開くと、あなたのユーザーID、表示名、アバター、このルームのIDが {host} に共有されます。許可するまで、それ以外の情報を読み取ったり変更したりすることはできません。",
     "widgets.consent.open": "ウィジェットを開く",
     "widgets.consent.once": "今回のみ",
+    "widgets.consent.media": "カメラ、マイク、画面共有を許可",
     "widgets.origin.title": "{widget} を読み込みますか？",
     "widgets.origin.from": "このウィジェットの読み込み元:",
     "widgets.origin.warning":
@@ -5116,6 +5117,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "権限をリセットしました。ウィジェットは次回あらためて確認します。",
     "widgets.permissions.resetHint":
         "ウィジェットを再読み込みし、次に必要になったときに再度確認します。",
+    "widgets.permissions.media": "カメラ、マイク、画面共有",
+    "widgets.permissions.mediaHint":
+        "この設定を変更すると、ウィジェットが再読み込みされます。",
     "widgets.openId.title": "{widget} があなたを確認しようとしています",
     "widgets.openId.description":
         "{host} は Matrix ユーザーIDの確認を求めています。ホームサーバーで確認できる短期間有効なトークンが渡されます。",
