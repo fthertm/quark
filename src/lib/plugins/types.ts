@@ -816,46 +816,6 @@ export interface PluginUdpSocket {
     close(): void;
 }
 
-/** The live synth (zam.midi.openSynth). Channels are 0-15, the rest 0-127
- *  unless stated. */
-export interface PluginMidiSynth {
-    noteOn(channel: number, note: number, velocity: number): void;
-    noteOff(channel: number, note: number): void;
-    /** Pick the instrument (General MIDI program) for a channel. */
-    programChange(channel: number, program: number): void;
-    controlChange(channel: number, controller: number, value: number): void;
-    /** 0 to 16383; 8192 is centre. */
-    pitchBend(channel: number, value: number): void;
-    /** Silence every sounding note (all channels, or one). */
-    allNotesOff(channel?: number): void;
-    /** Another player (a MIDI message in the timeline, or another plugin's
-     *  synth) took the engine; the synth stops and ignores further notes.
-     *  Open it again to carry on. */
-    onPreempted(cb: () => void): Disposable;
-    /** Give the engine up. */
-    close(): void;
-}
-
-/** A song playing on the sound bank (zam.midi.play). */
-export interface PluginMidiPlayer {
-    /** Start or resume. Call it from a click: browsers only allow audio
-     *  then. */
-    play(): void;
-    pause(): void;
-    /** Seconds. */
-    seek(time: number): void;
-    /** The song's length in seconds. */
-    readonly duration: number;
-    onTime(cb: (currentTime: number, duration: number) => void): Disposable;
-    onEnded(cb: () => void): Disposable;
-    /** Another player took the engine; it stays where it was and play()
-     *  picks it up again. */
-    onPreempted(cb: () => void): Disposable;
-    /** Audio was blocked (not started from a click). */
-    onBlocked(cb: () => void): Disposable;
-    close(): void;
-}
-
 interface PluginRingtoneBase {
     /** Stable within the plugin (letters, digits, `.`, `_`, `-`; max 64). The
      *  user's choice is stored as `plugin:<pluginId>:<id>`. */
@@ -872,7 +832,7 @@ export interface PluginRingtoneAudio extends PluginRingtoneBase {
     stop?: never;
 }
 
-/** A ringtone the plugin makes itself (WebAudio, MIDI through zam.midi, ...).
+/** A ringtone the plugin makes itself (WebAudio, ...).
  *  `start` runs when the call rings and may return a promise; it has about two
  *  seconds to start sounding. `stop` runs on answer, decline, the caller giving
  *  up, the ring's ten-second limit, or the plugin unloading. If `start` throws,
@@ -1329,24 +1289,6 @@ export interface ZamPluginApi {
             localHost?: string;
             localPort?: number;
         }): Promise<PluginUdpSocket>;
-    };
-
-    /** Zam's MIDI synth: the sound bank behind MIDI messages in the
-     *  timeline. One thing plays at a time (a plugin's synth or player, or a
-     *  message), and a new one takes the engine from the last. Local audio
-     *  only: it is not sent into a call. Needs the "midi" capability. */
-    midi: {
-        /** Whether this device can play MIDI (an AudioWorklet and a sound
-         *  bank). */
-        available(): Promise<boolean>;
-        /** Open the live synth. Call it from a click (browsers only start
-         *  audio then); rejects if audio is blocked, resolves null when
-         *  MIDI can't play here. */
-        openSynth(): Promise<PluginMidiSynth | null>;
-        /** Load a standard MIDI file into a player; null when MIDI can't
-         *  play here. Playback starts with `play()`. Throws on a file that
-         *  is not MIDI. */
-        play(midi: ArrayBuffer | Uint8Array): Promise<PluginMidiPlayer | null>;
     };
 
     /** Full-power escape hatch (full-trust model). Returns the live matrix-js-sdk

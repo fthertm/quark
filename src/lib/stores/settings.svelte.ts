@@ -40,10 +40,6 @@ import {
 } from "$lib/utils/timeFormat";
 import { normalizeGifTab, type GifTab } from "$lib/utils/klipy";
 import {
-    normalizeMidiSoundBank,
-    type MidiSoundBankChoice,
-} from "$lib/utils/midiSoundBankChoice";
-import {
     parseAudioMap,
     serializeAudioMap,
     type ParticipantAudio,
@@ -458,10 +454,6 @@ export const settingsState = $state({
     dateStyle: normalizeDateStyle(readString("dateStyle")),
     /** Which tab the GIF picker opens on (device-global, like theme). */
     gifDefaultTab: normalizeGifTab(readString("gifDefaultTab")),
-    /** Base URL of the user's own Discord link refresh service
-     *  (services/discord-refresh-proxy), used by the Discord favourites
-     *  import for GIFs uploaded to Discord. Device-global; "" when unset. */
-    discordRefreshServiceUrl: readString("discordRefreshServiceUrl") ?? "",
     customDatePattern: readString("customDatePattern") || "yyyy-MM-dd",
     alwaysAbsolute: readBool("alwaysAbsolute", false),
     /** Show full Matrix ids (@user:server) instead of display names across
@@ -639,11 +631,6 @@ export const settingsState = $state({
      *  it answers (adds them to `m.mentions`). The reply bar's toggle
      *  overrides it per reply. Default ON, like Discord. */
     replyPingDefault: readBool("replyPingDefault", true),
-    /** Device-global: which sound bank plays MIDI attachments (see
-     *  utils/midiSoundBank). Default "bundled", the SoundFont Zam ships, so
-     *  MIDI sounds the same everywhere. Local-only: a custom bank lives in
-     *  this device's IndexedDB. */
-    midiSoundBank: normalizeMidiSoundBank(readString("midiSoundBank")),
     /** Device-global: minimise animations and transitions (battery-saver /
      *  accessibility). Default OFF (motion on). Additive to the OS
      *  `prefers-reduced-motion` query — the OS preference is still honoured
@@ -1488,14 +1475,6 @@ export function setDateStyle(value: DateStyle): void {
     customizationChanged();
 }
 
-export function setDiscordRefreshServiceUrl(value: string): void {
-    settingsState.discordRefreshServiceUrl = value.trim();
-    writeString(
-        "discordRefreshServiceUrl",
-        settingsState.discordRefreshServiceUrl,
-    );
-}
-
 export function setGifDefaultTab(value: GifTab): void {
     settingsState.gifDefaultTab = value;
     writeString("gifDefaultTab", value);
@@ -1807,11 +1786,6 @@ export function setLightboxFitToScreen(value: boolean): void {
 export function setReplyPingDefault(value: boolean): void {
     settingsState.replyPingDefault = value;
     writeBool("replyPingDefault", value);
-}
-
-export function setMidiSoundBank(value: MidiSoundBankChoice): void {
-    settingsState.midiSoundBank = value;
-    writeString("midiSoundBank", value);
 }
 
 export function setReduceMotion(value: boolean): void {

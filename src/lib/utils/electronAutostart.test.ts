@@ -50,7 +50,6 @@ describe("autostart", () => {
         const setLoginItemSettings = vi.fn();
         const autostart = createAutostart({
             app: fakeApp({ isPackaged: false, setLoginItemSettings }),
-            inFlatpak: false,
             platform: "win32",
         });
         expect(autostart.info()).toEqual({ available: false, enabled: false });
@@ -68,7 +67,6 @@ describe("autostart", () => {
                     executableWillLaunchAtLogin: false,
                 }),
             }),
-            inFlatpak: false,
             platform: "win32",
             env: { PORTABLE_EXECUTABLE_FILE: "D:\\Zam-Portable.exe" },
         });
@@ -88,7 +86,6 @@ describe("autostart", () => {
             const file = join(config, "autostart/moe.crafty.matrix.desktop");
             const options = {
                 app: fakeApp(),
-                inFlatpak: false,
                 platform: "linux",
             };
             const make = (more: Record<string, string> = {}) =>
@@ -128,56 +125,6 @@ describe("autostart", () => {
             expect(readFileSync(file, "utf8")).toContain(
                 'Exec="/apps/Zam-2.AppImage"',
             );
-        });
-    });
-
-    describe("in Flatpak", () => {
-        it("asks the portal and remembers its answer", async () => {
-            const app = fakeApp();
-            const requestPortal = vi.fn(async (on: boolean) => on);
-            const autostart = createAutostart({
-                app,
-                inFlatpak: true,
-                platform: "linux",
-                requestPortal,
-            });
-            expect(autostart.info()).toEqual({
-                available: true,
-                enabled: false,
-            });
-            expect((await autostart.set(true)).enabled).toBe(true);
-            expect(requestPortal).toHaveBeenCalledWith(true);
-            // A portal can't be asked, so a later launch reads the file.
-            expect(
-                createAutostart({
-                    app,
-                    inFlatpak: true,
-                    platform: "linux",
-                }).info().enabled,
-            ).toBe(true);
-        });
-
-        it("stays off when the desktop refuses", async () => {
-            const autostart = createAutostart({
-                app: fakeApp(),
-                inFlatpak: true,
-                platform: "linux",
-                requestPortal: async () => false,
-            });
-            expect((await autostart.set(true)).enabled).toBe(false);
-        });
-
-        it("keeps the old state when the portal fails", async () => {
-            const autostart = createAutostart({
-                app: fakeApp(),
-                inFlatpak: true,
-                platform: "linux",
-                requestPortal: async () => {
-                    throw new Error("no portal");
-                },
-            });
-            await expect(autostart.set(true)).rejects.toThrow("no portal");
-            expect(autostart.info().enabled).toBe(false);
         });
     });
 });

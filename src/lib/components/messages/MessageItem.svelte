@@ -3,14 +3,8 @@
     import { isPendingSendStatus } from "$lib/utils/pendingSend";
     import { lazyOnce } from "$lib/utils/lazyOnce";
 
-    const loadMidiPlayer = lazyOnce(
-        () => import("$lib/components/ui/MidiPlayer.svelte"),
-    );
     const loadLocationBody = lazyOnce(
         () => import("$lib/components/messages/LocationBody.svelte"),
-    );
-    const loadSwfEmbed = lazyOnce(
-        () => import("$lib/components/ui/SwfEmbed.svelte"),
     );
     const loadForwardMessageDialog = lazyOnce(
         () => import("$lib/components/messages/ForwardMessageDialog.svelte"),
@@ -56,12 +50,7 @@
         PROGRESSIVE_IMAGE_MIN_BYTES,
     } from "$lib/matrix/progressiveImage";
     import { createFrameRelay, frameSink } from "$lib/utils/frameRelay";
-    import {
-        createTileImage,
-        TILE_MAX_H,
-        TILE_MAX_W,
-    } from "$lib/utils/tileImage";
-    import { hasNativeJxl, isJxlMedia } from "$lib/utils/jxl";
+    import { createTileImage } from "$lib/utils/tileImage";
     import { isAnimatedImageInfo } from "$lib/utils/imageThumbnail";
     import {
         cacheDecryptedImage,
@@ -114,8 +103,6 @@
         MessageSquareText,
         Ellipsis,
         Trash2,
-        ChevronRight,
-        MessagesSquare,
         LayoutGrid,
         ImageOff,
         Image as ImageIcon,
@@ -125,10 +112,6 @@
         Copy as CopyIcon,
         Download,
     } from "lucide-svelte";
-    import {
-        bridgedThreadForEvent,
-        openBridgedThread,
-    } from "$lib/stores/bridgedThreads.svelte";
     import Reactions from "$lib/components/messages/Reactions.svelte";
     import MessageStickerLayer from "$lib/components/messages/MessageStickerLayer.svelte";
     import ReactorPopover from "./ReactorPopover.svelte";
@@ -178,7 +161,6 @@
         getRoomIdForAlias,
         getThreadSummary,
         getReactions,
-        getRoomUnreadInfo,
         getThreadName,
         getStickerAttachments,
         hydrateStickerAttachments,
@@ -243,11 +225,6 @@
     import { stripFormattedFallback } from "$lib/utils/replyFallback";
     import { parseVoiceContent } from "$lib/utils/voiceMessage";
     import { parseSoundMessage } from "$lib/utils/soundMessage";
-    import { isMidiAttachment } from "$lib/utils/midi";
-    import {
-        isTrackerAttachment,
-        trackerUrlToWavUrl,
-    } from "$lib/utils/tracker";
     import {
         reservedMediaBox,
         vectorMediaBox,
@@ -272,8 +249,6 @@
     import {
         createMediaRetry,
         deferForToken,
-        holdMediaUrl,
-        shrunkMediaUrl,
     } from "$lib/stores/mediaAuth.svelte";
     import {
         DECRYPTING_MESSAGE_TEXT,
@@ -2327,64 +2302,9 @@
     // re-fetches with the token and swaps to a blob URL so it heals without a
     // manual reload. A message is image XOR sticker, so one src is null and a
     // single instance covers both. See mediaAuth.svelte.
-    // An unencrypted JPEG XL tile loads the original (servers can't thumbnail
-    // it), and Chromium decodes every frame of an animated one at full canvas
-    // size on each loop: several times the CPU of the same animation as WebP.
-    // Show a tile-sized copy instead (animated WebP for an animation, see
-    // utils/tileImage), as encrypted tiles get. The tile waits for it rather
-    // than download the original twice; where the engine has no JXL decoder
-    // nothing could be shrunk, so the original goes straight to the <img>.
-    const jxlTileSource = $derived.by(() => {
-        if (
-            msgtype !== "m.image" ||
-            content?.file ||
-            oversizedTile ||
-            mediaHidden
-        )
-            return null;
-        const full = imageFullUrl();
-        if (!full || imageThumbUrl() !== full) return null;
-        const info = content?.info as { mimetype?: unknown } | undefined;
-        return isJxlMedia(
-            info?.mimetype,
-            mediaFilename,
-            content?.body as string | undefined,
-        )
-            ? full
-            : null;
-    });
-    let jxlTileUrl = $state<string | null>(null);
-    let jxlTilePending = $state(false);
-    $effect(() => {
-        const src = jxlTileSource;
-        jxlTileUrl = null;
-        jxlTilePending = !!src;
-        if (!src) return;
-        let live = true;
-        let release = () => {};
-        void (async () => {
-            const url = (await hasNativeJxl())
-                ? await shrunkMediaUrl(src, TILE_MAX_W, TILE_MAX_H)
-                : null;
-            if (!live) return;
-            if (url) {
-                release = holdMediaUrl(url);
-                jxlTileUrl = url;
-            }
-            jxlTilePending = false;
-        })();
-        return () => {
-            live = false;
-            release();
-        };
-    });
-
     const mediaImgSrc = $derived.by(() => {
         if (mediaHidden) return null;
         if (encryptedImageThumbUrl) return encryptedImageThumbUrl;
-        if (jxlTileSource) {
-            return jxlTilePending ? null : (jxlTileUrl ?? jxlTileSource);
-        }
         return imageThumbUrl() ?? stickerHttpUrl();
     });
     const mediaImgRetry = createMediaRetry(
@@ -2806,38 +2726,18 @@
         msgtype === "m.audio" ? parseSoundMessage(content) : null,
     );
 
-    // Audio that plays while it downloads (videoStream.ts). Not for MIDI, which
-    // has to be synthesized from the whole file; not for a small encrypted file,
-    // where waiting for the integrity check costs little (see
+    // Audio that plays while it downloads (videoStream.ts). Not for a small
+    // encrypted file, where waiting for the integrity check costs little (see
     // STREAM_ENCRYPTED_MIN_BYTES). A stream that breaks flips
     // audioStreamFailed, which hands the file to the download path below.
     let audioStreamFailed = $state(false);
     let audioStreamReady = $state(false);
-    const audioIsMidi = $derived(
-        isMidiAttachment(
-            (content?.info as { mimetype?: string } | undefined)?.mimetype,
-            mediaFilename,
-        ),
-    );
-    // Tracker modules (MOD/XM/S3M/IT...) are rendered like MIDI. Browsers
-    // don't give them an audio/ type, so they usually arrive as m.file and
-    // get the player alongside the download card. MIDI sent as m.file (from
-    // before a .MID was typed as audio) gets the same player.
-    const audioIsTracker = $derived(
-        isTrackerAttachment(
-            (content?.info as { mimetype?: string } | undefined)?.mimetype,
-            mediaFilename,
-        ),
-    );
-    const audioPlayable = $derived(
-        msgtype === "m.audio" ||
-            (msgtype === "m.file" && (audioIsTracker || audioIsMidi)),
-    );
+    const audioPlayable = $derived(msgtype === "m.audio");
 
     /**
      * Save the attachment as it was sent, decrypted if need be. The audio
-     * player's own download can't stand in: for MIDI and tracker modules it
-     * holds a WAV rendered here, and for streamed audio a MediaSource.
+     * player's own download can't stand in: for streamed audio it is a
+     * MediaSource.
      */
     // "Add as widget" on an HTML file message. One add at a time.
     let addingWidget = $state(false);
@@ -2884,8 +2784,7 @@
     }
     const audioStreamUrl = $derived.by(() => {
         if (!audioClicked || !audioPlayable) return null;
-        if (voiceMsg || audioIsMidi || audioIsTracker || audioStreamFailed)
-            return null;
+        if (voiceMsg || audioStreamFailed) return null;
         if (typeof MediaSource === "undefined") return null;
         const file = content?.file as EncryptedFile | undefined;
         if (file) {
@@ -2903,13 +2802,7 @@
         if (!audioClicked || !audioPlayable) return;
         if (audioStreamUrl) return;
         const file = content?.file as EncryptedFile | undefined;
-        const isTracker = audioIsTracker;
         let cancelled = false;
-        // <audio> can't decode tracker modules, so render those to WAV first.
-        // MIDI goes to MidiPlayer as downloaded: it plays live, or renders
-        // to WAV itself when there is no sound bank.
-        const toPlayableAudio = (url: string) =>
-            isTracker ? trackerUrlToWavUrl(url) : url;
         if (file) {
             // Encrypted audio
             audioLoading = true;
@@ -2924,7 +2817,6 @@
                     if (!cancelled) audioProgress = p;
                 },
             })
-                .then(toPlayableAudio)
                 .then((url) => {
                     if (cancelled) return URL.revokeObjectURL(url);
                     objectUrl = url;
@@ -2955,7 +2847,6 @@
                     if (!cancelled) audioProgress = p;
                 },
             })
-                .then(toPlayableAudio)
                 .then((url) => {
                     if (cancelled) return URL.revokeObjectURL(url);
                     objectUrl = url;
@@ -3199,47 +3090,6 @@
         if (!isThreadRoot) return null;
         void roomsState.roomsTick;
         return getThreadName(room, eventId);
-    });
-
-    // A Discord thread bridged by ZDMB that was started from this message
-    // (stores/bridgedThreads.svelte.ts). Memoised like threadSummary: one per
-    // row, and the lookup mints a fresh object on every roomsTick.
-    type BridgedChip = {
-        roomId: string;
-        name: string;
-        joined: boolean;
-        numMembers: number | null;
-        unread: boolean;
-        highlight: number;
-    };
-    let lastBridgedChip: BridgedChip | null = null;
-    const bridgedChip = $derived.by((): BridgedChip | null => {
-        void roomsState.roomsTick;
-        void roomsState.unreadTick;
-        const info = isThreadReply
-            ? null
-            : bridgedThreadForEvent(room.roomId, eventId);
-        if (!info) return (lastBridgedChip = null);
-        const counts = info.room
-            ? getRoomUnreadInfo(info.room)
-            : { unread: false, highlight: 0 };
-        const next: BridgedChip = {
-            roomId: info.roomId,
-            name: info.name,
-            joined: info.joined,
-            numMembers: info.numMembers,
-            unread: counts.unread,
-            highlight: counts.highlight,
-        };
-        const prev = lastBridgedChip;
-        if (
-            prev &&
-            (Object.keys(next) as (keyof BridgedChip)[]).every(
-                (k) => prev[k] === next[k],
-            )
-        )
-            return prev;
-        return (lastBridgedChip = next);
     });
 
     // Links to other messages render as an embed of that message instead of
@@ -3874,51 +3724,47 @@
                 </button>
             {/if}
 
-            <!-- The player row for uploaded audio, and for tracker
-             modules sent as m.file. -->
+            <!-- The player row for uploaded audio. -->
             {#snippet audioCard()}
                 <div
                     class="flex items-center gap-3 p-3 bg-zam-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
                 >
-                    <!-- MIDI's own player below takes over the play button. -->
-                    {#if !(audioIsMidi && audioBlobUrl)}
-                        <!-- svelte-ignore a11y_consider_explicit_label -->
-                        <button
-                            onclick={() => {
-                                if (audioBlobUrl) return;
-                                if (audioFailed) {
-                                    audioFailed = false;
-                                    audioAttempt++;
-                                } else {
-                                    audioClicked = true;
-                                }
-                            }}
-                            class="w-8 h-8 rounded-full bg-zam-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
-                            disabled={audioLoading}
-                        >
-                            {#if audioLoading || (audioStreamUrl && !audioStreamReady)}
-                                <div
-                                    class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
-                                ></div>
-                            {:else if !audioBlobUrl && !audioStreamUrl}
-                                <svg
-                                    class="w-4 h-4 text-white ms-0.5"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                    ><path d="M8 5v14l11-7z" /></svg
-                                >
-                            {:else}
-                                <svg
-                                    class="w-4 h-4 text-white"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                    ><path
-                                        d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
-                                    /></svg
-                                >
-                            {/if}
-                        </button>
-                    {/if}
+                    <!-- svelte-ignore a11y_consider_explicit_label -->
+                    <button
+                        onclick={() => {
+                            if (audioBlobUrl) return;
+                            if (audioFailed) {
+                                audioFailed = false;
+                                audioAttempt++;
+                            } else {
+                                audioClicked = true;
+                            }
+                        }}
+                        class="w-8 h-8 rounded-full bg-zam-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
+                        disabled={audioLoading}
+                    >
+                        {#if audioLoading || (audioStreamUrl && !audioStreamReady)}
+                            <div
+                                class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+                            ></div>
+                        {:else if !audioBlobUrl && !audioStreamUrl}
+                            <svg
+                                class="w-4 h-4 text-white ms-0.5"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                ><path d="M8 5v14l11-7z" /></svg
+                            >
+                        {:else}
+                            <svg
+                                class="w-4 h-4 text-white"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                ><path
+                                    d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
+                                /></svg
+                            >
+                        {/if}
+                    </button>
                     <div class="flex-1 min-w-0">
                         <p
                             class="text-zam-textPrimary text-xs font-medium truncate mb-1"
@@ -3978,20 +3824,7 @@
                                 class="w-full h-8"
                             ></audio>
                             {#if !audioStreamReady}{@render audioBar()}{/if}
-                        {:else if audioIsMidi && audioBlobUrl}
-                            {#await loadMidiPlayer() then { default: MidiPlayer }}
-                                <MidiPlayer
-                                    midiUrl={audioBlobUrl}
-                                    onfail={() => {
-                                        audioBlobUrl = null;
-                                        audioFailed = true;
-                                    }}
-                                />
-                            {/await}
                         {:else if audioBlobUrl}
-                            <!-- For trackers, this <audio>'s own
-                             download saves the rendered WAV; the button
-                             beside it saves the original. -->
                             <!-- svelte-ignore a11y_media_has_caption -->
                             <audio
                                 controls
@@ -4011,9 +3844,7 @@
                             {#if audioLoading}{@render audioBar()}{/if}
                         {/if}
                     </div>
-                    <!-- A tracker sent as m.file has the file card's
-                     download button under this already. -->
-                    {#if msgtype !== "m.file" && (content?.file || content?.url)}
+                    {#if content?.file || content?.url}
                         <button
                             onclick={downloadAttachment}
                             class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
@@ -4613,30 +4444,7 @@
                             : mxcToHttp(content?.url as string)}
                         {@const fileSize = (content?.info as any)?.size}
                         {@const fileName = mediaFilename}
-                        {@const isSwf = fileName.toLowerCase().endsWith(".swf")}
                         {@render mediaCaption()}
-                        {#if isSwf && (file || fileUrl)}
-                            {#await loadSwfEmbed() then { default: SwfEmbed }}
-                                <SwfEmbed
-                                    getSrc={() =>
-                                        file
-                                            ? fetchDecryptedAttachmentBlob(
-                                                  file,
-                                                  (
-                                                      content?.info as
-                                                          | {
-                                                                mimetype?: string;
-                                                            }
-                                                          | undefined
-                                                  )?.mimetype,
-                                              )
-                                            : fetchAttachmentBlob(fileUrl!)}
-                                />
-                            {/await}
-                        {/if}
-                        {#if audioIsTracker || audioIsMidi}
-                            {@render audioCard()}
-                        {/if}
                         <!-- svelte-ignore a11y_no_static_element_interactions -->
                         <div
                             class="flex items-center gap-2 p-3 bg-zam-backgroundSecondary rounded-lg mt-1 max-w-sm w-full"
@@ -4927,51 +4735,6 @@
                             >&middot; {timeOnly(threadSummary.latestTs)}</span
                         >
                     {/if}
-                </button>
-            {/if}
-
-            <!-- Discord thread bridged by ZDMB from this message: opens (or
-                 joins, then opens) the thread's own room. -->
-            {#if bridgedChip}
-                {@const chip = bridgedChip}
-                <button
-                    onclick={() => void openBridgedThread(chip.roomId)}
-                    class="flex items-center gap-1.5 mt-0.5 max-w-full w-fit px-1.5 py-0.5 rounded text-xs text-zam-textMuted bg-zam-backgroundSecondary border border-zam-divider hover:text-zam-textPrimary hover:border-zam-accent/50 transition-colors"
-                    title={chip.joined
-                        ? t("messageItem.openThread")
-                        : t("bridgedThreads.joinThread")}
-                >
-                    <MessagesSquare size={12} class="flex-shrink-0" />
-                    <span
-                        class="font-semibold text-zam-textPrimary truncate max-w-48"
-                        >{chip.name}</span
-                    >
-                    {#if chip.numMembers !== null}
-                        <span class="flex-shrink-0">&middot;</span>
-                        <span class="flex-shrink-0"
-                            >{t("bridgedThreads.memberCount", {
-                                count: chip.numMembers,
-                            })}</span
-                        >
-                    {/if}
-                    {#if !chip.joined}
-                        <span class="flex-shrink-0">&middot;</span>
-                        <span class="flex-shrink-0 text-zam-accent"
-                            >{t("bridgedThreads.joinThread")}</span
-                        >
-                    {:else if chip.highlight > 0}
-                        <span
-                            class="flex-shrink-0 bg-zam-danger text-white font-bold rounded-full px-1.5 min-w-[1.2rem] text-center"
-                            >{chip.highlight > 99
-                                ? "99+"
-                                : chip.highlight}</span
-                        >
-                    {:else if chip.unread}
-                        <span
-                            class="flex-shrink-0 w-2 h-2 rounded-full bg-zam-textPrimary"
-                        ></span>
-                    {/if}
-                    <ChevronRight size={12} class="flex-shrink-0" />
                 </button>
             {/if}
 

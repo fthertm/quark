@@ -7,14 +7,9 @@
 
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-# The desktop shell is not part of the web build. The Telegram sticker proxy
-# and Discord link refresh service of the official deployment need its private
-# key, so a self-hosted build starts with both off (config.json can point at
-# your own).
+# The desktop shell is not part of the web build.
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1 \
-    NODE_OPTIONS=--max-old-space-size=4096 \
-    VITE_TG_PROXY_URL=off \
-    VITE_DISCORD_REFRESH_URL=off
+    NODE_OPTIONS=--max-old-space-size=4096
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .

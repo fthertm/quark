@@ -90,37 +90,21 @@ npm run dev
 
 useful scripts: `npm run check` (svelte-check), `npm run test` (vitest, run-once), `npm run build`, `npm run format` (prettier), `npm run electron:build`, `npm run lint` (`prettier --check .`). CI runs check, test and lint before any release build.
 
-## bridging Discord
-
-[ZDMB](https://github.com/az4521/ZDMB) (Zam Discord-Matrix Bridge) is a fork of [Out Of Your Element](https://gitdab.com/cadence/out-of-your-element) that bridges Discord servers to Matrix spaces, made to go with Zam. it's a drop-in replacement for OOYE, and it bridges extra stuff Zam knows how to show: role colours as username colours, rich presence, custom statuses, "in a call", profile banners, voice messages and media galleries.
-
-in a bridged space, Zam lays things out like Discord does:
-
-- channels are grouped under their Discord categories, which you can collapse
-- each channel gets Discord's icon for its type (text, voice, stage, announcement, forum, media, thread), and its name without the bridge's `[🔊]` / `[⛓️]` prefix
-- threads you've joined sit under their channel; the message a thread started from gets a chip that opens (or joins) it, and the channel's threads panel lists them all
-- inside a thread, the header leads with `# channel ›` to get back
-
-other clients still work with ZDMB, they just see plain rooms.
-
 ## serving it
 
 run `npm run build` and copy the files in `build/` into a web directory. it's all static — there is no backend to serve. point your SPA fallback at `index.html` (e.g. nginx `try_files $uri $uri/ /index.html;`).
 
 to host it on your own domain (docker image, `config.json` for the default homeserver, your own push gateway and more, no rebuild needed), see [SELF_HOSTING.md](SELF_HOSTING.md).
 
-there are four _optional_ services the client talks to. none of them are needed to chat, but each one is a feature you don't get without it — and some of them have live defaults baked into the build, so read this before deploying a fork:
+there are three _optional_ services the client talks to. none of them are needed to chat, but each one is a feature you don't get without it — and some of them have live defaults baked into the build, so read this before deploying a fork:
 
 | service                                                                      | what it powers                             | default in this repo                                                                                                                                                                                                                                                     |
 | ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Sygnal](https://github.com/matrix-org/sygnal) push gateway                  | Android FCM push, and browser/PWA web push | **falls back to `https://sygnal.crafty.moe`** (`src/lib/push.ts`, `src/lib/webPush.ts`). web push also falls back to a **public VAPID key** committed in `src/lib/webPush.ts`. so a fork you deploy unchanged will register pushers pointing at _this project's_ gateway |
 | LiveKit SFU + [lk-jwt-service](https://github.com/element-hq/lk-jwt-service) | voice/video calls                          | none. the SFU is discovered from an existing call member's advertised service url, or the homeserver's `.well-known` (`org.matrix.msc4143.rtc_foci`); with neither, joining a call fails with "No LiveKit focus available for this call"                                 |
 | identity server                                                              | invite-by-email                            | none, and nothing in the app configures one                                                                                                                                                                                                                              |
-| Telegram sticker proxy (nginx)                                               | importing Telegram sticker packs           | **falls back to the project's own proxy** (`src/lib/utils/telegramProxy.ts`). a fork deployed unchanged will not have its key, so the proxy refuses it and the importer asks the user for their own bot token instead                                                    |
 
 to point web push at your own gateway, set `push_gateway_url` and `webpush_vapid_public_key` in `config.json` (see [SELF_HOSTING.md](SELF_HOSTING.md#push-notifications)), or `VITE_PUSH_GATEWAY_URL` (and `VITE_VAPID_PUBLIC_KEY`) at build time — see [ANDROID_PUSH_SETUP.md](ANDROID_PUSH_SETUP.md), which also covers how to turn push off. leaving the vars unset does _not_ turn it off; that's what the fallbacks above are.
-
-to host your own Telegram sticker proxy (a few nginx locations that hold one bot token server-side, so users never need their own), see [docs/telegram-proxy.md](docs/telegram-proxy.md). then set `VITE_TG_PROXY_URL` (and `VITE_TG_PROXY_KEY`, the shared key your proxy checks) at build time. set `VITE_TG_PROXY_URL` to `off` to turn the proxy off, so the importer only offers the paste-your-own-bot-token flow. the key ships inside the bundle, so it only deters casual abuse, it is not a secret.
 
 ---
 

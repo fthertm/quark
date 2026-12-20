@@ -1764,48 +1764,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "GIFs als GIF-Videos senden",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "Animierte GIFs werden vor dem Senden in ein sich wiederholendes, stummes WebM-Video umgewandelt. Deutlich kleiner, und die Transparenz bleibt erhalten. Andere Apps zeigen es womöglich als normales Video an.",
-    "messagesMediaSettings.discordImportTitle":
-        "Favoriten aus Discord importieren",
-    "messagesMediaSettings.discordImportDescription":
-        "Kopiert die GIFs, die in der Discord-Desktop-App auf diesem Computer als Favoriten markiert sind. In Discord hochgeladene GIFs werden nur kopiert, wenn unten ein Aktualisierungsdienst eingerichtet ist.",
-    "messagesMediaSettings.discordImportButton": "Importieren",
-    "messagesMediaSettings.discordImportBusy": "Links werden geprüft...",
-    "messagesMediaSettings.discordImportChecking":
-        "Links werden geprüft... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, one {# GIF importiert.} other {# GIFs importiert.}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "{discord} in Discord hochgeladene und {broken} defekte Links übersprungen.",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, one {Das GIF war bereits in deinen Favoriten.} other {Alle # GIFs waren bereits in deinen Favoriten.}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "Die Daten der Discord-Desktop-App wurden auf diesem Computer nicht gefunden.",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "Es konnten keine GIFs importiert werden.",
-    "messagesMediaSettings.discordImportFailed":
-        "Favoriten konnten nicht aus Discord importiert werden.",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, one {# in Discord hochgeladenes GIF konnte nicht kopiert werden.} other {# in Discord hochgeladene GIFs konnten nicht kopiert werden.}}",
-    "messagesMediaSettings.discordRefreshServiceTitle":
-        "Discord-Aktualisierungsdienst",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "Links zu in Discord hochgeladenen GIFs laufen ab. Um auch diese zu importieren, eine https://-Adresse eines Aktualisierungsdienstes eingeben, den du selbst betreibst (services/discord-refresh-proxy im Quellcode von Zam). Die GIFs werden dann auf deinen Homeserver hochgeladen.",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "Links zu in Discord hochgeladenen GIFs laufen ab. Zam aktualisiert sie über einen Aktualisierungsdienst und lädt die GIFs auf deinen Homeserver hoch. Leer lassen, um den eingebauten Dienst zu nutzen, oder die Adresse eines Dienstes eingeben, den du selbst betreibst (services/discord-refresh-proxy im Quellcode von Zam).",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "Eigenen Aktualisierungsdienst verwenden",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "https://-Adresse eingeben (http:// funktioniert nur für diesen Computer).",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Der Discord-Aktualisierungsdienst ist nicht erreichbar.",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "Der Discord-Aktualisierungsdienst ist ratenbegrenzt. Versuche es später erneut.",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "Der Discord-Aktualisierungsdienst hat einen Fehler zurückgegeben ({status}).",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "Der Discord-Aktualisierungsdienst hat den Schlüssel dieser App abgelehnt.",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "Der Discord-Aktualisierungsdienst hat eine Antwort gesendet, die Zam nicht lesen konnte.",
     "messagesMediaSettings.defaultTab": "Standard-Tab",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "Welcher Tab in der GIF-Auswahl zuerst geöffnet wird.",
@@ -3214,33 +3172,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "stickerPicker.myStickers2": "Meine Sticker",
     "stickerPicker.openEmoteSettings":
         "Sticker-Pakete hinzufügen oder erstellen",
-    "telegramImport.title": "Telegram-Sticker-Paket importieren",
-    "telegramImport.linkLabel": "Link oder Name des Sticker-Pakets",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "Bot-Token",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "Optional. Nur nötig, wenn der integrierte Sticker-Dienst nicht verfügbar ist. Ein kostenloses Token erhältst du von @BotFather. Es wird nur gespeichert, solange diese Seite geöffnet ist.",
-    "telegramImport.useOwnToken": "Eigenes Bot-Token verwenden",
-    "telegramImport.proxyUnavailable":
-        "Der integrierte Sticker-Dienst ist gerade nicht verfügbar. Du kannst stattdessen mit deinem eigenen Bot-Token importieren.",
-    "telegramImport.import": "Importieren",
-    "telegramImport.importing": "Wird importiert…",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "Das ist weder ein Telegram-Sticker-Link noch ein Paketname.",
-    "telegramImport.tokenRequired": "Gib ein Bot-Token ein, um zu importieren.",
-    "telegramImport.empty": "Dieses Sticker-Paket enthält keine Sticker.",
-    "telegramImport.cancelled":
-        "Import abgebrochen. {imported} von {total} Stickern wurden importiert.",
-    "telegramImport.doneWithFailures":
-        "{imported} von {total} Stickern aus {title} importiert. {failed} konnten nicht importiert werden.",
-    "telegramImport.done":
-        "{imported} von {total} Stickern aus {title} importiert.",
-    "telegramImport.failed":
-        "Telegram hat einen Fehler zurückgegeben: {message}",
-    "telegramImport.failedGeneric":
-        "Das Sticker-Paket konnte nicht importiert werden.",
 
     // src/lib/components/ui/SwfEmbed.svelte
     "swfEmbed.adobeFlash": "Adobe Flash",
@@ -3329,19 +3260,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.loadOlderReplies": "Ältere Antworten laden",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    "bridgedChannels.voice": "Sprachkanal",
-    "bridgedChannels.stage": "Bühnenkanal",
-    "bridgedChannels.announcement": "Ankündigungskanal",
-    "bridgedChannels.forum": "Forum",
-    "bridgedChannels.media": "Medienkanal",
-    "bridgedChannels.privateThread": "Privater Thread",
-    "bridgedThreads.joinFailed": "Dem Thread konnte nicht beigetreten werden.",
-    "bridgedThreads.joinThread": "Thread beitreten",
-    "bridgedThreads.threadRooms": "Thread-Räume",
-    "bridgedThreads.thread": "Thread",
-    "bridgedThreads.goToParent": "Zu {name} wechseln",
-    "bridgedThreads.memberCount":
-        "{count, plural, one {# Mitglied} other {# Mitglieder}}",
     "threadsListPanel.threads": "Threads",
     "threadsListPanel.closeThreadsPanel": "Threadbereich schließen",
     "threadsListPanel.noThreadsInThisRoomYet":

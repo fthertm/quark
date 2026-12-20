@@ -78,42 +78,6 @@ describe("parseRuntimeConfig", () => {
     });
 });
 
-describe("parseRuntimeConfig helper services", () => {
-    it("reads service URLs and the shared key", () => {
-        expect(
-            parseRuntimeConfig({
-                telegram_proxy_url: "https://svc.example/tg/",
-                discord_refresh_url: "https://svc.example/discord-refresh",
-                service_key: "s3cret!",
-            }),
-        ).toEqual({
-            telegramProxyUrl: "https://svc.example/tg",
-            discordRefreshUrl: "https://svc.example/discord-refresh",
-            serviceKey: "s3cret!",
-        });
-    });
-
-    it("turns a service off with off, an empty string or null", () => {
-        for (const off of ["off", "OFF", "", null, false]) {
-            expect(
-                parseRuntimeConfig({
-                    telegram_proxy_url: off,
-                    discord_refresh_url: off,
-                }),
-            ).toEqual({ telegramProxyUrl: null, discordRefreshUrl: null });
-        }
-    });
-
-    it("ignores a malformed service URL or key", () => {
-        expect(
-            parseRuntimeConfig({
-                telegram_proxy_url: "ftp://x",
-                service_key: "has space",
-            }),
-        ).toEqual({});
-    });
-});
-
 describe("fetchRuntimeConfig", () => {
     it("returns the parsed body", async () => {
         const fetchFn = vi.fn(async () => jsonResponse({ a: 1 }));

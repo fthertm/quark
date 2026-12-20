@@ -68,10 +68,6 @@ const { fetchLinkPage, netRequestFetch } = require("./linkPage.cjs");
 const dns = require("dns");
 const { createUpdateGuard } = require("./updateGuard.cjs");
 const {
-    createFlatpakShellUpdate,
-    AFTER_UPDATE_FLAG,
-} = require("./flatpakShellUpdate.cjs");
-const {
     encodeCrashCounts,
     recordEncodeCrashAttempt,
     gpuDriverKey,
@@ -481,9 +477,7 @@ registerPluginSockets(ipcMain);
 let autoUpdatePref = false;
 
 // Inside Flatpak electron-updater has nothing it can replace (it only updates
-// AppImages on Linux). The web UI updates through bundles as everywhere else,
-// and a new shell comes from our Flatpak repo through the Flatpak portal
-// (flatpakShellUpdate.cjs), or `flatpak update` where the portal can't.
+// AppImages on Linux). The web UI updates through bundles as everywhere else.
 const IN_FLATPAK = !!process.env.FLATPAK_ID;
 
 // A portable build (the single .exe, run from a temporary folder) cannot be
@@ -527,12 +521,6 @@ function sendUpdateStatus(payload) {
     // is not applied again on the renderer's say-so (updateGuard.cjs).
     if (payload.phase === "downloaded" && payload.kind !== "bundle") {
         payload.autoApplyBlocked = updateGuard.isBlocked(payload.version);
-        // The new version could not be started from here: only a reopen by
-        // hand runs it, and trying again would only fail again.
-        if (IN_FLATPAK && flatpakShell?.restartFailed()) {
-            payload.reopenToApply = true;
-            payload.autoApplyBlocked = true;
-        }
     }
     lastUpdateStatus = payload;
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -705,12 +693,8 @@ async function checkBundleThenInstaller(manual) {
             console.error("[bundle] check failed:", err);
         }
     }
-    if (IN_FLATPAK && shellVersion && flatpakShell) {
-        flatpakShell.offer(shellVersion, { manual, auto: autoUpdatePref });
-        return;
-    }
     if (IN_FLATPAK || NO_SHELL_INSTALL) {
-        // A Flatpak without the portal's update monitor needs `flatpak update`,
+        // A Flatpak needs `flatpak update`,
         // a portable build cannot install a shell (see IS_PORTABLE) and a
         // package manager upgrades its own: either way a newer release is only
         // pointed at.
@@ -777,88 +761,6 @@ async function applyStagedBundle() {
         .clearStorageData({ storages: ["serviceworkers"] })
         .catch(() => {});
     mainWindow.webContents.reloadIgnoringCache();
-}
-
-// --- Flatpak shell updates (flatpakShellUpdate.cjs) ------------------------
-
-let flatpakShell = null;
-
-// Published with the Flatpak repo by the release workflow (GitHub Pages).
-const FLATPAK_REPO_VERSION_URL = "https://az4521.github.io/Zam/version.json";
-
-function setupFlatpakUpdater() {
-    const { launchOnHost } = require("./flatpakHostLaunch.cjs");
-    const { createFlatpakUpdateMonitor } = require("./portalFlatpakUpdate.cjs");
-    const log = (...a) =>
-        updaterLog.info(
-            `[flatpak] ${a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")}`,
-        );
-    const monitor = createFlatpakUpdateMonitor({
-        log,
-        onUpdateAvailable: (info) => {
-            flatpakShell?.updateAvailable(info);
-            // The release check says what it is: often a web bundle, which
-            // needs no restart, and it names the version for the UI.
-            runUpdateCheck(false);
-        },
-    });
-    monitor
-        .start()
-        .then(() => {
-            flatpakShell = createFlatpakShellUpdate({
-                monitor,
-                runningVersion: app.getVersion(),
-                sendStatus: sendUpdateStatus,
-                isFailed: (v) => updateGuard.isFailed(v),
-                hostLaunch: launchOnHost,
-                repoVersion: async () => {
-                    const res = await net.fetch(FLATPAK_REPO_VERSION_URL, {
-                        cache: "no-store",
-                    });
-                    if (!res.ok) return null;
-                    const { version } = await res.json();
-                    return typeof version === "string" ? version : null;
-                },
-                log,
-            });
-        })
-        .catch((err) => {
-            // Flatpak before 1.5, or no session bus: `flatpak update` it is.
-            monitor.close();
-            updaterLog.warn(
-                `[flatpak] no update portal: ${err?.message ?? err}`,
-            );
-        });
-}
-
-// The portal starts the installed version in a sandbox of its own; this one
-// quits once that one is up, and the new one waits for it to let go
-// (AFTER_UPDATE_FLAG). A new version that never comes up (flatpakShellUpdate
-// restart) leaves this one running, asking the user to reopen Zam.
-async function restartIntoFlatpakUpdate() {
-    if (!flatpakShell?.isInstalled()) return;
-    let started;
-    try {
-        started = await flatpakShell.restart();
-    } catch (err) {
-        updaterLog.error("[flatpak] could not start the update:", err);
-        sendUpdateStatus(mapUpdateError(err));
-        return;
-    }
-    if (!started) {
-        updaterLog.error(
-            "[flatpak] the new version did not start; asking for a manual reopen",
-        );
-        if (lastUpdateStatus?.phase === "downloaded")
-            sendUpdateStatus(lastUpdateStatus);
-        return;
-    }
-    if (lastUpdateStatus?.version) {
-        updateGuard.beginInstall(lastUpdateStatus.version);
-        sendUpdateStatus(lastUpdateStatus);
-    }
-    isQuitting = true;
-    app.quit();
 }
 
 function runInstallerCheck(manual) {
@@ -972,11 +874,9 @@ function setupAutoUpdater() {
     // The saved choice (on unless turned off) governs from the first check; the
     // renderer re-sends it at boot.
     autoUpdatePref = readAutoUpdatePref();
-    // Flatpak builds take their shell through the Flatpak portal, and portable
-    // ones cannot install one (IS_PORTABLE); both still check for web bundles
-    // below.
+    // Flatpak and portable builds cannot install a shell (IS_PORTABLE); both
+    // still check for web bundles below.
     if (!IN_FLATPAK && !NO_SHELL_INSTALL) setupInstallerUpdater();
-    if (IN_FLATPAK) setupFlatpakUpdater();
 
     // Background checks: ~10s after launch (so it never blocks or races
     // startup), then every few hours and after waking from sleep, so an app
@@ -1001,7 +901,6 @@ ipcMain.on("updates:download", () => {
         void downloadFoundBundle();
         return;
     }
-    if (IN_FLATPAK) void flatpakShell?.install();
     if (IN_FLATPAK || NO_SHELL_INSTALL) return;
     try {
         const p = autoUpdater.downloadUpdate();
@@ -1302,11 +1201,7 @@ ipcMain.on("updates:quit-and-install", () => {
         void applyStagedBundle();
         return;
     }
-    if (IS_PORTABLE) return;
-    if (IN_FLATPAK) {
-        void restartIntoFlatpakUpdate();
-        return;
-    }
+    if (IS_PORTABLE || IN_FLATPAK) return;
     const version = lastUpdateStatus?.version;
     // A version that already failed to install once runs the installer with
     // its window: whatever stops it (a file in use, a process it cannot close,
@@ -1400,7 +1295,7 @@ app.on("will-quit", () => vault?.close());
 
 // --- Run at startup (Settings > General > Desktop) -------------------------
 
-const autostart = createAutostart({ app, inFlatpak: IN_FLATPAK });
+const autostart = createAutostart({ app });
 ipcMain.handle("autostart:info", () => autostart.info());
 ipcMain.handle("autostart:set", (_e, enabled) => autostart.set(enabled));
 
@@ -1533,39 +1428,6 @@ ipcMain.handle("rich-presence:join-game", (_e, req) =>
     richPresence.joinGame(req),
 );
 app.on("will-quit", () => richPresence.stop());
-
-// --- Discord favourite GIFs ----------------------------------------------
-
-// Read-only read of Discord's synced favourite GIFs (discordFavourites.cjs).
-// The read itself makes no network requests; refresh and download below do.
-ipcMain.handle("discord-favourites:read", () => {
-    const {
-        readDiscordFavouriteGifs,
-        discordFavouriteDirs,
-    } = require("./discordFavourites.cjs");
-    return readDiscordFavouriteGifs({
-        dirs: discordFavouriteDirs(app.getPath("appData")),
-    });
-});
-// Uploaded GIFs: refresh expiring links through the user's proxy and download
-// the bytes here, over net.fetch so the network proxy setting applies.
-ipcMain.handle("discord-favourites:refresh", (_e, proxyBase, urls, key) => {
-    if (typeof proxyBase !== "string") {
-        return { ok: false, error: "bad-proxy-url" };
-    }
-    const { refreshAttachmentUrls } = require("./discordAttachments.cjs");
-    return refreshAttachmentUrls(
-        proxyBase,
-        Array.isArray(urls) ? urls.filter((u) => typeof u === "string") : [],
-        (u, o) => net.fetch(u, o),
-        typeof key === "string" ? key : "",
-    );
-});
-ipcMain.handle("discord-favourites:download", (_e, url) => {
-    if (typeof url !== "string") return { ok: false, error: "bad-url" };
-    const { downloadAttachment } = require("./discordAttachments.cjs");
-    return downloadAttachment(url, (u, o) => net.fetch(u, o));
-});
 
 // Link previews (linkPage.cjs): fetched here with a bot-style User-Agent and
 // the user's proxy applied. Never throws; any failure is null.
@@ -3506,7 +3368,7 @@ function createTray() {
 // Single-instance: focus the existing window instead of launching a second copy.
 // Chromium ships a JPEG XL decoder (jxl-rs) but keeps it behind a feature
 // flag; switch it on so `<img>` renders image/jxl natively. Must be set before
-// the app is ready. Other platforms fall back to src/lib/utils/jxl.ts.
+// the app is ready.
 // appendSwitch replaces an existing value, so merge with any --enable-features
 // the user launched with instead of dropping it.
 const features = [
@@ -3690,12 +3552,6 @@ app.commandLine.appendSwitch(
         .join(","),
 );
 
-// Started by a Flatpak update (restartIntoFlatpakUpdate): the old version is
-// still quitting and holds the lock, and two processes must never share the
-// profile, so wait for it instead of handing over and quitting.
-const AFTER_UPDATE_WAIT_MS = 30 * 1000;
-const AFTER_UPDATE_RETRY_MS = 250;
-
 //
 // Zam opened again while the silent Windows installer it handed over to is
 // still running (nothing is on screen for that minute). Starting the old
@@ -3719,24 +3575,12 @@ const QUIT_FOR_UPDATE_FLAG = "--quit-for-update";
 const QUIT_FOR_UPDATE = process.argv.includes(QUIT_FOR_UPDATE_FLAG);
 
 // Asking for the lock is also how the old version learns this one started
-// (its second-instance handler), so ask only once ready: a start without a
-// display (flatpakShellUpdate restart) exits before that, and the old version
-// then stays instead of leaving the user with no Zam.
+// (its second-instance handler).
 if (QUIT_FOR_UPDATE) {
     if (app.requestSingleInstanceLock()) app.exit(0);
     else app.quit();
 } else if (STEP_ASIDE_FOR_INSTALLER) {
     app.exit(0);
-} else if (process.argv.includes(AFTER_UPDATE_FLAG)) {
-    app.whenReady().then(() => {
-        const deadline = Date.now() + AFTER_UPDATE_WAIT_MS;
-        const retry = () => {
-            if (app.requestSingleInstanceLock()) startApp();
-            else if (Date.now() > deadline) app.quit();
-            else setTimeout(retry, AFTER_UPDATE_RETRY_MS);
-        };
-        retry();
-    });
 } else if (app.requestSingleInstanceLock()) startApp();
 else app.quit();
 
@@ -3749,9 +3593,7 @@ function startApp() {
             app.quit();
             return;
         }
-        // The update we just started, up and waiting for this process to quit.
-        if (argv.includes(AFTER_UPDATE_FLAG)) flatpakShell?.newVersionStarted();
-        else showWindow();
+        showWindow();
     });
 
     app.whenReady().then(() => {

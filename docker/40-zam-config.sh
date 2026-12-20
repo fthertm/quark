@@ -46,9 +46,6 @@ add() {
 [ -n "${ZAM_WEBPUSH_APP_ID:-}" ] && add webpush_app_id "$(json_string "$ZAM_WEBPUSH_APP_ID")"
 [ -n "${ZAM_UPDATE_CHECK:-}" ] && add update_check "$(json_bool "$ZAM_UPDATE_CHECK")"
 [ -n "${ZAM_KLIPY_API_KEY:-}" ] && add klipy_api_key "$(json_string "$ZAM_KLIPY_API_KEY")"
-[ -n "${ZAM_TELEGRAM_PROXY_URL:-}" ] && add telegram_proxy_url "$(json_string "$ZAM_TELEGRAM_PROXY_URL")"
-[ -n "${ZAM_DISCORD_REFRESH_URL:-}" ] && add discord_refresh_url "$(json_string "$ZAM_DISCORD_REFRESH_URL")"
-[ -n "${ZAM_SERVICE_KEY:-}" ] && add service_key "$(json_string "$ZAM_SERVICE_KEY")"
 
 if [ -n "$entries" ]; then
     printf '{\n%s\n}\n' "$entries" > "$target"

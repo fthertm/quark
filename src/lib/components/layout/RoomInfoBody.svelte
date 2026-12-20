@@ -1,8 +1,7 @@
 <script lang="ts">
     import type { Room } from "matrix-js-sdk";
     import { t } from "$lib/i18n";
-    import ChannelTypeIcon from "$lib/components/ui/ChannelTypeIcon.svelte";
-    import type { ChannelIconKind } from "$lib/utils/bridgedChannels";
+    import { Hash } from "lucide-svelte";
     import { linkifyPlainText } from "$lib/utils/matrixLinks";
     import { renderPlainTextWithTwemoji } from "$lib/utils/twemojiText";
     import { roomsState } from "$lib/stores/rooms.svelte";
@@ -17,9 +16,8 @@
         room: Room;
         roomName: string;
         topic: string | null;
-        iconKind: ChannelIconKind;
     }
-    let { room, roomName, topic, iconKind }: Props = $props();
+    let { room, roomName, topic }: Props = $props();
     // Streamer mode blurs a DM's name (the other person's).
     const isDm = $derived(
         (void roomsState.roomsTick, getDirectRoomIds().has(room.roomId)),
@@ -57,10 +55,10 @@
 
 <div class="flex flex-col gap-3">
     <div class="flex items-start gap-2 min-w-0">
-        <ChannelTypeIcon
-            kind={iconKind}
+        <Hash
             size={20}
             class="text-zam-textMuted flex-shrink-0 mt-1"
+            aria-hidden="true"
         />
         <h2
             id="room-info-title"

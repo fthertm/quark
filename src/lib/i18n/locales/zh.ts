@@ -489,31 +489,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.noCustomStickers": "没有自定义贴纸",
     "customPackSettings.stagedPreview": "所选图片预览",
 
-    // src/lib/components/settings/TelegramImport.svelte
-    "telegramImport.title": "导入 Telegram 贴纸包",
-    "telegramImport.linkLabel": "贴纸包链接或名称",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "机器人令牌",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "可选。仅在内置贴纸服务不可用时需要。可通过 @BotFather 免费获取。令牌仅在此页面打开期间保存。",
-    "telegramImport.useOwnToken": "使用我自己的机器人令牌",
-    "telegramImport.proxyUnavailable":
-        "内置贴纸服务当前不可用。你可以改用自己的机器人令牌导入。",
-    "telegramImport.import": "导入",
-    "telegramImport.importing": "正在导入…",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink": "这不是 Telegram 贴纸链接或贴纸包名称。",
-    "telegramImport.tokenRequired": "请输入机器人令牌后再导入。",
-    "telegramImport.empty": "该贴纸包没有贴纸。",
-    "telegramImport.cancelled":
-        "导入已取消。已导入 {imported}/{total} 个贴纸。",
-    "telegramImport.doneWithFailures":
-        "已从 {title} 导入 {imported}/{total} 个贴纸，{failed} 个无法导入。",
-    "telegramImport.done": "已从 {title} 导入 {imported}/{total} 个贴纸。",
-    "telegramImport.failed": "Telegram 返回错误：{message}",
-    "telegramImport.failedGeneric": "无法导入该贴纸包。",
-
     // src/lib/components/debug/DebugEventItem.svelte
     "debugEventItem.stateKey": "state_key",
     "debugEventItem.empty": "（空）",
@@ -1776,44 +1751,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "将 GIF 作为 GIF 视频发送",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "动图在发送前会转换为循环播放、无声的 WebM 视频。体积小得多，并保留透明度。其他应用可能将其显示为普通视频。",
-    "messagesMediaSettings.discordImportTitle": "从 Discord 导入收藏",
-    "messagesMediaSettings.discordImportDescription":
-        "复制此电脑上 Discord 桌面应用中收藏的 GIF。上传到 Discord 的 GIF 只有在下方设置了刷新服务时才会复制。",
-    "messagesMediaSettings.discordImportButton": "导入",
-    "messagesMediaSettings.discordImportBusy": "正在检查链接...",
-    "messagesMediaSettings.discordImportChecking":
-        "正在检查链接... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, other {已导入 # 个 GIF。}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "已跳过 {discord} 个上传到 Discord 的 GIF 和 {broken} 个失效链接。",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, other {所有 # 个 GIF 都已在你的收藏中。}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "在此电脑上找不到 Discord 桌面应用的数据。",
-    "messagesMediaSettings.discordImportNoneImportable": "没有可以导入的 GIF。",
-    "messagesMediaSettings.discordImportFailed": "无法从 Discord 导入收藏。",
     "messagesMediaSettings.defaultTab": "默认标签页",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, other {无法复制 # 个上传到 Discord 的 GIF。}}",
-    "messagesMediaSettings.discordRefreshServiceTitle": "Discord 刷新服务",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "上传到 Discord 的 GIF 链接会过期。若要一并导入这些 GIF,请输入你自己运行的刷新服务地址(Zam 源代码中的 services/discord-refresh-proxy)。随后这些 GIF 会上传到你的家庭服务器。",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "上传到 Discord 的 GIF 链接会过期。Zam 会通过刷新服务刷新这些链接,并将 GIF 上传到你的家庭服务器。留空即使用内置服务,或输入你自己运行的刷新服务地址(Zam 源代码中的 services/discord-refresh-proxy)。",
-    "messagesMediaSettings.discordRefreshServiceUseOwn": "使用我自己的刷新服务",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "请输入 https:// 地址(http:// 仅适用于此电脑)。",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "无法连接到 Discord 刷新服务。",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "Discord 刷新服务已限流,请稍后再试。",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "Discord 刷新服务返回了错误({status})。",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "Discord 刷新服务拒绝了本应用的密钥。",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "Discord 刷新服务返回了 Zam 无法读取的响应。",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "GIF 选择器打开时显示的标签页。",
     "messagesMediaSettings.defaultGifTab": "默认 GIF 标签页",
@@ -3103,18 +3041,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.loadOlderReplies": "加载更早的回复",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    "bridgedChannels.voice": "语音频道",
-    "bridgedChannels.stage": "舞台频道",
-    "bridgedChannels.announcement": "公告频道",
-    "bridgedChannels.forum": "论坛",
-    "bridgedChannels.media": "媒体频道",
-    "bridgedChannels.privateThread": "私密消息列",
-    "bridgedThreads.joinFailed": "无法加入消息列。",
-    "bridgedThreads.joinThread": "加入消息列",
-    "bridgedThreads.threadRooms": "消息列房间",
-    "bridgedThreads.thread": "消息列",
-    "bridgedThreads.goToParent": "前往 {name}",
-    "bridgedThreads.memberCount": "{count, plural, other {# 位成员}}",
     "threadsListPanel.threads": "消息列",
     "threadsListPanel.closeThreadsPanel": "关闭消息列面板",
     "threadsListPanel.noThreadsInThisRoomYet": "此房间中还没有消息列。",

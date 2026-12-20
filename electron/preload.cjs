@@ -76,19 +76,6 @@ ipcRenderer.on("native-share:port", (e, meta) => {
 
 contextBridge.exposeInMainWorld("desktop", {
     showWindow: () => ipcRenderer.send("show-window"),
-    // Discord's synced favourite GIFs (discordFavourites.cjs).
-    discordFavourites: {
-        read: () => ipcRenderer.invoke("discord-favourites:read"),
-        refresh: (proxyBase, urls, key) =>
-            ipcRenderer.invoke(
-                "discord-favourites:refresh",
-                proxyBase,
-                urls,
-                key,
-            ),
-        download: (url) =>
-            ipcRenderer.invoke("discord-favourites:download", url),
-    },
     // Link previews fetched in main with a bot-style UA (linkPage.cjs).
     linkPage: {
         fetch: (url, mode) =>

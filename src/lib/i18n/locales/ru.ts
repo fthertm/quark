@@ -1894,47 +1894,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "Отправлять GIF как GIF-видео",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "Анимированные GIF перед отправкой конвертируются в зацикленное видео WebM без звука. Значительно меньше, и прозрачность сохраняется. Другие приложения могут показывать его как обычное видео.",
-    "messagesMediaSettings.discordImportTitle": "Импорт избранного из Discord",
-    "messagesMediaSettings.discordImportDescription":
-        "Копирует GIF, добавленные в избранное в настольном приложении Discord на этом компьютере. GIF, загруженные в Discord, копируются только при настроенном сервисе обновления ниже.",
-    "messagesMediaSettings.discordImportButton": "Импортировать",
-    "messagesMediaSettings.discordImportBusy": "Проверка ссылок...",
-    "messagesMediaSettings.discordImportChecking":
-        "Проверка ссылок... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, one {Импортирован # GIF.} other {Импортировано # GIF.}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "Пропущено {discord} загруженных в Discord и {broken} неработающих ссылок.",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, one {Этот GIF уже в избранном.} other {Все # GIF уже в избранном.}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "Не удалось найти данные настольного приложения Discord на этом компьютере.",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "Не удалось импортировать ни одного GIF.",
-    "messagesMediaSettings.discordImportFailed":
-        "Не удалось импортировать избранное из Discord.",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, one {Не удалось скопировать # GIF, загруженный в Discord.} few {Не удалось скопировать # GIF, загруженных в Discord.} many {Не удалось скопировать # GIF, загруженных в Discord.} other {Не удалось скопировать # GIF, загруженных в Discord.}}",
-    "messagesMediaSettings.discordRefreshServiceTitle":
-        "Сервис обновления Discord",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "Ссылки на GIF, загруженные в Discord, со временем истекают. Чтобы импортировать и их, укажите адрес сервиса обновления, который вы запускаете сами (services/discord-refresh-proxy в исходном коде Zam). GIF будут загружены на ваш домашний сервер.",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "Ссылки на GIF, загруженные в Discord, со временем истекают. Zam обновляет их через сервис обновления и загружает GIF на ваш домашний сервер. Оставьте поле пустым, чтобы использовать встроенный сервис, или укажите адрес сервиса, который вы запускаете сами (services/discord-refresh-proxy в исходном коде Zam).",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "Использовать свой сервис обновления",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "Укажите адрес https:// (http:// работает только на этом компьютере).",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Не удалось подключиться к сервису обновления Discord.",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "Сервис обновления Discord ограничивает количество запросов. Попробуйте позже.",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "Сервис обновления Discord вернул ошибку ({status}).",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "Сервис обновления Discord отклонил ключ этого приложения.",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "Сервис обновления Discord отправил ответ, который Zam не смог прочитать.",
     "messagesMediaSettings.defaultTab": "Вкладка по умолчанию",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "На какой вкладке открывается выбор GIF.",
@@ -3267,31 +3226,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "swfEmbed.adobeFlash": "Adobe Flash",
 
     // src/lib/components/settings/ThemeColorEditor.svelte
-    "telegramImport.title": "Импорт набора стикеров Telegram",
-    "telegramImport.linkLabel": "Ссылка или название набора стикеров",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "Токен бота",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "Необязательно. Нужен, только если встроенный сервис стикеров недоступен. Бесплатный токен можно получить у @BotFather. Он хранится только пока открыта эта страница.",
-    "telegramImport.useOwnToken": "Использовать свой токен бота",
-    "telegramImport.proxyUnavailable":
-        "Встроенный сервис стикеров сейчас недоступен. Можно импортировать, используя свой токен бота.",
-    "telegramImport.import": "Импорт",
-    "telegramImport.importing": "Импорт...",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "Это не ссылка на стикер Telegram и не название набора.",
-    "telegramImport.tokenRequired": "Введите токен бота для импорта.",
-    "telegramImport.empty": "В этом наборе стикеров нет стикеров.",
-    "telegramImport.cancelled":
-        "Импорт отменён. Импортировано стикеров: {imported} из {total}.",
-    "telegramImport.doneWithFailures":
-        "Импортировано стикеров из набора «{title}»: {imported} из {total}. Не удалось импортировать: {failed}.",
-    "telegramImport.done":
-        "Импортировано стикеров из набора «{title}»: {imported} из {total}.",
-    "telegramImport.failed": "Telegram вернул ошибку: {message}",
-    "telegramImport.failedGeneric": "Не удалось импортировать набор стикеров.",
     "themeColorEditor.themeColors": "Цвета темы",
     "themeColorEditor.presetName": "Название пресета",
     "themeColorEditor.savePreset": "Сохранить пресет",
@@ -3372,19 +3306,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.loadOlderReplies": "Загрузить более старые ответы",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    "bridgedChannels.voice": "Голосовой канал",
-    "bridgedChannels.stage": "Трибуна",
-    "bridgedChannels.announcement": "Канал объявлений",
-    "bridgedChannels.forum": "Форум",
-    "bridgedChannels.media": "Медиаканал",
-    "bridgedChannels.privateThread": "Приватное обсуждение",
-    "bridgedThreads.joinFailed": "Не удалось присоединиться к обсуждению.",
-    "bridgedThreads.joinThread": "Присоединиться к обсуждению",
-    "bridgedThreads.threadRooms": "Комнаты обсуждений",
-    "bridgedThreads.thread": "Обсуждение",
-    "bridgedThreads.goToParent": "Перейти в {name}",
-    "bridgedThreads.memberCount":
-        "{count, plural, one {# участник} few {# участника} many {# участников} other {# участника}}",
     "threadsListPanel.threads": "Обсуждения",
     "threadsListPanel.closeThreadsPanel": "Закрыть панель обсуждений",
     "threadsListPanel.noThreadsInThisRoomYet":
