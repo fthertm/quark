@@ -1,7 +1,6 @@
 // Now playing: what a media player is playing, shown as "Listening to" in rich
 // presence (richPresence.cjs). Windows reads the system's media transport
-// controls (SMTC); Linux reads MPRIS on the session bus. macOS reads the
-// system's now-playing info through ungive/mediaremote-adapter, which loads
+// controls (SMTC). macOS reads the system's now-playing info through ungive/mediaremote-adapter, which loads
 // the private MediaRemote framework via the system's entitled perl binary, so
 // it works with any player, not just the two with a scripting dictionary.
 //
@@ -20,7 +19,6 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { fileURLToPath } = require("url");
-const { connectStream, readVardict } = require("./portalShortcuts.cjs");
 
 const POLL_MS = 2000;
 // Cover art: a file or download at most this big, and a Windows thumbnail
@@ -34,13 +32,8 @@ const SMTC_COVER_B64_MAX = Math.ceil(SMTC_COVER_MAX / 3) * 4;
 const ART_HOST = "i.scdn.co";
 // A position further than this from where the last report puts it is a seek.
 const SEEK_MS = 3000;
-const CALL_TIMEOUT_MS = 5000;
 // The helper may die once; a second death is given up on.
 const RESTART_LIMIT = 1;
-const MPRIS_PREFIX = "org.mpris.MediaPlayer2.";
-const MPRIS_PATH = "/org/mpris/MediaPlayer2";
-const ROOT_IFACE = "org.mpris.MediaPlayer2";
-const PLAYER_IFACE = "org.mpris.MediaPlayer2.Player";
 
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 /** A whole, non-negative number of milliseconds, or 0 when there is none. */
@@ -216,73 +209,6 @@ async function readArt(raw, doFetch) {
 }
 
 /**
- * Pictures per player, read only when the player's art URL changes: a player
- * keeps its picture until the URL changes, and a failed read is not retried
- * until then. keep() forgets the players not in the given set.
- */
-function createArtCache(doFetch) {
-    const byPlayer = new Map(); // key -> { url, cover }
-    return {
-        async cover(key, url) {
-            if (!url) {
-                byPlayer.delete(key);
-                return undefined;
-            }
-            const held = byPlayer.get(key);
-            if (held && held.url === url) return held.cover;
-            let cover;
-            try {
-                cover = await readArt(url, doFetch);
-            } catch {
-                cover = undefined;
-            }
-            byPlayer.set(key, { url, cover });
-            return cover;
-        },
-        keep(keys) {
-            for (const key of byPlayer.keys())
-                if (!keys.has(key)) byPlayer.delete(key);
-        },
-    };
-}
-
-/** "org.mpris.MediaPlayer2.vlc.instance42" -> "vlc". */
-function mprisId(busName) {
-    return busName
-        .slice(MPRIS_PREFIX.length)
-        .replace(/\.instance\d+$/, "")
-        .toLowerCase();
-}
-
-/**
- * A player as a session, from its Player properties (read with readVardict,
- * so Metadata may still be the pairs it came in) and its MPRIS Identity.
- */
-function parseMprisProps(busName, props, identity = "") {
-    const md = Array.isArray(props.Metadata)
-        ? readVardict(props.Metadata)
-        : props.Metadata || {};
-    const artist = md["xesam:artist"];
-    const playerId = mprisId(busName);
-    return {
-        end: false,
-        playerId,
-        playerName: text(identity) || playerId,
-        playing: props.PlaybackStatus === "Playing",
-        title: text(md["xesam:title"]),
-        // xesam:artist is a list of names.
-        artist: Array.isArray(artist)
-            ? artist.map(text).filter(Boolean).join(", ")
-            : text(artist),
-        album: text(md["xesam:album"]),
-        // MPRIS counts in microseconds.
-        durationMs: ms(Number(md["mpris:length"]) / 1000),
-        positionMs: ms(Number(props.Position) / 1000),
-        artUrl: text(md["mpris:artUrl"]) || undefined,
-    };
-}
-
-/**
  * Turns each poll's sessions into onTrack calls, sending only what changed: a
  * new track, a resume, a seek, or a player that stopped. update() takes every
  * session seen in one poll; `now` is for tests.
@@ -432,28 +358,6 @@ function startSmtc({ diff, status, log, mediaDir }) {
     };
 }
 
-/** A D-Bus method call as a promise of its reply's values. */
-function call(bus, msg, onBus = false) {
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(
-            () => reject(new Error(`${msg.member} timed out`)),
-            CALL_TIMEOUT_MS,
-        );
-        const done = (err, ...res) => {
-            clearTimeout(timer);
-            if (err)
-                reject(
-                    new Error(`${err.name || "Error"}: ${err.message || ""}`),
-                );
-            else resolve(res);
-        };
-        if (onBus) bus.invokeDbus(msg, done);
-        else bus.invoke(msg, done);
-    });
-}
-
-const PROPS_IFACE = "org.freedesktop.DBus.Properties";
-
 // macOS: ungive/mediaremote-adapter streams the system's now-playing info,
 // which is the only way to see players without a scripting dictionary. It
 // loads the private MediaRemote framework through /usr/bin/perl, a platform
@@ -555,122 +459,6 @@ function macosSession(state, now = Date.now()) {
     };
 }
 
-function startMpris({ diff, status, log, doFetch }) {
-    let bus = null;
-    let polling = false;
-    let stopping = false;
-    // Bus name -> its Identity (the name people know it by).
-    const identities = new Map();
-    const art = createArtCache(doFetch);
-
-    async function connect() {
-        const dbus = require("@homebridge/dbus-native");
-        const b = dbus.createClient({
-            stream: connectStream(process.env.DBUS_SESSION_BUS_ADDRESS),
-            direct: true,
-        });
-        const drop = () => {
-            if (bus === b) bus = null;
-        };
-        b.connection.on("error", drop);
-        b.connection.on("end", drop);
-        try {
-            await call(b, { member: "Hello" }, true);
-        } catch (e) {
-            try {
-                b.connection.end();
-            } catch {}
-            throw e;
-        }
-        bus = b;
-    }
-
-    async function readPlayer(name) {
-        const [raw] = await call(bus, {
-            destination: name,
-            path: MPRIS_PATH,
-            interface: PROPS_IFACE,
-            member: "GetAll",
-            signature: "s",
-            body: [PLAYER_IFACE],
-        });
-        let identity = identities.get(name);
-        if (identity === undefined) {
-            // Only remembered once it is read; a failure is tried again later.
-            try {
-                const [root] = await call(bus, {
-                    destination: name,
-                    path: MPRIS_PATH,
-                    interface: PROPS_IFACE,
-                    member: "GetAll",
-                    signature: "s",
-                    body: [ROOT_IFACE],
-                });
-                identity = text(readVardict(root).Identity);
-                identities.set(name, identity);
-            } catch {
-                identity = "";
-            }
-        }
-        return parseMprisProps(name, readVardict(raw), identity);
-    }
-
-    async function poll() {
-        if (polling || stopping) return;
-        polling = true;
-        try {
-            if (!bus) await connect();
-            const [names] = await call(bus, { member: "ListNames" }, true);
-            const players = names.filter((n) => n.startsWith(MPRIS_PREFIX));
-            for (const name of [...identities.keys()])
-                if (!players.includes(name)) identities.delete(name);
-            // One player failing must not stop the others being reported.
-            const sessions = await Promise.all(
-                players.map(async (name) => {
-                    try {
-                        const s = await readPlayer(name);
-                        s.cover = await art.cover(name, s.artUrl);
-                        return s;
-                    } catch (e) {
-                        log("media player", name, "unreadable:", e.message);
-                        return null;
-                    }
-                }),
-            );
-            art.keep(new Set(players));
-            if (stopping) return;
-            diff.update(sessions.filter(Boolean));
-            status.error = null;
-        } catch (e) {
-            if (stopping) return;
-            status.error = String(e?.message || e);
-            // Reconnect on the next poll.
-            const dead = bus;
-            bus = null;
-            try {
-                dead?.connection.end();
-            } catch {}
-        } finally {
-            polling = false;
-        }
-    }
-
-    void poll();
-    const timer = setInterval(() => void poll(), POLL_MS);
-    return {
-        stop() {
-            stopping = true;
-            clearInterval(timer);
-            const b = bus;
-            bus = null;
-            try {
-                b?.connection.end();
-            } catch {}
-            diff.update([]);
-        },
-    };
-}
-
 function startMacos({ diff, status, log, mediaDir }) {
     const dir =
         mediaDir || path.join(process.cwd(), "native", "mediaremote-adapter");
@@ -761,21 +549,10 @@ function startMacos({ diff, status, log, mediaDir }) {
 }
 
 /**
- * The media listener. `inFlatpak` changes nothing in the code: the session bus
- * and the SMTC helper are both reachable from inside a Flatpak, but the
- * manifest must grant org.mpris.MediaPlayer2.* for players to be visible. `fetch` (net.fetch in
- * the app) is what cover art from i.scdn.co is downloaded with; without it only
- * file:// art is read. `mediaDir` is the folder holding zam-media.exe on
- * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter
- * (scripts/build-mediaremote-adapter.mjs).
+ * The media listener. `mediaDir` is the folder holding zam-media.exe on
+ * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter.
  */
-function createMediaSession({
-    onTrack,
-    inFlatpak = false,
-    log = () => {},
-    fetch: doFetch,
-    mediaDir,
-}) {
+function createMediaSession({ onTrack, log = () => {}, mediaDir }) {
     const diff = createTrackDiffer(onTrack);
     const status = { running: false, error: null };
     let impl = null;
@@ -787,8 +564,6 @@ function createMediaSession({
             status.error = null;
             if (process.platform === "win32")
                 impl = startSmtc({ diff, status, log, mediaDir });
-            else if (process.platform === "linux")
-                impl = startMpris({ diff, status, log, doFetch });
             else if (process.platform === "darwin")
                 impl = startMacos({ diff, status, log, mediaDir });
             else return;
@@ -810,8 +585,6 @@ module.exports = {
     friendlyName,
     macosSession,
     mergeMacosPayload,
-    mprisId,
-    parseMprisProps,
     parseSmtcLine,
     readArt,
 };

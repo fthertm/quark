@@ -38,9 +38,6 @@ export const KNOWN_CAPABILITIES = [
     /** zam.network: raw TCP/UDP sockets to the endpoints the manifest's
      *  `sockets` lists (desktop only). */
     "sockets",
-    /** zam.midi: Zam's MIDI synth (the sound bank), for playing songs and
-     *  live notes. */
-    "midi",
 ] as const;
 
 export type Capability = (typeof KNOWN_CAPABILITIES)[number];

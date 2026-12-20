@@ -48,9 +48,6 @@ Pick one:
     | `ZAM_WEBPUSH_APP_ID`            | `webpush_app_id`                                       |
     | `ZAM_UPDATE_CHECK`              | `update_check` (`true`/`false`)                        |
     | `ZAM_KLIPY_API_KEY`             | `klipy_api_key`                                        |
-    | `ZAM_TELEGRAM_PROXY_URL`        | `telegram_proxy_url`                                   |
-    | `ZAM_DISCORD_REFRESH_URL`       | `discord_refresh_url`                                  |
-    | `ZAM_SERVICE_KEY`               | `service_key`                                          |
     | `ZAM_CONFIG_JSON`               | the whole file as one JSON string (overrides the rest) |
 
 2. **A mounted file.** Mount it read-only and the variables are ignored:
@@ -96,12 +93,11 @@ their next reload (the image serves `sw.js`, `index.html`, `version.json` and
 
 ## Static files
 
-Build it (Node 22), with the official deployment's helper services off (see
-[Other services](#other-services)):
+Build it (Node 22):
 
 ```bash
 npm ci
-VITE_TG_PROXY_URL=off VITE_DISCORD_REFRESH_URL=off npm run build   # output in build/
+npm run build   # output in build/
 ```
 
 or copy it out of the release image:
@@ -146,25 +142,19 @@ stricter than the meta tag (or leave the header off).
     "webpush_vapid_public_key": "BPx...your-public-key",
     "webpush_app_id": "org.example.zam.webpush",
     "update_check": false,
-    "klipy_api_key": "your-klipy-key",
-    "telegram_proxy_url": "https://chat.example.org/tg",
-    "discord_refresh_url": "off",
-    "service_key": "your-shared-key"
+    "klipy_api_key": "your-klipy-key"
 }
 ```
 
-| Key                         | Type           | Default                                                                   | What it does                                                                                                                                                                                               |
-| --------------------------- | -------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default_homeserver`        | URL            | `https://matrix.org`                                                      | Homeserver pre-filled on the sign-in screen. A server name with `.well-known` delegation works.                                                                                                            |
-| `disable_custom_homeserver` | boolean        | `false`                                                                   | Makes the homeserver field read-only, fixed to `default_homeserver`. A convenience for your users, not a security control: anyone can still use any Matrix client.                                         |
-| `push_gateway_url`          | URL            | `https://sygnal.crafty.moe/_matrix/push/v1/notify`                        | Notify endpoint of the Sygnal gateway that browser (web push) pushers are registered against. See [Push](#push-notifications).                                                                             |
-| `webpush_vapid_public_key`  | string         | the official deployment's key                                             | VAPID public key matching your Sygnal `webpush` app. `""` or `null` turns web push off. Changing it makes browsers resubscribe on their next start.                                                        |
-| `webpush_app_id`            | string         | `moe.crafty.matrix.webpush`                                               | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
-| `update_check`              | boolean        | `true`                                                                    | Whether the web client compares itself with the latest GitHub release and offers a reload. Set `false` if you update on your own schedule, or users are told about releases your server does not have yet. |
-| `klipy_api_key`             | string         | KLIPY's public `web` key                                                  | Your own [KLIPY](https://partner.klipy.com) key for the GIF picker (memes and clips need one).                                                                                                             |
-| `telegram_proxy_url`        | URL or `"off"` | off in the Docker image and in builds with `VITE_TG_PROXY_URL=off`        | Your own Telegram sticker proxy for the sticker pack importer ([docs/telegram-proxy.md](docs/telegram-proxy.md)). Off, users paste their own bot token.                                                    |
-| `discord_refresh_url`       | URL or `"off"` | off in the Docker image and in builds with `VITE_DISCORD_REFRESH_URL=off` | Your own Discord link refresh service (`services/discord-refresh-proxy`) for the desktop app's Discord favourites import. Off, users can enter their own in Settings.                                      |
-| `service_key`               | string         | none                                                                      | Shared key sent to the two services above. The official deployment's key is never sent to a service set here.                                                                                              |
+| Key                         | Type    | Default                                            | What it does                                                                                                                                                                                               |
+| --------------------------- | ------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default_homeserver`        | URL     | `https://matrix.org`                               | Homeserver pre-filled on the sign-in screen. A server name with `.well-known` delegation works.                                                                                                            |
+| `disable_custom_homeserver` | boolean | `false`                                            | Makes the homeserver field read-only, fixed to `default_homeserver`. A convenience for your users, not a security control: anyone can still use any Matrix client.                                         |
+| `push_gateway_url`          | URL     | `https://sygnal.crafty.moe/_matrix/push/v1/notify` | Notify endpoint of the Sygnal gateway that browser (web push) pushers are registered against. See [Push](#push-notifications).                                                                             |
+| `webpush_vapid_public_key`  | string  | the official deployment's key                      | VAPID public key matching your Sygnal `webpush` app. `""` or `null` turns web push off. Changing it makes browsers resubscribe on their next start.                                                        |
+| `webpush_app_id`            | string  | `moe.crafty.matrix.webpush`                        | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
+| `update_check`              | boolean | `true`                                             | Whether the web client compares itself with the latest GitHub release and offers a reload. Set `false` if you update on your own schedule, or users are told about releases your server does not have yet. |
+| `klipy_api_key`             | string  | KLIPY's public `web` key                           | Your own [KLIPY](https://partner.klipy.com) key for the GIF picker (memes and clips need one).                                                                                                             |
 
 Invalid values are ignored (that key keeps its default) rather than breaking the
 client.
@@ -222,13 +212,5 @@ None of these are needed to chat:
 - **Calls** use the LiveKit SFU your homeserver advertises in its
   `.well-known` (`org.matrix.msc4143.rtc_foci`). Nothing to set in Zam.
 - **GIF search** calls KLIPY directly from the browser (`klipy_api_key`).
-- **Telegram sticker import and Discord favourites import** can use helper
-  services. The official deployment's ones need its private key, so a
-  self-hosted client must not use them: the Docker image is built with both
-  off. If you build yourself, build with `VITE_TG_PROXY_URL=off
-VITE_DISCORD_REFRESH_URL=off`, or set `telegram_proxy_url` and
-  `discord_refresh_url` to `"off"` (or to your own services) in `config.json`.
-  With them off, users paste their own Telegram bot token or Discord refresh
-  service in Settings.
 - **Update checks and What's New** read this repository's GitHub releases
   (`update_check`).

@@ -15,8 +15,6 @@ const {
     friendlyName,
     macosSession,
     mergeMacosPayload,
-    mprisId,
-    parseMprisProps,
     parseSmtcLine,
     readArt,
 } = electron("mediaSession.cjs");
@@ -66,61 +64,6 @@ describe("Windows media lines", () => {
             "AppleMusic",
         );
         expect(friendlyName("C:\\Program Files\\VLC\\vlc.exe")).toBe("vlc");
-    });
-});
-
-describe("Linux media players", () => {
-    it("reads a playing player's properties", () => {
-        const props = {
-            PlaybackStatus: "Playing",
-            Metadata: {
-                "xesam:title": "Track",
-                "xesam:artist": ["One", "Two"],
-                "xesam:album": "Record",
-                "mpris:length": 180_000_000,
-            },
-            Position: 5_000_000,
-        };
-        expect(
-            parseMprisProps(
-                "org.mpris.MediaPlayer2.chromium.instance9",
-                props,
-                "Chromium",
-            ),
-        ).toEqual({
-            end: false,
-            playerId: "chromium",
-            playerName: "Chromium",
-            playing: true,
-            title: "Track",
-            artist: "One, Two",
-            album: "Record",
-            durationMs: 180000,
-            positionMs: 5000,
-        });
-    });
-
-    it("reads the pairs that D-Bus gives for Metadata", () => {
-        const props = {
-            PlaybackStatus: "Paused",
-            Metadata: [
-                ["xesam:title", ["s", ["Quiet"]]],
-                ["xesam:artist", ["as", [["Someone"]]]],
-            ],
-        };
-        const s = parseMprisProps("org.mpris.MediaPlayer2.vlc", props);
-        expect(s).toMatchObject({
-            playerId: "vlc",
-            playerName: "vlc",
-            playing: false,
-            title: "Quiet",
-            artist: "Someone",
-        });
-    });
-
-    it("drops the bus name's prefix and instance suffix", () => {
-        expect(mprisId("org.mpris.MediaPlayer2.Spotify")).toBe("spotify");
-        expect(mprisId("org.mpris.MediaPlayer2.vlc.instance42")).toBe("vlc");
     });
 });
 
@@ -540,20 +483,5 @@ describe("cover art from URLs", () => {
         } finally {
             rmSync(outside, { force: true });
         }
-    });
-
-    it("takes the MPRIS art URL from Metadata", () => {
-        const player = parseMprisProps(
-            "org.mpris.MediaPlayer2.spotify",
-            {
-                PlaybackStatus: "Playing",
-                Metadata: {
-                    "xesam:title": "Track",
-                    "mpris:artUrl": "https://i.scdn.co/image/ab67616d0000b273",
-                },
-            },
-            "Spotify",
-        );
-        expect(player.artUrl).toBe("https://i.scdn.co/image/ab67616d0000b273");
     });
 });

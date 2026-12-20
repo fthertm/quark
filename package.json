@@ -11,19 +11,17 @@
         "check:active-session": "node scripts/check-active-session-sync.mjs",
         "check:emdash": "node scripts/check-no-emdash.mjs",
         "build:ppmd-wasm": "node scripts/build-ppmd-wasm.mjs",
-        "build:apns-pwa": "node scripts/build-apns-pwa.mjs",
         "i18n:missing": "node scripts/i18n-missing.mjs",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check .",
         "format": "prettier --write .",
         "electron": "electron .",
         "electron:dev": "npm run build && electron .",
-        "electron:build": "npm run build && npm run build:app-audio && npm run build:share-capture && npm run build:media-session && npm run build:mediaremote && node scripts/gen-shell-hash.mjs && electron-builder",
+        "electron:build": "npm run build && npm run build:app-audio && npm run build:share-capture && npm run build:media-session && node scripts/gen-shell-hash.mjs && electron-builder",
         "build:app-audio": "node scripts/build-app-audio.mjs",
         "build:share-capture": "node scripts/build-share-capture.mjs",
         "build:media-session": "node scripts/build-media-session.mjs",
-        "test:electron": "node --test electron/nativeShare.test.cjs electron/discordFavourites.test.cjs electron/discordAttachments.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs",
-        "build:mediaremote": "node scripts/build-mediaremote-adapter.mjs",
+        "test:electron": "node --test electron/nativeShare.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs",
         "test": "vitest run",
         "test:watch": "vitest",
         "dev:https": "vite dev --mode https --port 5443 --strictPort"
@@ -42,8 +40,7 @@
             "output": "dist-electron"
         },
         "asarUnpack": [
-            "electron/icons/**",
-            "node_modules/@vencord/venmic/**"
+            "electron/icons/**"
         ],
         "npmRebuild": false,
         "files": [
@@ -79,37 +76,12 @@
         },
         "portable": {
             "artifactName": "${productName}-Portable-${version}.${ext}"
-        },
-        "linux": {
-            "target": [
-                "AppImage"
-            ],
-            "category": "Network",
-            "icon": "electron/icons/icon.png"
-        },
-        "mac": {
-            "target": [
-                "dmg"
-            ],
-            "icon": "static/favicon.png",
-            "extraResources": [
-                {
-                    "from": "native/mediaremote-adapter/MediaRemoteAdapter.framework",
-                    "to": "mediaremote/MediaRemoteAdapter.framework"
-                },
-                {
-                    "from": "native/mediaremote-adapter/mediaremote-adapter.pl",
-                    "to": "mediaremote/mediaremote-adapter.pl"
-                }
-            ]
         }
     },
     "devDependencies": {
         "@capacitor/cli": "^8.3.0",
         "@lofcz/deepfilternet-web": "0.1.0",
         "@matrix-org/matrix-sdk-crypto-wasm": "^19.3.1",
-        "@ruffle-rs/ruffle": "^0.7.1",
-        "@sveltejs/adapter-auto": "^5.0.0",
         "@sveltejs/adapter-static": "^3.0.10",
         "@sveltejs/kit": "^2.21.0",
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -120,7 +92,6 @@
         "@vitejs/plugin-legacy": "^7.2.1",
         "@webgpu/types": "0.1.74",
         "autoprefixer": "^10.4.21",
-        "chiptune3": "^0.8.9",
         "core-js": "^3.50.0",
         "date-fns": "^4.1.0",
         "dompurify": "^3.4.11",
@@ -132,25 +103,21 @@
         "jpeg-js": "^0.4.4",
         "jsdom": "^29.1.1",
         "jsqr": "^1.4.0",
-        "jxl-rs-polyfill": "^0.2.0",
         "leaflet": "^1.9.4",
         "libheif-js": "^1.23.7",
         "livekit-client": "^2.20.1",
         "lucide-svelte": "^0.509.0",
-        "marked": "^15.0.7",
         "matrix-js-sdk": "^45.4.0",
         "mp4box": "^2.4.1",
         "postcss": "^8.5.3",
         "prettier": "^3.5.3",
         "prettier-plugin-svelte": "^3.3.3",
         "qrcode": "^1.5.4",
-        "spessasynth_core": "4.3.22",
         "svelte": "^5.60.2",
         "svelte-check": "^4.2.1",
         "tailwindcss": "^3.4.17",
         "typescript": "^5.8.2",
         "unicode-emoji-json": "^0.8.0",
-        "uuid": "^11.1.0",
         "vite": "^7.3.7",
         "vitest": "^4.1.12"
     },
@@ -160,19 +127,13 @@
         "@capacitor/app": "^8.1.0",
         "@capacitor/browser": "^8.0.5",
         "@capacitor/core": "^8.3.0",
-        "@capacitor/ios": "^8.6.2",
         "@capacitor/preferences": "^8.0.1",
         "@capacitor/push-notifications": "^8.0.3",
-        "@homebridge/dbus-native": "^0.7.9",
-        "@lottiefiles/dotlottie-web": "0.82.1",
         "electron-updater": "^6.3.9",
         "hls.js": "1.7.4",
         "matrix-widget-api": "^1.20.0",
         "uiohook-napi": "^1.5.5",
         "ws": "8.22.1"
-    },
-    "optionalDependencies": {
-        "@vencord/venmic": "^7.2.3"
     },
     "overrides": {
         "cmake-js": {

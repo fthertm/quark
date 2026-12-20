@@ -24,23 +24,6 @@ import { nativeNotificationIds } from "$lib/utils/nativeNotificationId";
 import { ensurePushTag } from "$lib/stores/accounts.svelte";
 import { pushTagPayload } from "$lib/utils/pushTag";
 import { navigateToRoom } from "$lib/stores/rooms.svelte";
-import { isIos } from "$lib/utils/mobileNative";
-import { iosNotificationHookCall } from "$lib/utils/iosNotificationAction";
-import { t } from "$lib/i18n";
-import {
-    getIosSideloadPushConfig,
-    setIosSideloadPushConfig,
-} from "$lib/iosSideloadPush";
-import {
-    validateBarkUrl,
-    validateNtfyUrl,
-    validateNtfyToken,
-    iosSideloadAppId,
-    buildIosSideloadPusherData,
-    IOS_BARK_APP_ID,
-    IOS_NTFY_APP_ID,
-    type IosSideloadPushConfig,
-} from "$lib/utils/iosSideloadPush";
 import {
     getPushProviderPref,
     getUnifiedPushStatus,
@@ -67,14 +50,12 @@ const PUSH_GATEWAY_URL =
     "https://sygnal.crafty.moe/_matrix/push/v1/notify";
 
 // Must match the app_id configured for this app in Sygnal. UnifiedPush pushers
-// use it too: Matrix gateways for UnifiedPush ignore the app_id. The iOS app
-// pushes through APNs, a separate Sygnal `apns` app entry (bundle id
-// moe.crafty.matrix, with the APNs key), so it needs its own app_id.
-const APP_ID = isIos() ? "moe.crafty.matrix.ios" : "moe.crafty.matrix";
+// use it too: Matrix gateways for UnifiedPush ignore the app_id.
+const APP_ID = "moe.crafty.matrix";
 
 // Prefix of the pusher's device_display_name; stale-pusher cleanup and the
 // debug check match on it.
-const DEVICE_LABEL = isIos() ? "iOS" : "Android";
+const DEVICE_LABEL = "Android";
 
 // FCM push is only attempted when a real gateway is configured. Builds shipped
 // WITHOUT a Firebase google-services.json are caught natively instead
@@ -87,8 +68,7 @@ let pushInitialised = false;
 
 // Which transport this session's pusher went through, so teardown undoes the
 // right one. null until initPush picked one.
-let activeProvider: "fcm" | "unifiedpush" | "ios-bark" | "ios-ntfy" | null =
-    null;
+let activeProvider: "fcm" | "unifiedpush" | null = null;
 let stopUnifiedPushEvents: (() => Promise<void>) | null = null;
 
 // The pushkey (FCM token or UnifiedPush endpoint) we actually registered this
@@ -149,11 +129,6 @@ export async function initPush(
     pushInitialised = true;
 
     try {
-        if (isIos()) {
-            await initIosSideloadPush(matrixClient);
-            return;
-        }
-
         // Request permission. These calls only touch POST_NOTIFICATIONS, not
         // Firebase, so they are safe whichever transport ends up in use.
         let permission = await PushNotifications.checkPermissions();
@@ -169,8 +144,6 @@ export async function initPush(
             return;
         }
 
-        // iOS has one transport: APNs through @capacitor/push-notifications
-        // (the "fcm" path below; the plugin hands back an APNs token there).
         const status = await getUnifiedPushStatus();
         const provider = resolvePushProvider(
             getPushProviderPref(),
@@ -195,93 +168,6 @@ export async function initPush(
         activeProvider = null;
         pushDebug.lastError = "Push init failed: " + String(err);
         console.warn("[push] Push init failed - continuing without push.", err);
-    }
-}
-
-async function initIosSideloadPush(
-    matrixClient: import("matrix-js-sdk").MatrixClient,
-): Promise<void> {
-    const config = getIosSideloadPushConfig();
-    pushDebug.permission = "granted";
-
-    if (config.mode === "bark" || config.mode === "ntfy") {
-        const validation =
-            config.mode === "bark"
-                ? validateBarkUrl(config.barkUrl)
-                : validateNtfyUrl(config.ntfyUrl);
-
-        if (!validation.ok) {
-            pushDebug.lastError = `Invalid ${config.mode} push URL`;
-            pushDebug.provider = config.mode;
-            pushDebug.pusherRegistered = false;
-            pushInitialised = false;
-            await removeStaleDevicePushersCustom(
-                matrixClient,
-                matrixClient.getDeviceId() || "",
-                [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID],
-                null,
-            );
-            return;
-        }
-
-        let ntfyTokenVal = "";
-        if (config.mode === "ntfy") {
-            const tRes = validateNtfyToken(config.ntfyToken);
-            if (!tRes.ok) {
-                pushDebug.lastError = "Invalid ntfy token";
-                pushDebug.provider = "ntfy";
-                pushDebug.pusherRegistered = false;
-                pushInitialised = false;
-                await removeStaleDevicePushersCustom(
-                    matrixClient,
-                    matrixClient.getDeviceId() || "",
-                    [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID],
-                    null,
-                );
-                return;
-            }
-            ntfyTokenVal = tRes.token;
-        }
-
-        const validUrl = validation.url;
-        activeProvider = config.mode === "bark" ? "ios-bark" : "ios-ntfy";
-        pushDebug.provider = config.mode;
-        pushDebug.lastError = null;
-
-        const appId = iosSideloadAppId(config.mode)!;
-        const userId = matrixClient.getUserId();
-        const fullConfig: IosSideloadPushConfig = {
-            ...config,
-            ...(config.mode === "bark"
-                ? { barkUrl: validUrl }
-                : { ntfyUrl: validUrl, ntfyToken: ntfyTokenVal }),
-        };
-        const data = buildIosSideloadPusherData(
-            fullConfig,
-            PUSH_GATEWAY_URL,
-            userId ? ensurePushTag(userId) : null,
-        );
-
-        await registerPusherCustom(
-            matrixClient,
-            appId,
-            validUrl,
-            data,
-            PUSH_GATEWAY_URL,
-        );
-    } else {
-        // "off" or "pwa"
-        await removeStaleDevicePushersCustom(
-            matrixClient,
-            matrixClient.getDeviceId() || "",
-            [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID],
-            null,
-        );
-        activeProvider = null;
-        pushDebug.provider = config.mode === "pwa" ? "pwa" : "none";
-        pushDebug.pusherRegistered = false;
-        pushDebug.lastError = null;
-        pushInitialised = false;
     }
 }
 
@@ -317,14 +203,6 @@ async function initFcm(
     PushNotifications.addListener(
         "pushNotificationActionPerformed",
         (action) => {
-            if (isIos()) {
-                runIosNotificationAction(
-                    action.actionId,
-                    action.notification.data,
-                    action.inputValue,
-                );
-                return;
-            }
             const roomId = action.notification.data?.room_id;
             // event_id_only FCM data carries the event; thread it so the tap
             // jumps to the exact message, not just the room.
@@ -394,55 +272,6 @@ async function initUnifiedPush(
     await registerUnifiedPush(distributor);
 }
 
-/**
- * iOS: Sygnal sends `default_payload` as the APNs payload base. The
- * notification service extension (ios/App/NotificationService) only runs for
- * a visible alert with mutable-content, so the pusher carries a placeholder
- * alert that the extension replaces with the real sender and text.
- */
-function apnsPayload<T extends object>(
-    tagPayload: T,
-): T | Record<string, unknown> {
-    if (!isIos()) return tagPayload;
-    const base =
-        (tagPayload as { default_payload?: Record<string, unknown> })
-            .default_payload ?? {};
-    return {
-        default_payload: {
-            ...base,
-            aps: {
-                "mutable-content": 1,
-                alert: { body: t("notificationPrivacy.newMessage") },
-                sound: "default",
-            },
-        },
-    };
-}
-
-/**
- * iOS notification taps and actions reach the same window hooks the Android
- * MainActivity calls. On a cold start AppShell may not have defined them yet,
- * so wait for the hook (every 500 ms, up to 3 minutes, like MainActivity).
- */
-function runIosNotificationAction(
-    actionId: string,
-    data: Record<string, unknown> | undefined,
-    inputValue: string | undefined,
-): void {
-    const call = iosNotificationHookCall(actionId, data, inputValue);
-    if (!call) return;
-    let attempts = 0;
-    const attempt = () => {
-        const hook = (window as any)[call.hook];
-        if (typeof hook === "function") {
-            hook(...call.args);
-        } else if (++attempts < 360) {
-            setTimeout(attempt, 500);
-        }
-    };
-    attempt();
-}
-
 async function registerPusher(
     matrixClient: import("matrix-js-sdk").MatrixClient,
     pushkey: string,
@@ -451,9 +280,7 @@ async function registerPusher(
     const data = {
         url: gatewayUrl,
         format: "event_id_only",
-        ...apnsPayload(
-            pushTagPayload(ensurePushTag(matrixClient.getUserId() || "")),
-        ),
+        ...pushTagPayload(ensurePushTag(matrixClient.getUserId() || "")),
     };
     await registerPusherCustom(matrixClient, APP_ID, pushkey, data, gatewayUrl);
 }
@@ -497,13 +324,10 @@ async function registerPusherCustom(
         pushDebug.pusherRegistered = true;
         console.log("[push] Pusher registered");
 
-        const targetAppIds = isIos()
-            ? [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID]
-            : [APP_ID];
         await removeStaleDevicePushersCustom(
             matrixClient,
             deviceId,
-            targetAppIds,
+            [APP_ID],
             pushkey,
             appId,
         );
@@ -534,13 +358,10 @@ async function removeStaleDevicePushers(
     deviceId: string,
     keep: string,
 ): Promise<void> {
-    const targetAppIds = isIos()
-        ? [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID]
-        : [APP_ID];
     await removeStaleDevicePushersCustom(
         matrixClient,
         deviceId,
-        targetAppIds,
+        [APP_ID],
         keep,
     );
 }
@@ -751,38 +572,13 @@ export async function dismissNativeRoomNotifications(
         );
         const { notifications } =
             await PushNotifications.getDeliveredNotifications();
-        // iOS: APNs picks the request ids, so match the room and account the
-        // notification service extension put in userInfo instead.
-        const rooms = new Set(roomIds);
-        const hits = isIos()
-            ? notifications.filter(
-                  (n) =>
-                      rooms.has(n.data?.room_id) &&
-                      (!userId || n.data?.user_id === userId),
-              )
-            : notifications.filter((n) => wanted.has(String(n.id)));
+        const hits = notifications.filter((n) => wanted.has(String(n.id)));
         if (hits.length > 0)
             await PushNotifications.removeDeliveredNotifications({
                 notifications: hits,
             });
     } catch {
         /* best effort: a stale notification is not worth an error */
-    }
-}
-
-export async function applyIosSideloadPushConfig(
-    matrixClient: import("matrix-js-sdk").MatrixClient | null,
-    config: IosSideloadPushConfig,
-): Promise<void> {
-    setIosSideloadPushConfig(config);
-    if (matrixClient) {
-        await deleteRegisteredPusher(matrixClient);
-    }
-    await stopTransport();
-    pushDebug.lastError = null;
-    pushDebug.gatewayWarning = null;
-    if (matrixClient && isIos()) {
-        await initPush(matrixClient);
     }
 }
 
@@ -860,18 +656,10 @@ export async function verifyPushGateways(
                 (p.pushkey === pushDebug.upEndpoint ||
                     p.device_display_name === ownDevice),
         );
-        const appIds = isIos()
-            ? [APP_ID, IOS_BARK_APP_ID, IOS_NTFY_APP_ID, webPushAppId()]
-            : [APP_ID, webPushAppId()];
-        const allowFullFormat = isIos()
-            ? getIosSideloadPushConfig().sendUnencryptedThroughGateway
-            : false;
         const sygnal = checkPusherGateway(
             PUSH_GATEWAY_URL,
-            appIds,
+            [APP_ID, webPushAppId()],
             pushers.filter((p) => !isUnifiedPush(p)),
-            null,
-            allowFullFormat,
         );
         // The pushers list is account-wide and each device keeps its own
         // zam_tag, so the tag is not compared here (it would flag every other

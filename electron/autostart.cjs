@@ -3,10 +3,6 @@
 //
 //   Windows, macOS    Electron's login items.
 //   Linux (AppImage)  an XDG autostart entry, which Electron doesn't manage.
-//   Flatpak           the Background portal, since the sandbox can't reach the
-//                     host's autostart folder (portalBackground.cjs). A portal
-//                     can only be told, not asked, so the answer is kept in
-//                     userData.
 //
 // Only packaged builds offer it: an unpackaged run would register a bare
 // Electron binary that has no app to open.
@@ -14,7 +10,6 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { requestPortalAutostart } = require("./portalBackground.cjs");
 
 const APP_ID = "moe.crafty.matrix";
 const LOGIN_ITEM_NAME = "Zam";
@@ -96,44 +91,20 @@ function loginItemBackend({ app, env, platform }) {
     };
 }
 
-function flatpakBackend({ app, requestPortal }) {
-    const prefsPath = () =>
-        path.join(app.getPath("userData"), "autostart.json");
-    return {
-        isEnabled() {
-            try {
-                return JSON.parse(fs.readFileSync(prefsPath(), "utf8")).enabled;
-            } catch {
-                return false;
-            }
-        },
-        async set(enabled) {
-            const granted = await requestPortal(enabled);
-            fs.writeFileSync(prefsPath(), JSON.stringify({ enabled: granted }));
-        },
-        refresh() {},
-    };
-}
-
 /**
  * @param {object} deps
  * @param {import("electron").App} deps.app
- * @param {boolean} deps.inFlatpak
  * @param {NodeJS.ProcessEnv} [deps.env]
  * @param {NodeJS.Platform} [deps.platform]
- * @param {(enabled: boolean) => Promise<boolean>} [deps.requestPortal]
  */
 function createAutostart({
     app,
-    inFlatpak,
     env = process.env,
     platform = process.platform,
-    requestPortal = requestPortalAutostart,
 }) {
     let backend = null;
     if (app.isPackaged) {
-        if (inFlatpak) backend = flatpakBackend({ app, requestPortal });
-        else if (platform === "linux") backend = xdgBackend({ app, env });
+        if (platform === "linux") backend = xdgBackend({ app, env });
         else backend = loginItemBackend({ app, env, platform });
     }
     const info = () => ({

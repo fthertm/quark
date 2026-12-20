@@ -48,7 +48,6 @@
         fetchSpaceHierarchy,
         getCachedHierarchy,
         getCachedHierarchyAge,
-        readSpaceChildCategories,
         patchCachedHierarchyEntry,
         getDMPartnerId,
         getRoomCallMemberships,
@@ -85,6 +84,8 @@
         BellOff,
         Search,
         X,
+        Hash,
+        Video,
     } from "lucide-svelte";
     import { matchScore } from "$lib/keybinds/quickSwitcherMatch";
     import { presenceFor } from "$lib/stores/presence.svelte";
@@ -118,18 +119,6 @@
         TAG_LOWPRIORITY,
     } from "$lib/utils/roomOrdering";
     import { shouldOfferKnock, matrixErrorMessage } from "$lib/utils/knock";
-    import { nestThreadRows } from "$lib/utils/bridgedThreads";
-    import { channelIconKind } from "$lib/utils/bridgedChannels";
-    import { bridgedChannel } from "$lib/stores/bridgedChannels.svelte";
-    import ChannelTypeIcon from "$lib/components/ui/ChannelTypeIcon.svelte";
-    import {
-        groupByCategory,
-        type BridgedCategory,
-    } from "$lib/utils/bridgedCategories";
-    import {
-        bridgedThreadParent,
-        bridgedThreadParentChannelId,
-    } from "$lib/stores/bridgedThreads.svelte";
     import { collectSpaceAndDescendantRoomIds } from "$lib/utils/spaceNotifications";
     import {
         eligibleTargetSpaces,
@@ -781,53 +770,9 @@
         if (roomsState.activeSpaceId === null) return [];
         void roomsState.roomsTick;
         return roomsState.spaceHierarchy.filter(
-            (r) => !r.isSpace && !isJoinedNow(r) && !isChannelThread(r.roomId),
+            (r) => !r.isSpace && !isJoinedNow(r),
         );
     });
-
-    // ── Bridged Discord threads (ZDMB) ───────────────────────────────────
-    // Like Discord: a joined thread sits under its channel; one we have not
-    // joined is offered from the channel (message chip, Threads panel), not
-    // as a channel of its own. Forum posts (parent is a space) are left as
-    // they are: their forum already renders as a category.
-    function isChannelThread(roomId: string): boolean {
-        return bridgedThreadParentChannelId(roomId) !== null;
-    }
-    // Discord categories (ZDMB): the active space's channels are grouped
-    // under their category, uncategorised ones first, a thread under its
-    // channel's category. Reorder mode keeps the flat list, since dragging
-    // writes the space `order` across categories.
-    const channelCategories = $derived.by(() => {
-        void roomsState.roomsTick;
-        const spaceId = roomsState.activeSpaceId;
-        return spaceId
-            ? readSpaceChildCategories(spaceId)
-            : new Map<string, BridgedCategory>();
-    });
-    function categoryOf(roomId: string): BridgedCategory | null {
-        const own = channelCategories.get(roomId);
-        if (own) return own;
-        const parent = bridgedThreadParentChannelId(roomId);
-        return parent ? (channelCategories.get(parent) ?? null) : null;
-    }
-    function categoryKey(category: BridgedCategory): string {
-        return `zdmb-category:${roomsState.activeSpaceId}:${category.id}`;
-    }
-    const categoryGroups = $derived.by(() => {
-        if (!roomsState.activeSpaceId || reorderMode || classicList)
-            return null;
-        if (channelCategories.size === 0) return null;
-        return groupByCategory(roomGroups.normal, (r) => r.roomId, categoryOf);
-    });
-
-    function nestRooms(rooms: Room[]) {
-        void roomsState.roomsTick;
-        return nestThreadRows(
-            rooms,
-            (r) => r.roomId,
-            bridgedThreadParentChannelId,
-        );
-    }
 
     // ── Sub-spaces as tree categories ────────────────────────────────────
     type SubSpace = { id: string; name: string; joined: boolean };
@@ -844,8 +789,7 @@
         // did join come from its /hierarchy listing instead.
         if (rooms.length === 0) {
             for (const h of hierarchy ?? []) {
-                if (h.isSpace || !isJoinedNow(h) || isChannelThread(h.roomId))
-                    continue;
+                if (h.isSpace || !isJoinedNow(h)) continue;
                 const r = getRoom(h.roomId);
                 if (r && !r.isSpaceRoom()) rooms.push(r);
             }
@@ -870,7 +814,7 @@
             }
         }
         const unjoined = (hierarchy ?? []).filter(
-            (h) => !h.isSpace && !isJoinedNow(h) && !isChannelThread(h.roomId),
+            (h) => !h.isSpace && !isJoinedNow(h),
         );
         return { rooms, spaces, unjoined };
     }
@@ -1983,26 +1927,17 @@
         {/snippet}
 
         <!-- Joined rooms / channels -->
-        {#snippet channelRow(
-            room: Room,
-            section: Section | null,
-            depth: number = 0,
-        )}
+        {#snippet channelRow(room: Room, section: Section | null)}
             {@const { isActive, unread, highlight, mentions, loud, muted } =
                 roomButton(room)}
             {@const isVideo = (void roomsState.roomsTick, isVideoRoom(room))}
             {@const roomName =
                 (void roomsState.roomsTick, getRoomDisplayName(room))}
-            {@const isThread =
-                (void roomsState.roomsTick,
-                bridgedThreadParent(room.roomId)) !== null}
-            <!-- Classic rows carry the room's picture and newest message;
-                 a thread under its channel stays a plain line. -->
-            {@const classicRow = classicList && depth === 0}
+            <!-- Classic rows carry the room's picture and newest message. -->
+            {@const classicRow = classicList}
             {@const activity = classicRow ? activityOf(room) : null}
             {@const draggable =
                 reorderMode &&
-                depth === 0 &&
                 section !== null &&
                 (section !== "channels" || canReorderChannels)}
             {#if draggable && drag?.overId === room.roomId && drag.before}
@@ -2063,9 +1998,9 @@
                     class:text-zam-textSecondary={!isActive && !unread}
                     class:hover:text-zam-textPrimary={!isActive}
                     class:font-semibold={unread}
-                    style="padding-inline-start: calc({depth > 0
-                        ? '1.75rem'
-                        : '0.5rem'}{isActive ? ' - 3px' : ''});"
+                    style="padding-inline-start: calc(0.5rem{isActive
+                        ? ' - 3px'
+                        : ''});"
                 >
                     {#if classicRow}
                         <Avatar
@@ -2087,14 +2022,23 @@
                                         : 'bg-zam-textPrimary'} flex-shrink-0"
                                 ></span>
                             {:else}
-                                <ChannelTypeIcon
-                                    kind={channelIconKind(
-                                        (void roomsState.roomsTick,
-                                        bridgedChannel(room.roomId))?.type,
-                                        { isThread, isVideo },
-                                    )}
-                                    class="w-5 h-5 opacity-70"
-                                />
+                                <span
+                                    class="flex items-center justify-center w-5 h-5 opacity-70"
+                                    role={isVideo ? "img" : undefined}
+                                    aria-label={isVideo
+                                        ? t("common.videoRoom")
+                                        : undefined}
+                                    aria-hidden={isVideo ? undefined : "true"}
+                                    title={isVideo
+                                        ? t("common.videoRoom")
+                                        : undefined}
+                                >
+                                    {#if isVideo}
+                                        <Video size={14} />
+                                    {:else}
+                                        <Hash size={14} />
+                                    {/if}
+                                </span>
                             {/if}
                         </div>
                     {/if}
@@ -2375,11 +2319,11 @@
         {/snippet}
 
         <!-- A row of the main list: on the classic Home, DMs sit in it too. -->
-        {#snippet listRow(room: Room, section: Section | null, depth: number)}
+        {#snippet listRow(room: Room, section: Section | null)}
             {#if (classicHome || classicDmList) && directIds.has(room.roomId)}
                 {@render dmRow(room)}
             {:else}
-                {@render channelRow(room, section, depth)}
+                {@render channelRow(room, section)}
             {/if}
         {/snippet}
 
@@ -2389,7 +2333,7 @@
                 {#if directIds.has(room.roomId)}
                     {@render dmRow(room)}
                 {:else}
-                    {@render channelRow(room, null, 0)}
+                    {@render channelRow(room, null)}
                 {/if}
             {:else}
                 <p class="px-4 py-8 text-sm text-zam-textMuted text-center">
@@ -2410,81 +2354,11 @@
                         >
                             {t("roomList.favourites")}
                         </p>
-                        {#each nestRooms(roomGroups.favourites) as row (row.item.roomId)}
-                            {@render listRow(row.item, "favourite", row.depth)}
+                        {#each roomGroups.favourites as room (room.roomId)}
+                            {@render listRow(room, "favourite")}
                         {/each}
                     {/if}
-                    {#if categoryGroups}
-                        {#each categoryGroups as group (group.category?.id ?? "")}
-                            {@const rows = nestRooms(group.items)}
-                            {#if group.category}
-                                {@const cat = group.category}
-                                {@const expanded = !collapsedSubspaces.has(
-                                    categoryKey(cat),
-                                )}
-                                <!-- Collapsed like Discord: only the open channel
-                                 stays visible; the header shows hidden unread. -->
-                                {@const shown = expanded
-                                    ? rows
-                                    : rows.filter(
-                                          (r) => roomButton(r.item).isActive,
-                                      )}
-                                {@const hiddenUnread =
-                                    !expanded &&
-                                    rows.some(
-                                        (r) =>
-                                            !roomButton(r.item).isActive &&
-                                            roomButton(r.item).unread,
-                                    )}
-                                <button
-                                    type="button"
-                                    onclick={() =>
-                                        toggleSubspace(categoryKey(cat))}
-                                    aria-expanded={expanded}
-                                    title={cat.name}
-                                    class="w-full flex items-center gap-1 px-2 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-start transition-colors {hiddenUnread
-                                        ? 'text-zam-textPrimary'
-                                        : 'text-zam-textMuted hover:text-zam-textSecondary'}"
-                                >
-                                    <svg
-                                        class="w-3 h-3 flex-shrink-0 transition-transform {expanded
-                                            ? ''
-                                            : '-rotate-90'}"
-                                        fill="currentColor"
-                                        viewBox="0 0 24 24"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M7 10l5 5 5-5z" />
-                                    </svg>
-                                    <span class="flex-1 min-w-0 truncate"
-                                        >{@html renderPlainTextWithTwemoji(
-                                            cat.name,
-                                        )}</span
-                                    >
-                                    {#if hiddenUnread}
-                                        <span
-                                            class="w-2 h-2 flex-shrink-0 rounded-full bg-zam-textPrimary"
-                                        ></span>
-                                    {/if}
-                                </button>
-                                {#each shown as row (row.item.roomId)}
-                                    {@render listRow(
-                                        row.item,
-                                        "channels",
-                                        row.depth,
-                                    )}
-                                {/each}
-                            {:else}
-                                {#each rows as row (row.item.roomId)}
-                                    {@render listRow(
-                                        row.item,
-                                        "channels",
-                                        row.depth,
-                                    )}
-                                {/each}
-                            {/if}
-                        {/each}
-                    {:else if roomGroups.normal.length > 0}
+                    {#if roomGroups.normal.length > 0}
                         <p
                             class="px-2 py-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
                         >
@@ -2496,11 +2370,10 @@
                                     ? t("roomList.conversations")
                                     : t("roomList.rooms")}
                         </p>
-                        {#each nestRooms(roomGroups.normal) as row (row.item.roomId)}
+                        {#each roomGroups.normal as room (room.roomId)}
                             {@render listRow(
-                                row.item,
+                                room,
                                 roomsState.activeSpaceId ? "channels" : null,
-                                row.depth,
                             )}
                         {/each}
                     {/if}
@@ -2510,12 +2383,8 @@
                         >
                             {t("roomList.lowPriority")}
                         </p>
-                        {#each nestRooms(roomGroups.lowPriority) as row (row.item.roomId)}
-                            {@render listRow(
-                                row.item,
-                                "lowPriority",
-                                row.depth,
-                            )}
+                        {#each roomGroups.lowPriority as room (room.roomId)}
+                            {@render listRow(room, "lowPriority")}
                         {/each}
                     {/if}
                     {#if roomGroups.old.length > 0}
@@ -2542,7 +2411,7 @@
                         </button>
                         {#if oldOpen}
                             {#each roomGroups.old as room (room.roomId)}
-                                {@render listRow(room, null, 0)}
+                                {@render listRow(room, null)}
                             {/each}
                         {/if}
                     {/if}
@@ -2552,8 +2421,6 @@
             <!-- A space child we haven't joined: join / knock in place -->
             {#snippet unjoinedRow(room: SpaceChildInfo)}
                 {@const isJoining = joiningIds.has(room.roomId)}
-                {@const tag =
-                    (void roomsState.roomsTick, bridgedChannel(room.roomId))}
                 <!-- Same row geometry as channelRow (flex, py-1.5, 0.5rem inset,
                  w-5 icon slot, single-line name) so joined and unjoined rows
                  share height, hover and spacing. The member count lives in
@@ -2573,15 +2440,12 @@
                         <div
                             class="w-5 flex-shrink-0 flex items-center justify-center"
                         >
-                            <ChannelTypeIcon
-                                kind={channelIconKind(tag?.type)}
-                                class="w-5 h-5 opacity-70"
-                            />
+                            <Hash size={14} class="opacity-70" />
                         </div>
                         <span
                             class="flex-1 text-sm text-zam-textSecondary group-hover:text-zam-textPrimary truncate transition-colors"
                             >{@html renderPlainTextWithTwemoji(
-                                tag?.name || room.name || "",
+                                room.name || "",
                             )}</span
                         >
                     </div>
@@ -2769,8 +2633,8 @@
                     </div>
                     {#if expanded}
                         <div class="ms-3 border-s border-zam-divider">
-                            {#each nestRooms(rooms) as row (row.item.roomId)}
-                                {@render channelRow(row.item, null, row.depth)}
+                            {#each rooms as room (room.roomId)}
+                                {@render channelRow(room, null)}
                             {/each}
                             {#each unjoined as room (room.roomId)}
                                 {@render unjoinedRow(room)}

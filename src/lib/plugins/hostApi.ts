@@ -83,7 +83,6 @@ import {
     openCallPanel,
     refreshCallUi,
 } from "./pluginCall.svelte";
-import { midiAvailable, openSynth, playSong } from "./pluginMidiApi";
 import { registerPluginCallTransport } from "../matrix/call/pluginTransport";
 import { createPluginSockets, socketsAvailable } from "./pluginSockets";
 import {
@@ -623,18 +622,6 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
             openUdp: async (opts) => {
                 needCapability("sockets", "network.openUdp");
                 return sockets.openUdp(opts);
-            },
-        },
-
-        midi: {
-            available: () => midiAvailable(),
-            openSynth: async () => {
-                needCapability("midi", "midi.openSynth");
-                return openSynth(track);
-            },
-            play: async (midi) => {
-                needCapability("midi", "midi.play");
-                return playSong(midi, track);
             },
         },
 

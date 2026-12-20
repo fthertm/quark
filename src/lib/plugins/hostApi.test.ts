@@ -660,7 +660,7 @@ describe("buildHostApi — UI and message extension points", () => {
     });
 });
 
-describe("buildHostApi — call and midi capabilities", () => {
+describe("buildHostApi — call capability", () => {
     const build = (capabilities?: string[]) =>
         buildHostApi({
             pluginId: "p",
@@ -679,13 +679,5 @@ describe("buildHostApi — call and midi capabilities", () => {
         );
         expect(() => zam.call.onData("t", () => {})).toThrow(/capability/);
         expect(() => zam.call.onDataTrack(() => {})).toThrow(/capability/);
-    });
-
-    it("midi needs the midi capability", async () => {
-        const { zam } = build();
-        await expect(zam.midi.openSynth()).rejects.toThrow(/"midi" capability/);
-        await expect(zam.midi.play(new ArrayBuffer(1))).rejects.toThrow(
-            /"midi" capability/,
-        );
     });
 });

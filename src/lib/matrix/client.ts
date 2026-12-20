@@ -215,25 +215,6 @@ import { resolveDisplayName } from "$lib/utils/displayName";
 import { nestedSpaceIds, topLevelSpaceOf } from "$lib/utils/spaceTree";
 import { contextWindowCaughtUpToLive } from "$lib/utils/timelineWindow";
 import {
-    CHANNEL_KEY,
-    parseBridgedChannel,
-    parseSpaceChildChannel,
-    type BridgedChannel,
-} from "$lib/utils/bridgedChannels";
-import {
-    parseSpaceChildCategory,
-    type BridgedCategory,
-} from "$lib/utils/bridgedCategories";
-import {
-    THREAD_PARENT_TYPE,
-    buildBridgedThreadIndex,
-    parseSpaceChildThreadParent,
-    parseThreadParent,
-    stripThreadNamePrefix,
-    type BridgedThreadIndex,
-    type BridgedThreadParent,
-} from "$lib/utils/bridgedThreads";
-import {
     buildSnapshot,
     deleteSnapshot,
     deleteHierarchies,
@@ -3510,77 +3491,6 @@ export function getRoomsInSpace(spaceId: string): Room[] {
                 r.getMyMembership() === "join" &&
                 !pendingLeaves.has(r.roomId),
         );
-}
-
-// ── Bridged Discord threads (ZDMB; rules in utils/bridgedThreads.ts) ─────
-
-/**
- * Every thread room known locally: joined thread rooms by their own
- * `moe.crafty.zdmb.thread_parent` state, unjoined ones from the copy on their
- * m.space.child event in a joined space. Callers cache it (stores/
- * bridgedThreads.svelte.ts), since it walks every room and space.
- */
-export function readBridgedThreadIndex(): BridgedThreadIndex {
-    const sources: { threadRoomId: string; parent: BridgedThreadParent }[] = [];
-    const fromSpaces: typeof sources = [];
-    for (const room of getRooms()) {
-        const state = room.getLiveTimeline().getState(EventTimeline.FORWARDS);
-        if (room.isSpaceRoom()) {
-            if (room.getMyMembership() !== "join") continue;
-            for (const ev of spaceChildEvents(room.roomId) ?? []) {
-                const childId = ev.getStateKey();
-                const parent = parseSpaceChildThreadParent(ev.getContent());
-                if (childId && parent)
-                    fromSpaces.push({ threadRoomId: childId, parent });
-            }
-            continue;
-        }
-        const ev = state?.getStateEvents(THREAD_PARENT_TYPE, "");
-        const parent = ev ? parseThreadParent(ev.getContent()) : null;
-        if (parent) sources.push({ threadRoomId: room.roomId, parent });
-    }
-    return buildBridgedThreadIndex([...sources, ...fromSpaces]);
-}
-
-/**
- * The ZDMB channel tag of every room known locally: a joined room's own
- * `moe.crafty.zdmb.channel` state, else the copy on its m.space.child event in
- * a joined space (rooms we have not joined). Cached per roomsTick by
- * stores/bridgedChannels.svelte.ts.
- */
-export function readBridgedChannelIndex(): Map<string, BridgedChannel> {
-    const own = new Map<string, BridgedChannel>();
-    const fromSpaces = new Map<string, BridgedChannel>();
-    for (const room of getRooms()) {
-        if (room.isSpaceRoom() && room.getMyMembership() === "join") {
-            for (const ev of spaceChildEvents(room.roomId) ?? []) {
-                const childId = ev.getStateKey();
-                const tag = parseSpaceChildChannel(ev.getContent());
-                if (childId && tag && !fromSpaces.has(childId))
-                    fromSpaces.set(childId, tag);
-            }
-        }
-        const tag = parseBridgedChannel(
-            room.currentState.getStateEvents(CHANNEL_KEY, "")?.getContent(),
-        );
-        if (tag) own.set(room.roomId, tag);
-    }
-    for (const [id, tag] of fromSpaces) if (!own.has(id)) own.set(id, tag);
-    return own;
-}
-
-/** The Discord category (ZDMB) of each child of a joined space, from the
- *  `moe.crafty.zdmb.category` key on its m.space.child event. */
-export function readSpaceChildCategories(
-    spaceId: string,
-): Map<string, BridgedCategory> {
-    const out = new Map<string, BridgedCategory>();
-    for (const ev of spaceChildEvents(spaceId) ?? []) {
-        const childId = ev.getStateKey();
-        const cat = parseSpaceChildCategory(ev.getContent());
-        if (childId && cat) out.set(childId, cat);
-    }
-    return out;
 }
 
 /** A /hierarchy entry for `roomId` from any cached space listing (name,
@@ -7207,14 +7117,6 @@ export function getRoomDisplayName(room: Room): string {
         const inviter = getInviteSender(room);
         if (inviter) return room.getMember(inviter)?.name ?? inviter;
     }
-    // A room bridged by ZDMB names itself without the bridge's "[🔊] " /
-    // "[⛓️] " prefix. Older bridges only tag threads, so strip that one.
-    const tag = parseBridgedChannel(
-        room.currentState.getStateEvents(CHANNEL_KEY, "")?.getContent(),
-    );
-    if (tag?.name) return tag.name;
-    if (room.name && room.currentState.getStateEvents(THREAD_PARENT_TYPE, ""))
-        return stripThreadNamePrefix(room.name);
     // A DM we just created, before the invitee joins (or while sync has not
     // delivered their invite yet): the SDK sees no other member and names it
     // "Empty room". m.direct already knows who it is for, so name it after them.

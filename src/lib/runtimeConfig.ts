@@ -25,12 +25,6 @@ export interface RuntimeConfig {
     updateCheck?: boolean;
     /** KLIPY API key for the GIF picker. */
     klipyApiKey?: string;
-    /** Telegram sticker proxy base URL; null turns the proxy off. */
-    telegramProxyUrl?: string | null;
-    /** Discord link refresh service URL; null turns it off. */
-    discordRefreshUrl?: string | null;
-    /** Shared key sent to both of those services. */
-    serviceKey?: string;
 }
 
 const CACHE_KEY = "zam_runtime_config";
@@ -50,14 +44,6 @@ function httpUrl(value: unknown): string | undefined {
     } catch {
         return undefined;
     }
-}
-
-/** A service URL: "", "off", null or false turn the service off. */
-function serviceUrl(value: unknown): string | null | undefined {
-    if (value === null || value === false) return null;
-    if (typeof value === "string" && /^(off)?$/i.test(value.trim()))
-        return null;
-    return httpUrl(value);
 }
 
 function token(value: unknown, pattern: RegExp): string | undefined {
@@ -99,13 +85,6 @@ export function parseRuntimeConfig(raw: unknown): RuntimeConfig {
 
     const klipy = token(r.klipy_api_key, /^[A-Za-z0-9_-]{1,128}$/);
     if (klipy) out.klipyApiKey = klipy;
-
-    const tg = serviceUrl(r.telegram_proxy_url);
-    if (tg !== undefined) out.telegramProxyUrl = tg;
-    const discord = serviceUrl(r.discord_refresh_url);
-    if (discord !== undefined) out.discordRefreshUrl = discord;
-    const serviceKey = token(r.service_key, /^[\x21-\x7e]{1,256}$/);
-    if (serviceKey) out.serviceKey = serviceKey;
 
     return out;
 }

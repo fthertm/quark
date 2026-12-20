@@ -1,71 +1,71 @@
 name: Sync upstream-master
 
 on:
-  schedule:
-    - cron: "0 4 * * *" # Her gün UTC 04:00 (TR 07:00)
-  workflow_dispatch:
+    schedule:
+        - cron: "0 4 * * *" # Her gün UTC 04:00 (TR 07:00)
+    workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+    contents: write
+    pull-requests: write
 
 concurrency:
-  group: sync-upstream-master
-  cancel-in-progress: true
+    group: sync-upstream-master
+    cancel-in-progress: true
 
 jobs:
-  sync:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout upstream-master
-        uses: actions/checkout@v4
-        with:
-          ref: upstream-master
-          token: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
-          fetch-depth: 0
-          persist-credentials: true
+    sync:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout upstream-master
+              uses: actions/checkout@v4
+              with:
+                  ref: upstream-master
+                  token: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
+                  fetch-depth: 0
+                  persist-credentials: true
 
-      - name: Sync upstream-master from az4521/zam
-        run: |
-          set -euo pipefail
-          git config user.name "fthertm"
-          git config user.email "fthertm@users.noreply.github.com"
+            - name: Sync upstream-master from az4521/zam
+              run: |
+                  set -euo pipefail
+                  git config user.name "fthertm"
+                  git config user.email "fthertm@users.noreply.github.com"
 
-          git remote add upstream https://github.com/az4521/zam.git
-          git fetch --no-tags --prune upstream master
+                  git remote add upstream https://github.com/az4521/zam.git
+                  git fetch --no-tags --prune upstream master
 
-          if git merge-base --is-ancestor upstream/master HEAD; then
-            echo "upstream-master is already up to date with upstream."
-          else
-            git merge --ff-only upstream/master
-            git push origin HEAD:upstream-master
-          fi
+                  if git merge-base --is-ancestor upstream/master HEAD; then
+                    echo "upstream-master is already up to date with upstream."
+                  else
+                    git merge --ff-only upstream/master
+                    git push origin HEAD:upstream-master
+                  fi
 
-      - name: Ensure sync PR exists if main is behind
-        env:
-          GH_TOKEN: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          git fetch --no-tags origin \
-            +refs/heads/main:refs/remotes/origin/main \
-            +refs/heads/upstream-master:refs/remotes/origin/upstream-master
+            - name: Ensure sync PR exists if main is behind
+              env:
+                  GH_TOKEN: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
+                  GH_REPO: ${{ github.repository }}
+              run: |
+                  set -euo pipefail
+                  git fetch --no-tags origin \
+                    +refs/heads/main:refs/remotes/origin/main \
+                    +refs/heads/upstream-master:refs/remotes/origin/upstream-master
 
-          AHEAD_COUNT=$(git rev-list --count origin/main..origin/upstream-master)
-          echo "Commits in upstream-master not in main: $AHEAD_COUNT"
-          if [ "$AHEAD_COUNT" -eq 0 ]; then
-            echo "main already includes upstream-master; no sync PR needed."
-            exit 0
-          fi
+                  AHEAD_COUNT=$(git rev-list --count origin/main..origin/upstream-master)
+                  echo "Commits in upstream-master not in main: $AHEAD_COUNT"
+                  if [ "$AHEAD_COUNT" -eq 0 ]; then
+                    echo "main already includes upstream-master; no sync PR needed."
+                    exit 0
+                  fi
 
-          PR_NUMBER=$(gh pr list --repo "$GH_REPO" --base main --head upstream-master --state open --json number --jq '.[0].number // empty')
-          if [ -z "$PR_NUMBER" ]; then
-            gh pr create \
-              --repo "$GH_REPO" \
-              --base main \
-              --head upstream-master \
-              --title "chore(sync): merge upstream updates" \
-              --body ""
-          else
-            echo "Sync PR #$PR_NUMBER is already open; skipping edit."
-          fi
+                  PR_NUMBER=$(gh pr list --repo "$GH_REPO" --base main --head upstream-master --state open --json number --jq '.[0].number // empty')
+                  if [ -z "$PR_NUMBER" ]; then
+                    gh pr create \
+                      --repo "$GH_REPO" \
+                      --base main \
+                      --head upstream-master \
+                      --title "chore(sync): merge upstream updates" \
+                      --body ""
+                  else
+                    echo "Sync PR #$PR_NUMBER is already open; skipping edit."
+                  fi
