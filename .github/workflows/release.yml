@@ -1,0 +1,353 @@
+name: Build & Release
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    # Only proceed to a release when package.json "version" has no GitHub
+    # release yet and is newer than every release that exists. Compared with
+    # the published releases rather than the previous commit, so a release
+    # that failed (red gate, failed build) is retried by the next push at the
+    # same version; no bump needed. The build jobs below run on every master
+    # push regardless.
+    check:
+        runs-on: ubuntu-latest
+        outputs:
+            release: ${{ steps.v.outputs.release }}
+            version: ${{ steps.v.outputs.version }}
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - id: v
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  set -euo pipefail
+                  CURR=$(jq -r .version package.json)
+                  echo "version=$CURR" >> "$GITHUB_OUTPUT"
+                  # Fails the job (rather than guessing) if the API can't be read.
+                  RELEASED=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 \
+                    --json tagName --jq '.[].tagName' | sed 's/^v//')
+                  LATEST=$(printf '%s\n' "$RELEASED" | sed '/^$/d' | sort -V | tail -n1)
+                  if printf '%s\n' "$RELEASED" | grep -qxF "$CURR"; then
+                    echo "release=false" >> "$GITHUB_OUTPUT"
+                    echo "v$CURR is already released, skipping release."
+                  elif [ -n "$LATEST" ] && [ "$(printf '%s\n%s\n' "$LATEST" "$CURR" | sort -V | tail -n1)" != "$CURR" ]; then
+                    echo "release=false" >> "$GITHUB_OUTPUT"
+                    echo "v$CURR is older than the latest release v$LATEST, skipping release."
+                  else
+                    echo "release=true" >> "$GITHUB_OUTPUT"
+                    echo "v$CURR is not released yet (latest: v${LATEST:-none}), will release."
+                  fi
+
+    # The web UI as a signed bundle, so desktop apps update it without a
+    # reinstall (electron/bundleUpdater.cjs). Repository secret
+    # ZAM_BUNDLE_SIGNING_KEY = the private key from scripts/gen-bundle-key.mjs
+    # (its public half is electron/bundleKey.cjs). Without the secret no bundle
+    # is made and the release is installers only, which every app still takes.
+    bundle:
+        needs: [check, verify]
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run build
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+                  VITE_PUSH_GATEWAY_URL: ${{ vars.PUSH_GATEWAY_URL }}
+                  VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+            - name: Upload web build
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: web-build
+                  path: build
+                  include-hidden-files: true
+                  retention-days: 1
+            - name: Sign the web bundle
+              run: node scripts/build-bundle.mjs
+              env:
+                  ZAM_BUNDLE_SIGNING_KEY: ${{ secrets.ZAM_BUNDLE_SIGNING_KEY }}
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: web-bundle
+                  path: dist-bundle/*
+                  if-no-files-found: ignore
+
+    # Code gate: types, tests and formatting. The build jobs wait on it, so a
+    # red gate never produces installers or a release.
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run check
+            - run: npm run test
+            - run: npm run lint
+
+    # Dev builds — run on every master push. Attached to a release only when
+    # the version is unreleased (gated `release` job below).
+    android:
+        needs: [check, verify, bundle]
+        runs-on: ubuntu-latest
+        # Signing key + passwords. Add these as repository secrets:
+        #   ANDROID_KEYSTORE_BASE64  = base64 of your .jks/.keystore file
+        #   ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+        # When ANDROID_KEYSTORE_BASE64 is unset the APK is built unsigned.
+        # The secrets are scoped to the steps that decode and sign with them
+        # (not job-wide), so dependency install scripts never see them.
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Download web build
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  name: web-build
+                  path: build
+            - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+              with:
+                  distribution: temurin
+                  java-version: 21
+            - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+              with:
+                  # The action's default also installs the legacy "tools" package,
+                  # which current cmdline-tools no longer ship (sdkmanager exits 1).
+                  # Gradle fetches the platform / build-tools it needs on its own.
+                  packages: platform-tools
+            - name: Add google-services.json
+              env:
+                  GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+              run: |
+                  if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+                    echo "GOOGLE_SERVICES_JSON_BASE64 is not set; skipping google-services.json."
+                    exit 0
+                  fi
+                  echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+            # The shell's fingerprint, packed into the APK so it only accepts web
+            # bundles built for it (scripts/shell-hash-lib.mjs). From committed
+            # sources, before cap sync rewrites anything.
+            - name: Fingerprint the Android shell
+              run: node scripts/gen-android-shell-hash.mjs
+            - run: npx cap sync android
+            - name: Decode signing keystore
+              env:
+                  ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+              run: |
+                  if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+                    echo "ANDROID_KEYSTORE_BASE64 is not set; the APK will be built unsigned."
+                    exit 0
+                  fi
+                  echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+                  echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            # Only this step gets the signing passwords; android/app/build.gradle
+            # reads them with System.getenv (ANDROID_KEYSTORE_FILE comes from
+            # GITHUB_ENV above).
+            - name: Build release APK
+              working-directory: android
+              env:
+                  ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+                  ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+                  ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+              run: |
+                  chmod +x ./gradlew
+                  ./gradlew assembleRelease --no-daemon --stacktrace
+            - name: Verify APK signature
+              run: |
+                  set -euo pipefail
+                  # Both lookups are written so the friendly "not found" branches below
+                  # stay REACHABLE under `set -euo pipefail`:
+                  #   * the directory guards keep a missing directory from making find
+                  #     exit non-zero, which would kill the step before the branch runs;
+                  #   * `-print -quit` lets find itself stop at the first APK, so there
+                  #     is no `| head` to close the pipe early and abort with SIGPIPE
+                  #     (141) on a build that ever produces more than one APK.
+                  # `tail -n1` reads its whole input, so that pipeline has no early-exit
+                  # stage and is safe to keep as-is.
+                  APK_DIR=android/app/build/outputs/apk/release
+                  APK=""
+                  if [ -d "$APK_DIR" ]; then
+                    APK=$(find "$APK_DIR" -name '*.apk' -print -quit)
+                  fi
+                  if [ -z "$APK" ]; then
+                    echo "::error::No release APK was produced."
+                    exit 1
+                  fi
+                  BUILD_TOOLS="${ANDROID_SDK_ROOT:-}/build-tools"
+                  APKSIGNER=""
+                  if [ -d "$BUILD_TOOLS" ]; then
+                    APKSIGNER=$(find "$BUILD_TOOLS" -name apksigner | sort | tail -n1)
+                  fi
+                  if [ -z "$APKSIGNER" ]; then
+                    echo "::error::apksigner not found in $BUILD_TOOLS."
+                    exit 1
+                  fi
+                  # Hard failure by design: in-app updates pin the signer certificate,
+                  # so an unsigned or unverifiable APK must never reach a release.
+                  # Set the ANDROID_KEYSTORE_* repository secrets to sign the build.
+                  "$APKSIGNER" verify --print-certs "$APK"
+            - name: Stage APK with version
+              run: |
+                  mkdir -p release-files
+                  APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n1)
+                  cp "$APK" "release-files/zam-${{ needs.check.outputs.version }}.apk"
+            - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: android
+                  path: release-files/*.apk
+                  if-no-files-found: error
+
+    desktop:
+        needs: [check, verify, bundle]
+        runs-on: windows-latest
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - name: Download web build
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  name: web-build
+                  path: build
+            # Windows: the per-application screen-share audio helper
+            # (native/app-audio), packed by build.win.extraResources. A no-op
+            # on the other runners.
+            - name: Build app audio helper
+              run: npm run build:app-audio
+            # Windows: the native screen-share capture + encode helper
+            # (native/share-capture), packed by build.win.extraResources.
+            # Needs MSVC (C++/WinRT). A no-op on the other runners.
+            - name: Build share capture helper
+              run: npm run build:share-capture
+            # Windows: the now-playing helper (native/media-session) for
+            # "Listening to" presence. Needs MSVC (C++/WinRT), which the
+            # windows runner has. A no-op on the other runners.
+            - name: Build media session helper
+              run: npm run build:media-session
+            # The shell's fingerprint, packed into the app so it only accepts
+            # web bundles built for it (scripts/shell-hash-lib.mjs).
+            - name: Fingerprint the desktop shell
+              run: node scripts/gen-shell-hash.mjs
+            - name: Build desktop app
+              run: npx electron-builder --publish never
+              env:
+                  CSC_IDENTITY_AUTO_DISCOVERY: false
+            - name: Upload installers
+              uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+              with:
+                  name: desktop-windows-latest
+                  if-no-files-found: ignore
+                  path: |
+                      dist-electron/*.exe
+                      dist-electron/latest*.yml
+                      dist-electron/*.blockmap
+
+    release:
+        # fdroid is only waited for, to know whether to link its repo; a failed
+        # F-Droid build must not stop the release, so every other job is checked
+        # by hand (a plain needs would skip the release when any of them fail).
+        needs: [check, android, desktop, bundle]
+        if: >-
+            !cancelled() && needs.check.outputs.release == 'true' &&
+            needs.android.result == 'success' && needs.desktop.result == 'success' &&
+            needs.bundle.result == 'success'
+        runs-on: ubuntu-latest
+        # The only job that writes to the repo. The workflow-level group is per
+        # ref, so a master push and a tag push for the same version would not
+        # otherwise serialize here; this one group spans every ref.
+        concurrency:
+            group: release-publish
+            cancel-in-progress: false
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+            - name: Extract the changelog section for this version
+              shell: bash
+              run: |
+                  VER="${{ needs.check.outputs.version }}"
+                  # Pull the "## v<version>" section out of CHANGELOG.md into the release
+                  # body (stops at the next "## " heading). Empty if there is no matching
+                  # entry — the auto-generated commit notes below still fill the release.
+                  awk -v h="## v$VER" \
+                    'index($0,h)==1 && substr($0,length(h)+1,1) !~ /[0-9]/ {f=1;next} /^## /{f=0} f{print}' \
+                    CHANGELOG.md > "$RUNNER_TEMP/release-body.md" || true
+                  echo "----- release body for v$VER -----"
+                  cat "$RUNNER_TEMP/release-body.md"
+            - name: Download build artifacts
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+              with:
+                  path: artifacts
+                  # Not the github-pages artifact (the Flatpak repo tarball).
+                  pattern: "{android,desktop-*,web-bundle}"
+            # A friendly platform table placed above the changelog, so nobody
+            # has to pick through the update manifests (latest*.yml), blockmaps
+            # and web bundles. Files are found by pattern because electron-builder
+            # adds an arch suffix on some platforms; a platform whose file is
+            # missing is left out rather than linked dead.
+            - name: Build the download table
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  VER="${{ needs.check.outputs.version }}"
+                  BASE="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VER"
+                  link() { # label, glob under artifacts/
+                    local f
+                    f=$(find artifacts -type f -name "$2" | sort | head -n1)
+                    [ -n "$f" ] && printf '[%s](%s/%s)' "$1" "$BASE" "$(basename "$f")" || true
+                  }
+                  join() { # joins the non-empty arguments with " · "
+                    local out="" a
+                    for a in "$@"; do
+                      [ -z "$a" ] && continue
+                      out="${out:+$out · }$a"
+                    done
+                    printf '%s' "$out"
+                  }
+                  {
+                    echo "## Download Zam"
+                    echo
+                    echo "| Platform | Download |"
+                    echo "| --- | --- |"
+                    echo "| 🪟 **Windows** | $(join "$(link "**Installer**" '*Setup*.exe')" "$(link 'Portable' '*Portable*.exe')") |"
+                    echo "| 🤖 **Android** | $(link "**APK**" '*.apk') |"
+                    echo
+                    echo "The other files below (\`.yml\`, \`.blockmap\`, \`.zbundle\`) are used by Zam's built-in updater. You don't need them."
+                    echo
+                  } > "$RUNNER_TEMP/download-table.md"
+                  cat "$RUNNER_TEMP/release-body.md" >> "$RUNNER_TEMP/download-table.md"
+                  mv "$RUNNER_TEMP/download-table.md" "$RUNNER_TEMP/release-body.md"
+                  cat "$RUNNER_TEMP/release-body.md"
+            - name: Create GitHub release
+              uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+              with:
+                  tag_name: v${{ needs.check.outputs.version }}
+                  name: v${{ needs.check.outputs.version }}
+                  body_path: ${{ runner.temp }}/release-body.md
+                  generate_release_notes: true
+                  fail_on_unmatched_files: false
+                  # Keep an asset already on the release instead of deleting and
+                  # re-uploading it, so a concurrent or re-run upload cannot clobber
+                  # the one that won the race (softprops skips it and logs).
+                  overwrite_files: false
+                  files: artifacts/**/*
