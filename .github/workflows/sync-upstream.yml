@@ -67,6 +67,5 @@ jobs:
               --title "chore(sync): merge upstream updates" \
               --body ""
           else
-            gh pr edit "$PR_NUMBER" --repo "$GH_REPO" --title "chore(sync): merge upstream updates"
-            echo "Updated existing sync PR #$PR_NUMBER."
+            echo "Sync PR #$PR_NUMBER is already open; skipping edit."
           fi
