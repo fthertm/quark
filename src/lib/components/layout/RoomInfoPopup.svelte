@@ -5,26 +5,23 @@
     import Portal from "$lib/components/ui/Portal.svelte";
     import BottomSheet from "$lib/components/ui/BottomSheet.svelte";
     import ModalDialog from "$lib/components/ui/ModalDialog.svelte";
-    import type { ChannelIconKind } from "$lib/utils/bridgedChannels";
     import RoomInfoBody from "$lib/components/layout/RoomInfoBody.svelte";
 
     interface Props {
         room: Room;
         roomName: string;
         topic: string | null;
-        iconKind: ChannelIconKind;
         isMobile: boolean;
         onClose: () => void;
     }
-    let { room, roomName, topic, iconKind, isMobile, onClose }: Props =
-        $props();
+    let { room, roomName, topic, isMobile, onClose }: Props = $props();
 </script>
 
 <Portal>
     {#if isMobile}
         <BottomSheet {onClose}>
             <div class="px-4 pb-4 pt-1 max-h-[70vh] overflow-y-auto">
-                <RoomInfoBody {room} {roomName} {topic} {iconKind} />
+                <RoomInfoBody {room} {roomName} {topic} />
             </div>
         </BottomSheet>
     {:else}
@@ -41,7 +38,7 @@
             >
                 <X size={18} />
             </button>
-            <RoomInfoBody {room} {roomName} {topic} {iconKind} />
+            <RoomInfoBody {room} {roomName} {topic} />
         </ModalDialog>
     {/if}
 </Portal>

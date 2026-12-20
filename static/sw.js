@@ -9,7 +9,7 @@ const APP_ORIGIN = self.location.origin;
 //     `/_app/immutable/` asset the browser successfully fetched during a
 //     previous ONLINE session.
 //   Never offline — anything under `/_matrix/`, remote media, /twemoji/,
-//     /ruffle/, /sounds/, and any lazy chunk never once fetched online.
+//     /sounds/, and any lazy chunk never once fetched online.
 //   Never stale — navigations always try the network first; the cache answers
 //     only when the network throws.
 //   Updates — every deploy injects a different manifest + version below, so
@@ -67,8 +67,6 @@ function swClassifyRequest(input) {
 	// itself. Claimed as a navigation, an unreachable network would answer it
 	// with the cached app shell, and the whole app would boot in its place.
 	if (parsed.pathname.startsWith("/push-decrypt/")) return "bypass";
-	// Likewise FlashEmbed's sandbox frame, which must never become the app.
-	if (parsed.pathname.startsWith("/flash-sandbox/")) return "bypass";
 	// Bundle widget runner: an opaque-origin sandboxed iframe that must load
 	// from the network, never the cached app shell.
 	if (parsed.pathname === "/widget-runner.html") return "bypass";

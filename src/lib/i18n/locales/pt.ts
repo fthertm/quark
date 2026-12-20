@@ -1853,47 +1853,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "Enviar GIFs como vídeos GIF",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "GIFs animados são convertidos em um vídeo WebM em loop e sem som antes do envio. Bem menor e mantém a transparência. Outros apps podem exibi-lo como um vídeo comum.",
-    "messagesMediaSettings.discordImportTitle": "Importar favoritos do Discord",
-    "messagesMediaSettings.discordImportDescription":
-        "Copia os GIFs marcados como favoritos no aplicativo de desktop do Discord neste computador. GIFs enviados ao Discord só são copiados quando um serviço de atualização é configurado abaixo.",
-    "messagesMediaSettings.discordImportButton": "Importar",
-    "messagesMediaSettings.discordImportBusy": "Verificando links...",
-    "messagesMediaSettings.discordImportChecking":
-        "Verificando links... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, one {# GIF importado.} other {# GIFs importados.}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "{discord} enviados ao Discord e {broken} links quebrados foram ignorados.",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, one {Esse GIF já estava nos seus favoritos.} other {Todos os # GIFs já estavam nos seus favoritos.}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "Não foram encontrados os dados do aplicativo de desktop do Discord neste computador.",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "Nenhum GIF pôde ser importado.",
-    "messagesMediaSettings.discordImportFailed":
-        "Não foi possível importar os favoritos do Discord.",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, one {Não foi possível copiar # GIF enviado ao Discord.} other {Não foi possível copiar # GIFs enviados ao Discord.}}",
-    "messagesMediaSettings.discordRefreshServiceTitle":
-        "Serviço de atualização do Discord",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "Os links para GIFs enviados ao Discord expiram. Para importar também esses, informe o endereço de um serviço de atualização que você mesmo executa (services/discord-refresh-proxy no código-fonte do Zam). Os GIFs são então enviados ao seu homeserver.",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "Os links para GIFs enviados ao Discord expiram. O Zam os atualiza por meio de um serviço de atualização e envia os GIFs ao seu homeserver. Deixe em branco para usar o serviço integrado ou informe o endereço de um que você mesmo executa (services/discord-refresh-proxy no código-fonte do Zam).",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "Usar meu próprio serviço de atualização",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "Informe um endereço https:// (http:// só funciona neste computador).",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Não foi possível acessar o serviço de atualização do Discord.",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "O serviço de atualização do Discord está com limite de requisições. Tente novamente mais tarde.",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "O serviço de atualização do Discord retornou um erro ({status}).",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "O serviço de atualização do Discord recusou a chave deste aplicativo.",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "O serviço de atualização do Discord enviou uma resposta que o Zam não conseguiu ler.",
     "messagesMediaSettings.defaultTab": "Aba padrão",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "Em qual aba o seletor de GIFs abre.",
@@ -3141,32 +3100,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "swfEmbed.adobeFlash": "Adobe Flash",
 
     // src/lib/components/settings/ThemeColorEditor.svelte
-    "telegramImport.title": "Importar pacote de figurinhas do Telegram",
-    "telegramImport.linkLabel": "Link ou nome do pacote de figurinhas",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "Token do bot",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "Opcional. Só é necessário se o serviço de figurinhas integrado estiver indisponível. Obtenha um token gratuito com @BotFather. Ele é mantido apenas enquanto esta página estiver aberta.",
-    "telegramImport.useOwnToken": "Usar meu próprio token de bot",
-    "telegramImport.proxyUnavailable":
-        "O serviço de figurinhas integrado está indisponível no momento. Você pode importar usando seu próprio token de bot.",
-    "telegramImport.import": "Importar",
-    "telegramImport.importing": "Importando...",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "Isso não é um link de figurinha do Telegram nem o nome de um pacote.",
-    "telegramImport.tokenRequired": "Digite um token de bot para importar.",
-    "telegramImport.empty": "Este pacote de figurinhas não tem figurinhas.",
-    "telegramImport.cancelled":
-        "Importação cancelada. {imported} de {total} figurinhas foram importadas.",
-    "telegramImport.doneWithFailures":
-        "Importadas {imported} de {total} figurinhas de {title}. {failed} não puderam ser importadas.",
-    "telegramImport.done":
-        "Importadas {imported} de {total} figurinhas de {title}.",
-    "telegramImport.failed": "O Telegram retornou um erro: {message}",
-    "telegramImport.failedGeneric":
-        "Não foi possível importar o pacote de figurinhas.",
     "themeColorEditor.themeColors": "Cores do tema",
     "themeColorEditor.presetName": "Nome da predefinição",
     "themeColorEditor.savePreset": "Salvar predefinição",
@@ -3245,19 +3178,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.loadOlderReplies": "Carregar respostas mais antigas",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    "bridgedChannels.voice": "Canal de voz",
-    "bridgedChannels.stage": "Canal de palco",
-    "bridgedChannels.announcement": "Canal de anúncios",
-    "bridgedChannels.forum": "Fórum",
-    "bridgedChannels.media": "Canal de mídia",
-    "bridgedChannels.privateThread": "Tópico privado",
-    "bridgedThreads.joinFailed": "Não foi possível entrar no tópico.",
-    "bridgedThreads.joinThread": "Entrar no tópico",
-    "bridgedThreads.threadRooms": "Salas de tópicos",
-    "bridgedThreads.thread": "Tópico",
-    "bridgedThreads.goToParent": "Ir para {name}",
-    "bridgedThreads.memberCount":
-        "{count, plural, one {# membro} other {# membros}}",
     "threadsListPanel.threads": "Tópicos",
     "threadsListPanel.closeThreadsPanel": "Fechar painel de tópicos",
     "threadsListPanel.noThreadsInThisRoomYet":

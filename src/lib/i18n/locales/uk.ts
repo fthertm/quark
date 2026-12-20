@@ -487,33 +487,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "customPackSettings.stagedPreview":
         "Попередній перегляд вибраного зображення",
 
-    // src/lib/components/settings/TelegramImport.svelte
-    "telegramImport.title": "Імпорт набору стікерів Telegram",
-    "telegramImport.linkLabel": "Посилання на набір стікерів або його назва",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "Токен бота",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "Необов'язково. Потрібно лише якщо вбудована служба стікерів недоступна. Безкоштовний токен можна отримати в @BotFather. Він зберігається лише, поки відкрита ця сторінка.",
-    "telegramImport.useOwnToken": "Використати власний токен бота",
-    "telegramImport.proxyUnavailable":
-        "Вбудована служба стікерів зараз недоступна. Можна імпортувати, використавши власний токен бота.",
-    "telegramImport.import": "Імпортувати",
-    "telegramImport.importing": "Імпортування…",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "Це не посилання на стікери Telegram і не назва набору.",
-    "telegramImport.tokenRequired": "Введіть токен бота, щоб імпортувати.",
-    "telegramImport.empty": "Цей набір стікерів порожній.",
-    "telegramImport.cancelled":
-        "Імпорт скасовано. Імпортовано стікерів: {imported} з {total}.",
-    "telegramImport.doneWithFailures":
-        "Імпортовано {imported} з {total} стікерів з набору {title}. Не вдалося імпортувати: {failed}.",
-    "telegramImport.done":
-        "Імпортовано {imported} з {total} стікерів з набору {title}.",
-    "telegramImport.failed": "Telegram повернув помилку: {message}",
-    "telegramImport.failedGeneric": "Не вдалося імпортувати набір стікерів.",
-
     // src/lib/components/debug/DebugEventItem.svelte
     "debugEventItem.stateKey": "state_key",
     "debugEventItem.empty": "(порожньо)",
@@ -1886,47 +1859,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "Надсилати GIF як GIF-відео",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "Анімовані GIF перед надсиланням перетворюються на зациклене відео WebM без звуку. Значно менше, і прозорість зберігається. Інші застосунки можуть показувати його як звичайне відео.",
-    "messagesMediaSettings.discordImportTitle": "Імпорт обраного з Discord",
-    "messagesMediaSettings.discordImportDescription":
-        "Копіює GIF, додані до обраного в настільному застосунку Discord на цьому комп'ютері. GIF, завантажені в Discord, копіюються лише тоді, коли нижче налаштовано службу оновлення.",
-    "messagesMediaSettings.discordImportButton": "Імпортувати",
-    "messagesMediaSettings.discordImportBusy": "Перевірка посилань...",
-    "messagesMediaSettings.discordImportChecking":
-        "Перевірка посилань... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, one {Імпортовано # GIF.} other {Імпортовано # GIF.}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "Пропущено {discord} завантажених у Discord і {broken} неробочих посилань.",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, one {Цей GIF уже є в обраному.} other {Усі # GIF уже є в обраному.}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "Не вдалося знайти дані настільного застосунку Discord на цьому комп'ютері.",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "Не вдалося імпортувати жодного GIF.",
-    "messagesMediaSettings.discordImportFailed":
-        "Не вдалося імпортувати обране з Discord.",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, one {Не вдалося скопіювати # GIF, завантажений в Discord.} few {Не вдалося скопіювати # GIF, завантажені в Discord.} many {Не вдалося скопіювати # GIF, завантажених в Discord.} other {Не вдалося скопіювати # GIF, завантажених в Discord.}}",
-    "messagesMediaSettings.discordRefreshServiceTitle":
-        "Служба оновлення Discord",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "Посилання на GIF, завантажені в Discord, з часом застарівають. Щоб імпортувати й їх, введіть адресу служби оновлення, яку ви запускаєте самі (services/discord-refresh-proxy у вихідному коді Zam). Після цього GIF завантажуються на ваш домашній сервер.",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "Посилання на GIF, завантажені в Discord, з часом застарівають. Zam оновлює їх через службу оновлення і завантажує GIF на ваш домашній сервер. Залиште поле порожнім, щоб використовувати вбудовану службу, або введіть адресу служби, яку ви запускаєте самі (services/discord-refresh-proxy у вихідному коді Zam).",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "Використовувати власну службу оновлення",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "Введіть адресу https:// (http:// працює лише на цьому комп'ютері).",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Не вдалося зв'язатися зі службою оновлення Discord.",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "Службу оновлення Discord обмежено за кількістю запитів. Спробуйте пізніше.",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "Служба оновлення Discord повернула помилку ({status}).",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "Служба оновлення Discord відхилила ключ цього застосунку.",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "Служба оновлення Discord надіслала відповідь, яку Zam не зміг прочитати.",
     "messagesMediaSettings.defaultTab": "Типова вкладка",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "Яка вкладка відкривається у виборі GIF.",
@@ -3236,19 +3168,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.loadOlderReplies": "Завантажити старіші відповіді",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    "bridgedChannels.voice": "Голосовий канал",
-    "bridgedChannels.stage": "Сцена",
-    "bridgedChannels.announcement": "Канал оголошень",
-    "bridgedChannels.forum": "Форум",
-    "bridgedChannels.media": "Медіаканал",
-    "bridgedChannels.privateThread": "Приватна гілка",
-    "bridgedThreads.joinFailed": "Не вдалося приєднатися до гілки.",
-    "bridgedThreads.joinThread": "Приєднатися до гілки",
-    "bridgedThreads.threadRooms": "Кімнати гілок",
-    "bridgedThreads.thread": "Гілка",
-    "bridgedThreads.goToParent": "Перейти до {name}",
-    "bridgedThreads.memberCount":
-        "{count, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасника}}",
     "threadsListPanel.threads": "Гілки",
     "threadsListPanel.closeThreadsPanel": "Закрити панель гілок",
     "threadsListPanel.noThreadsInThisRoomYet": "У цій кімнаті ще немає гілок.",

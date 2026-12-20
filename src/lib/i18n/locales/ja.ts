@@ -1605,47 +1605,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.sendGifsAsGifv": "GIFをGIF動画として送信",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "アニメーションGIFは、送信前にループ再生される無音のWebM動画に変換されます。サイズがはるかに小さく、透明度も保たれます。他のアプリでは通常の動画として表示される場合があります。",
-    "messagesMediaSettings.discordImportTitle":
-        "Discordからお気に入りをインポート",
-    "messagesMediaSettings.discordImportDescription":
-        "このコンピュータのDiscordデスクトップアプリでお気に入りに登録したGIFをコピーします。DiscordにアップロードされたGIFは、下で更新サービスを設定した場合のみコピーされます。",
-    "messagesMediaSettings.discordImportButton": "インポート",
-    "messagesMediaSettings.discordImportBusy": "リンクを確認しています...",
-    "messagesMediaSettings.discordImportChecking":
-        "リンクを確認しています... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, other {GIFを#件インポートしました。}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "Discordにアップロードされた{discord}件と、壊れたリンク{broken}件をスキップしました。",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, other {#件のGIFはすでにお気に入りに登録されています。}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "このコンピュータでDiscordデスクトップアプリのデータが見つかりませんでした。",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "インポートできるGIFはありませんでした。",
-    "messagesMediaSettings.discordImportFailed":
-        "Discordからお気に入りをインポートできませんでした。",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, other {DiscordにアップロードされたGIFを#件コピーできませんでした。}}",
-    "messagesMediaSettings.discordRefreshServiceTitle": "Discord更新サービス",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "DiscordにアップロードされたGIFへのリンクは期限切れになります。これらも取り込むには、ご自身で運用している更新サービスのアドレスを入力してください(Zamのソースコードにある services/discord-refresh-proxy)。GIFはお使いのホームサーバーにアップロードされます。",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "DiscordにアップロードされたGIFへのリンクは期限切れになります。Zamは更新サービスを通じてリンクを更新し、GIFをお使いのホームサーバーにアップロードします。組み込みのサービスを使うには空欄のままにし、ご自身で運用しているサービスを使うにはそのアドレスを入力してください(Zamのソースコードにある services/discord-refresh-proxy)。",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "自分の更新サービスを使う",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "https:// のアドレスを入力してください(http:// はこのコンピュータでのみ使用できます)。",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Discord更新サービスに接続できませんでした。",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "Discord更新サービスはレート制限されています。しばらくしてから再試行してください。",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "Discord更新サービスがエラーを返しました({status})。",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "Discord更新サービスがこのアプリのキーを拒否しました。",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "Discord更新サービスから、Zamが読み取れない応答が返されました。",
     "messagesMediaSettings.defaultTab": "既定のタブ",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "GIFピッカーが開くタブです。",
@@ -2772,33 +2731,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "stickerPicker.myStickers2": "マイステッカー",
     "stickerPicker.openEmoteSettings": "ステッカーパックを追加または作成",
     "swfEmbed.adobeFlash": "Adobe Flash",
-    "telegramImport.title": "Telegram ステッカーパックをインポート",
-    "telegramImport.linkLabel": "ステッカーパックのリンクまたは名前",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "ボットトークン",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "任意です。内蔵のステッカーサービスが利用できない場合にのみ必要です。無料のトークンは @BotFather から取得できます。このページを開いている間だけ保持されます。",
-    "telegramImport.useOwnToken": "自分のボットトークンを使う",
-    "telegramImport.proxyUnavailable":
-        "内蔵のステッカーサービスは現在利用できません。代わりに自分のボットトークンでインポートできます。",
-    "telegramImport.import": "インポート",
-    "telegramImport.importing": "インポート中...",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "Telegram のステッカーリンクまたはパック名ではありません。",
-    "telegramImport.tokenRequired":
-        "インポートするにはボットトークンを入力してください。",
-    "telegramImport.empty": "このステッカーパックにはステッカーがありません。",
-    "telegramImport.cancelled":
-        "インポートをキャンセルしました。{total} 個中 {imported} 個のステッカーをインポートしました。",
-    "telegramImport.doneWithFailures":
-        "{title} から {total} 個中 {imported} 個のステッカーをインポートしました。{failed} 個はインポートできませんでした。",
-    "telegramImport.done":
-        "{title} から {total} 個中 {imported} 個のステッカーをインポートしました。",
-    "telegramImport.failed": "Telegram がエラーを返しました: {message}",
-    "telegramImport.failedGeneric":
-        "ステッカーパックをインポートできませんでした。",
     "themeColorEditor.themeColors": "テーマの色",
     "themeColorEditor.presetName": "プリセット名",
     "themeColorEditor.savePreset": "プリセットを保存",
@@ -2872,18 +2804,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "threadPanel.noRepliesYetStartTheThread":
         "まだ返信はありません。下からスレッドを始めてください。",
     "threadPanel.loadOlderReplies": "古い返信を読み込む",
-    "bridgedChannels.voice": "ボイスチャンネル",
-    "bridgedChannels.stage": "ステージチャンネル",
-    "bridgedChannels.announcement": "アナウンスチャンネル",
-    "bridgedChannels.forum": "フォーラム",
-    "bridgedChannels.media": "メディアチャンネル",
-    "bridgedChannels.privateThread": "プライベートスレッド",
-    "bridgedThreads.joinFailed": "スレッドに参加できませんでした。",
-    "bridgedThreads.joinThread": "スレッドに参加",
-    "bridgedThreads.threadRooms": "スレッドルーム",
-    "bridgedThreads.thread": "スレッド",
-    "bridgedThreads.goToParent": "{name} に移動",
-    "bridgedThreads.memberCount": "{count, plural, other {# 人のメンバー}}",
     "threadsListPanel.threads": "スレッド",
     "threadsListPanel.closeThreadsPanel": "スレッドパネルを閉じる",
     "threadsListPanel.noThreadsInThisRoomYet":

@@ -5,9 +5,8 @@
  *
  * MAX_FUTURE_SKEW_MS and MAX_GRACE_MS live in src/lib/utils/activeSession.ts
  * and are hand-mirrored in static/sw.js and
- * android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java and
- * ios/App/NotificationService/NotificationService.swift (the service worker
- * and native services can't import TypeScript). This
+ * android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java
+ * (the service worker and the native service can't import TypeScript). This
  * guard asserts they stay equal. Any drift breaks active-session push
  * suppression silently, which is worse than a build failure.
  *
@@ -26,10 +25,6 @@ const FILES = {
     "MatrixMessagingService.java": join(
         ROOT,
         "android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java",
-    ),
-    "NotificationService.swift": join(
-        ROOT,
-        "ios/App/NotificationService/NotificationService.swift",
     ),
 };
 

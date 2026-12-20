@@ -91,11 +91,6 @@ const SLIDING_LIST_STATE: string[][] = [
     // Mention groups (@role pings) for the room and its parent spaces, which
     // the composer and the settings list read for every room in the list.
     ["moe.crafty.mention_group", "*"],
-    // ZDMB marks rooms bridged from Discord threads with their parent channel,
-    // which the room list needs to nest them (utils/bridgedThreads.ts).
-    ["moe.crafty.zdmb.thread_parent", ""],
-    // ...and every bridged room with its Discord channel type and clean name.
-    ["moe.crafty.zdmb.channel", ""],
     ["m.room.member", MSC3575_STATE_KEY_ME],
     // Calls: who is in each room's call (room-list rosters, DM ringing) and
     // the member events of whoever just sent something (the caller's join or

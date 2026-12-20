@@ -191,17 +191,12 @@
         Image,
         MoreHorizontal,
         X,
-        ChevronRight,
         Search,
         MessageSquareText,
         Pin,
         Bell,
         LayoutGrid,
     } from "lucide-svelte";
-    import { bridgedThreadParent } from "$lib/stores/bridgedThreads.svelte";
-    import { bridgedChannel } from "$lib/stores/bridgedChannels.svelte";
-    import { channelIconKind } from "$lib/utils/bridgedChannels";
-    import ChannelTypeIcon from "$lib/components/ui/ChannelTypeIcon.svelte";
     import { presenceFor } from "$lib/stores/presence.svelte";
     import {
         presenceDot,
@@ -1203,24 +1198,6 @@
     // Streamer mode: a DM's name is the other person's, so it stays off
     // stream (blurred where shown, left out of tooltips and the composer).
     const hideDmName = $derived(isDirectRoom && settingsState.streamerMode);
-    // A Discord thread bridged by ZDMB: the header leads with its channel,
-    // like Discord's "#channel > thread". Only a joined channel (not a forum,
-    // which is a space) gets the link.
-    const threadParentRoom = $derived.by(() => {
-        void roomsState.roomsTick;
-        const parent = bridgedThreadParent(room.roomId);
-        const r = parent ? getRoom(parent.roomId) : null;
-        return r && !r.isSpaceRoom() && r.getMyMembership() === "join"
-            ? { roomId: r.roomId, name: getRoomDisplayName(r) }
-            : null;
-    });
-    // Discord-style channel icon from ZDMB's channel tag; other rooms keep #.
-    const headerIconKind = $derived.by(() => {
-        void roomsState.roomsTick;
-        return channelIconKind(bridgedChannel(room.roomId)?.type, {
-            isThread: bridgedThreadParent(room.roomId) !== null,
-        });
-    });
     // Re-reads the live Room's state; depends on roomsTick to refresh when the
     // m.room.encryption state event lands (the Room mutates in place).
     const roomEncrypted = $derived(
@@ -3437,32 +3414,6 @@
                     {/if}
                 </button>
             {/if}
-            {#if threadParentRoom}
-                {@const parent = threadParentRoom}
-                <button
-                    onclick={() => navigateToRoom(parent.roomId)}
-                    class="hidden sm:flex items-center gap-1 min-w-0 max-w-[30%] text-zam-textMuted hover:text-zam-textPrimary transition-colors"
-                    title={t("bridgedThreads.goToParent", {
-                        name: parent.name,
-                    })}
-                >
-                    <ChannelTypeIcon
-                        kind={channelIconKind(
-                            (void roomsState.roomsTick,
-                            bridgedChannel(parent.roomId))?.type,
-                        )}
-                        size={20}
-                        class="flex-shrink-0"
-                    />
-                    <span class="font-semibold truncate"
-                        >{@html renderPlainTextWithTwemoji(parent.name)}</span
-                    >
-                </button>
-                <ChevronRight
-                    size={16}
-                    class="hidden sm:block text-zam-textMuted flex-shrink-0 rtl:-scale-x-100"
-                />
-            {/if}
             {#if dmPartner}
                 <!-- A DM shows its partner's avatar with their presence dot,
                      like Discord's header. -->
@@ -3481,10 +3432,10 @@
                     ></span>
                 </div>
             {:else}
-                <ChannelTypeIcon
-                    kind={headerIconKind}
+                <Hash
                     size={20}
                     class="text-zam-textMuted flex-shrink-0"
+                    aria-hidden="true"
                 />
             {/if}
             <!-- The name keeps its natural width (flex: 0 1 auto) so it is shown
@@ -4385,12 +4336,5 @@
 {/if}
 
 {#if topicOpen}
-    <RoomInfoPopup
-        {room}
-        {roomName}
-        {topic}
-        iconKind={headerIconKind}
-        {isMobile}
-        onClose={closeModal}
-    />
+    <RoomInfoPopup {room} {roomName} {topic} {isMobile} onClose={closeModal} />
 {/if}

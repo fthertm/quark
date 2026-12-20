@@ -27,7 +27,6 @@ import {
     type PluginTimelineRecord,
 } from "../plugins/pluginTimeline";
 import { exceedsUploadLimit, FileTooLargeError } from "$lib/utils/uploadLimits";
-import { isMidiAttachment, midiSendMimetype } from "$lib/utils/midi";
 import { withThreadRelation } from "$lib/utils/threadContent";
 import {
     createMediaOwnership,
@@ -428,14 +427,10 @@ export async function sendPluginMedia(
             maxUploadSize as number,
         );
     }
-    const fileType = midiSendMimetype(
-        opts.type || blob.type || "application/octet-stream",
-        fileName,
-    );
+    const fileType = opts.type || blob.type || "application/octet-stream";
     const isImage = fileType.startsWith("image/");
     const isVideo = fileType.startsWith("video/");
-    const isAudio =
-        fileType.startsWith("audio/") || isMidiAttachment(fileType, fileName);
+    const isAudio = fileType.startsWith("audio/");
     if (
         opts.msgtype &&
         !["m.image", "m.video", "m.audio", "m.file"].includes(opts.msgtype)

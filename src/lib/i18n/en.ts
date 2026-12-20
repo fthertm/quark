@@ -1834,48 +1834,6 @@ export const en = {
     "messagesMediaSettings.sendGifsAsGifv": "Send GIFs as GIF videos",
     "messagesMediaSettings.sendGifsAsGifvDescription":
         "Animated GIFs are converted to a looping, silent WebM video before sending. Much smaller, and keeps transparency. Other apps may show it as a normal video.",
-    "messagesMediaSettings.discordImportTitle":
-        "Import favourites from Discord",
-    "messagesMediaSettings.discordImportDescription":
-        "Copies the GIFs favourited in the Discord desktop app on this computer. GIFs uploaded to Discord are copied only when a refresh service is set below.",
-    "messagesMediaSettings.discordImportButton": "Import",
-    "messagesMediaSettings.discordImportBusy": "Checking links...",
-    "messagesMediaSettings.discordImportChecking":
-        "Checking links... {done} / {total}",
-    "messagesMediaSettings.discordImportSuccess":
-        "{added, plural, one {Imported # GIF.} other {Imported # GIFs.}}",
-    "messagesMediaSettings.discordImportSkipped":
-        "Skipped {discord} uploaded to Discord and {broken} broken links.",
-    "messagesMediaSettings.discordImportAllPresent":
-        "{count, plural, one {The GIF was already in your favourites.} other {All # GIFs were already in your favourites.}}",
-    "messagesMediaSettings.discordImportNotFound":
-        "Couldn't find the Discord desktop app's data on this computer.",
-    "messagesMediaSettings.discordImportNoneImportable":
-        "No GIFs could be imported.",
-    "messagesMediaSettings.discordImportFailed":
-        "Couldn't import favourites from Discord.",
-    "messagesMediaSettings.discordImportCopyFailed":
-        "{count, plural, one {Couldn't copy # GIF uploaded to Discord.} other {Couldn't copy # GIFs uploaded to Discord.}}",
-    "messagesMediaSettings.discordRefreshServiceTitle":
-        "Discord refresh service",
-    "messagesMediaSettings.discordRefreshServiceDescription":
-        "Links to GIFs uploaded to Discord expire. To import those too, enter the address of a refresh service you run yourself (services/discord-refresh-proxy in Zam's source). The GIFs are then uploaded to your homeserver.",
-    "messagesMediaSettings.discordRefreshServiceDescriptionBuiltIn":
-        "Links to GIFs uploaded to Discord expire. Zam refreshes them through a refresh service and uploads the GIFs to your homeserver. Leave this empty to use the built-in service, or enter the address of one you run yourself (services/discord-refresh-proxy in Zam's source).",
-    "messagesMediaSettings.discordRefreshServiceUseOwn":
-        "Use my own refresh service",
-    "messagesMediaSettings.discordRefreshServiceInvalid":
-        "Enter an https:// address (http:// only works for this computer).",
-    "messagesMediaSettings.discordRefreshUnreachable":
-        "Couldn't reach the Discord refresh service.",
-    "messagesMediaSettings.discordRefreshRateLimited":
-        "The Discord refresh service is rate limited. Try again later.",
-    "messagesMediaSettings.discordRefreshHttpError":
-        "The Discord refresh service returned an error ({status}).",
-    "messagesMediaSettings.discordRefreshForbidden":
-        "The Discord refresh service rejected this app's key.",
-    "messagesMediaSettings.discordRefreshBadResponse":
-        "The Discord refresh service sent a reply Zam couldn't read.",
     "messagesMediaSettings.defaultTab": "Default tab",
     "messagesMediaSettings.whichTabTheGifPickerOpens":
         "Which tab the GIF picker opens on.",
@@ -3101,31 +3059,6 @@ export const en = {
     "stickerPicker.myStickers": "My stickers",
     "stickerPicker.myStickers2": "My Stickers",
     "stickerPicker.openEmoteSettings": "Add or create sticker packs",
-    "telegramImport.title": "Import Telegram sticker pack",
-    "telegramImport.linkLabel": "Sticker pack link or name",
-    "telegramImport.linkPlaceholder": "https://t.me/addstickers/PackName",
-    "telegramImport.tokenLabel": "Bot token",
-    "telegramImport.tokenPlaceholder": "123456:ABC-DEF...",
-    "telegramImport.tokenHelp":
-        "Optional. Only needed if the built-in sticker service is unavailable. Get a free token from @BotFather. It is kept only while this page is open.",
-    "telegramImport.useOwnToken": "Use my own bot token",
-    "telegramImport.proxyUnavailable":
-        "The built-in sticker service is unavailable right now. You can import with your own bot token instead.",
-    "telegramImport.import": "Import",
-    "telegramImport.importing": "Importing...",
-    "telegramImport.progress": "{done} / {total}",
-    "telegramImport.invalidLink":
-        "That is not a Telegram sticker link or pack name.",
-    "telegramImport.tokenRequired": "Enter a bot token to import.",
-    "telegramImport.empty": "This sticker pack has no stickers.",
-    "telegramImport.cancelled":
-        "Import cancelled. {imported} of {total} stickers were imported.",
-    "telegramImport.doneWithFailures":
-        "Imported {imported} of {total} stickers from {title}. {failed} could not be imported.",
-    "telegramImport.done":
-        "Imported {imported} of {total} stickers from {title}.",
-    "telegramImport.failed": "Telegram returned an error: {message}",
-    "telegramImport.failedGeneric": "The sticker pack could not be imported.",
 
     // src/lib/components/ui/SwfEmbed.svelte
     "swfEmbed.adobeFlash": "Adobe Flash",
@@ -3206,21 +3139,6 @@ export const en = {
     "threadPanel.loadOlderReplies": "Load older replies",
 
     // src/lib/components/layout/ThreadsListPanel.svelte
-    // src/lib/components/ui/ChannelTypeIcon.svelte (ZDMB channel types)
-    "bridgedChannels.voice": "Voice channel",
-    "bridgedChannels.stage": "Stage channel",
-    "bridgedChannels.announcement": "Announcement channel",
-    "bridgedChannels.forum": "Forum",
-    "bridgedChannels.media": "Media channel",
-    "bridgedChannels.privateThread": "Private thread",
-    // src/lib/stores/bridgedThreads.svelte.ts (ZDMB Discord threads)
-    "bridgedThreads.joinFailed": "Couldn't join the thread.",
-    "bridgedThreads.joinThread": "Join thread",
-    "bridgedThreads.threadRooms": "Thread rooms",
-    "bridgedThreads.thread": "Thread",
-    "bridgedThreads.goToParent": "Go to {name}",
-    "bridgedThreads.memberCount":
-        "{count, plural, one {# member} other {# members}}",
     "threadsListPanel.threads": "Threads",
     "threadsListPanel.closeThreadsPanel": "Close threads panel",
     "threadsListPanel.noThreadsInThisRoomYet": "No threads in this room yet.",

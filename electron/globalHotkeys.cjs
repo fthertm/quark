@@ -12,16 +12,12 @@
 // so a build where it can't load just reports "error" in Settings.
 //
 // uiohook-napi ships N-API prebuilds (prebuilds/<platform>-<arch>) for every
-// electron-builder target, Linux x64 for the Flatpak included, and N-API
-// binaries load in Electron as they are. package.json sets npmRebuild: false
+// electron-builder target, and N-API binaries load in Electron as they are. package.json sets npmRebuild: false
 // because electron-builder's rebuild doesn't recognise those file names and
 // would compile from source (X11 headers on the Linux runner) instead.
 //
-// Wayland has no way for a client to see other clients' input, so there the
-// renderer's bindings go to the xdg-desktop-portal GlobalShortcuts portal
-// instead (portalShortcuts.cjs), which reports each action going down and up
-// ({ kind: "action" }). The compositor picks the actual keys. Without the
-// portal, Wayland sessions report "wayland" and Settings says so.
+// Wayland has no way for a client to see other clients' input, so Wayland
+// sessions report "wayland" and Settings says so.
 
 const path = require("path");
 const {
@@ -31,19 +27,9 @@ const {
     utilityProcess,
 } = require("electron");
 const { domCode } = require("./hotkeyCodes.cjs");
-const { createPortalShortcuts } = require("./portalShortcuts.cjs");
 
 const CODE = /^[A-Za-z0-9]{1,32}$/;
 const MAX_CODES = 64;
-// The actions the portal may bind (GLOBAL_ACTIONS in the renderer).
-const PORTAL_ACTIONS = new Set([
-    "pushToTalk",
-    "pushToMute",
-    "toggleMute",
-    "toggleDeafen",
-    "toggleStreamerMode",
-]);
-const TRIGGER = /^[A-Za-z0-9_+]{0,64}$/;
 // DOM MouseEvent.button numbers: middle, back (mouse 4), forward (mouse 5).
 const WATCHABLE_BUTTONS = new Set([1, 3, 4]);
 
@@ -63,16 +49,10 @@ function registerGlobalHotkeys(getWindow) {
     /** The hook process died on its own: don't relaunch it on every
      *  watch change (that loops a crash), only once the list has emptied. */
     let hookFailed = false;
-    let watch = { codes: new Set(), buttons: new Set(), shortcuts: [] };
+    let watch = { codes: new Set(), buttons: new Set() };
     /** { state: "off" | "active" | "wayland" | "permission" | "error",
-     *    error?, backend?: "portal", shortcuts?, configurable? } */
+     *    error? } */
     let status = { state: "off" };
-    let portal = null;
-    let portalVersion = 0;
-    /** The shortcut list last bound (JSON): binding again may show the
-     *  compositor's dialog, so only when it changed. */
-    let portalBound = null;
-    let portalQueue = Promise.resolve();
 
     function send(channel, payload) {
         const win = getWindow();
@@ -133,72 +113,11 @@ function registerGlobalHotkeys(getWindow) {
         killChild();
     }
 
-    function portalClient() {
-        if (portal) return portal;
-        portal = createPortalShortcuts({
-            // Inside Flatpak the portal knows us by the Flatpak's id.
-            appId: process.env.FLATPAK_ID ? undefined : "moe.crafty.matrix",
-            onAction(id, down) {
-                if (PORTAL_ACTIONS.has(id))
-                    send("hotkeys:input", { kind: "action", id, down });
-            },
-            onChanged(shortcuts) {
-                if (status.backend === "portal" && status.state === "active")
-                    setStatus({ ...status, shortcuts });
-            },
-            onError(err) {
-                console.error("Global shortcuts portal:", err);
-                portal = null;
-                portalBound = null;
-                setStatus({ state: "wayland" });
-            },
-        });
-        return portal;
-    }
-
-    /** Wayland: bind the renderer's shortcuts through the portal. Reported
-     *  even with nothing to bind, so Settings can say whether it's there. */
-    async function applyPortal() {
-        let client;
-        try {
-            client = portalClient();
-            portalVersion = await client.connect();
-        } catch (err) {
-            console.error("Global shortcuts portal unavailable:", err);
-            portal = null;
-            setStatus({ state: "wayland" });
-            return;
-        }
-        const key = JSON.stringify(watch.shortcuts);
-        if (key === portalBound) return;
-        portalBound = key;
-        try {
-            const assigned = await client.bind(watch.shortcuts);
-            if (watch.shortcuts.length === 0)
-                setStatus({ state: "off", backend: "portal" });
-            else
-                setStatus({
-                    state: "active",
-                    backend: "portal",
-                    shortcuts: assigned,
-                    configurable: portalVersion >= 2,
-                });
-        } catch (err) {
-            console.error("Global shortcuts portal: bind failed:", err);
-            portalBound = null;
-            setStatus({
-                state: "error",
-                backend: "portal",
-                error: String(err.message || err),
-            });
-        }
-    }
-
     /** Start or stop the hook to match the watch list and the platform. */
     function apply() {
         if (onWaylandSession()) {
-            portalQueue = portalQueue.then(applyPortal);
-            return portalQueue;
+            setStatus({ state: "wayland" });
+            return;
         }
         if (watch.codes.size === 0 && watch.buttons.size === 0) {
             stopHook();
@@ -249,37 +168,12 @@ function registerGlobalHotkeys(getWindow) {
         const buttons = Array.isArray(req?.buttons)
             ? req.buttons.filter((b) => WATCHABLE_BUTTONS.has(b))
             : [];
-        const shortcuts = Array.isArray(req?.shortcuts)
-            ? req.shortcuts
-                  .filter(
-                      (s) =>
-                          PORTAL_ACTIONS.has(s?.id) &&
-                          typeof s.description === "string" &&
-                          typeof s.trigger === "string" &&
-                          TRIGGER.test(s.trigger),
-                  )
-                  .map((s) => ({
-                      id: s.id,
-                      description: s.description.slice(0, 200),
-                      trigger: s.trigger,
-                  }))
-            : [];
         watch = {
             codes: new Set(codes),
             buttons: new Set(buttons),
-            shortcuts,
         };
         await apply();
         return status;
-    });
-
-    // Wayland, portal version 2+: the desktop's own editor for our shortcuts.
-    ipcMain.handle("hotkeys:configure", async () => {
-        try {
-            await portal?.configure();
-        } catch (err) {
-            console.error("Global shortcuts portal: configure failed:", err);
-        }
     });
 
     // macOS: ask for Accessibility (the system shows its own prompt the
@@ -312,8 +206,6 @@ function registerGlobalHotkeys(getWindow) {
         },
         stop() {
             stopHook();
-            portal?.close();
-            portal = null;
         },
     };
 }

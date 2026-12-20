@@ -24,10 +24,9 @@ export function shouldPauseVideo(state: {
 /**
  * Svelte action: pause a playing `<video>` when it scrolls out of the viewport.
  *
- * Mirrors `FlashEmbed.svelte`'s suspend-on-`!isIntersecting` pattern with an
- * `IntersectionObserver({ threshold: 0 })`. Resume is deliberately NOT handled
- * here — the user restarts playback themselves. Disabling the setting tears the
- * observer down; re-enabling reconnects it.
+ * Uses an `IntersectionObserver({ threshold: 0 })`. Resume is deliberately
+ * NOT handled here — the user restarts playback themselves. Disabling the
+ * setting tears the observer down; re-enabling reconnects it.
  */
 export function pauseOffscreen(
     node: HTMLVideoElement,

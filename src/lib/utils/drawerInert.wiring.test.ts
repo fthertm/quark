@@ -371,6 +371,7 @@ describe("drawer inert wiring — polarity", () => {
             'aria-hidden={leftDrawerClosed ? "true" : undefined}',
         ]);
         expect(ariaHiddenBindings(messageArea())).toEqual([
+            'aria-hidden="true"',
             'aria-hidden={memberDrawerClosed ? "true" : undefined}',
             'aria-hidden={rightPanelClosed ? "true" : undefined}',
         ]);
