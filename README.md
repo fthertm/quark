@@ -67,7 +67,6 @@ Rooms
 User
 
 - Signing other sessions out from inside the app on an OAuth account (it links to the provider's account page instead)
-- Identity server support — invite-by-email is built and wired, but nothing ever configures an identity server, so it always falls back to telling you your homeserver hasn't got one
 
 Media
 
@@ -94,7 +93,7 @@ useful scripts: `npm run check` (svelte-check), `npm run test` (vitest, run-once
 
 run `npm run build` and copy the files in `build/` into a web directory. it's all static — there is no backend to serve. point your SPA fallback at `index.html` (e.g. nginx `try_files $uri $uri/ /index.html;`).
 
-to host it on your own domain (docker image, `config.json` for the default homeserver, your own push gateway and more, no rebuild needed), see [SELF_HOSTING.md](SELF_HOSTING.md).
+to host it on your own domain (`config.json` for the default homeserver, your own push gateway and more, no rebuild needed), see [SELF_HOSTING.md](SELF_HOSTING.md).
 
 there are three _optional_ services the client talks to. none of them are needed to chat, but each one is a feature you don't get without it — and some of them have live defaults baked into the build, so read this before deploying a fork:
 
@@ -102,7 +101,6 @@ there are three _optional_ services the client talks to. none of them are needed
 | ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Sygnal](https://github.com/matrix-org/sygnal) push gateway                  | Android FCM push, and browser/PWA web push | **falls back to `https://sygnal.crafty.moe`** (`src/lib/push.ts`, `src/lib/webPush.ts`). web push also falls back to a **public VAPID key** committed in `src/lib/webPush.ts`. so a fork you deploy unchanged will register pushers pointing at _this project's_ gateway |
 | LiveKit SFU + [lk-jwt-service](https://github.com/element-hq/lk-jwt-service) | voice/video calls                          | none. the SFU is discovered from an existing call member's advertised service url, or the homeserver's `.well-known` (`org.matrix.msc4143.rtc_foci`); with neither, joining a call fails with "No LiveKit focus available for this call"                                 |
-| identity server                                                              | invite-by-email                            | none, and nothing in the app configures one                                                                                                                                                                                                                              |
 
 to point web push at your own gateway, set `push_gateway_url` and `webpush_vapid_public_key` in `config.json` (see [SELF_HOSTING.md](SELF_HOSTING.md#push-notifications)), or `VITE_PUSH_GATEWAY_URL` (and `VITE_VAPID_PUBLIC_KEY`) at build time — see [ANDROID_PUSH_SETUP.md](ANDROID_PUSH_SETUP.md), which also covers how to turn push off. leaving the vars unset does _not_ turn it off; that's what the fallbacks above are.
 
