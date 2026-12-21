@@ -51,8 +51,8 @@ rules and date formatting are all driven by the manifest.
 
 Month and weekday names come from date-fns. If date-fns ships the language,
 import its locale in the catalogue and pass it as `dateLocale` (see
-`locales/fr.ts`). If it doesn't, add a `dates` block instead (months from
-January, weekdays from Sunday, and the am/pm markers); see `locales/aii.ts`. Word
+`locales/tr.ts`). If it doesn't, add a `dates` block instead (months from
+January, weekdays from Sunday, and the am/pm markers). Word
 order of dates is itself a message: `timeFormat.separatorDatePattern` and
 `timeFormat.monthDayPattern`.
 
