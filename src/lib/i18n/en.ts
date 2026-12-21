@@ -1,7 +1,7 @@
 // The UI string catalogue: every user-facing string in the app, in English.
 // Keys are `<area>.<slug>`; `common.*` holds strings shared by several areas.
 // Placeholders are `{name}`; counts use `{n, plural, one {...} other {...}}`.
-// Other languages (see ./aii.ts) must use the same keys and placeholders.
+// Other languages (see ./locales/tr.ts) must use the same keys and placeholders.
 
 export const en = {
     // Scheduled send (stores/scheduledMessages, matrix/client)
@@ -937,12 +937,6 @@ export const en = {
     "extendedProfileDebug.couldNotCopyToClipboard":
         "Could not copy to clipboard",
 
-    // src/lib/components/ui/FlashEmbed.svelte
-    "flashEmbed.suspend": "Suspend",
-    "flashEmbed.resize": "Resize player",
-    "flashEmbed.resizeHint":
-        "Drag or use arrow keys to resize. Double-click to reset.",
-
     // src/lib/components/messages/ForwardMessageDialog.svelte
     "forwardMessageDialog.forwardMessage": "Forward message",
     "forwardMessageDialog.searchRooms": "Search rooms",
@@ -1216,13 +1210,9 @@ export const en = {
     "invitePanel.invitePeopleTo": "Invite people to",
     "invitePanel.invited": "Invited",
     "invitePanel.failed": "Failed",
-    "invitePanel.inviteByEmail": "Invite by email",
-    "invitePanel.nameExampleCom": "name@example.com",
     "invitePanel.inviting": "Inviting…",
     "invitePanel.invite": "Invite",
     "invitePanel.invite2": "Invite {length}",
-    "invitePanel.enterAValidEmailAddress": "Enter a valid email address.",
-    "invitePanel.couldNotSendTheEmailInvite": "Could not send the email invite",
     "invitePanel.couldNotSendTheInvite": "Could not send the invite",
     "invitePanel.thisRoom": "this room",
     "invitePanel.thisSpace": "this space",
@@ -1839,26 +1829,6 @@ export const en = {
         "Which tab the GIF picker opens on.",
     "messagesMediaSettings.defaultGifTab": "Default GIF tab",
     "messagesMediaSettings.favourites": "Favourites",
-    "midiSoundBank.midi": "MIDI",
-    "midiSoundBank.soundBank": "Sound bank",
-    "midiSoundBank.theInstrumentSoundsUsedTo":
-        "The instrument sounds used to play MIDI attachments.",
-    "midiSoundBank.system": "System",
-    "midiSoundBank.included": "Included",
-    "midiSoundBank.custom": "Custom",
-    "midiSoundBank.noSystemSoundBankFound":
-        "No system sound bank was found on this device, so the included one is used.",
-    "midiSoundBank.chooseFile": "Choose file",
-    "midiSoundBank.chooseAnotherFile": "Choose another file",
-    "midiSoundBank.saving": "Saving…",
-    "midiSoundBank.sf2Sf3OrDlsUpTo":
-        "Custom: an SF2, SF3 or DLS file up to 256 MB, kept on this device.",
-    "midiSoundBank.useAnSf2Sf3OrDls": "Use an SF2, SF3 or DLS file.",
-    "midiSoundBank.thatFileIsEmpty": "That file is empty.",
-    "midiSoundBank.fileIsTooLarge": "That file is too large (max 256 MB).",
-    "midiSoundBank.notASoundBank": "That file isn't a sound bank.",
-    "midiSoundBank.couldNotSave":
-        "Couldn't save the sound bank on this device (storage may be full).",
 
     // src/lib/components/ui/ModalDialog.fixture.svelte
     "modalDialog.fixture.fixtureDialog": "Fixture dialog",
@@ -3060,9 +3030,6 @@ export const en = {
     "stickerPicker.myStickers2": "My Stickers",
     "stickerPicker.openEmoteSettings": "Add or create sticker packs",
 
-    // src/lib/components/ui/SwfEmbed.svelte
-    "swfEmbed.adobeFlash": "Adobe Flash",
-
     // src/lib/components/settings/ThemeColorEditor.svelte
     "themeColorEditor.themeColors": "Theme colors",
     "themeColorEditor.presetName": "Preset name",
@@ -3586,10 +3553,6 @@ export const en = {
     // src/lib/components/messages/VoiceMessagePlayer.svelte
     "voiceMessagePlayer.seek": "Seek",
     "voiceMessagePlayer.voiceMessage": "Voice message",
-    "midiPlayer.play": "Play",
-    "midiPlayer.pause": "Pause",
-    "midiPlayer.seek": "Position",
-    "midiPlayer.volume": "Volume",
 
     // src/lib/components/messages/VoiceRecorder.svelte
     "voiceRecorder.cancelRecording": "Cancel recording",
@@ -4609,7 +4572,6 @@ export const en = {
     "settingsSearch.hideRecentEmoji": "Hide recently used emoji section",
     "settingsSearch.recentEmojiCount": "Recently used emoji count",
     "settingsSearch.quickReactions": "Quick reactions",
-    "settingsSearch.midiSoundBank": "MIDI sound bank",
     "settingsSearch.holdToOpenMessageMenu": "Hold to open message menu",
     "settingsSearch.checkSpelling": "Check spelling",
     "settingsSearch.gifDefaultTab": "GIF default tab",
@@ -4731,12 +4693,6 @@ export const en = {
 
     // src/lib/utils/threadList.ts
     "threadList.noPreview": "(no preview)",
-
-    // src/lib/utils/threePidInvite.ts
-    "threePidInvite.youDonTHavePermissionTo":
-        "You don't have permission to invite people to this room.",
-    "threePidInvite.yourHomeserverHasNoIdentityServer":
-        "Your homeserver has no identity server, so email invites aren't available.",
 
     // src/lib/utils/timeFormat.ts
     "timeFormat.yesterdayAt": "Yesterday at {time}",

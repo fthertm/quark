@@ -27,73 +27,15 @@ export interface LocaleInfo {
 
 export const LOCALES = [
     {
-        code: "aii",
-        nativeName: "ܣܘܪܝܬ",
-        englishName: "Assyrian Neo-Aramaic",
-        dir: "rtl",
-        // No CLDR locale for Suret: Syriac shares its script and calendar
-        // names, and English its one/other plural split.
-        intl: "syr",
-        plural: "en",
-        aliases: ["syr"],
-    },
-    {
-        // Simplified script. Traditional-script tags (zh-TW, zh-HK) match
-        // too, which reads better for those users than English.
-        code: "zh",
-        nativeName: "简体中文",
-        englishName: "Chinese (Simplified)",
-        dir: "ltr",
-        intl: "zh-CN",
-    },
-    {
         code: "en",
         nativeName: "English",
         englishName: "English",
         dir: "ltr",
     },
     {
-        code: "fr",
-        nativeName: "Français",
-        englishName: "French",
-        dir: "ltr",
-    },
-    {
-        code: "de",
-        nativeName: "Deutsch",
-        englishName: "German",
-        dir: "ltr",
-    },
-    {
-        code: "ja",
-        nativeName: "日本語",
-        englishName: "Japanese",
-        dir: "ltr",
-    },
-    {
-        // Brazilian Portuguese; pt-PT users get it too.
-        code: "pt",
-        nativeName: "Português (Brasil)",
-        englishName: "Portuguese (Brazil)",
-        dir: "ltr",
-        intl: "pt-BR",
-    },
-    {
-        code: "ru",
-        nativeName: "Русский",
-        englishName: "Russian",
-        dir: "ltr",
-    },
-    {
-        code: "es",
-        nativeName: "Español",
-        englishName: "Spanish",
-        dir: "ltr",
-    },
-    {
-        code: "uk",
-        nativeName: "Українська",
-        englishName: "Ukrainian",
+        code: "tr",
+        nativeName: "Türkçe",
+        englishName: "Turkish",
         dir: "ltr",
     },
 ] as const satisfies readonly LocaleInfo[];
