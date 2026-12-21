@@ -3,7 +3,9 @@ import {
     classifyContextTarget,
     hasTextSelection,
     linkHrefOf,
+    noteMenuRightDismiss,
     shouldOpenWebMessageMenu,
+    takeMenuRightDismiss,
 } from "./messageContextMenu";
 
 function bodyWith(html: string): HTMLElement {
@@ -34,6 +36,28 @@ describe("shouldOpenWebMessageMenu", () => {
         ["editable", { inEditable: true }],
     ])("keeps the native menu for %s", (_name, override) => {
         expect(shouldOpenWebMessageMenu({ ...plain, ...override })).toBe(false);
+    });
+});
+
+describe("shouldOpenWebMessageMenu on desktop", () => {
+    const desktop = { ...plain, desktop: true };
+    it.each([
+        ["link", { inLink: true }],
+        ["media", { inMedia: true }],
+    ])("opens Zam's menu on a %s", (_name, override) => {
+        expect(shouldOpenWebMessageMenu({ ...desktop, ...override })).toBe(
+            true,
+        );
+    });
+
+    it.each([
+        ["shift held", { shiftKey: true }],
+        ["text selected", { hasSelection: true }],
+        ["editable", { inEditable: true }],
+    ])("keeps the native menu for %s", (_name, override) => {
+        expect(shouldOpenWebMessageMenu({ ...desktop, ...override })).toBe(
+            false,
+        );
     });
 });
 
@@ -156,5 +180,22 @@ describe("linkHrefOf", () => {
             new URL("/rooms/here", document.baseURI).href,
         );
         row.remove();
+    });
+});
+
+describe("takeMenuRightDismiss", () => {
+    it("is false with no note", () => {
+        expect(takeMenuRightDismiss(5000)).toBe(false);
+    });
+
+    it("is true once right after a note, then cleared", () => {
+        noteMenuRightDismiss(1000);
+        expect(takeMenuRightDismiss(1200)).toBe(true);
+        expect(takeMenuRightDismiss(1300)).toBe(false);
+    });
+
+    it("is false once the note is stale", () => {
+        noteMenuRightDismiss(1000);
+        expect(takeMenuRightDismiss(2500)).toBe(false);
     });
 });

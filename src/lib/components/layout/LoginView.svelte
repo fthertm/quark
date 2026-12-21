@@ -2,6 +2,7 @@
     import { LOCALES, getLocale, setLocale, t, type Locale } from "$lib/i18n";
     import { ChevronDown, ChevronRight } from "lucide-svelte";
     import { onMount } from "svelte";
+    import ProxySettings from "$lib/components/settings/ProxySettings.svelte";
     import { page } from "$app/state";
     import { replaceState } from "$app/navigation";
     import {
@@ -51,6 +52,7 @@
     import { accountsState } from "$lib/stores/accounts.svelte";
     import {
         getDefaultHomeserver,
+        homeserverLocked,
         INSTALLED_APP_DEFAULT_HOMESERVER as PUBLIC_HOMESERVER,
     } from "$lib/config";
     import { parseLoginUsername } from "$lib/utils/loginIdentity";
@@ -83,7 +85,13 @@
     }: Props = $props();
 
     const defaultHomeserver = getDefaultHomeserver();
-    let homeserverUrl = $state(loadLastHomeserver() ?? defaultHomeserver);
+    // The deployment's config.json can pin sign-in to its own server.
+    const lockedHomeserver = homeserverLocked();
+    let homeserverUrl = $state(
+        lockedHomeserver
+            ? defaultHomeserver
+            : (loadLastHomeserver() ?? defaultHomeserver),
+    );
     // Signed-in accounts offered by the "continue as" list (only when no
     // account is active, e.g. after a session expiry).
     const dormantAccounts = $derived(
@@ -115,7 +123,7 @@
     }
     // A server that is closed to sign-ups offers matrix.org instead.
     function usePublicServer() {
-        if (isLoading) return;
+        if (isLoading || lockedHomeserver) return;
         homeserverUrl = PUBLIC_HOMESERVER;
         error = "";
         void refreshLoginOptions();
@@ -559,7 +567,8 @@
     function applyFullUserId(): string {
         const parsed = parseLoginUsername(username);
         username = parsed.username;
-        if (parsed.homeserver) homeserverUrl = parsed.homeserver;
+        if (parsed.homeserver && !lockedHomeserver)
+            homeserverUrl = parsed.homeserver;
         return parsed.username;
     }
 
@@ -994,6 +1003,7 @@
                                 onblur={() => void refreshLoginOptions()}
                                 placeholder={defaultHomeserver}
                                 disabled={isLoading}
+                                readonly={lockedHomeserver}
                                 class="w-full ps-3 pe-9 py-2.5 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none transition-colors disabled:opacity-60 text-sm"
                                 required
                             />
@@ -1034,7 +1044,7 @@
                                     server: serverHost,
                                 })}
                             </p>
-                            {#if serverHost !== hostOf(PUBLIC_HOMESERVER)}
+                            {#if !lockedHomeserver && serverHost !== hostOf(PUBLIC_HOMESERVER)}
                                 <button
                                     type="button"
                                     onclick={usePublicServer}
@@ -1390,8 +1400,8 @@
                     {/if}
                 </div>
 
-                <!-- Advanced: sliding sync. On by default and almost never worth
-                 changing, so it stays out of a first-time user's way. -->
+                <!-- Advanced: sliding sync and the proxy. Rarely needed, so they
+                 stay out of a first-time user's way. -->
                 <div class="mt-4">
                     <button
                         type="button"
@@ -1409,26 +1419,33 @@
                         {t("loginView.advancedOptions")}</button
                     >
                     {#if showAdvanced}
-                        <label
-                            id="login-advanced"
-                            class="mt-2 flex items-start gap-3 cursor-pointer"
-                        >
-                            <input
-                                id="sliding-sync"
-                                type="checkbox"
-                                bind:checked={useSlidingSync}
-                                disabled={isLoading}
-                                class="mt-0.5 w-4 h-4 accent-zam-accent"
-                            />
-                            <span class="text-sm text-zam-textSecondary">
-                                {t("loginView.useSlidingSync")}
-                                <span class="block text-xs text-zam-textMuted">
-                                    {t(
-                                        "loginView.fasterStartupOnServersThatSupport",
-                                    )}
+                        <div id="login-advanced" class="mt-2 space-y-4">
+                            <label
+                                class="flex items-start gap-3 cursor-pointer"
+                            >
+                                <input
+                                    id="sliding-sync"
+                                    type="checkbox"
+                                    bind:checked={useSlidingSync}
+                                    disabled={isLoading}
+                                    class="mt-0.5 w-4 h-4 accent-zam-accent"
+                                />
+                                <span class="text-sm text-zam-textSecondary">
+                                    {t("loginView.useSlidingSync")}
+                                    <span
+                                        class="block text-xs text-zam-textMuted"
+                                    >
+                                        {t(
+                                            "loginView.fasterStartupOnServersThatSupport",
+                                        )}
+                                    </span>
                                 </span>
-                            </span>
-                        </label>
+                            </label>
+                            <!-- The app-wide proxy (desktop and Android only; the
+                         browser owns it on the web), so a first launch
+                         behind a proxy can reach the homeserver at all. -->
+                            <ProxySettings />
+                        </div>
                     {/if}
                 </div>
 

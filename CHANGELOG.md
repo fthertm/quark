@@ -4,6 +4,199 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
+## v1.69.4
+
+🔒 **Security**
+
+- **Widgets no longer get your camera, microphone or screen without asking.** Each widget now has its own "Allow camera, microphone and screen sharing" choice on its load card (pre-ticked for Jitsi) and in its permissions. Existing widgets start with it off. Similar to Element advisory GHSA-89q7-hxw8-r9wg.
+- **Desktop app: widgets and embeds lose silent browser permissions.** Third-party frames no longer get notifications, location, MIDI or USB/serial/HID devices without a prompt.
+- **Widgets can no longer skip the consent card by claiming you added them.** That claim can be forged by a homeserver. Widgets you add or update in Zam are still approved automatically, and the card now names who actually sent the widget. Similar to GHSA-8fmh-74r3-896m.
+- **Editing a widget so it loads a different site asks again.** Changing a widget's data so its address changes no longer keeps the old approval. Similar to GHSA-rfx9-27rr-8754.
+
+✨ **New**
+
+- **Push notifications for sideloaded iOS installs.** Notifications can be delivered through Bark, ntfy or a companion web app, set up from notification settings.
+- **Companion web app for iOS push.** An install guide, end-to-end encrypted message previews with verification, and more reliable Web Push delivery.
+
+🐛 **Fixed**
+
+- **New DMs are named after the other person** instead of "Empty room" until they join.
+- **Blurred image previews show sooner.** Sender thumbnails no longer wait behind full-size downloads.
+- **Account switcher avatars load reliably**, with a retry, fallback and small placeholder for inactive accounts.
+- **iOS push relay fixes.** The push gateway relay works with Sygnal's API, proxies and notification tweaks, and the companion web app no longer shows Home Screen unread badges.
+
+## v1.69.3
+
+✨ **New**
+
+- **Full composer when starting a DM.** Creating a new direct message now uses the standard message composer with formatting, emoji/GIF/sticker/sound pickers, file attachments, drag-and-drop, voice notes, and scheduled sends while still waiting until your first message to create the room.
+- **Pre-fetched profile card and account switcher.** Your extended profile, banner, avatar, and other signed-in accounts' avatars are pre-fetched and cached once sync is ready so opening the bottom-left profile card and account switcher is instant.
+- **Automatic cleanup of old profile change state events.** Changing your avatar, display name, or room/space nickname now redacts the superseded `m.room.member` state event once the replacement event is confirmed in place.
+
+🐛 **Fixed**
+
+- **No premature unread or mention badges before receipts load.** Sliding sync now waits for post-process receipts and account data before releasing cached boot unread state or saving snapshots, preventing channels and spaces from flashing unread and mention indicators while loading.
+- **Non-member profile cards show global display name and avatar.** Clicking a user link in a room the user has not joined now falls back to their global profile instead of showing only initials and a raw Matrix ID.
+- **Unread dots line up across muted and unmuted rooms.** The muted bell icon now sits to the left of the unread dot and mention badge in the room and DM lists so indicators align vertically, and the room filter input shows a cleaner focus ring.
+
+## v1.69.2
+
+✨ **New**
+
+- **Create nested sub-spaces (channel categories) inside spaces.** Create sub-spaces from the space header menu, space sidebar context menu, or a sub-space category's context menu, and create rooms directly inside a category from its hover `+` button or context menu. New sub-spaces and rooms inside non-private categories inherit restricted join access from outer spaces, and newly created empty categories appear immediately in the room list.
+
+## v1.69.1
+
+✨ **New**
+
+- **Classic room list style.** A new Appearance setting lets you switch between Channels (the existing categorised view) and Classic, which shows rooms in one list ordered by latest activity with each room's picture and newest message.
+- **Filter and sort the room list, with muted icons and Old rooms.** A search button in the room list header filters rooms and DMs in the current view, spaces and Home can be sorted (by default order, latest message, unread, mentions, name or creation date), muted rooms show a bell-off icon, and upgraded rooms you are still in move to a collapsible Old rooms group.
+- **Split Home DMs and space landing avatars.** An optional Appearance setting puts Direct messages on its own button with its own badge in the space bar while keeping Home for rooms, and the space landing page shows room avatars instead of `#`.
+- **Join Jitsi room widgets.** Type `jitsi` widgets now open the Jitsi meeting directly (including OpenID-JWT servers), avoiding Element's wrapper that blocks framing on other origins.
+- **Android notifications show which account they are for.** When more than one account is signed in, message, invite and "reply not sent" notifications name the account in their header and badge the conversation picture with that account's avatar.
+- **Right-click or long-press sub-space categories.** Open the room menu from a joined sub-space header to change settings, invite people, copy links or leave the space.
+- **Profile card preview hook for plugins.** Plugins that decorate profile cards can now target the live preview in Account settings.
+
+🐛 **Fixed**
+
+- **Tapping a push notification switches to that account.** Fixed cold-start, reload and background-release races on Android and multi-account click/tag handling in the PWA so tapping a notification reliably boots or switches to the account that received it and opens the room.
+- **Reading a DM thread clears the room's unread count and notification.** Threaded receipts in DMs now clear stale sliding-sync counts and dismiss stuck notifications once the main timeline and other threads are read.
+- **No false reader avatars before receipts load.** Cached room paints and sliding sync responses no longer place readers on their own newest message until the room's receipts are in.
+- **Sub-spaces split cleanly between joined rooms and Browse Rooms.** Joined sub-spaces now list only rooms you are in under the joined section and unjoined ones under Browse Rooms, without empty "No rooms" categories.
+- **MAS QR login approval code shown on the new device.** MSC4108 QR sign-in now displays the `user_code` that MAS asks for on the approval page.
+- **Your avatar on the "You" side of Android message notifications.** Replies typed into Android notifications now display your cached account avatar instead of a blank circle.
+- **Member list no longer reorders while you look at it.** Activity order stays stable while the member list is open on screen.
+- **Video download button hides on touch screens until tapped.** Overlays on videos and link-embed videos stay hidden on touch screens until tapped.
+- **Accept `matrix.to` and `matrix:` links in Join and `/join`.** Room alias and room ID links (with `via` servers) now work when pasted into the Join dialog or `/join`.
+
+## v1.69.0
+
+✨ **New**
+
+- **See a room before you join it, and watch the join happen.** The Join dialog now previews the room (name, avatar, topic, member count, whether it's a space) and shows each step while joining, with a heads-up when a large room may take several minutes.
+- **Joins keep going in the background.** You can close the Join dialog or use `/join`, and the join carries on in a new Joining section at the top of the room list, where it can be opened, retried or dismissed. Rows started from `/join` or the directory are named from the room summary, and a join your server gave up on says how long it ran.
+- **Media preview setting.** Choose whether images, videos, stickers and link preview images load on their own: always, only in private rooms, or never, with a per-room override and a Show media button on anything hidden. You can also hide avatars on room invites. The setting follows your account to other Matrix clients that support it (Matrix v1.20).
+- **Self-host Zam on your own domain.** The web build reads an optional `config.json` at startup for the default homeserver, a locked homeserver, your own push gateway and web push key, and other service settings, and a Docker image is published to GHCR with each release. See `SELF_HOSTING.md`.
+
+🐛 **Fixed**
+
+- **Security update for encryption.** Updated matrix-js-sdk and its crypto library, which include fixes for critical encryption vulnerabilities.
+- **Scheduled messages work on servers with stable delayed events.** Homeservers that follow Matrix v1.20 are now detected and used for scheduled sends and widget delayed events. Before, Zam didn't recognise these servers and hid scheduled send.
+- **No link preview requests when your server has turned them off.**
+- **Mention links follow the Matrix spec.** User IDs in mention links are now encoded, so other clients and matrix.to read them correctly.
+- **Join progress text is translated** into every supported language.
+
+## v1.68.11
+
+🐛 **Fixed**
+
+- **Matrix.org push notifications are no longer skipped as already read.** Push read checks now follow each account's chosen sync mode, using receipts and the recent room timeline under sliding sync and room unread counts under regular sync, so unread pushes on Synapse are delivered and already-read messages stay suppressed across Android and the web/iOS PWA.
+- **Android badge pushes no longer clear unread notifications on matrix.org.** Background notification cleanup now uses the same transport-aware read check instead of relying on Synapse's dummy sliding-sync zeros.
+
+## v1.68.10
+
+✨ **New**
+
+- **Profile card preview.** Account settings now shows a live preview of your profile card as others will see it, including unsaved changes to your name, avatar, banner, colour, pronouns, status, bio, timezone and links.
+- **Installed plugins are switched on.** Installing a plugin from Browse now enables it right away.
+
+🐛 **Fixed**
+
+- **Images and emotes load without a service worker.** In Tor Browser, Brave with workers off, or before the worker takes over, avatars, emotes, reactions, stickers and message images are fetched with your token straight away instead of failing first, and failed fetches are retried (also as soon as the connection returns) instead of staying broken.
+
+## v1.68.9
+
+✨ **New**
+
+- **Right-click menu in the lightbox.** Right-clicking an image or video in the fullscreen viewer now opens Zam's own menu (Copy image, Save image/Download, Copy link address, Open in browser, favourite toggle, zoom/fit controls, and Jump to message) instead of closing the viewer; hold Shift or right-click again on desktop for the system menu.
+
+🐛 **Fixed**
+
+- **Closed games no longer stream a black screen.** Windows screen sharing now exits cleanly when the shared game closes or exits instead of continuing on a black frame.
+- **Switching shared windows updates the video too.** Changing the shared source now flushes old queued frames and swaps smoothly to the new window's video alongside its audio.
+- **Clear screen shares regardless of tile size.** A screen share no longer drops to the blurry half-size layer on cramped or high-DPI layouts while other viewers see it sharp, and toggling Watch resets any previous quality cap.
+- **Screen-share audio sync and smoothness.** Screen-share video and audio share a synchronized stream across both CPU and GPU encoding, and startup/keyframe stalls on Windows shares are cleaned up.
+- **Manual Windows installer updates work while Zam is in the tray.** The setup installer now asks a running Zam to quit cleanly before replacing files.
+- **Hardware video encoding auto-disable is less hair-trigger.** Only repeated encoder crashes within 10 minutes turn off GPU encoding, and driver or Chromium updates clear stale crash flags automatically.
+- **More reliable profile presence on matrix.org.** Profile-based presence survives rate limits and transient fetch errors without locking out for the session.
+- **Rich presence stays hidden while invisible.** Going invisible immediately clears published rich presence activity and keeps it off until you return online.
+- **Smoother forward pagination when scrolling down through history.** Timeline scrolling anchors cleanly without jumping, prefetches ahead, and rejoins live chat smoothly.
+- **No error toast after sending an image.** Fixed `"Cannot create property 'scrollTop' on symbol 'Symbol(uninitialized)'"` when the composer unmounts right after sending.
+
+## v1.68.8
+
+✨ **New**
+
+- **Right-click menu on links and images in the desktop app.** Right-clicking a link or image now opens Zam's menu with Open link, Copy link address, Copy image, and Save image at the top; right-click again while it is open for the system menu.
+
+🐛 **Fixed**
+
+- **Lower memory use when streaming encrypted videos and files.** Integrity verification now hashes chunks incrementally instead of keeping the whole encrypted file in memory.
+- **Faster startup and smaller initial bundle.** On-demand panels, call views, emoji picker, and optional desktop modules now load only when needed, and the desktop static server caches immutable assets and serves packed Twemoji directly.
+- **Faster large file-transfer hashing and fewer cache evictions.** File-transfer hash trees compute synchronously, message shield lookups use LRU eviction, IndexedDB mirror dirty-key tracking is bounded, and an audio preview blob URL leak on unmount is fixed.
+
+## v1.68.7
+
+🐛 **Fixed**
+
+- **Windows updates survive reopening Zam.** Opening Zam again while an update installs no longer breaks the update, and retrying a failed update shows the installer.
+- **Animated JPEG XL images play smoothly.** They are shrunk to the size they are shown at, like other animations.
+- **Lighter JPEG XL images.** Unencrypted JPEG XL images show a tile-sized copy instead of the full image.
+- **Desktop app updated to Electron 45.7.0** (Chromium 156).
+
+## v1.68.6
+
+✨ **New**
+
+- **See games in progress.** The widgets panel lists the room's live games with Watch or Open, and the widgets button shows how many are running (on phones, a dot on the room menu button).
+- **Mention counters.** Rooms, DMs, spaces and Home show how many times you were mentioned, including in encrypted rooms.
+- **Double-click a voice channel to join it.**
+- **Exit button in full screen widgets.** A corner button leaves full screen, so phones are no longer stuck without Escape.
+- **JPEG XL decorations.** Plugins can ask Zam to decode images, so profile decorations in JPEG XL show on every device.
+
+🐛 **Fixed**
+
+- **Faster widget games.** Reopening a game widget no longer rereads the room's whole history; only what is new is fetched.
+- **Embedded videos download as videos.** Downloading a video from a link preview (such as an Instagram reel) saved a JSON file; it now saves the video, and a failed download shows an error instead.
+- **Video download button fades out** when the pointer is not over the video.
+- **Custom theme fonts on iPhone and iPad.** Fonts get a second way to load, and the theme editor says why a font could not be used (Lockdown Mode blocks custom fonts).
+- **Settings button above video nameplates.** A video nameplate no longer covers the buttons in the bottom-left panel.
+- **No yellow border while a window share starts.** The share border no longer flashes while the capture helper starts.
+
+## v1.68.5
+
+✨ **New**
+
+- **Zam's message menu on right-click in the desktop app.** Right-clicking a message opens Zam's own menu; right-click again while it is open to get the system menu. A debug setting switches back to the system menu by default.
+
+🐛 **Fixed**
+
+- **Load a plugin from a folder on Android.** Choosing a folder in the plugin developer options did nothing; it now uses the system folder picker and remembers the folder, so Reload picks up your changes.
+- **Borderless screen share of Steam and other non-game windows.** With OBS game capture on, these shares fell back to the bordered capture because the helper was stopped too early. Turning on borderless capture during a share now also applies straight away.
+- **Share settings stay on screen.** The screen share quality popover no longer spills off the edge of the window while its options load.
+- **Plugins work in "Viewing message context".** Emoji Stealer and other plugins can now find messages you jumped to, such as stealing a sticker from a search result.
+
+## v1.68.4
+
+✨ **New**
+
+- **Proxy on the sign-in screen.** On desktop and Android, Advanced options on the sign-in screen now has the proxy settings (SOCKS5, HTTP or PAC), so you can set one up before signing in for the first time.
+
+🐛 **Fixed**
+
+- **Favorite star stays on the picture.** On GIF-site, X and other image embeds the star and download buttons no longer float off to the side of the media. The star is now always the rightmost button, on uploaded videos and in the lightbox too.
+
+## v1.68.3
+
+✨ **New**
+
+- **Plugin shortcuts in the shortcuts list.** Ctrl+/ now has a Plugins section listing each plugin's keyboard shortcuts and what they do.
+
+🐛 **Fixed**
+
+- **GIFs from Tenor, Giphy and Klipy open full size.** Clicking one opens it in the lightbox as a looping silent GIF, and it shows the GIF badge and a download button. On uploaded GIF videos the badge and download button now appear on hover, like the favorite star.
+- **Plugin notices show up.** Messages plugins show (such as Double-tap reply's "failed to react") appear as a toast instead of going nowhere.
+
 ## v1.68.2
 
 🔧 **Changed**

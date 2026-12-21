@@ -1,18 +1,36 @@
 <script lang="ts">
-    import { t } from "$lib/i18n";
+    import { onDestroy } from "svelte";
+    import { intlLocale, t } from "$lib/i18n";
     import {
         createRoom,
         createSpace,
         createDirectMessage,
         hasExistingDirectMessage,
-        joinRoomByAlias,
         knockRoom,
         canAddRoomToSpace,
         getRoom,
         retryRoomFollowUp,
         markRoomPendingArrival,
         getOwnUserId,
+        getOwnServerName,
+        getRoomIdForAlias,
+        getRoomPreview,
+        mxcToHttp,
     } from "$lib/matrix/client";
+    import {
+        detachJoin,
+        joinsState,
+        landInJoinedRoom,
+        startJoin,
+    } from "$lib/stores/joins.svelte";
+    import {
+        formatElapsed,
+        joinSpeedHint,
+        parseJoinAddress,
+        readJoinLookup,
+        type JoinAddress,
+        type JoinLookup,
+    } from "$lib/utils/joinProgress";
     import { showErrorToast } from "$lib/stores/toasts.svelte";
     import type { RoomFollowUp } from "$lib/utils/roomCreationOutcome";
     import { isCryptoAvailable, isRoomEncrypted } from "$lib/matrix/crypto";
@@ -33,6 +51,7 @@
         openModal,
         closeModal,
     } from "$lib/stores/interface.svelte";
+    import Avatar from "$lib/components/ui/Avatar.svelte";
     import ModalDialog from "$lib/components/ui/ModalDialog.svelte";
     import Portal from "$lib/components/ui/Portal.svelte";
     import UserPicker from "$lib/components/ui/UserPicker.svelte";
@@ -44,6 +63,8 @@
         spaceId?: string;
         /** Called after an action button is clicked (e.g. to close a dropdown) */
         onaction?: () => void;
+        /** Called after a room or sub-space is created */
+        oncreated?: (roomId: string, parentSpaceId?: string) => void;
         /** Compact "add a space" menu: only Create-space + Join-by-address.
          *  Used by the space-rail "+" so it reads as an add-a-server chooser,
          *  not a full create menu. */
@@ -55,11 +76,18 @@
     let {
         spaceId,
         onaction,
+        oncreated,
         compact = false,
         headless = false,
     }: Props = $props();
 
     let mode = $state<Mode | null>(null);
+    let overrideSpaceId = $state<string | undefined>(undefined);
+    const targetSpaceId = $derived(overrideSpaceId ?? spaceId);
+    const isSubspace = $derived(mode === "create-space" && !!targetSpaceId);
+    const targetSpaceName = $derived(
+        targetSpaceId ? (getRoom(targetSpaceId)?.name ?? "") : "",
+    );
     let input1 = $state(""); // room name / space name / user id / room address
     let input2 = $state(""); // room topic / space topic
     let loading = $state(false);
@@ -147,14 +175,7 @@
                 loading = false;
                 return;
             }
-            if (mode === "create-space") {
-                // Switch into the new space; claim it first so the landing
-                // chain doesn't treat a not-yet-synced space as gone.
-                markRoomPendingArrival(roomId);
-                setActiveSpace(roomId);
-            } else {
-                setActiveRoom(roomId);
-            }
+            setActiveRoom(roomId);
             close();
         } catch (e: any) {
             error =
@@ -184,11 +205,115 @@
         knockSent = false;
     }
 
-    function open(m: Mode) {
+    // Join-room preview: the room summary of the address typed, looked up
+    // once typing pauses. `lookup` is null while the answer is on its way.
+    const PREVIEW_DELAY_MS = 400;
+    let preview = $state<{ address: string; lookup: JoinLookup | null } | null>(
+        null,
+    );
+    let previewTimer: ReturnType<typeof setTimeout> | null = null;
+    // Bumped on every input: an answer for an older input is dropped.
+    let previewSeq = 0;
+
+    function schedulePreview() {
+        if (previewTimer) clearTimeout(previewTimer);
+        previewTimer = null;
+        previewSeq++;
+        preview = null;
+        const target = parseJoinAddress(input1);
+        if (!target) return;
+        const seq = previewSeq;
+        previewTimer = setTimeout(() => {
+            previewTimer = null;
+            void lookUpRoom(target, seq);
+        }, PREVIEW_DELAY_MS);
+    }
+
+    async function lookUpRoom(target: JoinAddress, seq: number) {
+        preview = { address: target.address, lookup: null };
+        const [summary, alias] = await Promise.allSettled([
+            getRoomPreview(target.address),
+            target.kind === "alias"
+                ? getRoomIdForAlias(target.address)
+                : Promise.resolve(null),
+        ]);
+        if (seq !== previewSeq) return;
+        preview = {
+            address: target.address,
+            lookup: readJoinLookup(summary, alias),
+        };
+    }
+
+    const previewRoom = $derived(
+        preview?.lookup?.kind === "preview" ? preview.lookup.preview : null,
+    );
+    const previewName = $derived(
+        previewRoom
+            ? (previewRoom.name ??
+                  previewRoom.canonicalAlias ??
+                  preview?.address ??
+                  "")
+            : "",
+    );
+    // Locale-formatted: "8,243" reads, "8243" doesn't.
+    const previewCount = $derived(
+        previewRoom?.memberCount != null
+            ? previewRoom.memberCount.toLocaleString(intlLocale())
+            : "",
+    );
+    const alreadyJoined = $derived(previewRoom?.membership === "join");
+    const speedHint = $derived.by(() => {
+        if (preview?.lookup?.kind !== "preview" || alreadyJoined) return null;
+        const { preview: room, servers } = preview.lookup;
+        return joinSpeedHint({
+            memberCount: room.memberCount,
+            ownServerInRoom: servers
+                ? servers.includes(getOwnServerName())
+                : null,
+        });
+    });
+
+    // The join this dialog started (its address), shown while it runs and
+    // the dialog is attached to it. The store owns the join itself: closing
+    // the dialog only detaches it, and it carries on in the room list.
+    let joinKey = $state<string | null>(null);
+    // Bumped whenever the dialog lets go of a join: a stale submit's outcome
+    // must not land or show an error.
+    let joinSeq = 0;
+    let joinFailed = $state(false);
+    const activeJoin = $derived(
+        joinKey
+            ? joinsState.entries.find(
+                  (e) =>
+                      e.key === joinKey && e.attached && e.status === "running",
+              )
+            : undefined,
+    );
+
+    /** The dialog closed or went away: hand its join to the room list. */
+    function releaseJoin() {
+        if (joinKey) detachJoin(joinKey);
+        joinKey = null;
+        joinSeq++;
+        if (previewTimer) clearTimeout(previewTimer);
+        previewTimer = null;
+        previewSeq++;
+    }
+
+    onDestroy(releaseJoin);
+
+    function open(m: Mode, target?: string) {
         onaction?.();
         // Claim first — a same-id handover runs the outgoing close, which nulls mode.
-        openModal("quick-actions", () => (mode = null));
+        openModal("quick-actions", () => {
+            releaseJoin();
+            mode = null;
+            overrideSpaceId = undefined;
+        });
         mode = m;
+        overrideSpaceId = target;
+        preview = null;
+        joinFailed = false;
         input1 = "";
         input2 = "";
         error = "";
@@ -206,16 +331,15 @@
         closeModal();
     }
 
-    export function openMode(m: Mode) {
-        open(m);
+    export function openMode(m: Mode, targetSpaceId?: string) {
+        open(m, targetSpaceId);
     }
 
     async function submit() {
+        if (mode === "join-room") return submitJoin();
         error = "";
         loading = true;
         try {
-            let roomId: string;
-            let followUp: RoomFollowUp = { status: "none" };
             if (mode === "create-room") {
                 // In a space, anyone in the space can join (restricted join
                 // rule), like the starter rooms createSpace makes; outside one
@@ -223,49 +347,102 @@
                 const created = await createRoom(
                     input1.trim(),
                     input2.trim(),
-                    spaceId,
+                    targetSpaceId,
                     cryptoReady && encrypt,
                     videoRoom,
-                    !!spaceId,
+                    !!targetSpaceId,
                     creators,
                 );
-                roomId = created.roomId;
-                followUp = created.followUp;
-            } else if (mode === "create-space") {
-                roomId = await createSpace(
+                surfaceFollowUp(created.followUp);
+                oncreated?.(created.roomId, targetSpaceId);
+                setActiveRoom(created.roomId);
+            } else {
+                const parent = targetSpaceId;
+                const created = await createSpace(
                     input1.trim(),
                     input2.trim(),
-                    starterRooms,
+                    !parent && starterRooms,
+                    parent,
+                    true,
                 );
-            } else {
-                const alias = input1.trim();
-                if (!alias.startsWith("#") && !alias.startsWith("!")) {
-                    error = t("quickActions.enterARoomAddressRoomServer");
-                    return;
+                surfaceFollowUp(created.followUp);
+                oncreated?.(created.roomId, parent);
+                if (!parent) {
+                    // Switch into the new space; claim it first so the landing
+                    // chain doesn't treat a not-yet-synced space as gone.
+                    markRoomPendingArrival(created.roomId);
+                    setActiveSpace(created.roomId);
                 }
-                roomId = await joinRoomByAlias(alias);
             }
-            surfaceFollowUp(followUp);
-            setActiveRoom(roomId);
             close();
         } catch (e: any) {
             error =
                 e?.data?.error ??
                 e?.message ??
                 t("quickActions.somethingWentWrong");
-            if (mode === "join-room" && shouldOfferKnock(e, undefined)) {
-                knockOffered = true;
-            }
         } finally {
             loading = false;
         }
+    }
+
+    async function submitJoin() {
+        if (activeJoin) return;
+        error = "";
+        const target = parseJoinAddress(input1);
+        if (!target) {
+            error = t("quickActions.enterARoomAddressRoomServer");
+            return;
+        }
+        const room = previewRoom;
+        if (room && alreadyJoined) {
+            // Nothing to join: open it.
+            landInJoinedRoom(room.roomId, room.isSpace);
+            close();
+            return;
+        }
+        resetKnock();
+        joinFailed = false;
+        const seq = ++joinSeq;
+        joinKey = target.address;
+        const outcome = await startJoin({
+            address: target.address,
+            via: target.via,
+            label: room ? previewName : target.address,
+            avatarMxc: room?.avatarMxc,
+            memberCount: room?.memberCount,
+            roomId: room?.roomId,
+            isSpace: room?.isSpace,
+            attached: true,
+        });
+        // Closed (or reopened) meanwhile: the store took over this join.
+        if (
+            seq !== joinSeq ||
+            outcome.status === "abandoned" ||
+            !outcome.attached
+        )
+            return;
+        if (outcome.status === "joined") {
+            landInJoinedRoom(outcome.roomId, outcome.isSpace);
+            close();
+            return;
+        }
+        error = outcome.message;
+        joinFailed = true;
+        if (shouldOfferKnock(outcome.error, room?.joinRule))
+            knockOffered = true;
     }
 
     async function submitKnock() {
         error = "";
         loading = true;
         try {
-            await knockRoom(input1.trim(), knockReason);
+            // A pasted link knocks on the room it names, through its servers.
+            const target = parseJoinAddress(input1);
+            await knockRoom(
+                target?.address ?? input1.trim(),
+                knockReason,
+                target?.via,
+            );
             knockSent = true;
         } catch (e) {
             error = matrixErrorMessage(
@@ -330,6 +507,26 @@
                 >
             </button>
         {/if}
+        {#if !compact && spaceId && canAddRoomToSpace(spaceId)}
+            <button
+                onclick={() => open("create-space")}
+                class="w-full flex items-center gap-2 pe-2 py-1.5 text-start text-sm text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                style="padding-inline-start: 0.5rem;"
+            >
+                <svg
+                    class="w-4 h-4 flex-shrink-0 opacity-70"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        d="M20 6h-8l-2-2H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"
+                    />
+                </svg>
+                <span class="flex-1 truncate"
+                    >{t("quickActions.createSubspace")}</span
+                >
+            </button>
+        {/if}
         {#if !spaceId}
             <button
                 onclick={() => open("create-space")}
@@ -386,18 +583,31 @@
                 id="quick-actions-title"
                 class="text-lg font-bold text-zam-textPrimary"
             >
-                {#if mode === "create-room"}{spaceId
-                        ? t("quickActions.createRoomInSpace")
-                        : t("quickActions.createARoom")}
-                {:else if mode === "create-space"}{t(
-                        "quickActions.createASpace",
-                    )}
+                {#if mode === "create-room"}{targetSpaceName
+                        ? t("quickActions.createRoomInNamedSpace", {
+                              name: targetSpaceName,
+                          })
+                        : targetSpaceId
+                          ? t("quickActions.createRoomInSpace")
+                          : t("quickActions.createARoom")}
+                {:else if mode === "create-space"}{isSubspace
+                        ? targetSpaceName
+                            ? t("quickActions.createSubspaceInNamedSpace", {
+                                  name: targetSpaceName,
+                              })
+                            : t("quickActions.createSubspace")
+                        : t("quickActions.createASpace")}
                 {:else if mode === "create-dm"}{t(
                         "quickActions.newDirectMessage",
                     )}
                 {:else}{t("quickActions.joinARoom")}
                 {/if}
             </h2>
+            {#if isSubspace}
+                <p class="text-xs text-zam-textMuted -mt-2">
+                    {t("quickActions.subspaceHint")}
+                </p>
+            {/if}
 
             {#if mode === "create-room" || mode === "create-space"}
                 <div class="flex flex-col gap-3">
@@ -406,15 +616,19 @@
                         <label
                             class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
                         >
-                            {mode === "create-space"
-                                ? t("quickActions.spaceName")
-                                : t("quickActions.roomName")}
+                            {isSubspace
+                                ? t("quickActions.subspaceName")
+                                : mode === "create-space"
+                                  ? t("quickActions.spaceName")
+                                  : t("quickActions.roomName")}
                         </label>
                         <input
                             bind:value={input1}
-                            placeholder={mode === "create-space"
-                                ? t("quickActions.mySpace")
-                                : "my-room"}
+                            placeholder={isSubspace
+                                ? t("quickActions.mySubspace")
+                                : mode === "create-space"
+                                  ? t("quickActions.mySpace")
+                                  : "my-room"}
                             class="w-full px-3 py-2 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none text-sm"
                         />
                     </div>
@@ -477,7 +691,7 @@
                             </div>
                         </details>
                     {/if}
-                    {#if mode === "create-space"}
+                    {#if mode === "create-space" && !targetSpaceId}
                         <label class="flex items-start gap-2.5 cursor-pointer">
                             <input
                                 type="checkbox"
@@ -564,11 +778,109 @@
                             oninput={() => {
                                 resetKnock();
                                 error = "";
+                                joinFailed = false;
+                                schedulePreview();
                             }}
+                            disabled={!!activeJoin}
                             placeholder={t("quickActions.roomServerCom")}
-                            class="w-full px-3 py-2 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none text-sm"
+                            class="w-full px-3 py-2 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none text-sm disabled:opacity-60"
                         />
                     </div>
+                    {#if preview}
+                        {#if preview.lookup === null}
+                            <p class="text-sm text-zam-textMuted">
+                                {t("joins.lookingUp")}
+                            </p>
+                        {:else if preview.lookup.kind === "notFound"}
+                            <p class="text-sm text-zam-textMuted">
+                                {t("joins.notFound")}
+                            </p>
+                        {:else if previewRoom}
+                            <div
+                                class="flex items-start gap-3 rounded border border-zam-divider bg-zam-backgroundSecondary p-3"
+                            >
+                                <Avatar
+                                    src={mxcToHttp(previewRoom.avatarMxc, 64)}
+                                    name={previewName}
+                                    id={previewRoom.roomId}
+                                    size={40}
+                                    rounded="xl"
+                                />
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <span
+                                            class="text-sm font-semibold text-zam-textPrimary truncate"
+                                            >{previewName}</span
+                                        >
+                                        {#if previewRoom.isSpace}
+                                            <span
+                                                class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-zam-backgroundTertiary text-zam-textMuted flex-shrink-0"
+                                                >{t("joins.space")}</span
+                                            >
+                                        {/if}
+                                    </div>
+                                    {#if previewRoom.memberCount !== null}
+                                        <p class="text-xs text-zam-textMuted">
+                                            {t("joins.memberCount", {
+                                                count: previewRoom.memberCount,
+                                                formatted: previewCount,
+                                            })}
+                                        </p>
+                                    {/if}
+                                    {#if previewRoom.topic}
+                                        <p
+                                            class="mt-1 text-xs text-zam-textSecondary line-clamp-2 break-words"
+                                        >
+                                            {previewRoom.topic}
+                                        </p>
+                                    {/if}
+                                </div>
+                            </div>
+                            {#if alreadyJoined}
+                                <p class="text-sm text-zam-textSecondary">
+                                    {t("joins.alreadyJoined")}
+                                </p>
+                            {:else if speedHint === "slow"}
+                                <p class="text-xs text-zam-warning">
+                                    {t("joins.hintSlow", {
+                                        name: previewName,
+                                        count: previewCount,
+                                    })}
+                                </p>
+                            {:else if speedHint === "maybe"}
+                                <p class="text-xs text-zam-warning">
+                                    {t("joins.hintMaybe")}
+                                </p>
+                            {/if}
+                        {/if}
+                    {/if}
+                    {#if activeJoin}
+                        <div class="flex flex-col gap-1">
+                            <p
+                                class="flex items-center gap-2 text-sm text-zam-textPrimary"
+                            >
+                                <span
+                                    class="w-3.5 h-3.5 flex-shrink-0 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                                    aria-hidden="true"
+                                ></span>
+                                <!-- Only the phase is announced; the timer
+                                     ticks outside the live region. -->
+                                <span aria-live="polite"
+                                    >{activeJoin.phase === "loading"
+                                        ? t("joins.phaseLoading")
+                                        : t("joins.phaseJoining")}</span
+                                >
+                                <span class="tabular-nums text-zam-textMuted"
+                                    >{formatElapsed(
+                                        joinsState.now - activeJoin.startedAt,
+                                    )}</span
+                                >
+                            </p>
+                            <p class="text-xs text-zam-textMuted">
+                                {t("joins.closeHint")}
+                            </p>
+                        </div>
+                    {/if}
                     {#if knockSent}
                         <p class="text-sm text-zam-textSecondary">
                             {t("quickActions.requestSentYouLlBeAble")}
@@ -589,17 +901,21 @@
             {/if}
 
             {#if error}
-                <p class="text-sm text-zam-danger">{error}</p>
+                <p class="text-sm text-zam-danger" role="alert">{error}</p>
             {/if}
 
             <div class="flex justify-end gap-2 mt-1">
+                <!-- Mid-join this only closes the dialog: the server can't be
+                     told to stop a join, so it carries on in the room list. -->
                 <button
                     onclick={close}
                     disabled={loading}
                     class="px-4 py-2 rounded text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
                     >{mode === "join-room" && knockSent
                         ? t("common.close")
-                        : t("common.cancel")}</button
+                        : mode === "join-room" && activeJoin
+                          ? t("joins.continueInBackground")
+                          : t("common.cancel")}</button
                 >
                 {#if mode === "join-room" && knockSent}
                     <!-- Request already sent; nothing left to submit -->
@@ -619,7 +935,7 @@
                 {:else if mode !== "create-dm"}
                     <button
                         onclick={submit}
-                        disabled={loading || !input1.trim()}
+                        disabled={loading || !!activeJoin || !input1.trim()}
                         class="px-4 py-2 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                         {#if loading}
@@ -631,6 +947,8 @@
                         {:else if mode === "create-space"}{t(
                                 "quickActions.create",
                             )}
+                        {:else if alreadyJoined}{t("joins.open")}
+                        {:else if joinFailed}{t("joins.tryAgain")}
                         {:else}{t("common.join")}
                         {/if}
                     </button>

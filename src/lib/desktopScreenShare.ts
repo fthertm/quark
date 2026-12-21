@@ -216,6 +216,9 @@ export interface NativeShareStart {
     height?: number;
     encoder?: string;
     hardware?: boolean;
+    /** Chromium was granted Zam's own frame in place of the window, so its
+     *  capture is no fallback for this share. */
+    standIn?: boolean;
 }
 
 /** A helper started for the picked share: the port to its AUs. */
@@ -292,6 +295,24 @@ export function nativeShareAvailable(): boolean {
 export async function borderlessWindowSupported(): Promise<boolean> {
     try {
         return (await bridge()?.borderlessSupported?.()) === true;
+    } catch {
+        return false;
+    }
+}
+
+/** Whether main starts the helper before granting a window, so a helper
+ *  port is posted before getDisplayMedia resolves, or not at all. */
+export function nativeStartsBeforeGrant(): boolean {
+    return bridge()?.nativeBeforeGrant === true;
+}
+
+/** Restart the running share's helper with the configuration just sent
+ *  (configureNativeShare), for a capture setting changed mid-share. True
+ *  once main has posted the new helper's port (takeNativeSharePort). The
+ *  running helper is untouched when this fails. */
+export async function relaunchNativeShare(): Promise<boolean> {
+    try {
+        return (await bridge()?.relaunchNative?.()) === true;
     } catch {
         return false;
     }

@@ -210,6 +210,26 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     },
     {
         tab: "messages-media",
+        label: t("settingsSearch.mediaPreviews"),
+        keywords: [
+            "preview",
+            "media",
+            "image",
+            "video",
+            "link",
+            "private",
+            "hide",
+        ],
+        anchor: "cust-messages",
+    },
+    {
+        tab: "messages-media",
+        label: t("settingsSearch.inviteAvatars"),
+        keywords: ["invite", "avatar", "room", "preview"],
+        anchor: "cust-messages",
+    },
+    {
+        tab: "messages-media",
         label: t("settingsSearch.sendVideosThatStreamFaster"),
         keywords: ["faststart", "moov", "mp4", "upload", "optimize", "video"],
         anchor: "cust-messages",
@@ -407,6 +427,26 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
         label: t("settingsSearch.keepRoomListOpen"),
         keywords: ["sidebar", "drawer"],
         anchor: "appearance-keepsidebar",
+    },
+    {
+        tab: "appearance",
+        label: t("settingsSearch.roomListStyle"),
+        keywords: [
+            "classic",
+            "channels",
+            "sort",
+            "recent",
+            "avatars",
+            "preview",
+            "lightning",
+        ],
+        anchor: "appearance-roomliststyle",
+    },
+    {
+        tab: "appearance",
+        label: t("settingsSearch.splitHomeDms"),
+        keywords: ["dm", "direct", "messages", "home", "space bar", "split"],
+        anchor: "appearance-splithomedms",
     },
     // emotes
     {

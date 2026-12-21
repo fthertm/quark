@@ -84,6 +84,6 @@ describe("animatedMime", () => {
     });
     it("gives null for anything else", () => {
         expect(animatedMime(bytes([0xff, 0xd8, 0xff]))).toBeNull();
-        expect(animatedMime(bytes([0xff, 0x0a]))).toBeNull();
+        expect(animatedMime(bytes("BM"))).toBeNull();
     });
 });

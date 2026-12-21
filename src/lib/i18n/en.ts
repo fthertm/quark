@@ -4,6 +4,25 @@
 // Other languages (see ./locales/tr.ts) must use the same keys and placeholders.
 
 export const en = {
+    // Media preview configuration (MSC4278).
+    "messagesMediaSettings.mediaPreviews": "Show media previews",
+    "messagesMediaSettings.mediaPreviewsDescription":
+        "Show images, videos and link previews in messages.",
+    "messagesMediaSettings.mediaPreviewsAlways": "Always",
+    "messagesMediaSettings.mediaPreviewsPrivate": "Only in private rooms",
+    "messagesMediaSettings.mediaPreviewsNever": "Never",
+    "messagesMediaSettings.inviteAvatars": "Show avatars on invites",
+    "messagesMediaSettings.inviteAvatarsDescription":
+        "Show the avatar of a room you have been invited to.",
+    "settingsSearch.mediaPreviews": "Show media previews",
+    "settingsSearch.inviteAvatars": "Show avatars on invites",
+    "roomSettings.mediaPreviews": "Media previews",
+    "roomSettings.mediaPreviewsDefault": "Use default ({label})",
+    "mediaPreview.saveFailed": "Could not save the media preview setting",
+    "mediaPreview.hidden": "Media hidden",
+    "mediaPreview.show": "Show media",
+    "mediaPreview.hiddenInvite": "Invite avatar hidden",
+
     // Scheduled send (stores/scheduledMessages, matrix/client)
     "scheduledMessages.cannotEncrypt":
         "Couldn't encrypt this message for scheduling.",
@@ -218,7 +237,15 @@ export const en = {
     "appearanceSettings.showNameColours": "Show name colours",
     "appearanceSettings.drawPeopleSNamesInThe":
         "Draw people's names in the colour they picked in their profile. Turn off to use the normal text colour for everyone.",
+    "appearanceSettings.splitHomeDms": "Separate Direct Messages from Home",
+    "appearanceSettings.splitHomeDmsDesc":
+        "Show direct messages under their own button in the space bar, and only rooms under Home.",
     "appearanceSettings.keepRoomListOpen": "Keep room list open",
+    "appearanceSettings.roomListStyle": "Room list style",
+    "appearanceSettings.roomListStyleHint":
+        "Channels lists rooms in their space's order. Classic puts everything in one list by latest activity, with pictures and the newest message, and DMs mixed in on Home.",
+    "appearanceSettings.roomListChannels": "Channels",
+    "appearanceSettings.roomListClassic": "Classic",
     "appearanceSettings.donTAutoCloseTheRoom":
         "Don't auto-close the room list when switching between spaces or Home. Opening a room or DM always closes it.",
     "appearanceSettings.timestamps": "Timestamps",
@@ -279,6 +306,9 @@ export const en = {
     "appShell.nothingInHome": "Nothing in Home",
     "appShell.allOfYourRoomsLiveIn":
         "All of your rooms live in spaces - open one to see them. Rooms and direct messages outside a space show up here.",
+    "appShell.noDmOpen": "No conversation open",
+    "appShell.noDmOpenDesc":
+        "Pick a direct message from the list, or start a new one.",
     "appShell.openRoomList": "Open Room List",
     "appShell.someone": "Someone",
     "appShell.isCalling": "{name} is calling",
@@ -657,6 +687,7 @@ export const en = {
     "keybinds.category.chat": "Chat",
     "keybinds.category.voice": "Voice and calls",
     "keybinds.category.app": "App",
+    "keybinds.category.plugins": "Plugins",
     "keybinds.action.quickSwitcher": "Quick switcher",
     "keybinds.action.prevChannel": "Previous channel",
     "keybinds.action.nextChannel": "Next channel",
@@ -732,6 +763,10 @@ export const en = {
     "debugSettings.matrixUriRoomLinks": "Room links as matrix: URIs",
     "debugSettings.matrixUriRoomLinksHint":
         "Rooms picked with # are sent as matrix: links instead of matrix.to links. Some other clients can't open matrix: links.",
+    "debugSettings.nativeMessageMenuOnDesktop":
+        "Native message menu on desktop",
+    "debugSettings.nativeMessageMenuOnDesktopHint":
+        "Right-clicking a message opens the system menu instead of Zam's. Without this, right-click again while Zam's menu is open for the system menu.",
     "debugSettings.imageMaxMegabytes": "Max image size (MB)",
     "debugSettings.imageMaxMegabytesHint":
         "Larger images show a download card instead of loading. 0 = no limit.",
@@ -1944,6 +1979,54 @@ export const en = {
     "notificationSettings.turnOn": "Turn on",
     "notificationSettings.couldNotTurnOnNotifications":
         "Couldn't turn notifications on",
+    "notificationSettings.iosPushTitle": "iOS push notifications",
+    "notificationSettings.iosPushModeLabel": "Push relay",
+    "notificationSettings.iosPushModeDescription":
+        "Sideloaded iOS builds receive notifications through an external relay app or the companion web app.",
+    "notificationSettings.iosPushModeOff": "Off",
+    "notificationSettings.iosPushModeBark":
+        "Bark (Recommended for call ringing)",
+    "notificationSettings.iosPushModeNtfy": "ntfy",
+    "notificationSettings.iosPushModePwa":
+        "Companion Push PWA (zam.crafty.moe/apns_pwa)",
+    "notificationSettings.iosPushBarkUrlLabel": "Bark push URL",
+    "notificationSettings.iosPushBarkUrlPlaceholder":
+        "https://api.day.app/your_device_key",
+    "notificationSettings.iosPushBarkUrlHint":
+        "Install Bark from the App Store, then paste your Bark server URL and device key here.",
+    "notificationSettings.iosPushNtfyUrlLabel": "ntfy topic URL",
+    "notificationSettings.iosPushNtfyUrlPlaceholder":
+        "https://ntfy.sh/your-secret-topic",
+    "notificationSettings.iosPushNtfyUrlHint":
+        "Install ntfy from the App Store, subscribe to a hard-to-guess topic, and paste its full URL here.",
+    "notificationSettings.iosPushNtfyTokenLabel": "Access token (optional)",
+    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
+    "notificationSettings.iosPushSave": "Save & register",
+    "notificationSettings.iosPushSaving": "Saving...",
+    "notificationSettings.iosPushSaved": "Push relay registered.",
+    "notificationSettings.iosPushInvalidBarkUrl":
+        "Enter a valid https:// Bark URL including your device key.",
+    "notificationSettings.iosPushInvalidNtfyUrl":
+        "Enter a valid https:// ntfy topic URL.",
+    "notificationSettings.iosPushInvalidNtfyToken":
+        "Access token cannot contain line breaks.",
+    "notificationSettings.iosPushSendUnencryptedLabel":
+        "Send unencrypted message details through push relay",
+    "notificationSettings.iosPushSendUnencryptedDescription":
+        "Include sender names, room names, and unencrypted message text in Bark/ntfy banners instead of generic alerts.",
+    "notificationSettings.iosPushSendUnencryptedWarning":
+        'Privacy warning: Turning this on sends sender names, room names, and message text from unencrypted rooms through the Sygnal push gateway, Bark/ntfy, and Apple APNs. Encrypted rooms still only expose sender and room metadata and display "Encrypted message". Leave this off to keep pushes event-ID only.',
+    "notificationSettings.iosPushPwaDescription":
+        "Receive full end-to-end encrypted notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, then open Zam Push from your Home Screen to sign in, verify encryption, and enable push.",
+    "notificationSettings.iosPushPwaOpenSafari": "Open setup link",
+    "notificationSettings.iosPushPwaCopyLink": "Copy link",
+    "notificationSettings.iosPushPwaCopied": "Link copied",
+    "notificationSettings.iosPushActiveBark": "Active: Bark relay registered.",
+    "notificationSettings.iosPushActiveNtfy": "Active: ntfy relay registered.",
+    "notificationSettings.iosPushActivePwa":
+        "Active: managed by the Companion Push PWA.",
+    "notificationSettings.iosPushActiveOff":
+        "Push notifications are turned off on this iOS device.",
 
     // src/lib/components/layout/NotificationsPanel.svelte
     "notificationsPanel.clearAll": "Clear all",
@@ -2186,6 +2269,7 @@ export const en = {
 
     // src/lib/components/settings/ProfileFieldsEditor.svelte
     "profileFieldsEditor.moreAboutYou": "More about you",
+    "profileFieldsEditor.cardPreview": "Card preview",
     "profileFieldsEditor.banner": "Banner",
     "profileFieldsEditor.yourBanner": "Your banner",
     "profileFieldsEditor.changeBanner": "Change banner",
@@ -2193,7 +2277,7 @@ export const en = {
     "profileFieldsEditor.addsInACallToYour":
         'Adds "In a call" to your profile while you are connected to a voice call, and removes it when you leave.',
     "profileFieldsEditor.pronouns": "Pronouns",
-    "profileFieldsEditor.sheHerTheyThem": "she/her, they/them",
+    "profileFieldsEditor.pronounsPlaceholder": "he/him, she/her, they/them",
     "profileFieldsEditor.separateWithCommasMostPreferredFirst":
         "Separate with commas, most preferred first.",
     "profileFieldsEditor.status": "Status",
@@ -2304,6 +2388,32 @@ export const en = {
     "quickActions.couldNotSendTheJoinRequest":
         "Could not send the join request",
 
+    // src/lib/stores/joins.svelte.ts, PendingJoins.svelte and the Join dialog
+    "joins.lookingUp": "Looking up address…",
+    "joins.notFound": "No room found at this address",
+    "joins.space": "Space",
+    "joins.memberCount":
+        "{count, plural, one {{formatted} member} other {{formatted} members}}",
+    "joins.alreadyJoined": "You're already in this room",
+    "joins.open": "Open",
+    "joins.hintSlow":
+        "{name} has {count} members and your server isn't in it yet. Joining can take several minutes.",
+    "joins.hintMaybe":
+        "Large room. If your server isn't in it yet, joining can take several minutes.",
+    "joins.phaseJoining": "Joining…",
+    "joins.phaseLoading": "Loading room…",
+    "joins.closeHint":
+        "You can close this. The join keeps going and shows in your room list.",
+    "joins.continueInBackground": "Continue in background",
+    "joins.tryAgain": "Try again",
+    "joins.joined": "Joined {name}",
+    "joins.timedOut":
+        "Your server stopped the join after {elapsed}. Large rooms can take longer than your server allows. Try again.",
+    "joins.timedOutShort": "Stopped by your server after {elapsed}",
+    "joins.failed": "Couldn't join this room",
+    "joins.section": "Joining",
+    "joins.dismiss": "Dismiss",
+
     // src/lib/components/messages/ReactionsViewer.svelte
     "reactionsViewer.title": "Reactions",
     "reactionsViewer.count":
@@ -2381,6 +2491,14 @@ export const en = {
     "roomList.dmSortUnread": "Unread first",
     "roomList.dmSortOnline": "Online first",
     "roomList.dmSortName": "Name (A–Z)",
+    "roomList.sortRoomsBy": "Sort rooms by",
+    "roomList.roomSortManual": "Default order",
+    "roomList.roomSortRecent": "Latest message",
+    "roomList.roomSortUnread": "Unread first",
+    "roomList.roomSortMentions": "Mentions first",
+    "roomList.roomSortName": "Name (A–Z)",
+    "roomList.roomSortCreatedOldest": "Date created (oldest first)",
+    "roomList.roomSortCreatedNewest": "Date created (newest first)",
     "roomList.pendingInvites": "Pending Invites",
     "roomList.inVoice": "{name} - in voice",
     "roomList.orderValue": "Order value",
@@ -2397,8 +2515,16 @@ export const en = {
         "You can't join this room directly - request to join instead?",
     "roomList.notNow": "Not now",
     "roomList.requestToJoin": "Request to join",
+    "roomList.muted": "Muted",
     "roomList.directMessages": "Direct Messages",
     "roomList.previewYou": "You: {text}",
+    "roomList.search": "Search rooms",
+    "roomList.oldRooms": "Old rooms",
+    "roomList.filterPlaceholder": "Find a room",
+    "roomList.filterNoMatches": "No rooms match",
+    "roomList.filterClear": "Clear",
+    "roomList.previewSender": "{name}: {text}",
+    "roomList.conversations": "Conversations",
     "roomList.noRoomsYet": "No rooms yet",
     "roomList.emptyCategory": "No rooms",
     "roomList.copyRoomLink": "Copy Room Link",
@@ -2983,6 +3109,7 @@ export const en = {
     "spaceLandingPanel.thatRoom": "that room",
 
     // src/lib/components/layout/SpaceSidebar.svelte
+    "spaceSidebar.directMessages": "Direct messages",
     "spaceSidebar.home": "Home",
     "spaceSidebar.addASpace": "Add a space",
     "spaceSidebar.exploreRooms": "Explore rooms",
@@ -3078,6 +3205,10 @@ export const en = {
         "{name} is ready. It uploads when you save.",
     "themeColorEditor.fontInUse": "Current font: {name}",
     "themeColorEditor.fontTooLarge": "Font files must be 2 MB or smaller.",
+    "themeColorEditor.fontUnavailable":
+        "This font could not be loaded on this device: {reason}",
+    "themeColorEditor.fontLoadTimedOut":
+        "The browser never finished loading this font. Lockdown Mode on iPhone and iPad blocks custom fonts.",
     "themeColorEditor.fontNotAFont": "That file is not a usable font.",
     "themeColorEditor.fontUnsupportedType":
         "Choose a .woff2, .woff, .ttf or .otf font.",
@@ -4291,6 +4422,10 @@ export const en = {
     "messageActionsMenu.pin": "Pin",
     "messageActionsMenu.copyLink": "Copy message link",
     "messageActionsMenu.copyLinkAddress": "Copy link address",
+    "messageActionsMenu.openLink": "Open link",
+    "messageActionsMenu.copyImage": "Copy image",
+    "messageActionsMenu.saveImage": "Save image",
+    "messageActionsMenu.couldnTCopyImage": "Couldn't copy the image",
     "messageActionsMenu.couldnTCopyLinkAddress":
         "Couldn't copy the link address",
     "messageActionsMenu.viewReactions": "View reactions",
@@ -4580,7 +4715,9 @@ export const en = {
     "settingsSearch.runAtStartup": "Run at startup",
     "settingsSearch.proxy": "Proxy",
     "settingsSearch.reduceMotion": "Reduce motion",
+    "settingsSearch.splitHomeDms": "Separate Direct Messages from Home",
     "settingsSearch.keepRoomListOpen": "Keep room list open",
+    "settingsSearch.roomListStyle": "Room list style",
     "settingsSearch.customEmotes": "Custom emotes",
     "settingsSearch.pushNotificationsPermission":
         "Push notifications permission",
@@ -4858,6 +4995,8 @@ export const en = {
     "qrLogin.confirm": "Continue",
     "qrLogin.waitingApproval":
         "Approve the sign-in on your other device to finish.",
+    "qrLogin.approvalCode":
+        "If your other device asks for a code, enter this one:",
     "qrLogin.notVerified":
         "You are signed in, but this session could not receive your encryption keys. Verify it from Settings to read older encrypted messages.",
     "qrLogin.linkConnecting": "Connecting to the new device...",
@@ -5141,6 +5280,13 @@ export const en = {
     "widgets.panelTitle": "Widgets",
     "widgets.add": "Add widget",
     "widgets.empty": "No widgets in this room.",
+    "widgets.liveGames": "Live games",
+    "widgets.liveGamesCount":
+        "{count, plural, one {# live game} other {# live games}}",
+    "widgets.watchGame": "Watch",
+    "widgets.openGame": "Open",
+    "widgets.gameActive": "Active {time}",
+    "widgets.gameStarted": "Started {time}",
     "widgets.back": "Back to widgets",
     "widgets.resizePanel": "Resize widgets panel",
     "widgets.close": "Close widgets",
@@ -5208,6 +5354,7 @@ export const en = {
         "Opening it shares your user ID, display name, avatar and this room's ID with {host}. It cannot read or change anything else until you allow it.",
     "widgets.consent.open": "Open widget",
     "widgets.consent.once": "Just this once",
+    "widgets.consent.media": "Allow camera, microphone and screen sharing",
     "widgets.origin.title": "Load {widget}?",
     "widgets.origin.from": "This widget loads from:",
     "widgets.origin.warning":
@@ -5229,6 +5376,8 @@ export const en = {
         "Permissions reset. The widget will ask again.",
     "widgets.permissions.resetHint":
         "Reloads the widget and asks again next time it needs something.",
+    "widgets.permissions.media": "Camera, microphone and screen sharing",
+    "widgets.permissions.mediaHint": "The widget reloads when you change this.",
     "widgets.openId.title": "{widget} wants to verify you",
     "widgets.openId.description":
         "{host} wants to confirm your Matrix user ID. It gets a short-lived token it can check with your homeserver.",
@@ -5240,6 +5389,8 @@ export const en = {
     "widgets.addDialog.added": "Widget added",
     "widgets.addDialog.failed": "Could not add the widget",
     "widgets.bundle.loadFailed": "This widget could not be loaded.",
+    "widgets.jitsi.loginFailed":
+        "Could not sign in to the Jitsi server. It needs your Matrix identity to let you join.",
     "widgets.bundle.storedInRoom": "A widget file stored in this room.",
     "widgets.bundle.added": "Widget added to this room",
     "widgets.bundle.addFailed": "Could not add this file as a widget.",
@@ -5335,6 +5486,16 @@ export const en = {
     "soundMessage.addToMine": "Add {name} to my sounds",
     "soundMessage.alreadyMine": "Already in your sounds",
     "soundMessage.added": "Added {name} to your sounds.",
+    // Sub-space / subspace support
+    "quickActions.createSubspace": "Create sub-space",
+    "quickActions.createSubspaceInNamedSpace": "Create sub-space in {name}",
+    "quickActions.createRoomInNamedSpace": "Create room in {name}",
+    "quickActions.subspaceHint":
+        "Groups rooms as a collapsible category inside this space.",
+    "quickActions.subspaceName": "Sub-space name",
+    "quickActions.mySubspace": "My Sub-space",
+    "spaceSidebar.createSubspace": "Create Sub-space",
+    "roomList.createRoomInSubspace": "Create room in sub-space",
 };
 
 export type MessageKey = keyof typeof en;

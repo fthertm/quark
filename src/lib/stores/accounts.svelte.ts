@@ -86,13 +86,15 @@ export function reloadRegistryFromStorage(): void {
  * push refresh (IndexedDB backup or native vault) while the app was suspended.
  */
 export async function syncRefreshedTokensFromStorage(): Promise<void> {
+    const [backup, vault] = await Promise.all([
+        readRegistryBackup(),
+        readVaultRegistry(),
+    ]);
+    // Reload synchronously AFTER awaits so an in-flight read cannot overwrite a
+    // concurrent switchActive() call's activeUserId.
     reloadRegistryFromStorage();
-    const backup = await readRegistryBackup();
     let merged = mergeNewerTokens(accountsState.registry, backup);
-    const fromVault = mergeNewerTokens(
-        merged ?? accountsState.registry,
-        await readVaultRegistry(),
-    );
+    const fromVault = mergeNewerTokens(merged ?? accountsState.registry, vault);
     if (fromVault) merged = fromVault;
     if (merged) {
         accountsState.registry = merged;
@@ -164,7 +166,16 @@ export function upsertAndActivate(account: StoredAccount): void {
 }
 
 export function switchActive(userId: string): void {
-    accountsState.registry = setActive(accountsState.registry, userId);
+    const fresh = loadRegistry();
+    const base =
+        fresh.accounts.length > 0 &&
+        fresh.accounts.some((a) => a.userId === userId)
+            ? (mergeNewerTokens(
+                  fresh,
+                  JSON.stringify(accountsState.registry),
+              ) ?? fresh)
+            : accountsState.registry;
+    accountsState.registry = setActive(base, userId);
     persist();
 }
 
@@ -205,7 +216,7 @@ export function getActiveAccount(): StoredAccount | null {
 /** Refresh the cached switcher-row profile of an account. */
 export function updateAccountProfile(
     userId: string,
-    profile: { displayName: string | null; avatarUrl: string | null },
+    profile: { displayName?: string | null; avatarUrl?: string | null },
 ): void {
     const existing = accountsState.registry.accounts.find(
         (a) => a.userId === userId,
@@ -213,8 +224,14 @@ export function updateAccountProfile(
     if (!existing) return;
     accountsState.registry = upsertAccount(accountsState.registry, {
         ...existing,
-        displayName: profile.displayName ?? undefined,
-        avatarUrl: profile.avatarUrl ?? undefined,
+        displayName:
+            profile.displayName !== undefined
+                ? (profile.displayName ?? undefined)
+                : existing.displayName,
+        avatarUrl:
+            profile.avatarUrl !== undefined
+                ? (profile.avatarUrl ?? undefined)
+                : existing.avatarUrl,
     });
     persist();
 }

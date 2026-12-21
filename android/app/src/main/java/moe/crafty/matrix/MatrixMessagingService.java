@@ -287,6 +287,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         long msgTs = System.currentTimeMillis();
         String msgBody = null;
         Bitmap msgImage = null;
+        long eventOriginTs = 0L;
+        boolean eventFetched = false;
+        String eventThreadRoot = null;
 
         try {
             SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -341,11 +344,13 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                 // isRoomReadElsewhere). Runs before the event is known, so it also
                 // applies to m.call.notify; see the note there.
                 boolean checkRead = session != null && roomId != null;
-                readElsewhere = checkRead ? isRoomReadElsewhere(hs, token, roomId) : Boolean.FALSE;
+                readElsewhere = checkRead
+                    ? isRoomReadElsewhere(session, roomId, eventId, 0L, false, null)
+                    : Boolean.FALSE;
                 if (checkRead && readElsewhere == null && !lastRequestAuthFailed()) {
                     // The request itself failed (no answer at all): one retry.
                     pauseQuietly(RETRY_DELAY_MS);
-                    readElsewhere = isRoomReadElsewhere(hs, token, roomId);
+                    readElsewhere = isRoomReadElsewhere(session, roomId, eventId, 0L, false, null);
                 }
                 // The token was refused (an expiry the record did not state,
                 // or a token revoked meanwhile): refresh once and check again.
@@ -368,7 +373,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                 break;
             }
             if (Boolean.TRUE.equals(readElsewhere)) {
-                PushLog.log(ctx, tag + "skipped: room already read (server count 0)");
+                PushLog.log(ctx, tag + "skipped: room already read");
                 // A backfill finds the room read meanwhile: the placeholder
                 // it came to fix is stale, so take the notification down.
                 if (backfill) cancelRoomNotification(ctx, postedBy, roomId);
@@ -418,6 +423,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                         String[] inviteText = inviteNotification(invite);
                         Bitmap inviteIcon = inviteText[2] != null
                             ? fetchMxcThumbnail(hs, token, inviteText[2], 128) : null;
+                        refreshSelfIcon(ctx, hs, token, selfUserId);
                         if (sessionIsActive && MainActivity.isInForeground()) {
                             PushLog.log(ctx, tag + "skipped: app came to the front during enrichment");
                             return;
@@ -428,12 +434,17 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                     }
                 }
                 if (event != null) {
+                    eventFetched = true;
                     sender = event.optString("sender", "");
                     long originTs = event.optLong("origin_server_ts", 0L);
-                    if (originTs > 0) msgTs = originTs;
+                    if (originTs > 0) {
+                        msgTs = originTs;
+                        eventOriginTs = originTs;
+                    }
                     // Read before decryption replaces the content: a thread
                     // relation stays outside the encryption.
-                    threadReply = isThreadReply(event.optJSONObject("content"));
+                    eventThreadRoot = PushReadCheck.threadRootOf(event.optJSONObject("content"));
+                    threadReply = eventThreadRoot != null;
                     // This service holds no E2EE keys, so an encrypted
                     // message is still m.room.encrypted here. Ask the web
                     // layer to decrypt it when the app is running (see
@@ -623,6 +634,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                         senderIcon = fetchMxcThumbnail(hs, token, senderMxc, 128);
                     }
                 }
+                // The account's own avatar, for the "You" side of the
+                // conversation (a reply typed into the notification).
+                refreshSelfIcon(ctx, hs, token, selfUserId);
             }
         } catch (Throwable t) {
             // Any failure → fall back to the generic notification.
@@ -663,9 +677,10 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             }
             // Read once more: enrichment (headless decryption above all) can
             // take seconds, and a message pushed while the user is reading on
-            // another device is usually read by then. Only a definite 0 skips.
+            // another device is usually read by then. Only a definite read skips.
             if (session != null && Boolean.TRUE.equals(
-                    isRoomReadElsewhere(session.homeserverUrl, session.accessToken, roomId))) {
+                    isRoomReadElsewhere(session, roomId, eventId, eventOriginTs, eventFetched,
+                        eventThreadRoot))) {
                 PushLog.log(ctx, tag + "skipped: room read during enrichment");
                 return;
             }
@@ -702,23 +717,32 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         final boolean oauth;
         // Epoch ms the access token stops working; 0 when unknown.
         final long accessTokenExpiresAt;
+        // Whether this account uses MSC4186 sliding sync.
+        final boolean slidingSync;
 
         SessionRecord(String hs, String token, String user, String device) {
-            this(hs, token, user, device, false, 0L);
+            this(hs, token, user, device, false, 0L, false);
         }
 
         SessionRecord(String hs, String token, String user, String device,
                 boolean oauth, long accessTokenExpiresAt) {
+            this(hs, token, user, device, oauth, accessTokenExpiresAt, false);
+        }
+
+        SessionRecord(String hs, String token, String user, String device,
+                boolean oauth, long accessTokenExpiresAt, boolean slidingSync) {
             this.homeserverUrl = hs;
             this.accessToken = token;
             this.userId = user;
             this.deviceId = device;
             this.oauth = oauth;
             this.accessTokenExpiresAt = accessTokenExpiresAt;
+            this.slidingSync = slidingSync;
         }
 
         SessionRecord withToken(String token, long expiresAt) {
-            return new SessionRecord(homeserverUrl, token, userId, deviceId, oauth, expiresAt);
+            return new SessionRecord(homeserverUrl, token, userId, deviceId, oauth, expiresAt,
+                slidingSync);
         }
     }
 
@@ -944,6 +968,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle("Reply not sent")
+            .setSubText(accountSubText(ctx, userId))
             .setContentText("Tap to open it in Zam.")
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
@@ -1015,8 +1040,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                     && Double.isFinite(((Number) rawExpiry).doubleValue())
                     && ((Number) rawExpiry).doubleValue() > 0
                 ? ((Number) rawExpiry).longValue() : 0L;
+            boolean slidingSync = Boolean.TRUE.equals(o.opt("slidingSync"));
             return new SessionRecord(hs.replaceAll("/+$", ""), token, user, deviceId,
-                oauth, expiresAt);
+                oauth, expiresAt, slidingSync);
         } catch (Exception e) {
             return null; // not JSON, not an object, or anything unexpected
         }
@@ -1271,75 +1297,44 @@ public class MatrixMessagingService extends FirebaseMessagingService {
     private static final String PUSH_CHECK_CONN_ID = "zam-push-check";
 
     /**
-     * Whether the server reports nothing unread for this room. One simplified
-     * sliding sync request (MSC4186): timeout=0, the room as the only
-     * subscription, no lists.
+     * Whether the server reports this event/room already read elsewhere,
+     * respecting the account's sync transport (classic /v3/sync vs sliding sync
+     * receipts + timeline).
      *
      * Three outcomes, so the caller can retry a failed request:
-     *   TRUE  - the server reports 0 unread: the room is read elsewhere.
-     *   FALSE - the request answered, but the count is not 0 (or unreadable).
+     *   TRUE  - confirmed read elsewhere.
+     *   FALSE - answered, but unread or unknown.
      *   null  - the request itself failed (error, timeout, no body).
-     * Callers treat FALSE and null as "not known to be read": the notification
-     * still posts.
-     *
-     * Applied before the event is fetched, so call rings go through it too.
-     * That is safe: the server only pushes an event whose push actions
-     * notify, and those same actions count it in notification_count, so an
-     * unread ring is never 0. A ring the user already saw elsewhere is dropped.
      */
-    private static Boolean isRoomReadElsewhere(String hs, String token, String roomId) {
-        String json = fetchRoomCounts(hs, token, java.util.Collections.singleton(roomId));
+    private static Boolean isRoomReadElsewhere(SessionRecord session, String roomId,
+            String eventId, long eventTs, boolean threadKnown, String threadRoot) {
+        String json = fetchReadCheck(session, java.util.Collections.singleton(roomId));
         if (json == null) return null;
-        Integer unread = parseRoomUnread(json, roomId);
-        return unread != null && unread == 0;
+        if (!session.slidingSync) {
+            Integer unread = PushReadCheck.syncV3RoomUnread(json, roomId);
+            return unread != null && unread == 0;
+        }
+        return Boolean.TRUE.equals(PushReadCheck.slidingSyncEventRead(
+            json, roomId, session.userId, eventId, eventTs, threadKnown, threadRoot));
     }
 
     /**
-     * The raw simplified sliding sync response for these rooms (one request,
-     * each room a subscription with a one-event timeline and no state), for
-     * parseRoomUnread. No `pos`, so the server starts the connection afresh.
-     * Null when the request fails.
+     * One-shot read check over the account's sync transport. Null when the
+     * HTTP request itself failed.
      */
-    private static String fetchRoomCounts(String hs, String token,
+    private static String fetchReadCheck(SessionRecord session,
             java.util.Collection<String> roomIds) {
-        try {
-            JSONObject subscriptions = new JSONObject();
-            for (String roomId : roomIds) {
-                subscriptions.put(roomId, new JSONObject()
-                    .put("timeline_limit", 1)
-                    .put("required_state", new JSONArray()));
-            }
-            JSONObject request = new JSONObject()
-                .put("conn_id", PUSH_CHECK_CONN_ID)
-                .put("room_subscriptions", subscriptions);
-            return httpPostJson(hs + "/_matrix/client/unstable/org.matrix.simplified_msc3575"
-                + "/sync?timeout=0", token, request.toString());
-        } catch (Exception e) {
-            return null;
+        if (session == null || roomIds == null || roomIds.isEmpty()) return null;
+        if (!session.slidingSync) {
+            String filter = PushReadCheck.syncV3FilterJson(roomIds);
+            return httpGet(session.homeserverUrl
+                + "/_matrix/client/v3/sync?timeout=0&set_presence=offline&filter="
+                + enc(filter), session.accessToken);
         }
-    }
-
-    /**
-     * The room's unread count from a simplified sliding sync response: the
-     * larger of notification_count and highlight_count. Highlights are counted
-     * within notifications, so the result is 0 only when both are 0. Null (the
-     * unknown case) when the body is not JSON, the room is absent, or either
-     * field is missing or not a number.
-     */
-    static Integer parseRoomUnread(String json, String roomId) {
-        if (json == null || roomId == null) return null;
-        try {
-            JSONObject rooms = new JSONObject(json).optJSONObject("rooms");
-            JSONObject room = rooms != null ? rooms.optJSONObject(roomId) : null;
-            if (room == null) return null;
-            Object notifications = room.opt("notification_count");
-            Object highlights = room.opt("highlight_count");
-            if (!(notifications instanceof Number) || !(highlights instanceof Number)) return null;
-            return Math.max(((Number) notifications).intValue(),
-                ((Number) highlights).intValue());
-        } catch (Exception e) {
-            return null;
-        }
+        String body = PushReadCheck.slidingSyncRequestJson(PUSH_CHECK_CONN_ID, roomIds);
+        return httpPostJson(session.homeserverUrl
+            + "/_matrix/client/unstable/org.matrix.simplified_msc3575/sync?timeout=0",
+            session.accessToken, body);
     }
 
     private static JSONObject fetchEvent(String hs, String token, String roomId, String eventId) {
@@ -1593,8 +1588,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setSubText(accountSubText(ctx, postedBy))
             .setContentIntent(pending);
-        if (icon != null) builder.setLargeIcon(icon);
+        if (icon != null) builder.setLargeIcon(withAccountBadge(ctx, icon, postedBy));
         // Accept / Decline, only when attributable (same guard as the tap).
         if (postedBy != null && !postedBy.isEmpty()) {
             Intent accept = new Intent(ctx, MainActivity.class);
@@ -1621,6 +1617,127 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         } catch (SecurityException e) {
             PushLog.log(ctx, "post refused (no notification permission) for room "
                 + PushLog.shortId(roomId));
+        }
+    }
+
+    // ── The account's own avatar ────────────────────────────────────────────
+    // The "You" Person's icon, kept as a PNG per account in the cache folder.
+    // Its profile avatar is re-read at most every SELF_ICON_TTL_MS, so pushes
+    // do not each pay for the request.
+
+    private static final long SELF_ICON_TTL_MS = 6L * 60 * 60 * 1000;
+    private static final String SELF_ICON_PREFS = "self_avatar";
+
+    private static java.io.File selfIconFile(Context ctx, String userId) {
+        java.io.File dir = new java.io.File(ctx.getCacheDir(), "self_avatar");
+        return new java.io.File(dir, Integer.toHexString(userId.hashCode()) + ".png");
+    }
+
+    /**
+     * With several accounts signed in, the account a notification is for (its
+     * user id), for the notification's header. Null with one account: then
+     * there is nothing to tell apart.
+     */
+    static String accountSubText(Context ctx, String userId) {
+        if (userId == null || userId.isEmpty()) return null;
+        SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        return accountCount(prefs) > 1 ? userId : null;
+    }
+
+    /**
+     * With several accounts signed in, `base` with the account's own avatar
+     * as a small badge in its bottom corner, so which account a conversation
+     * is on shows at a glance. `base` unchanged with one account, or when the
+     * account's avatar is not cached yet.
+     */
+    static Bitmap withAccountBadge(Context ctx, Bitmap base, String userId) {
+        if (base == null || accountSubText(ctx, userId) == null) return base;
+        Bitmap self = cachedSelfIcon(ctx, userId);
+        if (self == null) return base;
+        try {
+            int size = Math.max(base.getWidth(), base.getHeight());
+            Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(out);
+            android.graphics.Paint paint = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG
+                    | android.graphics.Paint.FILTER_BITMAP_FLAG);
+            canvas.drawBitmap(base, null,
+                new android.graphics.Rect(0, 0, size, size), paint);
+            float badge = size * 0.42f;
+            float ring = size * 0.04f;
+            float cx = size - badge / 2f;
+            float cy = size - badge / 2f;
+            // Punch a ring around the badge so it reads on any picture.
+            android.graphics.Paint clear = new android.graphics.Paint(
+                android.graphics.Paint.ANTI_ALIAS_FLAG);
+            clear.setXfermode(new android.graphics.PorterDuffXfermode(
+                android.graphics.PorterDuff.Mode.CLEAR));
+            canvas.drawCircle(cx, cy, badge / 2f + ring, clear);
+            canvas.drawBitmap(self, null, new android.graphics.RectF(
+                cx - badge / 2f, cy - badge / 2f, cx + badge / 2f, cy + badge / 2f), paint);
+            return out;
+        } catch (Throwable t) {
+            return base;
+        }
+    }
+
+    /** The cached own avatar for this account, or null. Never touches the network. */
+    static Bitmap cachedSelfIcon(Context ctx, String userId) {
+        if (userId == null || userId.isEmpty()) return null;
+        try {
+            java.io.File f = selfIconFile(ctx, userId);
+            return f.isFile() ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * Re-read the account's profile avatar when the cached copy is older than
+     * SELF_ICON_TTL_MS: the image is fetched again only when its mxc changed.
+     * No avatar removes the cached one. Failures keep what is cached.
+     */
+    private static void refreshSelfIcon(Context ctx, String hs, String token, String userId) {
+        if (userId == null || userId.isEmpty()) return;
+        try {
+            SharedPreferences prefs =
+                ctx.getSharedPreferences(SELF_ICON_PREFS, Context.MODE_PRIVATE);
+            long checked = prefs.getLong(userId + "|checked", 0L);
+            long now = System.currentTimeMillis();
+            java.io.File f = selfIconFile(ctx, userId);
+            String knownMxc = prefs.getString(userId + "|mxc", "");
+            if (now - checked < SELF_ICON_TTL_MS && now >= checked
+                    && (knownMxc.isEmpty() || f.isFile())) return;
+            String json = httpGet(hs + "/_matrix/client/v3/profile/" + enc(userId)
+                + "/avatar_url", token);
+            String mxc = "";
+            if (json != null) {
+                mxc = new JSONObject(json).optString("avatar_url", "");
+                if (!mxc.startsWith("mxc://")) mxc = "";
+            } else if (!knownMxc.isEmpty()) {
+                // 404 (no avatar) and network failures look the same here:
+                // keep the cached one and try again next time.
+                return;
+            }
+            if (mxc.isEmpty()) {
+                f.delete();
+            } else if (!mxc.equals(knownMxc) || !f.isFile()) {
+                Bitmap bmp = fetchMxcThumbnail(hs, token, mxc, 128);
+                if (bmp == null) return;
+                java.io.File dir = f.getParentFile();
+                if (dir != null) dir.mkdirs();
+                java.io.File tmp = new java.io.File(f.getPath() + ".tmp");
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+                if (!tmp.renameTo(f)) {
+                    f.delete();
+                    if (!tmp.renameTo(f)) return;
+                }
+            }
+            prefs.edit().putString(userId + "|mxc", mxc).putLong(userId + "|checked", now).apply();
+        } catch (Throwable ignored) {
+            // The notification goes out with whatever is cached.
         }
     }
 
@@ -2082,11 +2199,9 @@ public class MatrixMessagingService extends FirebaseMessagingService {
 
     /**
      * After a badge push with a non-zero count: cancels this account's
-     * conversation notifications whose room the server now reports read (0
-     * unread). One request covers every room still showing. A room whose
-     * count is missing or non-zero, or a failed request, leaves its
-     * notification up. Same notification filter as cancelReadAccountMessages.
-     * Returns the count cancelled.
+     * conversation notifications whose room the server now reports read.
+     * One request covers every room still showing, respecting the account's
+     * sync transport. Returns the count cancelled.
      */
     private static int cancelReadRooms(Context ctx, String accountId) {
         SessionRecord session = sessionForAccount(ctx, accountId);
@@ -2096,21 +2211,52 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             NotificationManager nm = ctx.getSystemService(NotificationManager.class);
             if (nm == null) return 0;
             java.util.Map<String, Integer> idByRoom = new java.util.HashMap<>();
+            java.util.Map<String, java.util.List<String>> eventsByRoom = new java.util.HashMap<>();
+            java.util.Map<String, Long> latestTsByRoom = new java.util.HashMap<>();
             for (StatusBarNotification sbn : nm.getActiveNotifications()) {
                 if (!isAccountMessage(sbn, session.userId)) continue;
                 String room = notificationRoomId(sbn.getNotification());
-                if (room != null && (notificationId(session.userId, room) == sbn.getId()
-                        || room.hashCode() == sbn.getId())) idByRoom.put(room, sbn.getId());
+                if (room == null || (notificationId(session.userId, room) != sbn.getId()
+                        && room.hashCode() != sbn.getId())) continue;
+                idByRoom.put(room, sbn.getId());
+                java.util.List<String> ids = new java.util.ArrayList<>();
+                long latestTs = 0L;
+                NotificationCompat.MessagingStyle style = NotificationCompat.MessagingStyle
+                    .extractMessagingStyleFromNotification(sbn.getNotification());
+                if (style != null) {
+                    for (NotificationCompat.MessagingStyle.Message m : style.getMessages()) {
+                        if (m.getTimestamp() > latestTs) latestTs = m.getTimestamp();
+                        if (lineIsPlaceholder(m)) {
+                            for (String pid : placeholderIds(m)) {
+                                if (pid != null && !pid.isEmpty()) ids.add(pid);
+                            }
+                        } else {
+                            String eid = lineEventId(m);
+                            if (eid != null && !eid.isEmpty()) ids.add(eid);
+                        }
+                    }
+                }
+                eventsByRoom.put(room, ids);
+                latestTsByRoom.put(room, latestTs);
             }
             if (idByRoom.isEmpty()) return 0;
             session = withUsableToken(ctx, "badge push: ", session);
-            String json = fetchRoomCounts(session.homeserverUrl, session.accessToken,
-                idByRoom.keySet());
+            String json = fetchReadCheck(session, idByRoom.keySet());
             if (json == null) return 0;
             NotificationManagerCompat compat = NotificationManagerCompat.from(ctx);
             for (java.util.Map.Entry<String, Integer> e : idByRoom.entrySet()) {
-                Integer unread = parseRoomUnread(json, e.getKey());
-                if (unread == null || unread != 0) continue;
+                String roomId = e.getKey();
+                if (!session.slidingSync) {
+                    Integer unread = PushReadCheck.syncV3RoomUnread(json, roomId);
+                    if (unread == null || unread != 0) continue;
+                } else {
+                    long latestTs = latestTsByRoom.containsKey(roomId)
+                        ? latestTsByRoom.get(roomId) : 0L;
+                    if (!PushReadCheck.slidingSyncNotificationRead(
+                            json, roomId, session.userId, eventsByRoom.get(roomId), latestTs)) {
+                        continue;
+                    }
+                }
                 compat.cancel(e.getValue());
                 cancelled++;
             }
@@ -2314,6 +2460,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setSubText(accountSubText(ctx, postedBy))
             .setContentIntent(pending);
         // A backfilled line replaces a "new message" the user was already
         // alerted for: update it without buzzing again.
@@ -2376,7 +2523,7 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             builder.addAction(0, "Mark as read", markReadPending);
         }
 
-        if (largeIcon != null) builder.setLargeIcon(largeIcon);
+        if (largeIcon != null) builder.setLargeIcon(withAccountBadge(ctx, largeIcon, postedBy));
 
         int notificationId = roomId != null ? key.hashCode() : (int) System.currentTimeMillis();
 
@@ -2386,7 +2533,13 @@ public class MatrixMessagingService extends FirebaseMessagingService {
         // survives this service being restarted between pushes.
         if (roomId != null && postedBy != null && !postedBy.isEmpty()) {
             try {
-                Person me = new Person.Builder().setName("You").setKey(postedBy).build();
+                Person.Builder meBuilder = new Person.Builder().setName("You").setKey(postedBy);
+                // Without an icon Android draws a blank avatar beside a reply
+                // typed into the notification. Read from the cache only: no
+                // network here, so an unreadable push still gets it.
+                Bitmap selfIcon = cachedSelfIcon(ctx, postedBy);
+                if (selfIcon != null) meBuilder.setIcon(IconCompat.createWithBitmap(selfIcon));
+                Person me = meBuilder.build();
                 // No sender name (the event was not fetched): the room's name
                 // when it was fetched, else the app's label. A bare
                 // DEFAULT_TITLE would draw as a fake "N" avatar.
@@ -2527,8 +2680,12 @@ public class MatrixMessagingService extends FirebaseMessagingService {
                 builder.addExtras(stamp);
                 // Lets the system treat it as a conversation: a per-person
                 // entry in the share sheet and in notification settings.
+                // The conversation picture Android 11+ draws: badged with
+                // the account when several are signed in.
                 builder.setShortcutId(publishShortcut(ctx, roomId, title,
-                    dm ? (senderIcon != null ? senderIcon : largeIcon) : largeIcon,
+                    withAccountBadge(ctx,
+                        dm ? (senderIcon != null ? senderIcon : largeIcon) : largeIcon,
+                        postedBy),
                     dm ? authorPerson : null, postedBy));
             } catch (Throwable ignored) {
                 // Plain BigText notification already set above.

@@ -34,10 +34,39 @@
         setGifDefaultTab,
         settingsState,
     } from "$lib/stores/settings.svelte";
+    import {
+        globalInviteAvatars,
+        globalMediaPreviews,
+        setGlobalInviteAvatars,
+        setGlobalMediaPreviews,
+    } from "$lib/stores/mediaPreview.svelte";
+    import type {
+        InviteAvatarsValue,
+        MediaPreviewsValue,
+    } from "$lib/utils/mediaPreviewConfig";
     import { type GifTab } from "$lib/utils/klipy";
     import { setFavouritesEncrypted } from "$lib/stores/favourites.svelte";
     import { privateModeState } from "$lib/matrix/privateAccountData.svelte";
     import { Loader2 } from "lucide-svelte";
+
+    // Account-wide media previews (m.media_preview_config). Rooms can override
+    // this in their settings; invites always follow this value.
+    const mediaPreviewOptions: Array<{
+        value: MediaPreviewsValue;
+        label: string;
+    }> = [
+        { value: "on", label: t("messagesMediaSettings.mediaPreviewsAlways") },
+        {
+            value: "private",
+            label: t("messagesMediaSettings.mediaPreviewsPrivate"),
+        },
+        { value: "off", label: t("messagesMediaSettings.mediaPreviewsNever") },
+    ];
+    const inviteAvatarsOn = $derived(globalInviteAvatars() === "on");
+    const onMediaPreviewChange = (value: MediaPreviewsValue) =>
+        void setGlobalMediaPreviews(value);
+    const onInviteAvatarsChange = (on: boolean) =>
+        void setGlobalInviteAvatars((on ? "on" : "off") as InviteAvatarsValue);
 
     const gifTabOptions: Array<{ value: GifTab; label: string }> = [
         { value: "gifs", label: "GIFs" },
@@ -235,6 +264,39 @@
                 checked={settingsState.autoplayGifVideos}
                 onChange={setAutoplayGifVideos}
                 label={t("messagesMediaSettings.autoplayGifVideos")}
+            />
+        </div>
+        <div
+            class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="flex-1 min-w-0">
+                <span class="text-sm text-zam-textPrimary"
+                    >{t("messagesMediaSettings.mediaPreviews")}</span
+                >
+                <p class="text-xs text-zam-textMuted">
+                    {t("messagesMediaSettings.mediaPreviewsDescription")}
+                </p>
+            </div>
+            <OptionSelector
+                value={globalMediaPreviews()}
+                options={mediaPreviewOptions}
+                onChange={onMediaPreviewChange}
+                ariaLabel={t("messagesMediaSettings.mediaPreviews")}
+            />
+        </div>
+        <div class="flex items-center gap-3 py-2">
+            <div class="flex-1 min-w-0">
+                <p class="text-sm text-zam-textPrimary">
+                    {t("messagesMediaSettings.inviteAvatars")}
+                </p>
+                <p class="text-xs text-zam-textMuted">
+                    {t("messagesMediaSettings.inviteAvatarsDescription")}
+                </p>
+            </div>
+            <ToggleSwitch
+                checked={inviteAvatarsOn}
+                onChange={onInviteAvatarsChange}
+                label={t("messagesMediaSettings.inviteAvatars")}
             />
         </div>
         <div class="flex items-center gap-3 py-2">

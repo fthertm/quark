@@ -46,9 +46,12 @@
     } from "$lib/stores/widgetModal.svelte";
     import {
         bundleFrameUrl,
+        createJitsiWidgetJwt,
         navigateWidgetLink,
         templatedWidgetUrl,
     } from "$lib/stores/widgetBridge";
+    import { jitsiNeedsJwt } from "$lib/utils/jitsiWidget";
+    import { widgetAllowAttribute } from "$lib/utils/widgetAllow";
     import { interfaceState } from "$lib/stores/interface.svelte";
     import {
         registerWidgetLauncher,
@@ -75,6 +78,12 @@
     const roomId = $derived(room.roomId);
     // The permission prompts this frame's widget raises belong to it alone.
     const promptOwner = $derived(widgetPromptOwner(roomId, widget.id));
+    // Camera, microphone and screen sharing are granted per widget. The
+    // iframe's allow list follows this, and it is only read on navigation, so
+    // the frame key below includes it.
+    const mediaAllowed = $derived(
+        effectiveApproval(auth.userId, roomId, widget)?.media === true,
+    );
     // Sync re-delivers the widget state as a new object with the same content.
     // A derived string only notifies when its value changes, so nothing keyed
     // on `identity` is rebuilt for such a re-delivery.
@@ -87,13 +96,20 @@
     // The theme is read once: a theme change must not change the URL and
     // reload the widget. It reaches the widget through setTheme instead. A
     // bundle's URL is the local runner, built without the state's url at all.
+    // A Jitsi server that needs a login gets a JWT built from the user's
+    // OpenID token. It is fetched below, only after the load and OpenID
+    // approvals, and keyed by `identity` so an edited widget asks for a new one.
+    const needsJitsiJwt = $derived(!widget.bundle && jitsiNeedsJwt(widget));
+    let jitsiJwt = $state<{ identity: string; jwt: string } | null>(null);
+    let jitsiJwtFailed = $state(false);
     const url = $derived.by(() => {
         void identity;
         void roomId;
+        const jwt = jitsiJwt?.identity === identity ? jitsiJwt.jwt : null;
         return untrack(() =>
             widget.bundle
                 ? bundleFrameUrl(roomId, widget)
-                : templatedWidgetUrl(roomId, widget),
+                : templatedWidgetUrl(roomId, widget, jwt),
         );
     });
     // Replaces the iframe element whenever the page it shows changes, and when
@@ -101,7 +117,13 @@
     // widgetPrompts). A new element always loads, and the mount effect re-runs
     // for it, since iframeEl is one of its dependencies.
     const frameKey = $derived(
-        JSON.stringify([widgetPrompts.resetGeneration, roomId, url, bridgeKey]),
+        JSON.stringify([
+            widgetPrompts.resetGeneration,
+            roomId,
+            url,
+            bridgeKey,
+            mediaAllowed,
+        ]),
     );
     // Judge the URL the frame actually loads: a `$key` from the widget's data
     // can rewrite the host, so the raw template alone proves nothing.
@@ -113,13 +135,19 @@
             (isUnsafeWidgetUrl(widget.url, location.origin) ||
                 (!!url && isUnsafeWidgetUrl(url, location.origin))),
     );
-    // Widgets the user created load straight away; anyone else's need consent.
-    const isOwnWidget = $derived(widget.creatorUserId === auth.userId);
-    const loadAllowed = $derived.by(() => {
-        if (isOwnWidget) return true;
-        return effectiveApproval(auth.userId, roomId, widget)?.load === true;
-    });
-    const creatorName = $derived(getMemberName(room, widget.creatorUserId));
+    // Every widget needs a stored or session load approval. creatorUserId is
+    // read from the state event content, which a homeserver can forge, so it
+    // never counts as proof the user added the widget. Widgets the user adds
+    // here get their approval from the add itself (see widgetState).
+    const loadAllowed = $derived(
+        effectiveApproval(auth.userId, roomId, widget)?.load === true,
+    );
+    // The consent card's checkbox: unticked, except for Jitsi, which needs it.
+    // null until the user touches it.
+    let mediaPick = $state<boolean | null>(null);
+    const mediaChecked = $derived(mediaPick ?? widget.type === "jitsi");
+    // The event sender, not content.creatorUserId: any state writer can set that.
+    const creatorName = $derived(getMemberName(room, widget.senderId));
 
     // Before the first load from a remote origin the user confirms it, per
     // account. Loading connects the browser to that host, so this comes before
@@ -156,9 +184,40 @@
     const frameLoaded = $derived(frameSrc !== null && loadedSrc === frameSrc);
     let mounted = $state.raw<MountedWidget | null>(null);
 
-    const canMount = $derived(
-        !unsafe && !!url && loadAllowed && !originPending,
+    const jitsiJwtReady = $derived(
+        !needsJitsiJwt || jitsiJwt?.identity === identity,
     );
+    const canMount = $derived(
+        !unsafe && !!url && loadAllowed && !originPending && jitsiJwtReady,
+    );
+
+    // Fetch the Jitsi login token once the page may load: the OpenID question
+    // comes after the load consent, so nothing is asked or sent before it.
+    $effect(() => {
+        if (!needsJitsiJwt || unsafe || !loadAllowed || originPending) return;
+        const id = identity;
+        if (untrack(() => jitsiJwt?.identity === id || jitsiJwtFailed)) return;
+        const w = untrack(() => widget);
+        const rid = roomId;
+        const uid = auth.userId;
+        let cancelled = false;
+        void (async () => {
+            try {
+                if (!(await resolveOpenIdRequest(uid, rid, w))) {
+                    throw new Error("openid declined");
+                }
+                const jwt = await createJitsiWidgetJwt(rid, w);
+                if (!cancelled) jitsiJwt = { identity: id, jwt };
+            } catch (err) {
+                if (cancelled) return;
+                console.warn("[zam] jitsi login token failed", err);
+                jitsiJwtFailed = true;
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    });
 
     // Tracked: iframeEl, canMount, url, roomId, bridgeKey. The widget prop is
     // read untracked, so a re-delivered object with the same content does not
@@ -284,7 +343,7 @@
             auth.userId,
             roomId,
             widget,
-            { load: true },
+            { load: true, media: mediaChecked },
             remember,
         );
     }
@@ -337,6 +396,10 @@
     {:else if bundleFailed}
         <p class="p-4 text-sm text-zam-danger" role="alert">
             {t("widgets.bundle.loadFailed")}
+        </p>
+    {:else if jitsiJwtFailed}
+        <p class="p-4 text-sm text-zam-danger" role="alert">
+            {t("widgets.jitsi.loginFailed")}
         </p>
     {:else if originPending}
         {#if originDeclined}
@@ -391,6 +454,17 @@
                         {t("widgets.consent.shares", { host })}
                     </p>
                 {/if}
+                <label
+                    class="flex items-start gap-2 text-start text-sm text-zam-textSecondary"
+                >
+                    <input
+                        type="checkbox"
+                        class="mt-0.5"
+                        checked={mediaChecked}
+                        onchange={(e) => (mediaPick = e.currentTarget.checked)}
+                    />
+                    <span>{t("widgets.consent.media")}</span>
+                </label>
                 <button
                     type="button"
                     onclick={() => allowLoad(true)}
@@ -414,7 +488,7 @@
                 onload={() => (loadedSrc = frameSrc)}
                 title={widget.name}
                 sandbox={widget.bundle ? BUNDLE_SANDBOX : WIDGET_SANDBOX}
-                allow="camera; microphone; display-capture; encrypted-media; autoplay; clipboard-write; fullscreen"
+                allow={widgetAllowAttribute(mediaAllowed)}
                 referrerpolicy="no-referrer"
                 class="flex-1 w-full min-h-0 border-0 {frameLoaded
                     ? 'bg-white'

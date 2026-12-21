@@ -2,6 +2,7 @@
     import { createYoutubeMetaResolver } from "$lib/utils/youtubeMeta";
     import { canFetchLinkPages, fetchLinkPage } from "$lib/linkPageFetch";
     import { getUrlPreview } from "$lib/matrix/client";
+    import { touchReveal } from "$lib/actions/touchReveal";
     import { homeserverPreviewUrl } from "$lib/utils/linkPreviewFetch";
 
     // What each link resolved to this session. The timeline unmounts rows
@@ -42,6 +43,11 @@
     import { untrack } from "svelte";
     import { t } from "$lib/i18n";
     import { saveBlob } from "$lib/utils/saveFile";
+    import { fetchRawAttachment } from "$lib/matrix/media";
+    import { isSameOrigin } from "$lib/utils/mxcUri";
+    import { isTextOrJsonMime } from "$lib/utils/attachmentMime";
+    import { showErrorToast } from "$lib/stores/toasts.svelte";
+    import { authedVideoSrc } from "$lib/actions/authedVideoSrc";
     import { getHomeserverBaseUrl, type UrlPreview } from "$lib/matrix/client";
     import LazyLightbox from "$lib/components/ui/LazyLightbox.svelte";
     import {
@@ -92,6 +98,12 @@
         type TweetEmbed,
     } from "$lib/utils/tweetEmbed";
     import TweetCard from "./TweetCard.svelte";
+    import HiddenMediaPlaceholder from "./HiddenMediaPlaceholder.svelte";
+    import {
+        isMediaRevealed,
+        revealMedia,
+        shouldShowMediaInRoom,
+    } from "$lib/stores/mediaPreview.svelte";
     import { isInstagramUrl } from "$lib/utils/instagramUrl";
     import { linkPreviewFavourite } from "$lib/utils/linkPreviewFavourite";
     import { pluginRegistry } from "$lib/stores/plugins.svelte";
@@ -121,9 +133,21 @@
         url: string;
         /** The preview the sender bundled for this link (MSC4095), if any. */
         bundled?: BundledPreview | null;
+        /** The message this link is in, for the media preview setting
+         *  (MSC4278). Without an eventId the media is not held. */
+        roomId?: string | null;
+        eventId?: string | null;
+        /** The sender is the user: their own media always shows. */
+        own?: boolean;
     }
 
-    let { url, bundled = null }: Props = $props();
+    let {
+        url,
+        bundled = null,
+        roomId = null,
+        eventId = null,
+        own = false,
+    }: Props = $props();
     // The bundled preview is rebuilt from the event on every timeline tick;
     // the preview reloads only when what it says changes.
     const bundledKey = $derived(bundled ? JSON.stringify(bundled) : "");
@@ -139,9 +163,25 @@
     // anyway. Deriving it makes a URL change reset the reveal with no effect
     // at all.
     let revealedFor = $state<string | null>(null);
-    const revealed = $derived(revealedFor === url);
+    // The media preview key (MSC4278): one message can hold several links.
+    const mediaKey = $derived(`${eventId ?? ""}|${url}`);
+    // The room holds this link's media back until it is revealed. Derived,
+    // so a reveal (or a setting change) re-derives the policy below.
+    const roomHeld = $derived(
+        !!eventId &&
+            !own &&
+            !shouldShowMediaInRoom(roomId) &&
+            !isMediaRevealed(mediaKey),
+    );
+    const revealed = $derived(
+        revealedFor === url || (!!eventId && isMediaRevealed(mediaKey)),
+    );
     const policy = $derived(
-        revealed ? ("all" as const) : settingsState.linkPreviewMedia,
+        revealed
+            ? ("all" as const)
+            : roomHeld
+              ? ("none" as const)
+              : settingsState.linkPreviewMedia,
     );
     const embedsAllowed = $derived(allowsThirdPartyEmbed(policy));
 
@@ -173,6 +213,10 @@
     }
 
     let preview = $state<UrlPreview | null>(null);
+    // The held placeholder replaces the "load media" button for this link.
+    const roomPlaceholder = $derived(
+        roomHeld && !!preview && (!!preview.imageUrl || !!preview.videoUrl),
+    );
     // A request for this link is in flight: a placeholder the shape the
     // preview most likely takes holds its space meanwhile.
     let pending = $state(true);
@@ -258,6 +302,64 @@
                     ? { url, previewUrl: directEmbed.imageUrl }
                     : null);
             if (entry) addFavouriteGif(entry);
+        }
+    }
+
+    // An embedded video on our homeserver is authenticated: a bare src only
+    // works through the service worker, so without one it streams through
+    // MediaSource with the token (same fallback as MessageVideo).
+    let videoUseStream = $state(false);
+    const videoOnHomeserver = $derived(
+        !!preview?.videoUrl &&
+            !!hsBaseUrl &&
+            isSameOrigin(preview.videoUrl, hsBaseUrl),
+    );
+    const videoAuthedParams = $derived({
+        url:
+            videoUseStream && videoOnHomeserver
+                ? (preview?.videoUrl ?? null)
+                : null,
+    });
+
+    /** Save an embedded link-preview video. The native menu would request it
+     *  without auth and save the error JSON, so the bytes are fetched here. */
+    async function downloadLinkVideo(e: MouseEvent) {
+        e.preventDefault();
+        e.stopPropagation();
+        const src = preview?.videoUrl;
+        if (!src) return;
+        const quiet = e.shiftKey;
+        try {
+            let blob: Blob;
+            let mime: string;
+            if (videoOnHomeserver) {
+                ({ blob, mimetype: mime } = await fetchRawAttachment(src));
+            } else {
+                const res = await fetch(src, {
+                    referrerPolicy: "no-referrer",
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                blob = await res.blob();
+                mime = res.headers.get("content-type") ?? blob.type;
+            }
+            // An error body (JSON or text) is not a video: never save it.
+            if (isTextOrJsonMime(mime)) {
+                throw new Error(`Refusing to save a ${mime} body as a video`);
+            }
+            let name = "video";
+            try {
+                const last = new URL(src).pathname
+                    .split("/")
+                    .filter(Boolean)
+                    .pop();
+                if (last && /\.[a-z0-9]+$/i.test(last)) name = last;
+            } catch {
+                /* keep the fallback */
+            }
+            await saveBlob(blob, name, { quiet, mime: mime || undefined });
+        } catch (err) {
+            console.error("Failed to download link video", err);
+            showErrorToast(t("roomMediaPanel.failedToDownloadAttachment"));
         }
     }
 
@@ -660,6 +762,7 @@
         imageFetched &&
             !!previewImageSrc &&
             rowNear &&
+            !roomHeld &&
             !imageError &&
             imageBlob?.src !== previewImageSrc &&
             imageBlobFailedSrc !== previewImageSrc,
@@ -670,7 +773,7 @@
     const imageRimFraction = $derived(rimFraction(imageFetchProgress));
     $effect(() => {
         const src = previewImageSrc;
-        if (!src || !imageFetched || !rowNear) return;
+        if (!src || !imageFetched || !rowNear || roomHeld) return;
         if (untrack(() => imageBlobFailedSrc === src)) return;
         const fullSrc = untrack(() => preview?.imageUrl ?? null);
         const ac = new AbortController();
@@ -820,7 +923,9 @@
                 (!!preview.imageUrl && !canLoad(preview.imageUrl))),
     );
     const showReveal = $derived(
-        !revealed && (blockedEmbed || blockedMedia || gifHostHeld),
+        !revealed &&
+            !roomPlaceholder &&
+            (blockedEmbed || blockedMedia || gifHostHeld),
     );
 </script>
 
@@ -855,8 +960,9 @@
         preload="metadata"
     ></video>
 {:else if directEmbed?.type === "image" && !imageError}
-    <!-- A direct X/Twitter CDN image: the same card as an image preview. -->
-    <div class="relative inline-block group/media mt-1">
+    <!-- A direct X/Twitter CDN image: the same card as an image preview.
+         The width cap is on this box so it hugs the image (see videoMedia). -->
+    <div class="relative inline-block group/media mt-1 max-w-[min(100%,32rem)]">
         <a
             href={directEmbed.imageUrl}
             target="_blank"
@@ -870,7 +976,7 @@
                 src={directEmbed.imageUrl}
                 use:cancelOffscreenImage={directEmbed.imageUrl}
                 alt=""
-                class="max-w-[min(100%,32rem)] max-h-96 rounded-lg object-contain cursor-pointer block"
+                class="max-w-full max-h-96 rounded-lg object-contain cursor-pointer block"
                 loading="lazy"
                 referrerpolicy="no-referrer"
                 onerror={() => (imageError = true)}
@@ -1005,8 +1111,11 @@
     {:else if preview.imageUrl && !imageError && canLoad(preview.imageUrl) && (!hasMeta || isGifSite)}
         <!-- Direct image embed — same style as uploaded images -->
         <div
-            class="relative inline-block group/media mt-1 rounded-lg"
+            class="relative inline-block group/media mt-1 rounded-lg {embedImageBox
+                ? ''
+                : 'max-w-[min(100%,32rem)]'}"
             aria-busy={imageFetching}
+            use:touchReveal
         >
             {#if imageFetching}
                 <LoadingRim progress={imageRimFraction} />
@@ -1030,8 +1139,8 @@
                     )}
                 {:else}
                     {@render previewImage(
-                        "block w-fit max-w-[min(100%,32rem)] max-h-96 rounded-lg",
-                        "max-w-[min(100%,32rem)] max-h-96 rounded-lg object-contain cursor-pointer",
+                        "block w-fit max-w-full max-h-96 rounded-lg",
+                        "max-w-full max-h-96 rounded-lg object-contain cursor-pointer",
                         "",
                     )}
                 {/if}
@@ -1187,10 +1296,21 @@
     {/if}
 {/if}
 
-{#if showReveal}
+{#if roomPlaceholder}
+    <HiddenMediaPlaceholder
+        kind="link"
+        onreveal={() => {
+            revealedFor = url;
+            revealMedia(mediaKey);
+        }}
+    />
+{:else if showReveal}
     <button
         type="button"
-        onclick={() => (revealedFor = url)}
+        onclick={() => {
+            revealedFor = url;
+            if (eventId) revealMedia(mediaKey);
+        }}
         class="mt-1 inline-flex items-center gap-1.5 rounded border border-zam-divider bg-zam-backgroundSecondary px-2 py-1 text-xs text-zam-textSecondary transition-colors hover:text-zam-textPrimary hover:border-zam-accent/50"
         title={t("linkPreview.loadingItContactsTheSiteHosting")}
     >
@@ -1222,7 +1342,16 @@
         {@const posterUrl = canLoad(preview.videoThumbnailUrl)
             ? preview.videoThumbnailUrl
             : (videoFrame ?? undefined)}
-        <div class="relative inline-block group/media mt-1">
+        <!-- The width cap sits on this box, not only the video: a percentage
+             max-width on the video cannot shrink a shrink-to-fit parent, which
+             then keeps the video's natural width and pushes the corner buttons
+             off the picture. -->
+        <div
+            class="relative inline-block group/media mt-1 {isGifSite
+                ? 'max-w-[min(100%,32rem)]'
+                : ''}"
+            use:touchReveal
+        >
             {#if isGifSite}
                 <!-- GIF-sharing sites: play the video like a GIF — muted, looped,
                      autoplaying, and with no controls so it can't be paused/seeked.
@@ -1238,7 +1367,7 @@
                 <video
                     use:unloadOffscreen={preview.videoUrl}
                     poster={posterUrl}
-                    class="max-w-[min(100%,32rem)] max-h-96 rounded-lg block pointer-events-none"
+                    class="max-w-full max-h-96 rounded-lg block pointer-events-none"
                     autoplay
                     muted
                     loop
@@ -1263,13 +1392,18 @@
                      itself rather than a placeholder card. -->
                 <!-- svelte-ignore a11y_media_has_caption -->
                 <video
-                    src={preview.videoUrl}
+                    src={videoAuthedParams.url ? undefined : preview.videoUrl}
+                    use:authedVideoSrc={videoAuthedParams}
+                    onerror={() => {
+                        if (videoOnHomeserver) videoUseStream = true;
+                    }}
                     poster={posterUrl}
                     class="max-w-lg w-full max-h-96 rounded-lg block"
                     style={`aspect-ratio: ${videoAspect}; max-height: 24rem;`}
                     use:releaseDecoder
                     use:rememberVolume
                     controls
+                    controlsList="nodownload"
                     autoplay={videoPlaying}
                     preload={videoPlaying ? "auto" : "metadata"}
                     use:pauseOffscreen={{
@@ -1336,6 +1470,21 @@
                     </div>
                 </button>
             {/if}
+            {#if preview?.videoUrl && !isGifSite}
+                <button
+                    type="button"
+                    onclick={downloadLinkVideo}
+                    title={t("messageItem.download")}
+                    aria-label={t("messageItem.download")}
+                    class="absolute top-1.5 end-9 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition-opacity duration-200 opacity-0 group-hover/media:opacity-100 group-data-[touched]/media:opacity-100 focus-visible:opacity-100"
+                >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
+                        ><path
+                            d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"
+                        /></svg
+                    >
+                </button>
+            {/if}
             <button
                 onclick={toggleFavourite}
                 title={favourited
@@ -1399,7 +1548,7 @@
         onclick={(e) => downloadGifSiteMedia(e, src)}
         title={t("messageItem.download")}
         aria-label={t("messageItem.download")}
-        class="absolute top-1.5 end-9 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition opacity-0 group-hover/media:opacity-100 focus-visible:opacity-100"
+        class="absolute top-1.5 end-9 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition opacity-0 group-hover/media:opacity-100 group-data-[touched]/media:opacity-100 focus-visible:opacity-100"
     >
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"
             ><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" /></svg

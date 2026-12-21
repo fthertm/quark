@@ -1,5 +1,6 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
+    import { untrack } from "svelte";
     import { X } from "lucide-svelte";
     import { openEncryptionSetup } from "$lib/stores/onboarding.svelte";
     import Avatar from "$lib/components/ui/Avatar.svelte";
@@ -19,6 +20,23 @@
     import { openModal, closeModal } from "$lib/stores/interface.svelte";
     import { openProfileCard } from "$lib/stores/profileCard.svelte";
     import { getOwnAvatarUrl, mxcToHttp } from "$lib/matrix/client";
+    import { accountsState } from "$lib/stores/accounts.svelte";
+    import {
+        cachedAccountMediaBlobUrl,
+        isAuthedMediaUrl,
+        prefetchAuthedAvatar,
+        thumbnailUrl,
+    } from "$lib/stores/mediaAuth.svelte";
+    import {
+        getCachedProfile,
+        requestProfile,
+    } from "$lib/stores/profileFields.svelte";
+    import { avatarThumbBoxPx, bannerThumbSize } from "$lib/utils/bannerThumb";
+    import {
+        PROFILE_FIELDS,
+        parseBanner,
+        readFieldWithLegacy,
+    } from "$lib/utils/extendedProfile";
     import { richPresenceState } from "$lib/stores/richPresence.svelte";
     import type { RpcEntry } from "$lib/utils/richPresence";
     import {
@@ -77,6 +95,54 @@
     const synced = $derived(
         auth.syncState === "SYNCING" || auth.syncState === "PREPARED",
     );
+
+    // Pre-fetch the bottom-left profile card (extended profile, 80px avatar,
+    // banner) and every account switcher avatar once initial sync is live, so
+    // opening the card or its account-switcher flyout has zero network wait.
+    $effect(() => {
+        if (!synced) return;
+        const me = auth.userId;
+        const avatar = ownAvatarSrc;
+        if (me) {
+            untrack(() => requestProfile(me));
+            const profile = getCachedProfile(me);
+            const bannerMxc = parseBanner(
+                readFieldWithLegacy(profile, PROFILE_FIELDS.banner),
+            );
+            if (bannerMxc) {
+                const px = bannerThumbSize(
+                    320,
+                    96,
+                    globalThis.devicePixelRatio,
+                );
+                const bannerUrl = mxcToHttp(
+                    bannerMxc,
+                    px.width,
+                    px.height,
+                    "scale",
+                );
+                untrack(() => prefetchAuthedAvatar(bannerUrl));
+            }
+        }
+        if (avatar) {
+            const box80 = avatarThumbBoxPx(80, globalThis.devicePixelRatio);
+            const thumb = isAuthedMediaUrl(avatar)
+                ? thumbnailUrl(avatar, box80, box80, "crop")
+                : avatar;
+            untrack(() => prefetchAuthedAvatar(thumb));
+        }
+        for (const account of accountsState.registry.accounts) {
+            if (!account.avatarUrl) continue;
+            if (account.userId === me) {
+                untrack(() => prefetchAuthedAvatar(account.avatarUrl));
+            } else {
+                const acct = account;
+                untrack(() => {
+                    void cachedAccountMediaBlobUrl(acct.avatarUrl!, acct);
+                });
+            }
+        }
+    });
 
     // Verification status refresh (guarded by tick to avoid re-triggering).
     let vLoaded = false;
@@ -192,7 +258,7 @@
 {/each}
 
 <div
-    class="w-full h-14 px-2 flex items-center gap-2 bg-zam-backgroundTertiary flex-shrink-0"
+    class="isolate w-full h-14 px-2 flex items-center gap-2 bg-zam-backgroundTertiary flex-shrink-0"
 >
     <div class="flex-1 flex items-center gap-2 min-w-0">
         <!-- The profile card needs a room for power levels, and is mounted
@@ -225,7 +291,7 @@
         </button>
         <button
             onclick={openAccountSwitcher}
-            class="flex-1 min-w-0 rounded p-1 -m-1 hover:bg-zam-messageHover transition-colors text-start"
+            class="relative flex-1 min-w-0 rounded p-1 -m-1 hover:bg-zam-messageHover transition-colors text-start"
             title={t("profileFooter.switchAccounts")}
         >
             <p
@@ -246,7 +312,7 @@
     </div>
     <button
         onclick={onSettings}
-        class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+        class="relative p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
         title={t("common.settings")}
         aria-label={t("common.settings")}
     >

@@ -16,6 +16,7 @@
     import { accountsState } from "$lib/stores/accounts.svelte";
     import { getDirectRoomIds } from "$lib/matrix/client";
     import { roomsState } from "$lib/stores/rooms.svelte";
+    import { avatarThumbBoxPx } from "$lib/utils/bannerThumb";
     import { streamerBlursAvatar } from "$lib/utils/streamerPrivacy";
 
     interface Props {
@@ -28,6 +29,8 @@
         /** Streamer mode: true blurs this avatar as a person's (a DM row
          *  without an id), false keeps it sharp. Unset: decided from `id`. */
         person?: boolean;
+        /** Stable cache key for tiny placeholder avatars when `src` is a transient blob URL. */
+        tinyKey?: string | null;
     }
 
     let {
@@ -38,6 +41,7 @@
         rounded = "full",
         class: extraClass = "",
         person = undefined,
+        tinyKey = undefined,
     }: Props = $props();
 
     const NO_IDS: ReadonlySet<string> = new Set();
@@ -85,13 +89,7 @@
     // screen's density, in power-of-two steps so sizes share copies, with
     // `animated=true` so animated ones keep animating where the server can
     // (MSC2705). If the server can't thumbnail it, the original is used.
-    const boxPx = $derived(
-        Math.max(
-            32,
-            2 **
-                Math.ceil(Math.log2(size * (globalThis.devicePixelRatio || 1))),
-        ),
-    );
+    const boxPx = $derived(avatarThumbBoxPx(size, globalThis.devicePixelRatio));
     const thumbSrc = $derived(
         resolvedSrc && isAuthedMediaUrl(resolvedSrc)
             ? thumbnailUrl(resolvedSrc, boxPx, boxPx, "crop")
@@ -117,7 +115,10 @@
 
     // A tiny blurred copy of this avatar from an earlier session, painted at
     // once while the real image is fetched, then faded out as it arrives.
-    const tiny = $derived(imgRetry.failed ? null : tinyAvatarFor(resolvedSrc));
+    const effectiveTinyKey = $derived(tinyKey ?? resolvedSrc);
+    const tiny = $derived(
+        imgRetry.failed ? null : tinyAvatarFor(effectiveTinyKey),
+    );
     let loaded = $state(false);
     $effect(() => {
         void imgRetry.src;
@@ -125,9 +126,9 @@
     });
     function onLoad(e: Event) {
         loaded = true;
-        if (resolvedSrc && !tinyAvatarFor(resolvedSrc)) {
+        if (effectiveTinyKey && !tinyAvatarFor(effectiveTinyKey)) {
             const data = tinyFromImage(e.currentTarget as HTMLImageElement);
-            if (data) rememberTinyAvatar(resolvedSrc, data);
+            if (data) rememberTinyAvatar(effectiveTinyKey, data);
         }
     }
 </script>

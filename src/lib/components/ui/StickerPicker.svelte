@@ -34,6 +34,7 @@
         indexRange,
         type GridSection,
     } from "$lib/utils/virtualGrid";
+    import { isImageHealing } from "$lib/stores/mediaAuth.svelte";
     import { pickerThumbUrl } from "$lib/matrix/media";
     import { EMOJI_THUMB_SIZE } from "$lib/utils/pickerThumbCache";
     import {
@@ -757,8 +758,15 @@
                                                 draggable={false}
                                                 onload={() =>
                                                     settleThumb(thumb)}
-                                                onerror={() =>
-                                                    settleThumb(thumb)}
+                                                onerror={(e) => {
+                                                    // Still being re-fetched with the token: keep the poster, not a broken glyph.
+                                                    if (
+                                                        !isImageHealing(
+                                                            e.currentTarget,
+                                                        )
+                                                    )
+                                                        settleThumb(thumb);
+                                                }}
                                                 class="relative w-full h-full object-contain transition-opacity duration-200"
                                                 style={loadedThumbs.has(thumb)
                                                     ? undefined

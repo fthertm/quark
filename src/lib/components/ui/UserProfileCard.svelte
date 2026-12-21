@@ -35,6 +35,9 @@
         unblockUser,
     } from "$lib/stores/ignoredUsers.svelte";
     import {
+        fetchUserProfile,
+        getKnownUserAvatarUrl,
+        getKnownUserDisplayName,
         getMemberAvatar,
         getMutualRoomsWith,
         getMyPowerRank,
@@ -52,6 +55,7 @@
         mxcToHttp,
     } from "$lib/matrix/client";
     import {
+        colourForPreference,
         getCachedProfile,
         nameColourFor,
         requestProfile,
@@ -65,12 +69,14 @@
         parseBanner,
         parseBiography,
         parseCallJoinedTs,
+        parseColourPreference,
         parseConnections,
         parsePronouns,
         parseStatus,
         parseTimezone,
         pronounsToText,
         readFieldWithLegacy,
+        type ExtendedProfile,
     } from "$lib/utils/extendedProfile";
     import { showErrorToast } from "$lib/stores/toasts.svelte";
     import type { RoomFollowUp } from "$lib/utils/roomCreationOutcome";
@@ -81,6 +87,7 @@
     } from "$lib/utils/presence";
     import {
         popoutPosition,
+        resolveProfileIdentity,
         summarizeMutualRooms,
     } from "$lib/utils/profileCard";
     import {
@@ -115,19 +122,35 @@
     import type { UserActionItem } from "$lib/plugins/types";
 
     interface Props {
-        room: Room;
+        /** The room the card was opened from. Absent only with `preview`. */
+        room?: Room;
+        /**
+         * Draw the signed-in user's card inline, from a draft profile, as the
+         * account settings preview: no popover, no room, no owner actions.
+         */
+        preview?: {
+            profile: ExtendedProfile;
+            displayName: string;
+            avatarSrc: string | null;
+        };
     }
 
-    let { room }: Props = $props();
+    let { room, preview }: Props = $props();
 
     const open = $derived(
         interfaceState.modal === "profile-card" &&
             profileCardState.userId !== null,
     );
-    const userId = $derived(profileCardState.userId ?? "");
+    const userId = $derived(
+        preview ? (auth.userId ?? "") : (profileCardState.userId ?? ""),
+    );
     const isSelf = $derived(userId === auth.userId);
     // Context handed to plugin profile sections and action buttons.
-    const pluginCtx = $derived({ userId, roomId: room.roomId, isSelf });
+    const pluginCtx = $derived({
+        userId,
+        roomId: room?.roomId ?? "",
+        isSelf,
+    });
     // Plugin profile sections and action buttons. Re-derived on every registry
     // mutation (tick) and when the card retargets. Actions are filtered by the
     // same `when` rule the helper applies, mapped back to their entries for keys.
@@ -150,13 +173,14 @@
     // Live SDK objects mutate in place — depend on the ticks so kicks/bans,
     // membership and presence changes re-render the open card.
     const member = $derived(
-        (void roomsState.roomsTick, userId ? room.getMember(userId) : null),
+        (void roomsState.roomsTick,
+        room && userId ? room.getMember(userId) : null),
     );
     // The room's tag for this member's power level (creators have their own
     // label, so no badge there).
     const memberTag = $derived.by((): PowerLevelTag | null => {
         void roomsState.roomsTick;
-        if (!member || hasImmutableCreatorPower(room, member.userId)) {
+        if (!room || !member || hasImmutableCreatorPower(room, member.userId)) {
             return null;
         }
         const info = effectiveRoomTags(room.roomId);
@@ -165,16 +189,40 @@
                 ?.tag ?? null
         );
     });
-    const displayName = $derived(
-        (void roomsState.roomsTick,
-        member ? memberDisplayName(member) : userId),
+    let fetchedProfile = $state<{
+        userId: string;
+        displayName: string | null;
+        avatarMxc: string | null;
+    } | null>(null);
+    $effect(() => {
+        if (!open || preview || !userId || member) {
+            untrack(() => {
+                if (fetchedProfile && fetchedProfile.userId !== userId)
+                    fetchedProfile = null;
+            });
+            return;
+        }
+        const target = userId;
+        let stale = false;
+        void fetchUserProfile(target).then((p) => {
+            if (!stale) {
+                fetchedProfile = {
+                    userId: target,
+                    displayName: p.displayName,
+                    avatarMxc: p.avatarMxc,
+                };
+            }
+        });
+        return () => {
+            stale = true;
+        };
+    });
+
+    const fetchedForUser = $derived(
+        fetchedProfile && fetchedProfile.userId === userId
+            ? fetchedProfile
+            : null,
     );
-    const avatarSrc = $derived(
-        (void roomsState.roomsTick,
-        userId ? getMemberAvatar(room, userId) : null),
-    );
-    const presence = $derived(userId ? presenceFor(userId) : null);
-    const dotState = $derived(presence?.state ?? "offline");
 
     // Extended profile (MSC4133 and friends). Hidden for banned users, as
     // MSC4440 recommends, so a ban also silences their self-description.
@@ -183,8 +231,49 @@
         if (userId) requestProfile(userId, 60_000);
     });
     const extended = $derived(
-        member?.membership === "ban" ? undefined : getCachedProfile(userId),
+        preview
+            ? preview.profile
+            : member?.membership === "ban"
+              ? undefined
+              : getCachedProfile(userId),
     );
+    const identity = $derived(
+        resolveProfileIdentity({
+            userId,
+            memberDisplayName:
+                (void roomsState.roomsTick,
+                member ? memberDisplayName(member) : null),
+            memberAvatarSrc:
+                (void roomsState.roomsTick,
+                room && userId ? getMemberAvatar(room, userId) : null),
+            extendedDisplayName:
+                typeof extended?.displayname === "string"
+                    ? extended.displayname
+                    : null,
+            extendedAvatarSrc:
+                typeof extended?.avatar_url === "string" && extended.avatar_url
+                    ? mxcToHttp(extended.avatar_url)
+                    : null,
+            fetchedDisplayName: fetchedForUser?.displayName ?? null,
+            fetchedAvatarSrc: fetchedForUser?.avatarMxc
+                ? mxcToHttp(fetchedForUser.avatarMxc)
+                : null,
+            knownDisplayName:
+                (void roomsState.roomsTick,
+                userId ? getKnownUserDisplayName(userId) : null),
+            knownAvatarSrc:
+                (void roomsState.roomsTick,
+                userId ? getKnownUserAvatarUrl(userId) : null),
+        }),
+    );
+    const displayName = $derived(
+        preview ? preview.displayName.trim() || userId : identity.displayName,
+    );
+    const avatarSrc = $derived(
+        preview ? preview.avatarSrc : identity.avatarSrc,
+    );
+    const presence = $derived(userId ? presenceFor(userId) : null);
+    const dotState = $derived(presence?.state ?? "offline");
     const field = (key: keyof typeof PROFILE_FIELDS) =>
         readFieldWithLegacy(extended, PROFILE_FIELDS[key]);
     // Rendered 288 x 64 CSS px (h-16); sized by devicePixelRatio (issue #75).
@@ -228,7 +317,13 @@
         timezone ? formatLocalTime(timezone, new Date()) : null,
     );
     const connections = $derived(parseConnections(field("connections")));
-    const nameColour = $derived(nameColourFor(userId));
+    const nameColour = $derived(
+        preview
+            ? colourForPreference(
+                  parseColourPreference(field("usernameColour")),
+              )
+            : nameColourFor(userId),
+    );
 
     const mutual = $derived.by(() => {
         void roomsState.roomsTick;
@@ -244,21 +339,30 @@
     // like Discord roles. Empty hides the section.
     const userMentionGroups = $derived.by(() => {
         void roomsState.roomsTick;
-        return groupsWithUser(mentionGroupsFor(room.roomId), userId);
+        return room
+            ? groupsWithUser(mentionGroupsFor(room.roomId), userId)
+            : [];
     });
 
     const myPowerRank = $derived(
-        (void roomsState.roomsTick, getMyPowerRank(room)),
+        (void roomsState.roomsTick, room ? getMyPowerRank(room) : 0),
     );
-    const pl = $derived((void roomsState.roomsTick, getRoomPowerLevels(room)));
+    const pl = $derived(
+        (void roomsState.roomsTick, room ? getRoomPowerLevels(room) : null),
+    );
     // Ranks, not levels: a creator acts on any admin, nobody acts on a creator.
     const canActOnTarget = $derived(
         !isSelf &&
+            !!room &&
             !!member &&
             myPowerRank > getUserPowerRank(room, member.userId),
     );
-    const canKickTarget = $derived(canActOnTarget && myPowerRank >= pl.kick);
-    const canBanTarget = $derived(canActOnTarget && myPowerRank >= pl.ban);
+    const canKickTarget = $derived(
+        canActOnTarget && !!pl && myPowerRank >= pl.kick,
+    );
+    const canBanTarget = $derived(
+        canActOnTarget && !!pl && myPowerRank >= pl.ban,
+    );
     const blocked = $derived(isUserBlocked(userId));
 
     let pending = $state<
@@ -398,7 +502,7 @@
             { width: innerWidth, height: innerHeight },
         );
     });
-    const asSheet = $derived(interfaceState.isTouchscreen);
+    const asSheet = $derived(!preview && interfaceState.isTouchscreen);
     // In the sheet the banner tucks up under the grab handle (BottomSheet's
     // pt-2 + handle + mb-2 = 1.25rem) and the avatar rings match the sheet's
     // surface instead of the desktop card's.
@@ -545,6 +649,7 @@
         }
         pending = action;
         errorMsg = null;
+        if (!room) return;
         const target = userId;
         const targetRoomId = room.roomId;
         const outcome = await actionRequests.run(() =>
@@ -676,8 +781,9 @@
                 {@html renderPlainTextWithTwemoji(bio)}
             </p>
         {/if}
-        <!-- Plugin profile sections (zam.members.addProfileSection). -->
-        {#each profileSections as entry (entry.entryId)}
+        <!-- Plugin profile sections (zam.members.addProfileSection). Left
+             out of the preview: they are handed a room id there is none of. -->
+        {#each preview ? [] : profileSections as entry (entry.entryId)}
             {#key `${entry.entryId}:${userId}`}
                 <div
                     class="mt-2"
@@ -707,7 +813,7 @@
                 {/each}
             </ul>
         {/if}
-        {#if member}
+        {#if member && room}
             <p
                 class="mt-1 text-xs text-zam-textMuted flex flex-wrap items-center gap-1"
             >
@@ -965,7 +1071,7 @@
             </div>
         {/if}
 
-        {#if isSelf}
+        {#if isSelf && !preview}
             <!-- Same card others see, plus what only the owner can do. -->
             <div class="mt-3 pt-3 border-t border-zam-divider space-y-1.5">
                 <button
@@ -977,7 +1083,7 @@
             </div>
         {/if}
 
-        {#if pluginActions.length > 0}
+        {#if pluginActions.length > 0 && !preview}
             <div class="mt-3 pt-3 border-t border-zam-divider space-y-1.5">
                 {#each pluginActions as entry (entry.entryId)}
                     <button
@@ -997,7 +1103,16 @@
     </div>
 {/snippet}
 
-{#if open}
+{#if preview}
+    <!-- data-zam-profile-card: a stable hook for plugins that draw on the
+         card (plugin profile sections are left out of the preview). -->
+    <div
+        data-zam-profile-card="preview"
+        class="bg-zam-backgroundSecondary border border-zam-divider shadow-xl overflow-hidden w-72 max-w-full rounded-lg"
+    >
+        {@render cardBody()}
+    </div>
+{:else if open}
     {#if asSheet}
         <Portal>
             <BottomSheet onClose={closeProfileCard}>

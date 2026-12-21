@@ -8,6 +8,7 @@ import { BlobUrlCache } from "$lib/utils/blobUrlCache";
 import { fetchLaneBlob } from "$lib/matrix/mediaLane";
 import { onSessionTeardown } from "$lib/utils/sessionCleanup";
 import { parseRetryAfter } from "$lib/utils/usageLimits";
+import { BLANK_GIF, DEFERRED_SRC_ATTR } from "$lib/utils/sanitizeHtml";
 
 class SessionBlobUrlCache extends BlobUrlCache {
     private inner: BlobUrlCache;
@@ -332,34 +333,113 @@ export async function authedMediaBlobUrl(
 }
 
 /**
+ * Verify `src` is an authed Matrix media URL on `expectedOrigin` and rewrite
+ * its origin to `targetOrigin` (preserving pathname and query). Returns null
+ * if `src` is invalid, on another origin, or not an authed media download/thumb
+ * path, so tokens can never leak onto arbitrary endpoints.
+ */
+export function rewriteAuthedMediaOrigin(
+    src: string,
+    expectedOrigin: string,
+    targetOrigin: string,
+): string | null {
+    try {
+        const url = new URL(src);
+        if (url.origin !== expectedOrigin) return null;
+        if (
+            !url.pathname.startsWith(THUMBNAIL_PATH) &&
+            !url.pathname.startsWith(DOWNLOAD_PATH)
+        ) {
+            return null;
+        }
+        return `${targetOrigin}${url.pathname}${url.search}`;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Fetch an inactive signed-in account's avatar with its own token against its
+ * homeserver, falling back to the active account's homeserver + token if the
+ * inactive account's token is missing/expired (e.g. an unrefreshed OAuth
+ * session) or fails. Returns failure details so callers can retry transient
+ * errors.
+ */
+export async function accountMediaBlobResult(
+    src: string,
+    account: { accessToken: string; homeserverUrl: string },
+): Promise<MediaBlobResult> {
+    let accountOrigin: string;
+    try {
+        accountOrigin = new URL(account.homeserverUrl).origin;
+    } catch {
+        return { url: null, transient: false };
+    }
+    const validForAccount = rewriteAuthedMediaOrigin(
+        src,
+        accountOrigin,
+        accountOrigin,
+    );
+    if (!validForAccount) return { url: null, transient: false };
+
+    let lastFailure: MediaFailure = { transient: false };
+    let fetched: FetchedMediaBlob | null = null;
+    if (account.accessToken) {
+        const primary = await fetchAuthedOrDownloadFallback(
+            validForAccount,
+            account.accessToken,
+        );
+        if (primary.ok) fetched = primary;
+        else lastFailure = primary;
+    }
+
+    if (!fetched) {
+        const active = mediaCreds();
+        if (active) {
+            const rewritten = rewriteAuthedMediaOrigin(
+                src,
+                accountOrigin,
+                active.origin,
+            );
+            if (rewritten) {
+                const fallback = await fetchAuthedOrDownloadFallback(
+                    rewritten,
+                    active.token,
+                );
+                if (fallback.ok) fetched = fallback;
+                else lastFailure = fallback;
+            }
+        }
+    }
+
+    if (!fetched || !fetched.ok) {
+        return {
+            url: null,
+            transient: lastFailure.transient,
+            rateLimited: lastFailure.rateLimited,
+            retryAfterMs: lastFailure.retryAfterMs,
+        };
+    }
+
+    try {
+        const blob = await safeMediaBlob(fetched.raw);
+        return {
+            url: URL.createObjectURL(await maybeDecodeFallbackImage(blob)),
+        };
+    } catch {
+        return { url: null, transient: false };
+    }
+}
+
+/**
  * An avatar of a SIGNED-IN account that is not the active one, fetched as that
- * account: its own token, only against its own homeserver. Everything above
- * authenticates as the active account, so another account's media (a different
- * homeserver, or a token that homeserver never issued) 401s there. Null when
- * the URL isn't that homeserver's authed media or the fetch fails.
+ * account (with active-account homeserver fallback). Null when unavailable.
  */
 export async function accountMediaBlobUrl(
     src: string,
     account: { accessToken: string; homeserverUrl: string },
 ): Promise<string | null> {
-    if (!account.accessToken) return null;
-    try {
-        const url = new URL(src);
-        if (
-            url.origin !== new URL(account.homeserverUrl).origin ||
-            !url.pathname.includes("/_matrix/client/v1/media/")
-        )
-            return null;
-        const fetched = await fetchAuthedOrDownloadFallback(
-            src,
-            account.accessToken,
-        );
-        if (!fetched.ok) return null;
-        const blob = await safeMediaBlob(fetched.raw);
-        return URL.createObjectURL(await maybeDecodeFallbackImage(blob));
-    } catch {
-        return null;
-    }
+    return (await accountMediaBlobResult(src, account)).url;
 }
 
 // Small copies of homeserver images, keyed by box and URL. Shared by every
@@ -583,6 +663,187 @@ function logHeal(): void {
 /** Avatar images, shared by every place that draws the same one. */
 const avatarBlobsCache = new SessionBlobUrlCache(400);
 export const avatarBlobs: BlobUrlCache = avatarBlobsCache;
+
+/** Inactive-account switcher avatars, keyed by `${userId} ${src}`. */
+const accountAvatarBlobsCache = new SessionBlobUrlCache(64);
+const accountAvatarKey = (src: string, userId: string) => `${userId} ${src}`;
+
+/**
+ * Pre-warm an authed avatar/banner URL in `avatarBlobs` using the same key and
+ * fetch path as `createMediaRetry`, so opening the UI hits synchronously.
+ */
+export function prefetchAuthedAvatar(src: string | null | undefined): void {
+    if (!src || !isAuthedMediaUrl(src) || avatarBlobsCache.peek(src)) return;
+    void avatarBlobsCache
+        .get(src, async () => {
+            const got = await authedMediaBlobResult(src);
+            if (got.url !== null) return got.url;
+            throw got;
+        })
+        .catch(() => {});
+}
+
+/** Synchronously return a cached blob URL for an inactive account's avatar. */
+export function peekAccountMediaBlobUrl(
+    src: string,
+    userId: string,
+): string | undefined {
+    return accountAvatarBlobsCache.peek(accountAvatarKey(src, userId));
+}
+
+/**
+ * Fetch and cache an inactive account's avatar in `accountAvatarBlobsCache`.
+ * Failures reject inside the cache so subsequent attempts can retry.
+ */
+export function cachedAccountMediaBlobUrl(
+    src: string,
+    account: { userId: string; accessToken: string; homeserverUrl: string },
+): Promise<string | null> {
+    if (!src || !account.userId || !account.homeserverUrl)
+        return Promise.resolve(null);
+    return accountAvatarBlobsCache
+        .get(accountAvatarKey(src, account.userId), async () => {
+            const got = await accountMediaBlobResult(src, account);
+            if (got.url !== null) return got.url;
+            throw got;
+        })
+        .catch(() => null);
+}
+
+/** Keep an inactive-account cached avatar URL alive while mounted. */
+export function holdAccountMediaUrl(
+    url: string | null | undefined,
+): () => void {
+    return accountAvatarBlobsCache.hold(url);
+}
+
+/**
+ * Reactive avatar loader for inactive accounts in the switcher: reads
+ * `accountAvatarBlobsCache` synchronously on mount, falls back through the
+ * active homeserver when needed, and retries transient failures with backoff
+ * and online/sync recovery.
+ */
+export function createAccountMediaRetry(
+    getSrc: () => string | null | undefined,
+    getAccount: () => {
+        userId: string;
+        accessToken: string;
+        homeserverUrl: string;
+    },
+): { readonly src: string | null } {
+    let effective = $state<string | null>(null);
+    let release: (() => void) | null = null;
+    let gen = 0;
+    let attempts = 0;
+    let timer = 0;
+    let waiting: {
+        src: string;
+        account: { userId: string; accessToken: string; homeserverUrl: string };
+        key: string;
+    } | null = null;
+    let initialised = false;
+    let handledKey: string | null = null;
+
+    function cancelRetry(): void {
+        if (timer) clearTimeout(timer);
+        timer = 0;
+    }
+
+    function start(
+        s: string,
+        account: { userId: string; accessToken: string; homeserverUrl: string },
+        key: string,
+        g: number,
+    ): void {
+        waiting = null;
+        accountAvatarBlobsCache
+            .get(key, async () => {
+                const got = await accountMediaBlobResult(s, account);
+                if (got.url !== null) return got.url;
+                throw got;
+            })
+            .then(
+                (url) => {
+                    if (g !== gen || !url) return;
+                    release?.();
+                    release = accountAvatarBlobsCache.hold(url);
+                    effective = url;
+                },
+                (err: unknown) => {
+                    if (g !== gen) return;
+                    const failure: MediaFailure =
+                        err && typeof err === "object" && "transient" in err
+                            ? (err as MediaFailure)
+                            : { transient: false };
+                    if (failure.transient) {
+                        waiting = { src: s, account, key };
+                        const delay = mediaRetryDelayMs(attempts, failure);
+                        if (delay !== null) {
+                            attempts++;
+                            timer = window.setTimeout(() => {
+                                timer = 0;
+                                start(s, account, key, g);
+                            }, delay);
+                        }
+                    }
+                },
+            );
+    }
+
+    $effect(() => {
+        const s = getSrc() ?? null;
+        const account = getAccount();
+        const nextKey =
+            s && account.userId && account.homeserverUrl
+                ? accountAvatarKey(s, account.userId)
+                : null;
+        untrack(() => {
+            if (initialised && nextKey === handledKey) return;
+            initialised = true;
+            handledKey = nextKey;
+            gen++;
+            cancelRetry();
+            waiting = null;
+            attempts = 0;
+            release?.();
+            release = null;
+            effective = null;
+            if (!s || !nextKey) return;
+            const hit = accountAvatarBlobsCache.peek(nextKey);
+            if (hit) {
+                release = accountAvatarBlobsCache.hold(hit);
+                effective = hit;
+                return;
+            }
+            start(s, account, nextKey, gen);
+        });
+    });
+
+    $effect(() => {
+        const onOnline = () => {
+            const w = waiting;
+            if (!w) return;
+            cancelRetry();
+            attempts = 0;
+            start(w.src, w.account, w.key, gen);
+        };
+        return addOnlineRetryListener(onOnline);
+    });
+
+    $effect(() => () => {
+        gen++;
+        cancelRetry();
+        waiting = null;
+        release?.();
+        release = null;
+    });
+
+    return {
+        get src() {
+            return effective;
+        },
+    };
+}
 
 // Single window `online` listener shared across every active createMediaRetry
 // instance so hundreds of mounted avatars/images don't register hundreds of
@@ -941,22 +1202,50 @@ const healCache = new SessionBlobUrlCache(200, isHealUrlInUse);
 onSessionTeardown(() => {
     shrunk.clear();
     avatarBlobsCache.clear();
+    accountAvatarBlobsCache.clear();
     frames.clear();
     healCache.clear();
     activeImageSrcs = null;
 });
 
-function healedBlobUrl(src: string): Promise<string | null> {
-    return healCache
+// Why the last heal of a URL failed, read by the healer to decide on a retry.
+// Set inside the cache loader, which can only throw.
+const healFailures = new Map<string, MediaFailure>();
+
+async function healedBlobResult(src: string): Promise<MediaBlobResult> {
+    healFailures.delete(src);
+    const url = await healCache
         .get(src, async () => {
-            const url = await (isLocalUrl(src)
-                ? fallbackDecodedUrl(src)
-                : authedMediaBlobUrl(src));
+            if (isLocalUrl(src)) {
+                const local = await fallbackDecodedUrl(src);
+                if (!local) {
+                    healFailures.set(src, { transient: false });
+                    throw new Error("not healable");
+                }
+                return local;
+            }
+            const res = await authedMediaBlobResult(src);
+            if (res.url !== null) return res.url;
+            const { url: _url, ...failure } = res;
+            healFailures.set(src, failure);
             // Not remembered, so a later error can try again.
-            if (!url) throw new Error("not healable");
-            return url;
+            throw new Error("not healable");
         })
         .catch(() => null);
+    if (url) return { url };
+    const failure = healFailures.get(src) ?? { transient: true };
+    healFailures.delete(src);
+    return { url: null, ...failure };
+}
+
+/**
+ * Whether the healer is still working on this `<img>` (fetching, or waiting to
+ * retry). A component's own `onerror` runs after the healer's capture-phase
+ * listener, so it can check this and keep its placeholder up instead of
+ * showing a broken image.
+ */
+export function isImageHealing(img: Element): boolean {
+    return img instanceof HTMLElement && img.dataset.mediaHealing === "1";
 }
 
 let healerInstalled = false;
@@ -978,11 +1267,301 @@ export function installMediaHealer(): void {
             if (!isAuthedMediaUrl(src) && !isLocalUrl(src)) return;
             img.dataset.mediaHealed = src;
             if (!isLocalUrl(src)) logHeal();
-            const failedSrc = img.src;
-            healedBlobUrl(src).then((url) => {
-                // Skip if the element moved on to another src meanwhile.
-                if (url && img.src === failedSrc) img.src = url;
+            healImage(img, src, img.src);
+        },
+        true,
+    );
+    installMediaTokenGuard();
+}
+
+/**
+ * Fetch `src` with the token and swap the `<img>` to the blob. A transient
+ * failure (network, 5xx, 408, 429: common over Tor or a slow proxy) is retried
+ * on the createMediaRetry backoff, and at once when the window comes back
+ * online or sync recovers, for as long as the element is still on the page
+ * and still shows the URL that failed. Without the retry, one dropped request
+ * left the image broken until it was rendered again.
+ */
+function healImage(
+    img: HTMLImageElement,
+    src: string,
+    failedSrc: string,
+): void {
+    let attempt = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopOnline: (() => void) | null = null;
+    const stillWanted = () => img.isConnected && img.src === failedSrc;
+    const finish = () => {
+        clearTimeout(timer);
+        stopOnline?.();
+        stopOnline = null;
+        delete img.dataset.mediaHealing;
+    };
+    const run = () => {
+        clearTimeout(timer);
+        stopOnline?.();
+        stopOnline = null;
+        if (attempt > 0 && !stillWanted()) {
+            finish();
+            return;
+        }
+        healedBlobResult(src).then((res) => {
+            if (!stillWanted()) {
+                finish();
+                return;
+            }
+            if (res.url !== null) {
+                finish();
+                img.src = res.url;
+                return;
+            }
+            const delay = mediaRetryDelayMs(attempt++, res);
+            if (delay === null) {
+                finish();
+                return;
+            }
+            timer = setTimeout(run, delay);
+            stopOnline = addOnlineRetryListener(() => {
+                if (stillWanted()) run();
+                else finish();
             });
+        });
+    };
+    img.dataset.mediaHealing = "1";
+    run();
+}
+
+// ── Token guard ─────────────────────────────────────────────────────────────
+// Without a service worker that adds the token (Tor Browser, Brave with
+// workers off, a page the worker doesn't control yet), any element that
+// requests our authed media by itself gets a 401. The healer above recovers
+// an <img> after that, but costs a second request and shows a broken image
+// meanwhile. So, while the worker can't add the token, every way such a URL
+// reaches an element is intercepted: the `src` / `poster` properties,
+// setAttribute, and (through sanitizeMatrixHtml's deferSrc and
+// guardInertImages) parsed HTML. The element gets a placeholder, the media is
+// fetched with the token (with the healer's retries) and the blob swapped in.
+// Reading `src` back still gives the URL the page set.
+
+/**
+ * What the guard did to an element's attribute: the URL the page set, what
+ * the attribute really holds for it (placeholder, blob, or null for none),
+ * and whether the token fetch is still running.
+ */
+interface GuardEntry {
+    url: string;
+    raw: string | null;
+    pending: boolean;
+}
+const guardState = new WeakMap<Element, Map<string, GuardEntry>>();
+let rawImgSrc: PropertyDescriptor | undefined;
+
+function guardedAttr(el: Element, name: string): string | null {
+    const n = name.toLowerCase();
+    if (el instanceof HTMLImageElement) return n === "src" ? "src" : null;
+    if (el instanceof HTMLVideoElement && n === "poster") return "poster";
+    if (el instanceof HTMLMediaElement) return n === "src" ? "src" : null;
+    return null;
+}
+
+/** Whether the element must not request this URL itself. */
+function needsTokenFetch(value: unknown): value is string {
+    if (typeof value !== "string" || !value) return false;
+    // Not a dependency of whatever effect is setting the attribute.
+    return untrack(() => !swMediaAuth.ready) && isAuthedMediaUrl(value);
+}
+
+let rawSetAttribute: typeof Element.prototype.setAttribute =
+    Element.prototype.setAttribute;
+let rawRemoveAttribute: typeof Element.prototype.removeAttribute =
+    Element.prototype.removeAttribute;
+let rawGetAttribute: typeof Element.prototype.getAttribute =
+    Element.prototype.getAttribute;
+
+function setRaw(el: Element, attr: string, value: string | null): void {
+    if (value === null) rawRemoveAttribute.call(el, attr);
+    else rawSetAttribute.call(el, attr, value);
+}
+
+/** The guard's entry for `attr` if the attribute still holds what it set. */
+function liveEntry(el: Element, attr: string): GuardEntry | undefined {
+    const entry = guardState.get(el)?.get(attr);
+    if (!entry) return undefined;
+    return rawGetAttribute.call(el, attr) === entry.raw ? entry : undefined;
+}
+
+/**
+ * Take over `value` for `el`'s `attr` if the element can't load it itself.
+ * Returns false when the caller should set it as usual.
+ */
+function guardAssign(el: Element, attr: string, value: unknown): boolean {
+    const state = guardState.get(el);
+    // createMediaRetry's elements fetch with the token themselves.
+    if (el.hasAttribute("data-own-retry") || !needsTokenFetch(value)) {
+        state?.delete(attr);
+        return false;
+    }
+    const url = new URL(value, location.href).href;
+    // Already showing (or fetching) this URL: setting it again changes nothing.
+    if (liveEntry(el, attr)?.url === url) return true;
+    const map = state ?? new Map<string, GuardEntry>();
+    if (!state) guardState.set(el, map);
+    if (el instanceof HTMLImageElement) el.dataset.mediaHealed = url;
+    const ready = healCache.peek(url);
+    if (ready) {
+        map.set(attr, { url, raw: ready, pending: false });
+        setRaw(el, attr, ready);
+        return true;
+    }
+    // A transparent pixel keeps an <img> laid out (and any poster painted
+    // behind it); its load event is hidden, see installMediaTokenGuard.
+    const entry: GuardEntry = {
+        url,
+        raw: el instanceof HTMLImageElement ? BLANK_GIF : null,
+        pending: true,
+    };
+    map.set(attr, entry);
+    setRaw(el, attr, entry.raw);
+    fetchForGuard(el, attr, entry);
+    return true;
+}
+
+function fetchForGuard(el: Element, attr: string, entry: GuardEntry): void {
+    let attempt = 0;
+    let wasConnected = el.isConnected;
+    let stopOnline: (() => void) | null = null;
+    const stillWanted = () => {
+        if (el.isConnected) wasConnected = true;
+        else if (wasConnected) return false;
+        return guardState.get(el)?.get(attr) === entry && entry.pending;
+    };
+    const settle = (value: string) => {
+        stopOnline?.();
+        stopOnline = null;
+        entry.raw = value;
+        entry.pending = false;
+        setRaw(el, attr, value);
+    };
+    const run = () => {
+        stopOnline?.();
+        stopOnline = null;
+        if (!stillWanted()) return;
+        healedBlobResult(entry.url).then((res) => {
+            if (!stillWanted()) return;
+            if (res.url !== null) {
+                settle(res.url);
+                return;
+            }
+            const delay = mediaRetryDelayMs(attempt++, res);
+            if (delay === null) {
+                // Out of tries: the URL itself, so an <img> shows its alt
+                // text. mediaHealed keeps the error healer off it.
+                settle(entry.url);
+                return;
+            }
+            const timer = setTimeout(run, delay);
+            stopOnline = addOnlineRetryListener(() => {
+                clearTimeout(timer);
+                run();
+            });
+        });
+    };
+    run();
+}
+
+/**
+ * For sanitizeMatrixHtml's deferSrc: an image the `<img>` must not request
+ * itself, because no service worker will add the token and it would 401.
+ */
+export function deferForToken(url: string): boolean {
+    return needsTokenFetch(url);
+}
+
+/**
+ * Run the guard over `<img>`s parsed into an inert fragment (a <template>'s
+ * content) before it is put in the page, so none of them requests a URL that
+ * would 401. For HTML that is not sanitized with deferSrc.
+ */
+export function guardInertImages(root: ParentNode): void {
+    for (const img of Array.from(root.querySelectorAll("img"))) {
+        const src = img.getAttribute("src");
+        if (src) guardAssign(img, "src", src);
+    }
+}
+
+function patchProperty(
+    proto: object | undefined,
+    prop: string,
+    attr: string,
+): void {
+    if (!proto) return;
+    const desc = Object.getOwnPropertyDescriptor(proto, prop);
+    if (!desc?.get || !desc.set) return;
+    if (proto === HTMLImageElement.prototype) rawImgSrc = desc;
+    Object.defineProperty(proto, prop, {
+        ...desc,
+        get(this: Element) {
+            return liveEntry(this, attr)?.url ?? desc.get!.call(this);
+        },
+        set(this: Element, value: unknown) {
+            if (!guardAssign(this, attr, value)) desc.set!.call(this, value);
+        },
+    });
+}
+
+let guardInstalled = false;
+export function installMediaTokenGuard(): void {
+    if (guardInstalled || typeof document === "undefined") return;
+    guardInstalled = true;
+    patchProperty(globalThis.HTMLImageElement?.prototype, "src", "src");
+    patchProperty(globalThis.HTMLMediaElement?.prototype, "src", "src");
+    patchProperty(globalThis.HTMLVideoElement?.prototype, "poster", "poster");
+    const originalSetAttribute = Element.prototype.setAttribute;
+    rawSetAttribute = originalSetAttribute;
+    Element.prototype.setAttribute = function (
+        this: Element,
+        name: string,
+        value: string,
+    ) {
+        const attr = guardedAttr(this, name);
+        if (attr && guardAssign(this, attr, value)) return;
+        originalSetAttribute.call(this, name, value);
+    };
+    const originalRemoveAttribute = Element.prototype.removeAttribute;
+    rawRemoveAttribute = originalRemoveAttribute;
+    Element.prototype.removeAttribute = function (this: Element, name: string) {
+        const attr = guardedAttr(this, name);
+        if (attr) guardState.get(this)?.delete(attr);
+        originalRemoveAttribute.call(this, name);
+    };
+    // Reads give back the URL the page set, as they would with the worker.
+    const originalGetAttribute = Element.prototype.getAttribute;
+    rawGetAttribute = originalGetAttribute;
+    Element.prototype.getAttribute = function (this: Element, name: string) {
+        const attr = guardedAttr(this, name);
+        const entry = attr ? liveEntry(this, attr) : undefined;
+        return entry ? entry.url : originalGetAttribute.call(this, name);
+    };
+    // The placeholder's load is not the image's: keep it from the page's own
+    // load handlers (a picker would drop its poster for a blank pixel). On
+    // the document: a load event never propagates up to the window.
+    document.addEventListener(
+        "load",
+        (e) => {
+            const img = e.target;
+            if (!(img instanceof HTMLImageElement)) return;
+            // An image the sanitizer deferred: start on its real URL now.
+            const deferred = rawGetAttribute.call(img, DEFERRED_SRC_ATTR);
+            if (deferred) {
+                rawRemoveAttribute.call(img, DEFERRED_SRC_ATTR);
+                if (!guardAssign(img, "src", deferred)) {
+                    // The worker can add the token by now: load it directly.
+                    rawImgSrc?.set?.call(img, deferred);
+                }
+                e.stopImmediatePropagation();
+                return;
+            }
+            if (liveEntry(img, "src")?.pending) e.stopImmediatePropagation();
         },
         true,
     );

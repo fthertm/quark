@@ -201,16 +201,23 @@ function swReceiptTypeFor(privacyByUser, userId, roomId, roomPrivacy) {
 	return privacyByUser[userId] === false ? "m.read" : "m.read.private";
 }
 
-function ringNotificationTag(roomId) {
-	return `call:${roomId}`;
+function ringNotificationTag(roomId, userId) {
+	return userId ? `call:${userId}|${roomId}` : `call:${roomId}`;
 }
 
-function messageNotificationTag(roomId) {
-	return roomId;
+function messageNotificationTag(roomId, userId) {
+	return userId ? `${userId}|${roomId}` : roomId;
 }
 
-function roomNotificationTags(roomId) {
-	return [roomId, `call:${roomId}`];
+function roomNotificationTags(roomId, userId) {
+	return userId
+		? [
+				`${userId}|${roomId}`,
+				`call:${userId}|${roomId}`,
+				roomId,
+				`call:${roomId}`,
+			]
+		: [roomId, `call:${roomId}`];
 }
 
 function isRingToDismiss(data, ringEventId) {
@@ -708,6 +715,8 @@ function parseSessionRecord(raw) {
 		userId,
 		deviceId: nonBlank(rawDevice),
 		...parseOAuthFields(parsed.oauth, parsed.accessTokenExpiresAt),
+		// Whether this account uses MSC4186 sliding sync.
+		slidingSync: parsed.slidingSync === true,
 		// The account's push tag (src/lib/utils/pushTag.ts), when it has a
 		// well-formed one. Only the account map uses it.
 		pushTag:
@@ -722,7 +731,7 @@ function parseSessionRecord(raw) {
  * the whole credential tuple is present and well-formed: a three-field best
  * effort is precisely the tear this record exists to make impossible.
  */
-function buildSessionRecord(hs, token, user, device, oauthInfo, expiresAt) {
+function buildSessionRecord(hs, token, user, device, oauthInfo, expiresAt, isSliding) {
 	const homeserverUrl = validHomeserverUrl(hs);
 	const accessToken = nonBlank(token);
 	const userId = validUserId(user);
@@ -736,6 +745,7 @@ function buildSessionRecord(hs, token, user, device, oauthInfo, expiresAt) {
 		// indistinguishable from a truncated record.
 		deviceId: nonBlank(device),
 		...parseOAuthFields(oauthInfo, expiresAt),
+		...(isSliding === true ? { slidingSync: true } : {}),
 	});
 }
 
@@ -748,6 +758,7 @@ let userId = null;
 let deviceId = null;
 let oauth = null;
 let accessTokenExpiresAt = null;
+let slidingSync = false;
 // Cached active-session heartbeat, read by shouldStayQuiet() below and reset
 // here whenever the identity changes. Declared with the rest of the module
 // state so the `message` listener never references it before its `let`.
@@ -806,6 +817,7 @@ function activeSessionRecord() {
 		deviceId,
 		oauth,
 		accessTokenExpiresAt,
+		slidingSync,
 	};
 }
 
@@ -904,6 +916,7 @@ const authReady = (async () => {
 		deviceId = session.deviceId;
 		oauth = session.oauth || null;
 		accessTokenExpiresAt = session.accessTokenExpiresAt ?? null;
+		slidingSync = session.slidingSync === true;
 	}
 })();
 
@@ -954,6 +967,15 @@ function notificationData(roomId, isCall, eventId, postedBy, built) {
 	// The event the push named, so a tap jumps to the exact message instead of
 	// merely opening the room. Only meaningful alongside a room id.
 	if (roomId && eventId) d.eventId = eventId;
+	if (roomId && built) {
+		if (typeof built.eventTs === "number" && built.eventTs > 0) {
+			d.eventTs = built.eventTs;
+		}
+		if (built.eventFetched) {
+			d.threadKnown = true;
+			if (built.threadRoot) d.threadRoot = built.threadRoot;
+		}
+	}
 	// A call notification carries this so notificationclick's Accept knows to
 	// join, not just open the room.
 	if (isCall) d.isCall = true;
@@ -1138,6 +1160,7 @@ self.addEventListener("message", (event) => {
 					event.data.deviceId,
 					event.data.oauth,
 					event.data.accessTokenExpiresAt,
+					event.data.slidingSync,
 				);
 				// Guaranteed non-null whenever `record` is: build and parse run
 				// the same checks over the same values.
@@ -1156,6 +1179,7 @@ self.addEventListener("message", (event) => {
 				accessTokenExpiresAt = session
 					? (session.accessTokenExpiresAt ?? null)
 					: null;
+				slidingSync = session ? session.slidingSync === true : false;
 				// A new identity invalidates any cached heartbeat decision.
 				activeSessionCache = {};
 				await queueWrite(async () => {
@@ -1221,6 +1245,7 @@ self.addEventListener("message", (event) => {
 				deviceId = null;
 				oauth = null;
 				accessTokenExpiresAt = null;
+				slidingSync = false;
 				activeSessionCache = {};
 				await queueWrite(async () => {
 					// The record holds the token, so it goes FIRST and alone:
@@ -1759,6 +1784,7 @@ async function refreshSwSession(session) {
 				deviceId,
 				oauth,
 				accessTokenExpiresAt,
+				slidingSync,
 			);
 			if (updatedRecord) {
 				await queueWrite(() => dbSet(SESSION_KEY, updatedRecord)).catch(() => {});
@@ -1963,28 +1989,265 @@ async function mxPost(path, body, session) {
 // connection cannot disturb the app's own sliding sync on this device.
 const PUSH_CHECK_CONN_ID = "zam-push-check";
 
-/**
- * A room's unread count from a simplified sliding sync response: the larger of
- * notification_count and highlight_count. Null when the room is absent or
- * either field is not a number. Hand-mirrors parseRoomUnread() in
- * MatrixMessagingService.java.
- */
-function roomUnreadFromSync(json, roomId) {
-	const room = json && json.rooms && json.rooms[roomId];
+// #region mirrored:pushReadCheck
+const SLIDING_TIMELINE_LIMIT = 30;
+
+function parseReadJson(json) {
+	if (!json) return null;
+	if (typeof json === "string") {
+		try {
+			const parsed = JSON.parse(json);
+			return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+				? parsed
+				: null;
+		} catch {
+			return null;
+		}
+	}
+	return typeof json === "object" && !Array.isArray(json) ? json : null;
+}
+
+function syncV3FilterObject(roomIds) {
+	const none = { not_types: ["*"] };
+	return {
+		room: {
+			rooms: Array.isArray(roomIds) ? roomIds.filter(Boolean) : [],
+			timeline: { limit: 1 },
+			state: { not_types: ["*"], lazy_load_members: true },
+			ephemeral: none,
+			account_data: none,
+			include_leave: false,
+		},
+		presence: none,
+		account_data: none,
+	};
+}
+
+function syncV3RoomUnread(json, roomId) {
+	const root = parseReadJson(json);
+	if (!root || !roomId) return null;
+	const room = root.rooms && root.rooms.join && root.rooms.join[roomId];
 	if (!room || typeof room !== "object") return null;
-	const n = room.notification_count;
-	const h = room.highlight_count;
+	const unread = room.unread_notifications;
+	if (!unread || typeof unread !== "object") return null;
+	const n = unread.notification_count;
+	const h = unread.highlight_count;
 	if (typeof n !== "number" || typeof h !== "number") return null;
 	return Math.max(n, h);
 }
 
+function slidingSyncRequestBody(connId, roomIds) {
+	const subscriptions = {};
+	const receiptRooms = [];
+	if (Array.isArray(roomIds)) {
+		for (const roomId of roomIds) {
+			if (!roomId) continue;
+			subscriptions[roomId] = {
+				timeline_limit: SLIDING_TIMELINE_LIMIT,
+				required_state: [],
+			};
+			receiptRooms.push(roomId);
+		}
+	}
+	return {
+		conn_id: connId,
+		room_subscriptions: subscriptions,
+		extensions: {
+			receipts: { enabled: true, rooms: receiptRooms },
+		},
+	};
+}
+
+function threadRootOf(content) {
+	const rel =
+		content && typeof content === "object" ? content["m.relates_to"] : null;
+	if (!rel || typeof rel !== "object" || rel.rel_type !== "m.thread") {
+		return null;
+	}
+	return typeof rel.event_id === "string" && rel.event_id.length > 0
+		? rel.event_id
+		: null;
+}
+
+function receiptCovers(scope, targetThread) {
+	if (scope == null) return true;
+	if (targetThread == null) return scope === "main";
+	return targetThread === scope;
+}
+
+function extractOwnReceipts(root, roomId, selfUserId) {
+	const out = [];
+	const content =
+		root.extensions &&
+		root.extensions.receipts &&
+		root.extensions.receipts.rooms &&
+		root.extensions.receipts.rooms[roomId] &&
+		root.extensions.receipts.rooms[roomId].content;
+	if (!content || typeof content !== "object") return out;
+	for (const receiptEventId of Object.keys(content)) {
+		if (!receiptEventId) continue;
+		const byType = content[receiptEventId];
+		if (!byType || typeof byType !== "object") continue;
+		for (const type of ["m.read", "m.read.private"]) {
+			const byUser = byType[type];
+			if (!byUser || typeof byUser !== "object") continue;
+			const userEntry = byUser[selfUserId];
+			if (!userEntry || typeof userEntry !== "object") continue;
+			const rawThread = userEntry.thread_id;
+			const scope =
+				typeof rawThread === "string" && rawThread.length > 0 ? rawThread : null;
+			out.push({ eventId: receiptEventId, scope });
+		}
+	}
+	return out;
+}
+
+function hasPositiveCount(room) {
+	return (
+		(typeof room.notification_count === "number" && room.notification_count > 0) ||
+		(typeof room.highlight_count === "number" && room.highlight_count > 0)
+	);
+}
+
+function slidingSyncEventRead(
+	json,
+	roomId,
+	selfUserId,
+	eventId,
+	eventTs = 0,
+	threadKnown = false,
+	threadRoot = null,
+) {
+	const root = parseReadJson(json);
+	if (!root || !roomId) return null;
+	const room = root.rooms && root.rooms[roomId];
+	if (!room || typeof room !== "object") return null;
+
+	if (hasPositiveCount(room)) return false;
+	if (!selfUserId || !eventId) return false;
+
+	const ownReceipts = extractOwnReceipts(root, roomId, selfUserId);
+	const timeline = Array.isArray(room.timeline) ? room.timeline : [];
+	const indexById = new Map();
+	const threadRoots = new Array(timeline.length);
+	const senders = new Array(timeline.length);
+	const types = new Array(timeline.length);
+	let oldestTs = 0;
+
+	for (let i = 0; i < timeline.length; i++) {
+		const ev = timeline[i];
+		if (!ev || typeof ev !== "object") continue;
+		if (
+			i === 0 &&
+			typeof ev.origin_server_ts === "number" &&
+			ev.origin_server_ts > 0
+		) {
+			oldestTs = ev.origin_server_ts;
+		}
+		if (typeof ev.event_id === "string" && ev.event_id.length > 0) {
+			indexById.set(ev.event_id, i);
+		}
+		threadRoots[i] = threadRootOf(ev.content);
+		senders[i] = typeof ev.sender === "string" ? ev.sender : null;
+		types[i] = typeof ev.type === "string" ? ev.type : null;
+	}
+
+	const idx = indexById.get(eventId);
+	const effectiveThreadKnown = threadKnown || idx !== undefined;
+	const effectiveThread = threadKnown
+		? threadRoot
+		: idx !== undefined
+			? threadRoots[idx]
+			: null;
+
+	for (const r of ownReceipts) {
+		if (r.eventId === eventId) {
+			if (!effectiveThreadKnown || receiptCovers(r.scope, effectiveThread)) {
+				return true;
+			}
+		}
+	}
+
+	if (idx !== undefined) {
+		for (const r of ownReceipts) {
+			if (!receiptCovers(r.scope, effectiveThread)) continue;
+			const rIdx = indexById.get(r.eventId);
+			if (rIdx !== undefined && rIdx >= idx) return true;
+		}
+		for (let j = idx + 1; j < timeline.length; j++) {
+			if (
+				senders[j] === selfUserId &&
+				types[j] !== "m.reaction" &&
+				(threadRoots[j] ?? null) === (effectiveThread ?? null)
+			) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	if (eventTs > 0 && oldestTs > 0 && eventTs < oldestTs) {
+		for (const r of ownReceipts) {
+			if (!indexById.has(r.eventId)) continue;
+			if (threadKnown) {
+				if (receiptCovers(r.scope, threadRoot)) return true;
+			} else if (r.scope == null) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+function slidingSyncNotificationRead(
+	json,
+	roomId,
+	selfUserId,
+	eventIds,
+	latestTs = 0,
+) {
+	const root = parseReadJson(json);
+	if (!root || !roomId || !selfUserId) return false;
+	let checked = false;
+	if (Array.isArray(eventIds) && eventIds.length > 0) {
+		for (const id of eventIds) {
+			if (typeof id !== "string" || !id) continue;
+			checked = true;
+			if (
+				slidingSyncEventRead(root, roomId, selfUserId, id, latestTs, false, null) !==
+				true
+			) {
+				return false;
+			}
+		}
+		if (checked) return true;
+	}
+
+	const room = root.rooms && root.rooms[roomId];
+	if (!room || typeof room !== "object" || hasPositiveCount(room)) return false;
+	const timeline = Array.isArray(room.timeline) ? room.timeline : [];
+	if (!timeline.length) return false;
+	const last = timeline[timeline.length - 1];
+	if (!last || typeof last !== "object" || typeof last.event_id !== "string" || !last.event_id) {
+		return false;
+	}
+	const lastThread = threadRootOf(last.content);
+	for (const r of extractOwnReceipts(root, roomId, selfUserId)) {
+		if (r.eventId !== last.event_id) continue;
+		if (r.scope == null || (lastThread == null && r.scope === "main")) {
+			return true;
+		}
+	}
+	return false;
+}
+// #endregion mirrored:pushReadCheck
+
 /**
- * The server's unread count for each room, in one simplified sliding sync
- * request (MSC4186; timeout=0, no `pos`, each room a subscription with a
- * one-event timeline and no state): { roomId: count | null }. Null when the
- * request fails. Callers act only on a definite 0.
+ * One-shot read check over the account's chosen sync transport (classic /v3/sync
+ * or MSC4186 sliding sync). Returns parsed JSON or null on failure.
  */
-async function fetchRoomUnreadCounts(roomIds, session) {
+async function fetchReadCheckJson(roomIds, session) {
 	await authReady;
 	if (!session || !roomIds.length) return null;
 	if (sessionNeedsRefresh(session, Date.now())) {
@@ -1994,36 +2257,83 @@ async function fetchRoomUnreadCounts(roomIds, session) {
 	const base = session.homeserverUrl.endsWith("/")
 		? session.homeserverUrl.slice(0, -1)
 		: session.homeserverUrl;
-	const subscriptions = {};
-	for (const roomId of roomIds) {
-		subscriptions[roomId] = { timeline_limit: 1, required_state: [] };
-	}
 	try {
-		const res = await fetch(
-			base +
-				"/_matrix/client/unstable/org.matrix.simplified_msc3575/sync?timeout=0",
-			{
-				method: "POST",
-				headers: {
-					Authorization: `Bearer ${session.accessToken}`,
-					"Content-Type": "application/json",
+		let res;
+		if (session.slidingSync) {
+			res = await fetch(
+				base +
+					"/_matrix/client/unstable/org.matrix.simplified_msc3575/sync?timeout=0",
+				{
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${session.accessToken}`,
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(
+						slidingSyncRequestBody(PUSH_CHECK_CONN_ID, roomIds),
+					),
 				},
-				body: JSON.stringify({
-					conn_id: PUSH_CHECK_CONN_ID,
-					room_subscriptions: subscriptions,
-				}),
-			},
-		);
-		if (!res.ok) return null;
-		const json = await res.json();
-		const counts = {};
-		for (const roomId of roomIds) {
-			counts[roomId] = roomUnreadFromSync(json, roomId);
+			);
+		} else {
+			const filter = encodeURIComponent(
+				JSON.stringify(syncV3FilterObject(roomIds)),
+			);
+			res = await fetch(
+				`${base}/_matrix/client/v3/sync?timeout=0&set_presence=offline&filter=${filter}`,
+				{
+					headers: { Authorization: `Bearer ${session.accessToken}` },
+				},
+			);
 		}
-		return counts;
+		if (!res.ok) return null;
+		return await res.json();
 	} catch {
 		return null;
 	}
+}
+
+/**
+ * Rooms the server reports read, respecting the account's sync transport.
+ * `targets` maps roomId -> `{ eventId?, eventIds?, eventTs?, threadKnown?, threadRoot? }`.
+ * Returns a Set; empty on any failure.
+ */
+async function fetchReadRooms(roomIds, session, targets = {}) {
+	const read = new Set();
+	const json = await fetchReadCheckJson(roomIds, session);
+	if (!json) return read;
+	for (const roomId of roomIds) {
+		if (!session.slidingSync) {
+			if (syncV3RoomUnread(json, roomId) === 0) read.add(roomId);
+			continue;
+		}
+		const target = targets[roomId];
+		if (target && typeof target.eventId === "string" && target.eventId) {
+			if (
+				slidingSyncEventRead(
+					json,
+					roomId,
+					session.userId,
+					target.eventId,
+					target.eventTs || 0,
+					!!target.threadKnown,
+					target.threadRoot || null,
+				) === true
+			) {
+				read.add(roomId);
+			}
+		} else if (
+			slidingSyncNotificationRead(
+				json,
+				roomId,
+				session.userId,
+				target && target.eventIds ? target.eventIds : [],
+				(target && target.eventTs) || 0,
+			) === true
+		) {
+			read.add(roomId);
+		}
+	}
+	return read;
 }
 
 /**
@@ -2048,10 +2358,34 @@ async function closeReadRoomNotifications(session) {
 		byRoom.get(d.roomId).push(n);
 	}
 	if (byRoom.size === 0) return;
-	const counts = await fetchRoomUnreadCounts([...byRoom.keys()], session);
-	if (!counts) return;
+	const targets = {};
 	for (const [roomId, notifications] of byRoom) {
-		if (counts[roomId] !== 0) continue;
+		if (notifications.length === 1) {
+			const d = notifications[0].data || {};
+			if (typeof d.eventId === "string" && d.eventId) {
+				targets[roomId] = {
+					eventId: d.eventId,
+					eventTs: typeof d.eventTs === "number" ? d.eventTs : 0,
+					threadKnown: !!d.threadKnown,
+					threadRoot: d.threadRoot || null,
+				};
+				continue;
+			}
+		}
+		const eventIds = [];
+		let eventTs = 0;
+		for (const n of notifications) {
+			const d = n.data || {};
+			if (typeof d.eventId === "string" && d.eventId) eventIds.push(d.eventId);
+			if (typeof d.eventTs === "number" && d.eventTs > eventTs) {
+				eventTs = d.eventTs;
+			}
+		}
+		targets[roomId] = { eventIds, eventTs };
+	}
+	const read = await fetchReadRooms([...byRoom.keys()], session, targets);
+	for (const [roomId, notifications] of byRoom) {
+		if (!read.has(roomId)) continue;
 		for (const n of notifications) n.close();
 	}
 }
@@ -2314,6 +2648,9 @@ async function buildNotification(data, session) {
 	let body = "You have a new message";
 	let icon = "/favicon.png";
 	let isCall = false;
+	let eventFetched = false;
+	let eventTs = 0;
+	let threadRoot = null;
 
 	if (roomId && eventId && session) {
 		const rid = encodeURIComponent(roomId);
@@ -2358,6 +2695,16 @@ async function buildNotification(data, session) {
 			}
 		}
 		let event = eventRes.json;
+		if (event) {
+			eventFetched = true;
+			if (
+				typeof event.origin_server_ts === "number" &&
+				event.origin_server_ts > 0
+			) {
+				eventTs = event.origin_server_ts;
+			}
+			threadRoot = threadRootOf(event.content);
+		}
 		// A thread reply, read from the wire content: the relation stays
 		// outside the encryption, so it is there before any decryption.
 		// Mirrors isThreadReplyContent in src/lib/utils/threadNotification.ts.
@@ -2548,7 +2895,17 @@ async function buildNotification(data, session) {
 		icon = thumbnailUrl(avatarRes && avatarRes.url, session) || icon;
 	}
 
-	return { title, body, icon, roomId, eventId, isCall };
+	return {
+		title,
+		body,
+		icon,
+		roomId,
+		eventId,
+		isCall,
+		eventFetched,
+		eventTs,
+		threadRoot,
+	};
 }
 
 // ── Active-session suppression ────────────────────────────────────────────
@@ -2645,8 +3002,8 @@ const RING_VIBRATE = [500, 250, 500, 250, 500];
 const ENDED_RING_MAX = 100;
 const endedRings = new Set();
 
-function ringKey(roomId, eventId) {
-	return `${roomId}\n${eventId}`;
+function ringKey(roomId, eventId, userId) {
+	return `${userId || ""}\n${roomId}\n${eventId}`;
 }
 
 function markRingEnded(key) {
@@ -2660,12 +3017,16 @@ function markRingEnded(key) {
 // Whether this ring's notification is still on screen. Gone (dismissed by the
 // user, or closed by another path) ends the repeat. A failed lookup also counts
 // as gone, so a broken lookup stops the ring instead of ringing forever.
-async function isRingShowing(roomId, eventId) {
+async function isRingShowing(roomId, eventId, userId) {
 	try {
 		const list = await self.registration.getNotifications({
-			tag: ringNotificationTag(roomId),
+			tag: ringNotificationTag(roomId, userId),
 		});
-		return list.some((n) => isRingToDismiss(n.data, eventId));
+		return list.some(
+			(n) =>
+				isRingToDismiss(n.data, eventId) &&
+				(!userId || !n.data?.userId || n.data.userId === userId),
+		);
 	} catch {
 		return false;
 	}
@@ -2673,13 +3034,18 @@ async function isRingShowing(roomId, eventId) {
 
 // Takes down THIS ring (matching eventId) if it is still up. A newer ring or a
 // same-room message notification must not be closed.
-async function closeRing(roomId, eventId) {
+async function closeRing(roomId, eventId, userId) {
 	try {
 		const list = await self.registration.getNotifications({
-			tag: ringNotificationTag(roomId),
+			tag: ringNotificationTag(roomId, userId),
 		});
 		for (const notification of list) {
-			if (isRingToDismiss(notification.data, eventId)) {
+			if (
+				isRingToDismiss(notification.data, eventId) &&
+				(!userId ||
+					!notification.data?.userId ||
+					notification.data.userId === userId)
+			) {
 				notification.close();
 			}
 		}
@@ -2695,10 +3061,10 @@ async function closeRing(roomId, eventId) {
 // The push event's waitUntil keeps this alive for the wait; if the worker is
 // killed first the ring just stops, no worse than an unanswered ring before.
 // Never rejects.
-async function repeatCallRing(show, roomId, eventId) {
+async function repeatCallRing(show, roomId, eventId, userId) {
 	// Without a room there is no tag to look the ring up by, so it cannot repeat.
 	if (!roomId) return;
-	const key = ringKey(roomId, eventId);
+	const key = ringKey(roomId, eventId, userId);
 	const deadline = Date.now() + RING_AUTO_DISMISS_MS;
 	try {
 		for (;;) {
@@ -2708,7 +3074,10 @@ async function repeatCallRing(show, roomId, eventId) {
 				setTimeout(resolve, Math.min(RING_REPEAT_MS, remaining)),
 			);
 			if (Date.now() >= deadline) break;
-			if (endedRings.has(key) || !(await isRingShowing(roomId, eventId))) {
+			if (
+				endedRings.has(key) ||
+				!(await isRingShowing(roomId, eventId, userId))
+			) {
 				return;
 			}
 			// Checked again synchronously, so nothing can end the ring between
@@ -2716,7 +3085,7 @@ async function repeatCallRing(show, roomId, eventId) {
 			if (endedRings.has(key)) return;
 			await show();
 		}
-		await closeRing(roomId, eventId);
+		await closeRing(roomId, eventId, userId);
 	} catch {
 		/* a failed re-show ends the ring; the push event must not reject */
 	} finally {
@@ -2752,6 +3121,42 @@ function claimShownEvent(key, now = Date.now()) {
 	return false;
 }
 
+function unwrapPushPayload(json) {
+	if (!json || typeof json !== "object") return {};
+	const n =
+		json.notification && typeof json.notification === "object"
+			? { ...json.notification }
+			: { ...json };
+	if (typeof n.zam_tag !== "string" && typeof json.zam_tag === "string") {
+		n.zam_tag = json.zam_tag;
+	}
+	if (
+		typeof n.zam_account !== "string" &&
+		typeof json.zam_account === "string"
+	) {
+		n.zam_account = json.zam_account;
+	}
+	if (
+		typeof n.zam_tag !== "string" &&
+		typeof n.zam_account !== "string" &&
+		Array.isArray(n.devices)
+	) {
+		for (const dev of n.devices) {
+			const dp = dev && dev.data && dev.data.default_payload;
+			if (!dp || typeof dp !== "object") continue;
+			if (typeof dp.zam_tag === "string" && dp.zam_tag) {
+				n.zam_tag = dp.zam_tag;
+				break;
+			}
+			if (typeof dp.zam_account === "string" && dp.zam_account) {
+				n.zam_account = dp.zam_account;
+				break;
+			}
+		}
+	}
+	return n;
+}
+
 self.addEventListener("push", (event) => {
 	let data = {};
 	try {
@@ -2759,12 +3164,12 @@ self.addEventListener("push", (event) => {
 			// Sygnal webpush sends JSON; tolerate plain-text too.
 			try {
 				const json = event.data.json();
-				data = json.notification || json || {};
+				data = unwrapPushPayload(json);
 			} catch {
 				const txt = event.data.text();
 				try {
 					const json = JSON.parse(txt);
-					data = json.notification || json || {};
+					data = unwrapPushPayload(json);
 				} catch {
 					data = { _raw: txt };
 				}
@@ -2813,9 +3218,9 @@ self.addEventListener("push", (event) => {
 	// read is the worse outcome. This path returned without showing anything
 	// before the change too — the precedent is already here.
 	if (data.counts && data.counts.unread === 0) {
-		// Scoped to the room the push names. A clear push without a room_id
-		// tells us nothing about WHICH notification is stale, and closing all
-		// of them would hide genuinely unread rooms.
+		// Scoped to the room and account the push names. A clear push without
+		// a room_id tells us nothing about WHICH notification is stale, and
+		// closing all of them would hide genuinely unread rooms.
 		const clearedRoomId = data.room_id;
 		if (clearedRoomId) {
 			// The .catch() below handles a rejected lookup; this try handles a
@@ -2823,16 +3228,33 @@ self.addEventListener("push", (event) => {
 			// past the return and abort the whole push event.
 			try {
 				event.waitUntil(
-					Promise.all(
-						roomNotificationTags(clearedRoomId).map((tag) =>
-							self.registration
-								.getNotifications({ tag })
-								.then((list) => {
-									for (const n of list) n.close();
-								})
-								.catch(() => {}),
-						),
-					).then(() => updateAppBadgeFromNotifications()),
+					(async () => {
+						await Promise.race([
+							authReady,
+							new Promise((resolve) => setTimeout(resolve, 3000)),
+						]).catch(() => {});
+						const clearedSession = sessionForAccount(accountOfPush(data));
+						const clearedUser = clearedSession ? clearedSession.userId : null;
+						await Promise.all(
+							roomNotificationTags(clearedRoomId, clearedUser).map((tag) =>
+								self.registration
+									.getNotifications({ tag })
+									.then((list) => {
+										for (const n of list) {
+											if (
+												!clearedUser ||
+												!n.data?.userId ||
+												n.data.userId === clearedUser
+											) {
+												n.close();
+											}
+										}
+									})
+									.catch(() => {}),
+							),
+						);
+						await updateAppBadgeFromNotifications();
+					})(),
 				);
 			} catch {
 				// Nothing we can close; fall through to the return.
@@ -2842,21 +3264,25 @@ self.addEventListener("push", (event) => {
 	}
 
 	// Claimed here, before any await, so a second copy of this push that
-	// arrives meanwhile sees the claim (see claimShownEvent).
+	// arrives meanwhile sees the claim (see claimShownEvent). Scoped by the
+	// push's account hint so two accounts in the same room both notify.
+	const accountHint =
+		typeof data.zam_tag === "string"
+			? data.zam_tag
+			: typeof data.zam_account === "string"
+				? data.zam_account
+				: "";
 	const duplicatePush =
 		typeof data.room_id === "string" &&
 		typeof data.event_id === "string" &&
-		claimShownEvent(`${data.room_id}\n${data.event_id}`);
+		claimShownEvent(`${accountHint}\n${data.room_id}\n${data.event_id}`);
 
 	// userVisibleOnly subscriptions REQUIRE a notification per push or the
 	// browser penalises/blocks the subscription — so always show something,
 	// even if enrichment fails.
 	event.waitUntil(
 		(async () => {
-			if (
-				duplicatePush ||
-				(await alreadyNotified(data.room_id, data.event_id))
-			) {
+			if (duplicatePush) {
 				await showAndCloseSilently();
 				return;
 			}
@@ -2868,6 +3294,11 @@ self.addEventListener("push", (event) => {
 				new Promise((resolve) => setTimeout(resolve, 3000)),
 			]).catch(() => {});
 			let session = sessionForAccount(accountOfPush(data));
+			const postedBy = session ? session.userId : null;
+			if (await alreadyNotified(data.room_id, data.event_id, postedBy)) {
+				await showAndCloseSilently();
+				return;
+			}
 			if (session && sessionNeedsRefresh(session, Date.now())) {
 				const refreshed = await refreshSwSession(session);
 				if (refreshed) session = refreshed;
@@ -2889,11 +3320,19 @@ self.addEventListener("push", (event) => {
 			}
 			// Already read elsewhere: a push queued while this device slept, or
 			// one the user read on another device while it was being built
-			// (decryption can take seconds). Only a definite 0 skips. Invites
-			// are exempt: an invited room's count says nothing about the invite.
+			// (decryption can take seconds). Only a confirmed read skips (see
+			// fetchReadRooms). Invites are exempt: an invited room's count says
+			// nothing about the invite.
 			if (session && data.room_id && !n.isInvite) {
-				const counts = await fetchRoomUnreadCounts([data.room_id], session);
-				if (counts && counts[data.room_id] === 0) {
+				const read = await fetchReadRooms([data.room_id], session, {
+					[data.room_id]: {
+						eventId: data.event_id,
+						eventTs: n.eventTs || 0,
+						threadKnown: !!n.eventFetched,
+						threadRoot: n.threadRoot || null,
+					},
+				});
+				if (read.has(data.room_id)) {
 					await showAndCloseSilently();
 					return;
 				}
@@ -2904,14 +3343,14 @@ self.addEventListener("push", (event) => {
 				icon: n.icon,
 				badge: "/favicon_foreground.png",
 				tag: n.isCall
-					? (n.roomId ? ringNotificationTag(n.roomId) : undefined)
-					: (n.roomId ? messageNotificationTag(n.roomId) : undefined),
+					? (n.roomId ? ringNotificationTag(n.roomId, postedBy) : undefined)
+					: (n.roomId ? messageNotificationTag(n.roomId, postedBy) : undefined),
 				renotify: true,
 				data: notificationData(
 					n.roomId,
 					n.isCall,
 					n.eventId,
-					session ? session.userId : null,
+					postedBy,
 					n,
 				),
 				// A call persists until answered/dismissed and offers
@@ -2954,7 +3393,7 @@ self.addEventListener("push", (event) => {
 			// one does not linger forever (see repeatCallRing). A message
 			// notification is transient already; it only refreshes the badge.
 			if (n.isCall) {
-				await repeatCallRing(show, n.roomId, n.eventId);
+				await repeatCallRing(show, n.roomId, n.eventId, postedBy);
 				return;
 			}
 			void updateAppBadgeFromNotifications();
@@ -3012,7 +3451,7 @@ async function handleQuickReply(roomId, replyText, eventId, postedBy) {
 			}
 			// Open page: focus + post NOTIF_REPLY with stashId.
 			if (open) {
-				open.focus();
+				await open.focus().catch(() => {});
 				open.postMessage({
 					type: "NOTIF_REPLY",
 					roomId: roomId,
@@ -3029,7 +3468,7 @@ async function handleQuickReply(roomId, replyText, eventId, postedBy) {
 		}
 		// No inline text (blank or whitespace): open the room to compose.
 		if (open) {
-			open.focus();
+			await open.focus().catch(() => {});
 			open.postMessage({
 				type: "OPEN_ROOM",
 				roomId: roomId,
@@ -3168,12 +3607,21 @@ async function addDirectRoom(session, userId, roomId) {
 // for most pushes, so the in-memory record above rarely sees the second copy
 // there; a notification this worker posted earlier carries its event id in
 // `data` and survives the restart.
-async function alreadyNotified(roomId, eventId) {
+async function alreadyNotified(roomId, eventId, userId) {
 	if (typeof roomId !== "string" || typeof eventId !== "string") return false;
 	try {
-		for (const tag of roomNotificationTags(roomId)) {
+		for (const tag of roomNotificationTags(roomId, userId)) {
 			const list = await self.registration.getNotifications({ tag });
-			if (list.some((n) => n.data && n.data.eventId === eventId)) return true;
+			if (
+				list.some(
+					(n) =>
+						n.data &&
+						n.data.eventId === eventId &&
+						(!userId || n.data.userId === userId),
+				)
+			) {
+				return true;
+			}
 		}
 	} catch {
 		/* no lookup: treat as new */
@@ -3206,7 +3654,9 @@ self.addEventListener("notificationclick", (event) => {
 	// to open the room in a session that is not the one that posted it.
 	const postedBy = data.userId;
 	// Any action or tap on a call ends its ring, so the repeat stops.
-	if (data.isCall) markRingEnded(ringKey(data.roomId, data.eventId));
+	if (data.isCall) {
+		markRingEnded(ringKey(data.roomId, data.eventId, data.userId));
+	}
 	// Decline on a call notification just takes it down — open nothing.
 	if (event.action === "decline") return;
 	if (event.action === "invite-accept" || event.action === "invite-decline") {
@@ -3242,19 +3692,26 @@ self.addEventListener("notificationclick", (event) => {
 		// tap landed on the last-viewed room. Each window is asked on a reply
 		// port: the first that answers takes it, and a window is opened only
 		// when none does.
-		const OPEN_ROOM_ACK_MS = 2000;
+		const OPEN_ROOM_ACK_MS = 3500;
 		event.waitUntil(
 			self.clients
 				.matchAll({ type: "window", includeUncontrolled: true })
 				.then(async (clients) => {
-					const windows = clients.filter((c) => "focus" in c);
+					const windows = clients
+						.filter((c) => "focus" in c)
+						.sort((a, b) => {
+							const score = (c) =>
+								(c.focused ? 2 : 0) +
+								(c.visibilityState === "visible" ? 1 : 0);
+							return score(b) - score(a);
+						});
 					if (!roomId) {
-						if (windows.length) windows[0].focus();
+						if (windows.length) await windows[0].focus().catch(() => {});
 						else return self.clients.openWindow("/");
 						return;
 					}
 					for (const client of windows) {
-						client.focus();
+						await client.focus().catch(() => {});
 						const taken = await new Promise((resolve) => {
 							const channel = new MessageChannel();
 							const timer = setTimeout(
@@ -3293,7 +3750,9 @@ self.addEventListener("notificationclick", (event) => {
 // ends its call ring, and the badge follows the notifications still up.
 self.addEventListener("notificationclose", (event) => {
 	const data = event.notification.data || {};
-	if (data.isCall) markRingEnded(ringKey(data.roomId, data.eventId));
+	if (data.isCall) {
+		markRingEnded(ringKey(data.roomId, data.eventId, data.userId));
+	}
 	event.waitUntil(updateAppBadgeFromNotifications());
 });
 

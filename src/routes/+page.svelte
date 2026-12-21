@@ -19,8 +19,12 @@
     import { isPendingOAuthCallback } from "$lib/matrix/oauth";
     import { unregisterPush } from "$lib/push";
     import { showToast } from "$lib/stores/toasts.svelte";
-    import { noteSyncStateForMedia } from "$lib/stores/mediaAuth.svelte";
+    import {
+        installMediaHealer,
+        noteSyncStateForMedia,
+    } from "$lib/stores/mediaAuth.svelte";
     import { clearNativeSession, syncNativeSession } from "$lib/nativeSession";
+    import { isSlidingSyncEnabled } from "$lib/matrix/slidingSyncPref";
     // The crypto-store delete helper is deliberately NOT imported here: session
     // expiry must never wipe the crypto store (user decision, 2026-07-30 — only
     // an explicit logout does), and sessionTeardown.test.ts asserts on this
@@ -48,7 +52,24 @@
     } from "$lib/stores/accounts.svelte";
     import { holdAppPageLock } from "$lib/appPageLock";
     import { getLastOpenedRoomId } from "$lib/stores/rooms.svelte";
-    import { deepLinkBootAccount } from "$lib/utils/deepLinkHash";
+    import {
+        deepLinkBootAccount,
+        parseDeepLinkHash,
+    } from "$lib/utils/deepLinkHash";
+    import {
+        peekPendingRoute,
+        savePendingRoute,
+    } from "$lib/utils/pendingNotificationRoute";
+    import {
+        onNativeNotificationTap,
+        peekPendingNativeTap,
+    } from "$lib/pushDecrypt";
+    import {
+        isUiOpeningTap,
+        tapBootAccount,
+        tapPreferredRoomId,
+        type NativeNotificationTap,
+    } from "$lib/utils/nativeNotificationTap";
     import { rootView, shouldRestoreSession } from "$lib/utils/sessionView";
     import { bootMark, scheduleBootLog } from "$lib/utils/bootTiming";
     import {
@@ -65,6 +86,10 @@
     import { markFreshSignIn } from "$lib/stores/onboarding.svelte";
     import { reloadPresetCache } from "$lib/stores/settings.svelte";
     import HealthBanners from "$lib/components/layout/HealthBanners.svelte";
+
+    // Before anything renders: images that need the token are fetched with it
+    // wherever the service worker can't add it (see mediaAuth's token guard).
+    installMediaHealer();
     // Modal-only components are fetched on first open. The promise is cached
     // so reopening does not re-enter the loader; a failed load is retried.
     function lazy<T>(load: () => Promise<T>): () => Promise<T> {
@@ -107,10 +132,18 @@
     // full disk) while the IndexedDB copy still holds the accounts. Checking
     // that is async, so show the splash instead of the login card until it
     // answers; on a fresh install that costs one IndexedDB read.
+    const deepLinkAccountAtInit = deepLinkBootAccount(
+        window.location.hash,
+        accountsState.registry.accounts.map((a) => a.userId),
+        accountsState.registry.activeUserId,
+    );
     const mayRecoverAtInit = accountsState.registry.accounts.length === 0;
     let restoring = $state(
         shouldRestoreSession({
-            hasStoredSession: !!loadStoredSession() || mayRecoverAtInit,
+            hasStoredSession:
+                !!loadStoredSession() ||
+                !!deepLinkAccountAtInit ||
+                mayRecoverAtInit,
             isAddAccountMode: addModeAtInit || oauthReturnAtInit,
         }),
     );
@@ -122,7 +155,7 @@
         : 250;
 
     // A session is saved here: the splash is then a silent app-shaped skeleton.
-    const hadSessionAtInit = !!loadStoredSession();
+    const hadSessionAtInit = !!loadStoredSession() || !!deepLinkAccountAtInit;
 
     // Set while another tab runs this session; the splash then says so.
     let sessionInUse = $state(false);
@@ -143,6 +176,7 @@
                 deviceId: auth.deviceId,
                 oauth: account?.oauth ?? null,
                 accessTokenExpiresAt: tokens.expiresAt ?? null,
+                slidingSync: isSlidingSyncEnabled(auth.userId),
             }).catch(() => {});
         }
     });
@@ -341,6 +375,60 @@
     }
 
     onMount(() => {
+        const handleBootNotificationTap = (
+            roomId: string,
+            userId: string | undefined,
+            eventId: string | undefined,
+        ) => {
+            if (!userId) return;
+            if (
+                !accountsState.registry.accounts.some(
+                    (a) => a.userId === userId,
+                )
+            ) {
+                showToast(
+                    t("appShell.notificationAccountNotSignedIn", { userId }),
+                );
+                return;
+            }
+            savePendingRoute(localStorage, {
+                userId,
+                roomId,
+                ...(eventId ? { eventId } : {}),
+            });
+            if (accountsState.registry.activeUserId !== userId || !restoring) {
+                switchActive(userId);
+                window.location.replace("/");
+            }
+        };
+
+        const onSwMessage = (e: MessageEvent) => {
+            if (view === "shell") return;
+            if (e.data?.type === "OPEN_ROOM" && e.data.roomId) {
+                e.ports?.[0]?.postMessage({ handled: true });
+                handleBootNotificationTap(
+                    e.data.roomId,
+                    typeof e.data.userId === "string"
+                        ? e.data.userId
+                        : undefined,
+                    typeof e.data.eventId === "string"
+                        ? e.data.eventId
+                        : undefined,
+                );
+            }
+        };
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.addEventListener("message", onSwMessage);
+        }
+
+        const unsubNativeTap = onNativeNotificationTap(
+            (tap: NativeNotificationTap) => {
+                if (!isUiOpeningTap(tap)) return;
+                handleBootNotificationTap(tap.roomId, tap.userId, tap.eventId);
+            },
+            () => view !== "shell",
+        );
+
         (async () => {
             bootMark("restore-start");
             // Before anything reads tokens: wait out a token refresh the
@@ -369,17 +457,24 @@
                     deviceId: a.deviceId,
                 })),
             ).catch(() => {});
-            // The synchronous `restoring` flag already decided splash-vs-login
-            // for the first paint; here we run the actual async restore when it
-            // applies.
-            if (!restoring) return;
-            // A notification tapped with no window open arrives as a deep link
-            // naming its account: boot that account straight away.
-            const bootAs = deepLinkBootAccount(
-                window.location.hash,
-                accountsState.registry.accounts.map((a) => a.userId),
-                accountsState.registry.activeUserId,
+            // A notification tapped with no window open (PWA deep link or
+            // Android cold-start intent) names its account: boot that account
+            // straight away without starting the previous active one first.
+            const nativeTap = await peekPendingNativeTap();
+            const signedIn = accountsState.registry.accounts.map(
+                (a) => a.userId,
             );
+            const active = accountsState.registry.activeUserId;
+            const bootAs =
+                deepLinkBootAccount(window.location.hash, signedIn, active) ??
+                tapBootAccount(nativeTap, signedIn, active);
+            if (!restoring) {
+                if (bootAs && !addModeAtInit && !oauthReturnAtInit) {
+                    restoring = true;
+                } else {
+                    return;
+                }
+            }
             if (bootAs) {
                 console.info("[notifications] booting the tapped account");
                 switchActive(bootAs);
@@ -390,6 +485,15 @@
                 restoring = false;
                 return;
             }
+            const deepLink = parseDeepLinkHash(window.location.hash);
+            const preferredRoomId =
+                (deepLink &&
+                (!deepLink.userId || deepLink.userId === stored.userId)
+                    ? deepLink.roomId
+                    : null) ??
+                peekPendingRoute(localStorage, stored.userId)?.roomId ??
+                tapPreferredRoomId(nativeTap, stored.userId) ??
+                getLastOpenedRoomId(stored.userId);
             const attempt = beginStartup();
             // Publishes the session: AppShell mounts in place, NO goto. Runs
             // once, either as soon as the saved room list is painted (the app
@@ -428,11 +532,7 @@
                         : undefined,
                 );
                 bootMark("reconnect-done");
-                await beginSync(
-                    attempt,
-                    getLastOpenedRoomId(stored.userId),
-                    publishSession,
-                );
+                await beginSync(attempt, preferredRoomId, publishSession);
             } catch (err) {
                 // The device was signed out (its encryption data was lost):
                 // back to login like an expired session, saying why.
@@ -490,6 +590,16 @@
             // Sync is running (the shell may already be up from the cache).
             publishSession();
         })();
+
+        return () => {
+            unsubNativeTap();
+            if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.removeEventListener(
+                    "message",
+                    onSwMessage,
+                );
+            }
+        };
     });
 
     // Login/register success (from LoginView). Sync comes FIRST: saveSession is
