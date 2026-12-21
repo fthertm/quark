@@ -2,20 +2,10 @@
     import { t } from "$lib/i18n";
     import UserPicker from "$lib/components/ui/UserPicker.svelte";
     import { Check, X } from "lucide-svelte";
-    import {
-        inviteUser,
-        getRoomMemberIds,
-        getRoom,
-        inviteEmailToRoom,
-        getIdentityServer,
-    } from "$lib/matrix/client";
+    import { inviteUser, getRoomMemberIds, getRoom } from "$lib/matrix/client";
     import { matrixErrorMessage } from "$lib/utils/knock";
     import { isInviteBlockedError } from "$lib/utils/inviteBlocking";
     import { showErrorToast } from "$lib/stores/toasts.svelte";
-    import {
-        isValidEmail,
-        getThreePidInviteState,
-    } from "$lib/utils/threePidInvite";
 
     let { roomId, onClose }: { roomId: string; onClose?: () => void } =
         $props();
@@ -31,48 +21,6 @@
     let outcomes = $state<{ userId: string; ok: boolean; error?: string }[]>(
         [],
     );
-
-    const emailState = $derived(
-        getThreePidInviteState({
-            hasIdentityServer: !!getIdentityServer(),
-            canInvite: true,
-        }),
-    );
-
-    let emailAddress = $state("");
-    let emailInviting = $state(false);
-    let emailError = $state("");
-    let emailOutcome = $state<{
-        ok: boolean;
-        address: string;
-        error?: string;
-    } | null>(null);
-
-    async function doEmailInvite() {
-        if (emailInviting) return;
-        const addr = emailAddress.trim();
-        if (!isValidEmail(addr)) {
-            emailError = t("invitePanel.enterAValidEmailAddress");
-            return;
-        }
-        emailError = "";
-        emailInviting = true;
-        try {
-            await inviteEmailToRoom(roomId, addr);
-            emailOutcome = { ok: true, address: addr };
-            emailAddress = "";
-        } catch (e) {
-            emailOutcome = {
-                ok: false,
-                address: addr,
-                error: matrixErrorMessage(
-                    e,
-                    t("invitePanel.couldNotSendTheEmailInvite"),
-                ),
-            };
-        }
-        emailInviting = false;
-    }
 
     async function doInvite() {
         if (!selected.length || inviting) return;
@@ -148,63 +96,6 @@
             {/each}
         </ul>
     {/if}
-
-    <div class="border-t border-zam-backgroundTertiary pt-3 space-y-2">
-        <p class="text-xs font-semibold uppercase text-zam-textMuted">
-            {t("invitePanel.inviteByEmail")}
-        </p>
-        {#if emailState.available}
-            <div class="flex gap-2">
-                <input
-                    type="email"
-                    bind:value={emailAddress}
-                    placeholder={t("invitePanel.nameExampleCom")}
-                    onkeydown={(e) => {
-                        if (e.key === "Enter") doEmailInvite();
-                    }}
-                    class="flex-1 bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
-                />
-                <button
-                    onclick={doEmailInvite}
-                    disabled={!emailAddress.trim() || emailInviting}
-                    class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
-                    >{emailInviting
-                        ? t("invitePanel.inviting")
-                        : t("invitePanel.invite")}</button
-                >
-            </div>
-            {#if emailError}
-                <p class="text-xs text-zam-danger">{emailError}</p>
-            {/if}
-            {#if emailOutcome}
-                <p class="flex items-center gap-2 text-sm">
-                    <span
-                        role="img"
-                        aria-label={emailOutcome.ok
-                            ? t("invitePanel.invited")
-                            : t("invitePanel.failed")}
-                        class="flex items-center {emailOutcome.ok
-                            ? 'text-zam-textPositive'
-                            : 'text-zam-danger'}"
-                    >
-                        {#if emailOutcome.ok}<Check size={14} />{:else}<X
-                                size={14}
-                            />{/if}
-                    </span>
-                    <span class="text-zam-textSecondary truncate"
-                        >{emailOutcome.address}</span
-                    >
-                    {#if !emailOutcome.ok && emailOutcome.error}
-                        <span class="text-zam-textMuted truncate"
-                            >- {emailOutcome.error}</span
-                        >
-                    {/if}
-                </p>
-            {/if}
-        {:else}
-            <p class="text-sm text-zam-textMuted">{emailState.reason}</p>
-        {/if}
-    </div>
 
     <div class="flex justify-end gap-2">
         {#if onClose}
