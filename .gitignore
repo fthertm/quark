@@ -75,3 +75,8 @@ native/mediaremote-adapter/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Android signing keystores
+*.keystore
+*.jks
+quark-release.keystore
