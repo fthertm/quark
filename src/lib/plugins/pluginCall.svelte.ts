@@ -1,7 +1,7 @@
 /**
- * What plugins add to the call screen (zam.call.addControl / addPanel /
+ * What plugins add to the call screen (quark.call.addControl / addPanel /
  * addTileDecoration), as CallView reads it. Panels are open or closed
- * per plugin; `uiTick` is bumped by zam.call.refreshUi so controls re-read
+ * per plugin; `uiTick` is bumped by quark.call.refreshUi so controls re-read
  * their `active`. Reactive through pluginRegistry.tick and uiTick.
  */
 import { pluginRegistry } from "../stores/plugins.svelte";

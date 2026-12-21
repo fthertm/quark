@@ -6,7 +6,7 @@
 // not been refreshed lately, and invisible is "no field at all".
 import { normalizePresence, type SeenPresence } from "$lib/utils/presence";
 
-export const PROFILE_PRESENCE_KEY = "moe.crafty.zam.presence";
+export const PROFILE_PRESENCE_KEY = "com.fatihertem.quark.presence";
 
 /** How often a client that stays online rewrites the field. */
 export const PROFILE_PRESENCE_HEARTBEAT_MS = 2 * 60_000;

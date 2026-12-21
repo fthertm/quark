@@ -10,7 +10,7 @@ describe("checkInstallId", () => {
             entryId: "com.example.foo",
             manifestId: "com.example.foo",
             repoRef: ref,
-            builtinIds: ["com.zam.builtin"],
+            builtinIds: ["com.fatihertem.quark.builtin"],
             installed: {},
         });
         expect(err).toBeNull();
@@ -29,10 +29,10 @@ describe("checkInstallId", () => {
 
     it("returns error when manifest id is a built-in id", () => {
         const err = checkInstallId({
-            entryId: "com.zam.dice",
-            manifestId: "com.zam.dice",
+            entryId: "com.fatihertem.quark.dice",
+            manifestId: "com.fatihertem.quark.dice",
             repoRef: ref,
-            builtinIds: ["com.zam.dice"],
+            builtinIds: ["com.fatihertem.quark.dice"],
             installed: {},
         });
         expect(err).toMatch(/built-in/i);

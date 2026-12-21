@@ -1,12 +1,12 @@
-# Zam Relay Pushkin for Sygnal
+# Quark Relay Pushkin for Sygnal
 
-`ZamRelayPushkin` is a custom Sygnal pushkin that delivers Matrix push notifications via third-party webhooks such as [Bark](https://github.com/Finb/Bark) (`bark.crafty.moe`, `api.day.app`) or [ntfy](https://ntfy.sh) (`ntfy.sh`).
+`QuarkRelayPushkin` is a custom Sygnal pushkin that delivers Matrix push notifications via third-party webhooks such as [Bark](https://github.com/Finb/Bark) (`bark.crafty.moe`, `api.day.app`) or [ntfy](https://ntfy.sh) (`ntfy.sh`).
 
 ## Features
 
 - **Pure Python Standard Library Core**: Core functions (`validate_relay_url`, `build_deep_link`, `summarize_notification`, `build_bark_request`, `build_ntfy_request`) have zero external dependencies and run cleanly under any Python 3 environment (great for isolated unit testing without full Sygnal/Twisted stacks).
 - **Robust SSRF Protection**: Validates URLs against scheme (`https`), credentials presence, restricted hostname suffixes (`.localhost`, `.local`, `.internal`), IP address literals (loopback, private, link-local, multicast, reserved, unspecified), and optional DNS rebinding resolution check (`resolve_dns=True`).
-- **Deep Linking**: Generates deep links (`moe.crafty.matrix://open?...`) with query parameters (`room`, `event`, `tag`, `call=1`).
+- **Deep Linking**: Generates deep links (`com.fatihertem.quark://open?...`) with query parameters (`room`, `event`, `tag`, `call=1`).
 - **Notification Summarization**: Handles encrypted messages, plain messages, room invitations, incoming calls, and badge/unread clears.
 - **Bark & ntfy Support**: Formats payloads specifically for Bark (with time-sensitive call support and badge clears) and ntfy (with priority, title, icons, and bearer tokens).
 
@@ -14,12 +14,12 @@
 
 ## Configuration (`sygnal.yaml`)
 
-Mount `zam_relay_pushkin.py` onto Sygnal's `PYTHONPATH` and add the two apps under `apps:` in your `sygnal.yaml`:
+Mount `quark_relay_pushkin.py` onto Sygnal's `PYTHONPATH` and add the two apps under `apps:` in your `sygnal.yaml`:
 
 ```yaml
 apps:
-    moe.crafty.matrix.ios.bark:
-        type: zam_relay_pushkin.ZamRelayPushkin
+    com.fatihertem.quark.ios.bark:
+        type: quark_relay_pushkin.QuarkRelayPushkin
         relay_type: bark
         allow_arbitrary_hosts: false
         allowed_hosts:
@@ -27,8 +27,8 @@ apps:
             - api.day.app
         timeout_seconds: 10.0
 
-    moe.crafty.matrix.ios.ntfy:
-        type: zam_relay_pushkin.ZamRelayPushkin
+    com.fatihertem.quark.ios.ntfy:
+        type: quark_relay_pushkin.QuarkRelayPushkin
         relay_type: ntfy
         allow_arbitrary_hosts: false
         allowed_hosts:

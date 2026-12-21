@@ -28,13 +28,13 @@
         <ModalDialog
             {onClose}
             labelledBy="room-info-title"
-            panelClass="relative w-[min(440px,calc(100vw-2rem))] max-h-[80vh] overflow-y-auto bg-zam-backgroundSecondary rounded-lg shadow-xl p-5"
+            panelClass="relative w-[min(440px,calc(100vw-2rem))] max-h-[80vh] overflow-y-auto bg-quark-backgroundSecondary rounded-lg shadow-xl p-5"
         >
             <button
                 type="button"
                 onclick={onClose}
                 aria-label={t("common.close")}
-                class="absolute top-3 end-3 p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="absolute top-3 end-3 p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
             >
                 <X size={18} />
             </button>

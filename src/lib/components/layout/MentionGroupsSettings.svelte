@@ -264,14 +264,14 @@
     }
 
     const inputClass =
-        "w-full bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-1.5 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50";
+        "w-full bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-1.5 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50";
 </script>
 
 <div class="space-y-6">
-    <p class="text-sm text-zam-textMuted">{t("mentionGroups.description")}</p>
+    <p class="text-sm text-quark-textMuted">{t("mentionGroups.description")}</p>
 
     {#if !canEdit}
-        <p class="text-xs text-zam-textMuted italic">
+        <p class="text-xs text-quark-textMuted italic">
             {t("mentionGroups.noPermission")}
         </p>
     {/if}
@@ -282,7 +282,7 @@
             <div class="flex items-center">
                 <button
                     onclick={openNew}
-                    class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white transition-colors flex items-center gap-1.5"
+                    class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white transition-colors flex items-center gap-1.5"
                 >
                     <Plus size={14} />{t("mentionGroups.create")}
                 </button>
@@ -291,11 +291,11 @@
 
         {#if draft !== null}
             <div
-                class="rounded-lg border border-zam-border bg-zam-backgroundSecondary p-4 space-y-4"
+                class="rounded-lg border border-quark-border bg-quark-backgroundSecondary p-4 space-y-4"
             >
                 <div class="space-y-1">
                     <label
-                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                         for="mention-group-name"
                         >{t("mentionGroups.name")}</label
                     >
@@ -310,14 +310,14 @@
                         class={inputClass}
                     />
                     {#if draft.handle !== ""}
-                        <p class="text-xs text-zam-textSecondary font-mono">
+                        <p class="text-xs text-quark-textSecondary font-mono">
                             {t("mentionGroups.handle", {
                                 handle: draft.handle,
                             })}
                         </p>
                     {/if}
                     {#if validationMessage}
-                        <p class="text-xs text-zam-danger">
+                        <p class="text-xs text-quark-danger">
                             {validationMessage}
                         </p>
                     {/if}
@@ -325,7 +325,7 @@
 
                 <div class="space-y-2">
                     <p
-                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                     >
                         {t("mentionGroups.members")}
                         <span class="normal-case font-normal"
@@ -335,14 +335,14 @@
                         >
                     </p>
                     {#if draft.users.length === 0}
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t("mentionGroups.empty")}
                         </p>
                     {:else}
                         <div class="flex flex-wrap gap-2">
                             {#each draft.users as userId (userId)}
                                 <span
-                                    class="inline-flex items-center gap-1.5 bg-zam-backgroundTertiary text-zam-textPrimary text-xs rounded-full ps-1 pe-1 py-0.5"
+                                    class="inline-flex items-center gap-1.5 bg-quark-backgroundTertiary text-quark-textPrimary text-xs rounded-full ps-1 pe-1 py-0.5"
                                 >
                                     <Avatar
                                         src={avatarFor(userId)}
@@ -360,7 +360,7 @@
                                             "mentionGroups.removeMember",
                                             { name: nameFor(userId) },
                                         )}
-                                        class="p-0.5 rounded-full text-zam-textMuted hover:text-zam-danger disabled:opacity-50"
+                                        class="p-0.5 rounded-full text-quark-textMuted hover:text-quark-danger disabled:opacity-50"
                                     >
                                         <X size={12} />
                                     </button>
@@ -370,7 +370,7 @@
                     {/if}
 
                     <label
-                        class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide pt-1"
+                        class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide pt-1"
                         for="mention-group-add"
                         >{t("mentionGroups.addMember")}</label
                     >
@@ -389,7 +389,7 @@
                                     <button
                                         onclick={() => addUser(directMxid)}
                                         disabled={saving}
-                                        class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-start hover:bg-zam-messageHover disabled:opacity-50"
+                                        class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-start hover:bg-quark-messageHover disabled:opacity-50"
                                     >
                                         <Avatar
                                             name={directMxid}
@@ -397,7 +397,7 @@
                                             size={24}
                                         />
                                         <span
-                                            class="flex-1 min-w-0 truncate text-zam-textPrimary"
+                                            class="flex-1 min-w-0 truncate text-quark-textPrimary"
                                             >{directMxid}</span
                                         >
                                         <Plus size={14} />
@@ -409,7 +409,7 @@
                                     <button
                                         onclick={() => addUser(result.userId)}
                                         disabled={saving}
-                                        class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-start hover:bg-zam-messageHover disabled:opacity-50"
+                                        class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-sm text-start hover:bg-quark-messageHover disabled:opacity-50"
                                     >
                                         <Avatar
                                             src={result.member
@@ -422,11 +422,11 @@
                                             size={24}
                                         />
                                         <span
-                                            class="flex-1 min-w-0 truncate text-zam-textPrimary"
+                                            class="flex-1 min-w-0 truncate text-quark-textPrimary"
                                             >{result.name}</span
                                         >
                                         <span
-                                            class="text-xs text-zam-textMuted truncate max-w-[40%]"
+                                            class="text-xs text-quark-textMuted truncate max-w-[40%]"
                                             >{result.userId}</span
                                         >
                                     </button>
@@ -440,13 +440,13 @@
                     <button
                         onclick={closeEditor}
                         disabled={saving}
-                        class="px-3 py-1.5 rounded text-sm font-medium bg-zam-backgroundTertiary text-zam-textMuted hover:text-zam-textPrimary transition-colors disabled:opacity-50"
+                        class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary transition-colors disabled:opacity-50"
                         >{t("mentionGroups.cancel")}</button
                     >
                     <button
                         onclick={save}
                         disabled={!canSave}
-                        class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                        class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                         >{t("mentionGroups.save")}</button
                     >
                 </div>
@@ -455,7 +455,7 @@
 
         {#if ownGroups.length === 0}
             {#if draft === null}
-                <p class="text-sm text-zam-textMuted text-center py-4">
+                <p class="text-sm text-quark-textMuted text-center py-4">
                     {t("mentionGroups.empty")}
                 </p>
             {/if}
@@ -463,23 +463,23 @@
             <ul class="space-y-2">
                 {#each ownGroups as group (group.handle)}
                     <li
-                        class="rounded-lg bg-zam-backgroundSecondary p-3 space-y-2"
+                        class="rounded-lg bg-quark-backgroundSecondary p-3 space-y-2"
                     >
                         <div class="flex items-center gap-3">
                             <div class="flex-1 min-w-0">
                                 <p
-                                    class="text-sm font-medium text-zam-textPrimary truncate"
+                                    class="text-sm font-medium text-quark-textPrimary truncate"
                                 >
                                     {group.name}
                                 </p>
                                 <p
-                                    class="text-xs text-zam-textSecondary font-mono truncate"
+                                    class="text-xs text-quark-textSecondary font-mono truncate"
                                 >
                                     {t("mentionGroups.handle", {
                                         handle: group.handle,
                                     })}
                                 </p>
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     {t("mentionGroups.memberCount", {
                                         count: group.users.length,
                                     })}
@@ -501,7 +501,7 @@
                                     disabled={saving || deletingHandle !== null}
                                     aria-label={t("mentionGroups.edit")}
                                     title={t("mentionGroups.edit")}
-                                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary disabled:opacity-50"
+                                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary disabled:opacity-50"
                                 >
                                     <Pencil size={14} />
                                 </button>
@@ -510,13 +510,13 @@
                                         onclick={() =>
                                             onDeleteClick(group.handle)}
                                         disabled={deletingHandle !== null}
-                                        class="px-2 py-1 rounded text-xs font-medium bg-zam-danger text-white disabled:opacity-50"
+                                        class="px-2 py-1 rounded text-xs font-medium bg-quark-danger text-white disabled:opacity-50"
                                         >{t("mentionGroups.delete")}</button
                                     >
                                     <button
                                         onclick={() => (armedDelete = null)}
                                         disabled={deletingHandle !== null}
-                                        class="px-2 py-1 rounded text-xs font-medium bg-zam-backgroundTertiary text-zam-textMuted hover:text-zam-textPrimary disabled:opacity-50"
+                                        class="px-2 py-1 rounded text-xs font-medium bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary disabled:opacity-50"
                                         >{t("mentionGroups.cancel")}</button
                                     >
                                 {:else}
@@ -527,7 +527,7 @@
                                             deletingHandle !== null}
                                         aria-label={t("mentionGroups.delete")}
                                         title={t("mentionGroups.delete")}
-                                        class="p-1.5 rounded text-zam-textMuted hover:text-zam-danger disabled:opacity-50"
+                                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger disabled:opacity-50"
                                     >
                                         <Trash2 size={14} />
                                     </button>
@@ -535,7 +535,7 @@
                             {/if}
                         </div>
                         {#if armedDelete === group.handle}
-                            <p class="text-xs text-zam-danger">
+                            <p class="text-xs text-quark-danger">
                                 {t("mentionGroups.deleteConfirm", {
                                     handle: group.handle,
                                 })}
@@ -551,29 +551,29 @@
     {#if inheritedRows.length > 0}
         <section class="space-y-2">
             <h3
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("mentionGroups.inheritedHeading")}
             </h3>
             <ul class="space-y-2">
                 {#each inheritedRows as row (row.spaceId + ":" + row.group.handle)}
                     <li
-                        class="flex items-center gap-3 rounded-lg bg-zam-backgroundSecondary p-3 opacity-80"
+                        class="flex items-center gap-3 rounded-lg bg-quark-backgroundSecondary p-3 opacity-80"
                     >
                         <div class="flex-1 min-w-0">
                             <p
-                                class="text-sm font-medium text-zam-textPrimary truncate"
+                                class="text-sm font-medium text-quark-textPrimary truncate"
                             >
                                 {row.group.name}
                             </p>
                             <p
-                                class="text-xs text-zam-textSecondary font-mono truncate"
+                                class="text-xs text-quark-textSecondary font-mono truncate"
                             >
                                 {t("mentionGroups.handle", {
                                     handle: row.group.handle,
                                 })}
                             </p>
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {t("mentionGroups.inheritedFrom", {
                                     space: row.spaceName,
                                 })}
@@ -582,7 +582,7 @@
                                 {/if}
                             </p>
                         </div>
-                        <p class="text-xs text-zam-textMuted shrink-0">
+                        <p class="text-xs text-quark-textMuted shrink-0">
                             {t("mentionGroups.memberCount", {
                                 count: row.group.users.length,
                             })}

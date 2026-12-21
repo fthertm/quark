@@ -6,7 +6,7 @@ import {
 } from "./bundleCache";
 
 const base: CachedBundle = {
-    pluginId: "zam.slash-fun",
+    pluginId: "quark.slash-fun",
     version: "1.0.0",
     code: "export function onload(){}",
     cachedAt: 0,

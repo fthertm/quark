@@ -194,23 +194,26 @@
 <ModalDialog
     onClose={close}
     labelledBy="qr-signin-title"
-    panelClass="relative z-10 w-[min(92vw,24rem)] rounded-lg bg-zam-backgroundSecondary border border-zam-divider p-5 shadow-xl"
+    panelClass="relative z-10 w-[min(92vw,24rem)] rounded-lg bg-quark-backgroundSecondary border border-quark-divider p-5 shadow-xl"
 >
-    <h2 id="qr-signin-title" class="text-lg font-semibold text-zam-textPrimary">
+    <h2
+        id="qr-signin-title"
+        class="text-lg font-semibold text-quark-textPrimary"
+    >
         {t("qrLogin.signInTitle")}
     </h2>
 
     {#if error}
-        <p class="mt-4 text-sm text-zam-danger" role="alert">{error}</p>
+        <p class="mt-4 text-sm text-quark-danger" role="alert">{error}</p>
     {:else if step === "preparing"}
         <div class="mt-5 flex justify-center">
-            <Loader2 size={28} class="animate-spin text-zam-accent" />
+            <Loader2 size={28} class="animate-spin text-quark-accent" />
         </div>
-        <p class="mt-2 text-center text-xs text-zam-textMuted">
+        <p class="mt-2 text-center text-xs text-quark-textMuted">
             {t("qrLogin.preparing")}
         </p>
     {:else if step === "code" && code}
-        <p class="mt-3 text-sm text-zam-textSecondary">
+        <p class="mt-3 text-sm text-quark-textSecondary">
             {t("qrLogin.signInSteps")}
         </p>
         <div class="mt-4 flex justify-center">
@@ -219,14 +222,14 @@
             </div>
         </div>
         {#if userCode}
-            <p class="mt-3 text-center text-xs text-zam-textMuted">
+            <p class="mt-3 text-center text-xs text-quark-textMuted">
                 {t("qrLogin.orEnterCode")}
             </p>
-            <p class="mt-2 text-center text-xs text-zam-textMuted">
+            <p class="mt-2 text-center text-xs text-quark-textMuted">
                 {t("qrLogin.matchCode")}
             </p>
             <p
-                class="text-center text-2xl font-semibold tracking-widest text-zam-textPrimary"
+                class="text-center text-2xl font-semibold tracking-widest text-quark-textPrimary"
             >
                 {userCode}
             </p>
@@ -235,13 +238,13 @@
             <button
                 type="button"
                 onclick={switchToScan}
-                class="mt-3 w-full py-2 text-sm text-zam-accent hover:underline"
+                class="mt-3 w-full py-2 text-sm text-quark-accent hover:underline"
             >
                 {t("qrLogin.scanInstead")}
             </button>
         {/if}
     {:else if step === "scan"}
-        <p class="mt-3 text-sm text-zam-textSecondary">
+        <p class="mt-3 text-sm text-quark-textSecondary">
             {t("qrLogin.scanIntro")}
         </p>
         <div class="mt-4 flex flex-col items-center gap-2">
@@ -253,12 +256,12 @@
                         onError={(message) => (scanError = message)}
                     />
                 {:else if !scanError}
-                    <Loader2 size={28} class="animate-spin text-zam-accent" />
+                    <Loader2 size={28} class="animate-spin text-quark-accent" />
                 {/if}
             {/key}
         </div>
         {#if scanError}
-            <p class="mt-3 text-sm text-zam-danger" role="alert">
+            <p class="mt-3 text-sm text-quark-danger" role="alert">
                 {scanError}
             </p>
         {/if}
@@ -266,13 +269,13 @@
             type="button"
             onclick={() => (pasteOpen = !pasteOpen)}
             aria-expanded={pasteOpen}
-            class="mt-3 w-full py-2 text-sm text-zam-accent hover:underline"
+            class="mt-3 w-full py-2 text-sm text-quark-accent hover:underline"
         >
             {t("qrLogin.pasteToggle")}
         </button>
         {#if pasteOpen}
             <form onsubmit={submitPaste} class="mt-1 flex flex-col gap-2">
-                <label class="text-xs text-zam-textMuted" for="qr-paste">
+                <label class="text-xs text-quark-textMuted" for="qr-paste">
                     {t("qrLogin.pasteLabel")}
                 </label>
                 <textarea
@@ -281,12 +284,12 @@
                     rows="3"
                     autocomplete="off"
                     spellcheck="false"
-                    class="w-full px-3 py-2 font-mono text-xs break-all bg-zam-backgroundTertiary text-zam-textPrimary rounded border border-zam-divider focus:border-zam-accent focus:outline-none"
+                    class="w-full px-3 py-2 font-mono text-xs break-all bg-quark-backgroundTertiary text-quark-textPrimary rounded border border-quark-divider focus:border-quark-accent focus:outline-none"
                 ></textarea>
                 <button
                     type="submit"
                     disabled={pasteText.trim().length === 0}
-                    class="py-2 bg-zam-accent hover:bg-zam-accentHover text-white font-semibold rounded text-sm disabled:opacity-60"
+                    class="py-2 bg-quark-accent hover:bg-quark-accentHover text-white font-semibold rounded text-sm disabled:opacity-60"
                 >
                     {t("qrLogin.confirm")}
                 </button>
@@ -296,35 +299,35 @@
             <button
                 type="button"
                 onclick={switchToShow}
-                class="mt-3 w-full py-2 text-sm text-zam-accent hover:underline"
+                class="mt-3 w-full py-2 text-sm text-quark-accent hover:underline"
             >
                 {t("qrLogin.showInstead")}
             </button>
         {/if}
     {:else if step === "scanNumber"}
         {#if shownNumber}
-            <p class="mt-3 text-sm text-zam-textSecondary">
+            <p class="mt-3 text-sm text-quark-textSecondary">
                 {metadata
                     ? t("qrLogin.scanShowNumber")
                     : t("qrLogin.tokenScanShowNumber")}
             </p>
             <p
-                class="mt-2 text-center text-4xl font-semibold tracking-widest text-zam-textPrimary"
+                class="mt-2 text-center text-4xl font-semibold tracking-widest text-quark-textPrimary"
                 aria-live="polite"
             >
                 {shownNumber}
             </p>
         {:else}
             <div class="mt-5 flex justify-center">
-                <Loader2 size={28} class="animate-spin text-zam-accent" />
+                <Loader2 size={28} class="animate-spin text-quark-accent" />
             </div>
         {/if}
     {:else if step === "number"}
         <form onsubmit={submitNumber} class="mt-3 flex flex-col gap-3">
-            <p class="text-sm text-zam-textSecondary">
+            <p class="text-sm text-quark-textSecondary">
                 {t("qrLogin.enterNumber")}
             </p>
-            <label class="text-xs text-zam-textMuted" for="qr-number">
+            <label class="text-xs text-quark-textMuted" for="qr-number">
                 {t("qrLogin.numberLabel")}
             </label>
             <!-- svelte-ignore a11y_autofocus -->
@@ -335,29 +338,29 @@
                 autocomplete="off"
                 maxlength="2"
                 autofocus
-                class="w-24 px-3 py-2 text-lg tracking-widest text-center bg-zam-backgroundTertiary text-zam-textPrimary rounded border border-zam-divider focus:border-zam-accent focus:outline-none"
+                class="w-24 px-3 py-2 text-lg tracking-widest text-center bg-quark-backgroundTertiary text-quark-textPrimary rounded border border-quark-divider focus:border-quark-accent focus:outline-none"
             />
             <button
                 type="submit"
                 disabled={typed.trim().length === 0}
-                class="py-2 bg-zam-accent hover:bg-zam-accentHover text-white font-semibold rounded text-sm disabled:opacity-60"
+                class="py-2 bg-quark-accent hover:bg-quark-accentHover text-white font-semibold rounded text-sm disabled:opacity-60"
             >
                 {t("qrLogin.confirm")}
             </button>
         </form>
     {:else if step === "approval"}
         <div class="mt-5 flex justify-center">
-            <Loader2 size={28} class="animate-spin text-zam-accent" />
+            <Loader2 size={28} class="animate-spin text-quark-accent" />
         </div>
-        <p class="mt-2 text-center text-sm text-zam-textSecondary">
+        <p class="mt-2 text-center text-sm text-quark-textSecondary">
             {t("qrLogin.waitingApproval")}
         </p>
         {#if approvalCode}
-            <p class="mt-3 text-center text-xs text-zam-textMuted">
+            <p class="mt-3 text-center text-xs text-quark-textMuted">
                 {t("qrLogin.approvalCode")}
             </p>
             <p
-                class="mt-1 text-center text-2xl font-semibold tracking-widest text-zam-textPrimary select-all"
+                class="mt-1 text-center text-2xl font-semibold tracking-widest text-quark-textPrimary select-all"
                 aria-live="polite"
             >
                 {approvalCode}
@@ -365,9 +368,9 @@
         {/if}
     {:else}
         <div class="mt-5 flex justify-center">
-            <Loader2 size={28} class="animate-spin text-zam-accent" />
+            <Loader2 size={28} class="animate-spin text-quark-accent" />
         </div>
-        <p class="mt-2 text-center text-sm text-zam-textSecondary">
+        <p class="mt-2 text-center text-sm text-quark-textSecondary">
             {t("qrLogin.signingIn")}
         </p>
     {/if}
@@ -375,7 +378,7 @@
     <button
         type="button"
         onclick={close}
-        class="mt-5 w-full py-2 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm"
+        class="mt-5 w-full py-2 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm"
     >
         {t("qrLogin.cancel")}
     </button>

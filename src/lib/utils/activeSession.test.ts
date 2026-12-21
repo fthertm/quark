@@ -33,7 +33,7 @@ function hb(
 
 describe("ACTIVE_SESSION_KEY", () => {
     it("is the agreed account-data type", () => {
-        expect(ACTIVE_SESSION_KEY).toBe("moe.crafty.matrix.active_session");
+        expect(ACTIVE_SESSION_KEY).toBe("com.fatihertem.quark.active_session");
     });
 });
 

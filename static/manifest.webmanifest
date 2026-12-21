@@ -1,8 +1,8 @@
 {
-    "name": "Zam",
-    "short_name": "Zam",
-    "description": "Zam is a Matrix chat client",
-    "id": "moe.crafty.matrix",
+    "name": "Quark",
+    "short_name": "Quark",
+    "description": "Everyday chat app, in a single quark.",
+    "id": "com.fatihertem.quark",
     "start_url": "/",
     "scope": "/",
     "share_target": {

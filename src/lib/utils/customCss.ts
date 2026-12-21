@@ -3,7 +3,7 @@
 // changes never touch another's. (The theme colours are set inline on <html>,
 // so overriding one of those variables needs `!important`.)
 
-const ATTR = "data-zam-css";
+const ATTR = "data-quark-css";
 
 const find = (id: string): HTMLStyleElement | null =>
     typeof document === "undefined"

@@ -16,7 +16,7 @@ const { createAutostart, quoteExecArg } = require(
 
 const dirs: string[] = [];
 function tempDir(): string {
-    const dir = mkdtempSync(join(tmpdir(), "zam-autostart-"));
+    const dir = mkdtempSync(join(tmpdir(), "quark-autostart-"));
     dirs.push(dir);
     return dir;
 }
@@ -29,15 +29,15 @@ function fakeApp(extra: Record<string, unknown> = {}) {
     return {
         isPackaged: true,
         getPath: (name: string) =>
-            name === "userData" ? userData : "/opt/Zam/zam",
+            name === "userData" ? userData : "/opt/Quark/quark",
         ...extra,
     };
 }
 
 describe("quoteExecArg", () => {
     it("quotes for the Exec field and then as a desktop entry string", () => {
-        expect(quoteExecArg("/home/me/Apps/Zam 1.0.AppImage")).toBe(
-            '"/home/me/Apps/Zam 1.0.AppImage"',
+        expect(quoteExecArg("/home/me/Apps/Quark 1.0.AppImage")).toBe(
+            '"/home/me/Apps/Quark 1.0.AppImage"',
         );
         expect(quoteExecArg('/a"b')).toBe('"/a\\\\"b"');
         expect(quoteExecArg("/a$b")).toBe('"/a\\\\$b"');
@@ -68,12 +68,12 @@ describe("autostart", () => {
                 }),
             }),
             platform: "win32",
-            env: { PORTABLE_EXECUTABLE_FILE: "D:\\Zam-Portable.exe" },
+            env: { PORTABLE_EXECUTABLE_FILE: "D:\\Quark-Portable.exe" },
         });
         const info = await autostart.set(true);
         expect(setLoginItemSettings).toHaveBeenCalledWith({
-            path: "D:\\Zam-Portable.exe",
-            name: "Zam",
+            path: "D:\\Quark-Portable.exe",
+            name: "Quark",
             openAtLogin: true,
         });
         // Registered, but switched off in Task Manager.
@@ -83,7 +83,7 @@ describe("autostart", () => {
     describe("on Linux", () => {
         function linux(env: Record<string, string> = {}) {
             const config = tempDir();
-            const file = join(config, "autostart/moe.crafty.matrix.desktop");
+            const file = join(config, "autostart/com.fatihertem.quark.desktop");
             const options = {
                 app: fakeApp(),
                 platform: "linux",
@@ -97,12 +97,14 @@ describe("autostart", () => {
         }
 
         it("writes and removes an autostart entry for the AppImage", async () => {
-            const { file, make } = linux({ APPIMAGE: "/apps/Zam-1.AppImage" });
+            const { file, make } = linux({
+                APPIMAGE: "/apps/Quark-1.AppImage",
+            });
             const autostart = make();
             expect(autostart.info().enabled).toBe(false);
             expect((await autostart.set(true)).enabled).toBe(true);
             expect(readFileSync(file, "utf8")).toContain(
-                'Exec="/apps/Zam-1.AppImage"',
+                'Exec="/apps/Quark-1.AppImage"',
             );
             expect((await autostart.set(false)).enabled).toBe(false);
             expect(existsSync(file)).toBe(false);
@@ -117,13 +119,15 @@ describe("autostart", () => {
         });
 
         it("follows an AppImage that moved, but adds nothing when off", async () => {
-            const { file, make } = linux({ APPIMAGE: "/apps/Zam-1.AppImage" });
+            const { file, make } = linux({
+                APPIMAGE: "/apps/Quark-1.AppImage",
+            });
             make().refresh();
             expect(existsSync(file)).toBe(false);
             await make().set(true);
-            make({ APPIMAGE: "/apps/Zam-2.AppImage" }).refresh();
+            make({ APPIMAGE: "/apps/Quark-2.AppImage" }).refresh();
             expect(readFileSync(file, "utf8")).toContain(
-                'Exec="/apps/Zam-2.AppImage"',
+                'Exec="/apps/Quark-2.AppImage"',
             );
         });
     });

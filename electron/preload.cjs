@@ -16,7 +16,7 @@ window.addEventListener("DOMContentLoaded", sendPageHidden);
 // The window is back after main.cjs recycled the GPU process while it was
 // out of sight: looping videos reload (src/lib/actions/reviveOnReturn.ts).
 ipcRenderer.on("gpu:recycled", () => {
-    window.dispatchEvent(new Event("zam:gpu-recycled"));
+    window.dispatchEvent(new Event("quark:gpu-recycled"));
 });
 
 // Plugins' native code (pluginNative.cjs): main answers "plugin-native:open"
@@ -25,14 +25,16 @@ ipcRenderer.on("gpu:recycled", () => {
 // with; src/lib/plugins/pluginNative.ts picks it up.
 ipcRenderer.on("plugin-native:port", (e, id) => {
     if (typeof id !== "string" || !e.ports[0]) return;
-    window.postMessage(`zam:plugin-native-port:${id}`, window.location.origin, [
-        e.ports[0],
-    ]);
+    window.postMessage(
+        `quark:plugin-native-port:${id}`,
+        window.location.origin,
+        [e.ports[0]],
+    );
 });
 
 // Screen-share audio (appAudio.cjs). A Windows capture comes with a
 // MessagePort of PCM, which is posted to the window the same way, as
-// "zam:share-audio-port:<request id>"; src/lib/desktopScreenShare.ts hands
+// "quark:share-audio-port:<request id>"; src/lib/desktopScreenShare.ts hands
 // it to the page's AudioWorklet.
 const shareAudioListeners = new Set();
 ipcRenderer.on("share-audio:ready", (e, meta) => {
@@ -41,7 +43,7 @@ ipcRenderer.on("share-audio:ready", (e, meta) => {
     if (!Number.isFinite(id)) return;
     if (e.ports[0]) {
         window.postMessage(
-            `zam:share-audio-port:${id}`,
+            `quark:share-audio-port:${id}`,
             window.location.origin,
             [e.ports[0]],
         );
@@ -68,7 +70,7 @@ ipcRenderer.on("native-share:port", (e, meta) => {
         standIn: meta.standIn === true,
     };
     window.postMessage(
-        { tag: "zam:native-share-port", info },
+        { tag: "quark:native-share-port", info },
         window.location.origin,
         [e.ports[0]],
     );
@@ -126,7 +128,7 @@ contextBridge.exposeInMainWorld("desktop", {
         remove: (pluginId) =>
             ipcRenderer.invoke("plugin-native:remove", String(pluginId)),
     },
-    // Plugins' raw sockets (pluginSockets.cjs, zam.network).
+    // Plugins' raw sockets (pluginSockets.cjs, quark.network).
     pluginSockets: {
         tcp: (req) => ipcRenderer.invoke("plugin-sockets:tcp", req),
         udp: (req) => ipcRenderer.invoke("plugin-sockets:udp", req),
@@ -143,7 +145,7 @@ contextBridge.exposeInMainWorld("desktop", {
             return () => ipcRenderer.removeListener("plugin-sockets:event", h);
         },
     },
-    // Plugins' rules for embedded pages (pluginFrames.cjs, zam.frames).
+    // Plugins' rules for embedded pages (pluginFrames.cjs, quark.frames).
     pluginFrames: {
         add: (rule) => ipcRenderer.invoke("plugin-frames:add", rule),
         remove: (id) => ipcRenderer.invoke("plugin-frames:remove", String(id)),

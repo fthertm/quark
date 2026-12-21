@@ -40,7 +40,7 @@ export function registeredPanelKey(pluginId: string, id: string): string {
     return `panel:${pluginId}:${id}`;
 }
 
-/** zam.ui.openPanel: show a registered panel for a room. */
+/** quark.ui.openPanel: show a registered panel for a room. */
 export function openRegisteredPanel(
     pluginId: string,
     roomId: string,

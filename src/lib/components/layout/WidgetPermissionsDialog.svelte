@@ -85,13 +85,13 @@
             {@const title = t(`widgets.perm.${group.id}.title` as MessageKey)}
             <li class="flex flex-col gap-1">
                 <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-medium text-zam-textPrimary"
+                    <span class="text-sm font-medium text-quark-textPrimary"
                         >{title}</span
                     >
                     {#if group.sensitive}
                         <span
                             role="img"
-                            class="inline-flex flex-shrink-0 text-zam-warning"
+                            class="inline-flex flex-shrink-0 text-quark-warning"
                             title={t("widgets.perm.sensitive")}
                             aria-label={t("widgets.perm.sensitive")}
                         >
@@ -99,17 +99,17 @@
                         </span>
                     {/if}
                 </div>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t(`widgets.perm.${group.id}.description` as MessageKey)}
                 </p>
-                <details class="text-xs text-zam-textMuted">
+                <details class="text-xs text-quark-textMuted">
                     <summary
-                        class="cursor-pointer self-start font-medium text-zam-accent hover:underline"
+                        class="cursor-pointer self-start font-medium text-quark-accent hover:underline"
                     >
                         {t("widgets.perm.details")}
                     </summary>
                     <ul
-                        class="mt-1 flex list-disc flex-col gap-0.5 ps-4 text-xs text-zam-textMuted"
+                        class="mt-1 flex list-disc flex-col gap-0.5 ps-4 text-xs text-quark-textMuted"
                     >
                         {#each group.capabilities as cap (cap)}
                             <li class="break-words">{capLabel(cap)}</li>
@@ -125,23 +125,23 @@
     <ModalDialog
         onClose={closeModal}
         labelledBy="widget-permissions-title"
-        panelClass="relative flex max-h-[min(640px,90dvh)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-zam-backgroundSecondary shadow-xl"
+        panelClass="relative flex max-h-[min(640px,90dvh)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-quark-backgroundSecondary shadow-xl"
     >
         <div class="flex min-h-0 flex-col gap-5 overflow-y-auto p-6">
             <div class="flex flex-col gap-1">
                 <h2
                     id="widget-permissions-title"
-                    class="text-lg font-bold text-zam-textPrimary"
+                    class="text-lg font-bold text-quark-textPrimary"
                 >
                     {t("widgets.permissions.title", { widget: widget.name })}
                 </h2>
-                <p class="font-mono text-xs text-zam-textMuted break-all">
+                <p class="font-mono text-xs text-quark-textMuted break-all">
                     {host}
                 </p>
             </div>
 
             {#if allowedEmpty && deniedEmpty}
-                <p class="text-sm text-zam-textSecondary">
+                <p class="text-sm text-quark-textSecondary">
                     {t("widgets.permissions.none")}
                 </p>
             {/if}
@@ -149,13 +149,13 @@
             {#if !allowedEmpty}
                 <section class="flex flex-col gap-3">
                     <h3
-                        class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted"
+                        class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted"
                     >
                         {t("widgets.permissions.allowed")}
                     </h3>
                     {@render groupRows(allowedGroups)}
                     {#if showIdentityAllowed}
-                        <p class="text-sm text-zam-textSecondary">
+                        <p class="text-sm text-quark-textSecondary">
                             {t("widgets.permissions.identity")}
                         </p>
                     {/if}
@@ -165,13 +165,13 @@
             {#if !deniedEmpty}
                 <section class="flex flex-col gap-3">
                     <h3
-                        class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted"
+                        class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted"
                     >
                         {t("widgets.permissions.denied")}
                     </h3>
                     {@render groupRows(deniedGroups)}
                     {#if showIdentityDenied}
-                        <p class="text-sm text-zam-textSecondary">
+                        <p class="text-sm text-quark-textSecondary">
                             {t("widgets.permissions.identity")}
                         </p>
                     {/if}
@@ -180,7 +180,7 @@
 
             {#if approval?.load}
                 <label
-                    class="flex items-start gap-2 border-t border-zam-divider pt-4 text-sm text-zam-textPrimary"
+                    class="flex items-start gap-2 border-t border-quark-divider pt-4 text-sm text-quark-textPrimary"
                 >
                     <input
                         type="checkbox"
@@ -190,29 +190,29 @@
                     />
                     <span class="flex flex-col gap-0.5">
                         <span>{t("widgets.permissions.media")}</span>
-                        <span class="text-xs text-zam-textMuted"
+                        <span class="text-xs text-quark-textMuted"
                             >{t("widgets.permissions.mediaHint")}</span
                         >
                     </span>
                 </label>
             {/if}
 
-            <div class="flex flex-col gap-3 border-t border-zam-divider pt-4">
-                <p class="text-xs text-zam-textMuted">
+            <div class="flex flex-col gap-3 border-t border-quark-divider pt-4">
+                <p class="text-xs text-quark-textMuted">
                     {t("widgets.permissions.resetHint")}
                 </p>
                 <div class="flex flex-wrap items-center justify-end gap-2">
                     <button
                         type="button"
                         onclick={closeModal}
-                        class="rounded px-4 py-2 text-sm font-medium text-zam-textPrimary hover:underline"
+                        class="rounded px-4 py-2 text-sm font-medium text-quark-textPrimary hover:underline"
                     >
                         {t("common.close")}
                     </button>
                     <button
                         type="button"
                         onclick={reset}
-                        class="rounded bg-zam-danger px-4 py-2 text-sm font-medium text-white hover:bg-zam-dangerHover"
+                        class="rounded bg-quark-danger px-4 py-2 text-sm font-medium text-white hover:bg-quark-dangerHover"
                     >
                         {t("widgets.permissions.reset")}
                     </button>

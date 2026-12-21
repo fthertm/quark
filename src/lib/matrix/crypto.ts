@@ -872,7 +872,7 @@ interface CryptoSyncHooks {
 }
 
 /** Marks a backend's encryptEvent as already wrapped by installEncryptGuard. */
-const ENCRYPT_GUARD_MARK = Symbol.for("zam.encryptGuard");
+const ENCRYPT_GUARD_MARK = Symbol.for("quark.encryptGuard");
 
 /** Stored room settings, as read from the crypto store (matrix-sdk-crypto-wasm). */
 interface StoredRoomSettings {
@@ -3039,7 +3039,8 @@ export async function getSecurityStatus(): Promise<SecurityStatus> {
 // privateAccountData.svelte.ts) lives in 4S under this name, so the server only ever
 // holds it encrypted by the recovery key.
 
-export const PRIVATE_KEY_SECRET_NAME = "com.zam.private_account_data_key";
+export const PRIVATE_KEY_SECRET_NAME =
+    "com.fatihertem.quark.private_account_data_key";
 // The SDK types secret names as the keys of its own event map, which this app
 // does not extend. The name is an ordinary secret-storage key, so the cast is
 // only to get past that type.

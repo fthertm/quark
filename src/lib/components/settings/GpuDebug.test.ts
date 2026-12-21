@@ -86,14 +86,14 @@ describe("GpuDebug", () => {
     it("saves the switch and offers a restart once it differs from launch", async () => {
         const gpu = setup();
         await render();
-        expect(host!.textContent).not.toContain("Restart Zam");
+        expect(host!.textContent).not.toContain("Restart Quark");
 
         host!.querySelector<HTMLElement>('[role="switch"]')!.click();
         await vi.waitFor(() =>
             expect(gpu.setHardwareAcceleration).toHaveBeenCalledWith(false),
         );
         flushSync();
-        expect(host!.textContent).toContain("Restart Zam");
+        expect(host!.textContent).toContain("Restart Quark");
 
         [...host!.querySelectorAll("button")]
             .find((b) => b.textContent?.trim() === "Restart")!
@@ -119,7 +119,7 @@ describe("GpuDebug", () => {
             expect(gpu.setNvidiaVideo).toHaveBeenCalledWith("vulkan"),
         );
         flushSync();
-        expect(host!.textContent).toContain("Restart Zam");
+        expect(host!.textContent).toContain("Restart Quark");
         expect(host!.textContent).not.toContain("went back to the GL path");
     });
 
@@ -171,7 +171,7 @@ describe("GpuDebug", () => {
             expect(gpu.setVideoEncode).toHaveBeenCalledWith(false),
         );
         flushSync();
-        expect(host!.textContent).toContain("Restart Zam");
+        expect(host!.textContent).toContain("Restart Quark");
     });
 
     it("hides the encode switch off Linux", async () => {
@@ -192,7 +192,7 @@ describe("GpuDebug", () => {
             expect(gpu.setNvidiaEncode).toHaveBeenCalledWith(true),
         );
         flushSync();
-        expect(host!.textContent).toContain("Restart Zam");
+        expect(host!.textContent).toContain("Restart Quark");
     });
 
     it("hides the NVIDIA encode switch outside Flatpak", async () => {

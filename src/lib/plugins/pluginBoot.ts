@@ -2,7 +2,7 @@
  * Plugin boot glue — the live glue; the second sanctioned client.ts-adjacent
  * consumer (via the store); wires the pure loader's injected ops to the item-2
  * store; does fetch → Blob → import(blobUrl) for repo bundles; persists the
- * per-device enabled set to localStorage["zam_plugins"].
+ * per-device enabled set to localStorage["quark_plugins"].
  */
 import { t } from "$lib/i18n";
 import {
@@ -123,7 +123,7 @@ import {
     pluginRegistry,
 } from "$lib/stores/plugins.svelte";
 
-const STORAGE_KEY = "zam_plugins";
+const STORAGE_KEY = "quark_plugins";
 
 // --- persisted per-device state ---
 function readState(): PersistedPluginState {
@@ -482,10 +482,10 @@ function initEventBus(): () => void {
 }
 
 export function initPlugins(): () => void {
-    // Wire the imperative UI seam item 8 owns: zam.ui.openPopover routes
+    // Wire the imperative UI seam item 8 owns: quark.ui.openPopover routes
     // through hostBridge.openPopover (hostApi.ts). Set once at boot.
     hostBridge.openPopover = openPluginPopover;
-    // zam.ui.notify: a neutral toast.
+    // quark.ui.notify: a neutral toast.
     hostBridge.notify = showPluginNotify;
 
     // Custom event types a plugin renders join the timeline. Memoized on the

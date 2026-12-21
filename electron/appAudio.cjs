@@ -41,13 +41,13 @@ function windowsBuild() {
 
 function createWindowsBackend(app) {
     const helper = app.isPackaged
-        ? path.join(process.resourcesPath, "zam-app-audio.exe")
+        ? path.join(process.resourcesPath, "quark-app-audio.exe")
         : path.join(
               app.getAppPath(),
               "native",
               "app-audio",
               "build",
-              "zam-app-audio.exe",
+              "quark-app-audio.exe",
           );
     // AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK arrived in build 19041.
     if (windowsBuild() < 19041 || !fs.existsSync(helper)) return null;

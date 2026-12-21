@@ -49,12 +49,14 @@
     }
 </script>
 
-<div class="rounded-t-lg bg-zam-backgroundTertiary text-xs text-zam-textMuted">
+<div
+    class="rounded-t-lg bg-quark-backgroundTertiary text-xs text-quark-textMuted"
+>
     <button
         type="button"
         onclick={() => (expanded = !expanded)}
         aria-expanded={expanded}
-        class="w-full flex items-center gap-2 px-3 py-1.5 text-start hover:text-zam-textPrimary transition-colors"
+        class="w-full flex items-center gap-2 px-3 py-1.5 text-start hover:text-quark-textPrimary transition-colors"
     >
         <svg
             class="w-4 h-4 flex-shrink-0"
@@ -76,7 +78,7 @@
         <ul class="flex flex-col gap-1.5 px-3 pb-2 max-h-48 overflow-y-auto">
             {#each messages as message (message.delayId)}
                 <li class="flex items-center gap-2">
-                    <span class="flex-shrink-0 text-zam-textPrimary"
+                    <span class="flex-shrink-0 text-quark-textPrimary"
                         >{compactDateTime(message.sendAt)}</span
                     >
                     <span
@@ -92,7 +94,7 @@
                             void run(message.delayId, () =>
                                 sendScheduledNow(message.delayId),
                             )}
-                        class="flex-shrink-0 px-2 py-0.5 rounded text-zam-accent hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="flex-shrink-0 px-2 py-0.5 rounded text-quark-accent hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                         {t("scheduledMessages.sendNow")}
                     </button>
@@ -100,10 +102,10 @@
                         type="button"
                         disabled={!!busy[message.delayId]}
                         onclick={() => onCancel(message.delayId)}
-                        class="flex-shrink-0 px-2 py-0.5 rounded hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed {confirmingId ===
+                        class="flex-shrink-0 px-2 py-0.5 rounded hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed {confirmingId ===
                         message.delayId
-                            ? 'text-zam-danger'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                            ? 'text-quark-danger'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                     >
                         {confirmingId === message.delayId
                             ? t("scheduledMessages.confirmCancel")

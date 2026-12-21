@@ -57,7 +57,7 @@ export function setPipPlacement(placement: PipPlacement): void {
 // as the floating video (CallPipPanel), mounted into the window's own
 // document. Chromium's own video window prints the page's origin on it, so
 // this one is ours. Web and Android have no pop-out at all.
-const DESKTOP_PIP_FRAME = "zam-call-pip";
+const DESKTOP_PIP_FRAME = "quark-call-pip";
 interface PipHost {
     win: Window;
     /** Svelte's handle on the mounted panel. */
@@ -254,7 +254,7 @@ async function openHost(
     size: { width: number; height: number },
 ): Promise<void> {
     const doc = win.document;
-    doc.title = "Zam";
+    doc.title = "Quark";
     adoptAppStyles(doc, PIP_WINDOW_CSS);
     doc.documentElement.classList.add("pip-desktop");
     const h: PipHost = { win, app: null, cleanup: [] };

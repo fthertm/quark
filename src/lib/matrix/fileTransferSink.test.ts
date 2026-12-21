@@ -40,12 +40,13 @@ function fakeChannel(outcome: (id: string) => string) {
             );
         },
     };
-    (window as unknown as { zamFileBlocks?: unknown }).zamFileBlocks = channel;
+    (window as unknown as { quarkFileBlocks?: unknown }).quarkFileBlocks =
+        channel;
     return frames;
 }
 
 afterEach(() => {
-    delete (window as unknown as { zamFileBlocks?: unknown }).zamFileBlocks;
+    delete (window as unknown as { quarkFileBlocks?: unknown }).quarkFileBlocks;
     vi.clearAllMocks();
 });
 

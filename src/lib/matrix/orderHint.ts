@@ -12,7 +12,7 @@
 
 import type { MatrixClient, Room } from "matrix-js-sdk";
 
-export const ORDER_HINT_KEY = "moe.crafty.zam.after";
+export const ORDER_HINT_KEY = "com.fatihertem.quark.after";
 
 // How far below a message its hint may point. A hint that far off is stale or
 // wrong, and obeying it would drag the message across the room.

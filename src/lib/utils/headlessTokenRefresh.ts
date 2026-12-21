@@ -27,7 +27,7 @@ import {
  * Held shared by every app page (appPageLock.ts), exclusively by the
  * headless refresh. The two never overlap.
  */
-export const APP_PAGE_LOCK = "zam-app-page";
+export const APP_PAGE_LOCK = "quark-app-page";
 
 /** The registry's localStorage key; mirrors REGISTRY_KEY in accounts.svelte.ts. */
 export const REGISTRY_STORAGE_KEY = "matrix_accounts";

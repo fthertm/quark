@@ -1209,14 +1209,14 @@ describe("per-account theme scoping", () => {
         expect(aliceBoot.fresh.settingsState.theme).toBe("amoled");
         expect(document.documentElement.dataset.theme).toBe("amoled");
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("#ff00aa");
         expect(localStorage.getItem(scopedKey(THEME_BASE_KEY, ALICE))).toBe(
             "amoled",
         );
         expect(
             localStorage.getItem(scopedKey(THEME_VARS_KEY, ALICE)),
-        ).toContain("--zam-accent:#ff00aa");
+        ).toContain("--quark-accent:#ff00aa");
 
         const bobBoot = await bootAs(BOB, [ALICE, BOB]);
         expect(bobBoot.fresh.settingsState.activePreset).toBe("Default Light");
@@ -1226,7 +1226,7 @@ describe("per-account theme scoping", () => {
         ).toBeUndefined();
         expect(document.documentElement.dataset.theme).toBe("light");
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("");
         expect(localStorage.getItem(scopedKey(THEME_BASE_KEY, BOB))).toBe(
             "light",
@@ -1256,7 +1256,7 @@ describe("per-account theme scoping", () => {
 
         await bootAs(ALICE, [ALICE, BOB]);
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("#112233");
 
         const bobBoot = await bootAs(BOB, [ALICE, BOB]);
@@ -1264,7 +1264,7 @@ describe("per-account theme scoping", () => {
         expect(bobBoot.fresh.settingsState.theme).toBe("dark");
         expect(document.documentElement.dataset.theme).toBe("dark");
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("");
     });
 
@@ -1295,7 +1295,7 @@ describe("per-account theme scoping", () => {
         expect(ctx.fresh.settingsState.activePreset).toBe("AliceTheme");
         expect(document.documentElement.dataset.theme).toBe("amoled");
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("#00ff88");
 
         ctx.auth.userId = BOB;
@@ -1304,7 +1304,7 @@ describe("per-account theme scoping", () => {
         expect(ctx.fresh.settingsState.theme).toBe("light");
         expect(document.documentElement.dataset.theme).toBe("light");
         expect(
-            document.documentElement.style.getPropertyValue("--zam-accent"),
+            document.documentElement.style.getPropertyValue("--quark-accent"),
         ).toBe("");
     });
 
@@ -1371,7 +1371,7 @@ describe("per-account theme scoping", () => {
             localStorage.getItem(
                 ctx.scopedKey(ctx.storage.THEME_VARS_KEY, ALICE),
             ),
-        ).toContain("--zam-accent:#654321");
+        ).toContain("--quark-accent:#654321");
         expect(document.documentElement.dataset.theme).toBe("amoled");
 
         expect(ctx.fresh.renameCustomPreset("CustomOne", "CustomTwo")).toBe(

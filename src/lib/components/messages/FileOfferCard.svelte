@@ -169,25 +169,25 @@
 
 {#snippet progress(view: TransferView)}
     <div class="mt-2">
-        <p class="text-xs text-zam-textMuted" aria-live="polite">
+        <p class="text-xs text-quark-textMuted" aria-live="polite">
             {statusText(view)}
         </p>
         {#if isActive(view)}
             <div class="mt-1 flex items-center gap-2">
                 <div
-                    class="h-1 flex-1 rounded-full bg-zam-background overflow-hidden"
+                    class="h-1 flex-1 rounded-full bg-quark-background overflow-hidden"
                     role="progressbar"
                     aria-valuenow={Math.round(percent(view))}
                     aria-valuemin="0"
                     aria-valuemax="100"
                 >
                     <div
-                        class="h-full bg-zam-accent transition-[width]"
+                        class="h-full bg-quark-accent transition-[width]"
                         style:width="{percent(view)}%"
                     ></div>
                 </div>
                 <button
-                    class="text-xs text-zam-textMuted hover:text-zam-textPrimary"
+                    class="text-xs text-quark-textMuted hover:text-quark-textPrimary"
                     onclick={() =>
                         offer && cancelTransfer(view.id, offer.transferId)}
                 >
@@ -199,23 +199,23 @@
 {/snippet}
 
 <div
-    class="mt-1 max-w-md rounded-lg border border-zam-divider bg-zam-backgroundSecondary px-3 py-2.5"
+    class="mt-1 max-w-md rounded-lg border border-quark-divider bg-quark-backgroundSecondary px-3 py-2.5"
 >
     {#if !offer}
-        <p class="text-sm text-zam-textMuted">
+        <p class="text-sm text-quark-textMuted">
             {t("fileOffer.unavailable")}
         </p>
     {:else}
         <div class="flex items-center gap-2.5">
-            <Send size={20} class="flex-shrink-0 text-zam-textMuted" />
+            <Send size={20} class="flex-shrink-0 text-quark-textMuted" />
             <div class="min-w-0">
                 <p
-                    class="truncate text-sm font-semibold text-zam-textPrimary"
+                    class="truncate text-sm font-semibold text-quark-textPrimary"
                     title={offer.name}
                 >
                     {offer.name}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("fileOffer.details", {
                         size: formatTransferBytes(offer.size),
                     })}
@@ -225,7 +225,7 @@
 
         {#if fromThisDevice}
             {#each outgoing as view (view.id)}
-                <p class="mt-2 text-xs text-zam-textPrimary">
+                <p class="mt-2 text-xs text-quark-textPrimary">
                     {t("fileOffer.sendingTo", {
                         peer: displayName(view.peerUserId),
                     })}
@@ -234,20 +234,20 @@
             {/each}
             {#if stillOffered}
                 {#if outgoing.length === 0}
-                    <p class="mt-2 text-xs text-zam-textMuted">
+                    <p class="mt-2 text-xs text-quark-textMuted">
                         {expired
                             ? t("fileOffer.expired")
                             : t("fileOffer.waiting")}
                     </p>
                 {/if}
                 <button
-                    class="mt-2 px-2.5 py-1 rounded bg-zam-danger hover:bg-zam-dangerHover text-white text-xs font-semibold transition-colors"
+                    class="mt-2 px-2.5 py-1 rounded bg-quark-danger hover:bg-quark-dangerHover text-white text-xs font-semibold transition-colors"
                     onclick={withdraw}
                 >
                     {t("fileOffer.withdraw")}
                 </button>
             {:else}
-                <p class="mt-2 text-xs text-zam-textMuted">
+                <p class="mt-2 text-xs text-quark-textMuted">
                     {t("fileOffer.gone")}
                 </p>
             {/if}
@@ -255,16 +255,16 @@
             {#if incoming}
                 {@render progress(incoming)}
             {:else if fromMyOtherDevice}
-                <p class="mt-2 text-xs text-zam-textMuted">
+                <p class="mt-2 text-xs text-quark-textMuted">
                     {t("fileOffer.fromElsewhere")}
                 </p>
             {:else if expired}
-                <p class="mt-2 text-xs text-zam-textMuted">
+                <p class="mt-2 text-xs text-quark-textMuted">
                     {t("fileOffer.expired")}
                 </p>
             {/if}
             {#if acceptedElsewhere && views.length === 0 && !untrusted}
-                <p class="mt-2 text-xs text-zam-textMuted">
+                <p class="mt-2 text-xs text-quark-textMuted">
                     {t("fileOffer.acceptedElsewhere", {
                         device: acceptedElsewhere,
                     })}
@@ -272,14 +272,14 @@
             {/if}
             {#if canAccept}
                 <button
-                    class="mt-2 px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="mt-2 px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={!verified}
                     onclick={accept}
                 >
                     {incoming ? t("fileOffer.retry") : t("fileOffer.accept")}
                 </button>
             {:else if untrusted}
-                <p class="mt-2 text-xs text-zam-danger">
+                <p class="mt-2 text-xs text-quark-danger">
                     {t("fileOffer.untrusted")}
                 </p>
             {/if}

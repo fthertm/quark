@@ -25,7 +25,10 @@ describe("widget origin consent", () => {
     });
 
     it("ignores malformed stored data", () => {
-        localStorage.setItem(`zam_widget_origin_consent:${ALICE}`, "{not json");
+        localStorage.setItem(
+            `quark_widget_origin_consent:${ALICE}`,
+            "{not json",
+        );
         expect(getWidgetOriginConsents(ALICE)).toEqual([]);
     });
 });

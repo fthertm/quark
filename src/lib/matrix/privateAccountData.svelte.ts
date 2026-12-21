@@ -88,11 +88,13 @@ import {
     type FavouritesMode,
 } from "$lib/utils/favouritesMode";
 
-export const KEY_REQUEST_TYPE = "com.zam.private_account_data_key.request";
-export const KEY_SHARE_TYPE = "com.zam.private_account_data_key.share";
+export const KEY_REQUEST_TYPE =
+    "com.fatihertem.quark.private_account_data_key.request";
+export const KEY_SHARE_TYPE =
+    "com.fatihertem.quark.private_account_data_key.share";
 /** The private key wrapped under the backup decryption key (see the header). */
 export const BACKUP_WRAPPED_KEY_TYPE =
-    "com.zam.private_account_data_key.backup_wrapped";
+    "com.fatihertem.quark.private_account_data_key.backup_wrapped";
 
 /** How long before another request for the key is sent. */
 const REQUEST_RETRY_MS = 10 * 60_000;

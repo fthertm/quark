@@ -183,7 +183,7 @@ function createSteamDebug({
         if (!(await supportedNow()))
             return {
                 ok: false,
-                error: "Zam needs host access to change Steam's settings",
+                error: "Quark needs host access to change Steam's settings",
             };
         return null;
     }

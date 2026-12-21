@@ -131,13 +131,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "aboutSettings.youReOnTheLatestVersion": "You’re on the latest version.",
     "aboutSettings.installApp": "Install app",
     "aboutSettings.installAppDesc":
-        "Add Zam to your home screen or dock for a full-screen app experience.",
+        "Add Quark to your home screen or dock for a full-screen app experience.",
     "aboutSettings.installIosHint": "Tap Share, then Add to Home Screen.",
     "aboutSettings.install": "Install",
     "aboutSettings.credits": "Credits",
     "aboutSettings.creditsMidiInstruments": "MIDI instruments",
     "aboutSettings.creditsSoundFont":
-        "by {author}, based on Phoenix by {original}. Licensed under CC BY; remapped to General MIDI and compressed for Zam.",
+        "by {author}, based on Phoenix by {original}. Licensed under CC BY; remapped to General MIDI and compressed for Quark.",
     "aboutSettings.creditsSoundFontGaps":
         "Instruments the MT-32 lacks: {microgm} by {microgmAuthor} (WTFPL) and {generalUser} by {generalUserAuthor}.",
     "aboutSettings.troubleshooting": "Troubleshooting",
@@ -272,7 +272,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.customCssHint":
         "Your own styles, applied live on top of the theme. Theme colours are variables set on the page, so override them with !important.",
     "appearanceSettings.customCssRecovery":
-        "If a rule makes Zam unusable, open it with ?nocustomcss added to the address (or turn the switch off) to get back in.",
+        "If a rule makes Quark unusable, open it with ?nocustomcss added to the address (or turn the switch off) to get back in.",
     "appearanceSettings.custom": "Custom",
     "appearanceSettings.12Hour": "12-hour",
     "appearanceSettings.24Hour": "24-hour",
@@ -280,7 +280,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.layout": "Layout",
     "appearanceSettings.displayLanguage": "Display language",
     "appearanceSettings.displayLanguageHint":
-        "The language Zam's menus and buttons are shown in. Changing it reloads the app.",
+        "The language Quark's menus and buttons are shown in. Changing it reloads the app.",
 
     // src/routes/app/+page.svelte
     "appPage.redirecting": "Redirecting…",
@@ -296,7 +296,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "{count, plural, one {# result} other {# results}}",
 
     // src/lib/components/layout/AppShell.svelte
-    "appShell.zam": "({notificationCount}) Zam",
+    "appShell.quark": "({notificationCount}) Quark",
     "appShell.redirecting": "Redirecting…",
     "appShell.notificationAccountNotSignedIn":
         "That notification is for {userId}, which isn't signed in on this device.",
@@ -591,7 +591,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Turn this off if videos show up black or the window draws wrongly. Applies after a restart.",
     "gpuDebug.gameAuto": "Pause the GPU while a game runs",
     "gpuDebug.gameAutoHint":
-        "If the GPU keeps crashing while a game is running (the game holds its memory), Zam restarts without hardware acceleration and restarts again with it once the game closes. Needs game detection in Settings > General. Waits for the end of a call.",
+        "If the GPU keeps crashing while a game is running (the game holds its memory), Quark restarts without hardware acceleration and restarts again with it once the game closes. Needs game detection in Settings > General. Waits for the end of a call.",
     "gpuDebug.gameAutoActive": "Running without the GPU until the game closes.",
     "gpuDebug.nvidiaVideo": "NVIDIA video decoding",
     "gpuDebug.nvidiaVideoHint":
@@ -599,11 +599,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gpuDebug.nvidiaVideoActive": "In use now.",
     "gpuDebug.nvidiaVideoInactive": "Not in use now.",
     "gpuDebug.nvidiaVideoFailed":
-        "Zam went back to the GL path after the GPU process crashed. Choose Vulkan to try again.",
+        "Quark went back to the GL path after the GPU process crashed. Choose Vulkan to try again.",
     "gpuDebug.nvidiaVideoAuto": "Automatic",
     "gpuDebug.nvidiaVideoVulkan": "Vulkan",
     "gpuDebug.nvidiaVideoOff": "Off",
-    "gpuDebug.restartToApply": "Restart Zam to apply this change.",
+    "gpuDebug.restartToApply": "Restart Quark to apply this change.",
     "gpuDebug.restart": "Restart",
     "gpuDebug.videoDecoding": "Video decoding",
     "gpuDebug.decodeHardware": "Hardware",
@@ -619,7 +619,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Calls send the codec chosen in Voice & Video (H.264 by default). The call stats panel shows which encoder a call is using.",
     "gpuDebug.memoryReport": "Memory report",
     "gpuDebug.memoryReportHint":
-        "Breaks down the memory Zam's processes use, including video memory in the GPU process, by what holds it. Measure with the screen showing the problem, then copy the report into a bug report.",
+        "Breaks down the memory Quark's processes use, including video memory in the GPU process, by what holds it. Measure with the screen showing the problem, then copy the report into a bug report.",
     "gpuDebug.repaint": "Repaint",
     "gpuDebug.repaintHint":
         "Restarts the GPU process so the window is drawn again from scratch. Use it if parts of the window show as black or white boxes or in the wrong place, which can happen after running out of video memory. Calls keep going. Also in the tray menu.",
@@ -627,7 +627,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gpuDebug.memoryMeasuring": "Measuring…",
     "gpuDebug.memoryRecord": "Record memory over time",
     "gpuDebug.memoryRecordHint":
-        "Takes the memory report on an interval and keeps going with Settings closed, so you can use Zam normally and come back. Shows the first, lowest, highest and latest size of each, and saves every sample as a CSV for graphing.",
+        "Takes the memory report on an interval and keeps going with Settings closed, so you can use Quark normally and come back. Shows the first, lowest, highest and latest size of each, and saves every sample as a CSV for graphing.",
     "gpuDebug.memoryRecordInterval": "Interval",
     "gpuDebug.memoryRecordEvery": "Every {seconds} s",
     "gpuDebug.memoryRecordStart": "Record",
@@ -646,13 +646,13 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Turned off automatically because it failed to start or crashed the GPU process. Turn it on again to retry.",
     "gpuDebug.nvidiaEncode": "NVIDIA video encoding (experimental)",
     "gpuDebug.nvidiaEncodeHint":
-        "Encodes H.264 calls and screen shares with NVENC, through Zam's own VA-API driver. Video decoding stays as set above. Applies after a restart.",
+        "Encodes H.264 calls and screen shares with NVENC, through Quark's own VA-API driver. Video decoding stays as set above. Applies after a restart.",
     "gpuDebug.featureStatus": "Feature status",
     "gpuDebug.details": "Details",
     "settingsNav.keybinds": "Keybinds",
     "settingsSearch.keyboardShortcuts": "Keyboard shortcuts",
     "keybinds.intro":
-        "Click a shortcut to change it, then press the new keys. Shortcuts work while Zam is focused. Push to talk and push to mute can also use a mouse side button or a single modifier key.",
+        "Click a shortcut to change it, then press the new keys. Shortcuts work while Quark is focused. Push to talk and push to mute can also use a mouse side button or a single modifier key.",
     "keybinds.resetAll": "Reset all",
     "keybinds.removedFrom": "Those keys were taken off: {actions}",
     "keybinds.changeFor": "Change shortcut for {action}",
@@ -666,18 +666,18 @@ const messages: Partial<Record<MessageKey, string>> = {
     "keybinds.pushToTalkHint":
         "Setting a key turns push to talk on: in calls your mic only sends while it is held.",
     "keybinds.pushToMuteHint": "Your mic is muted while this is held.",
-    "keybinds.globalVoice": "Work when Zam isn't focused",
+    "keybinds.globalVoice": "Work when Quark isn't focused",
     "keybinds.globalVoiceHint":
-        "Push to talk, push to mute, toggle mute, toggle deafen and toggle streamer mode also work while you're in another app. Zam only listens for the keys bound to them, and doesn't stop other apps getting them.",
+        "Push to talk, push to mute, toggle mute, toggle deafen and toggle streamer mode also work while you're in another app. Quark only listens for the keys bound to them, and doesn't stop other apps getting them.",
     "keybinds.globalWayland":
-        "Not available here: this Wayland desktop doesn't offer global shortcuts to apps (the GlobalShortcuts portal), so voice shortcuts only work while Zam is focused.",
+        "Not available here: this Wayland desktop doesn't offer global shortcuts to apps (the GlobalShortcuts portal), so voice shortcuts only work while Quark is focused.",
     "keybinds.globalPermission":
-        "macOS has to allow this first: turn on Zam in System Settings > Privacy & Security > Accessibility, then come back to Zam.",
+        "macOS has to allow this first: turn on Quark in System Settings > Privacy & Security > Accessibility, then come back to Quark.",
     "keybinds.globalOpenSettings": "Open System Settings",
     "keybinds.globalError":
-        "Zam couldn't start listening for keys in other apps ({error}). Voice shortcuts work while Zam is focused.",
+        "Quark couldn't start listening for keys in other apps ({error}). Voice shortcuts work while Quark is focused.",
     "keybinds.globalPortalHint":
-        "Push to talk, push to mute, toggle mute, toggle deafen and toggle streamer mode also work while you're in another app. On Wayland your desktop runs these shortcuts for Zam: it may ask you to confirm them or pick other keys, and other apps stop getting those keys.",
+        "Push to talk, push to mute, toggle mute, toggle deafen and toggle streamer mode also work while you're in another app. On Wayland your desktop runs these shortcuts for Quark: it may ask you to confirm them or pick other keys, and other apps stop getting those keys.",
     "keybinds.globalPortalAssigned": "Keys your desktop assigned:",
     "keybinds.globalPortalMouse":
         "Mouse buttons can't be desktop shortcuts: pick a key for them in your desktop's settings.",
@@ -756,7 +756,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.showAllEvents": "Show all events",
     "debugSettings.orderHints": "Message order hints",
     "debugSettings.orderHintsHint":
-        "Zam adds a hint to your messages saying what was at the bottom of your chat log, and puts other Zam users' messages below the one they name. Off, messages show in the server's order, as in Element.",
+        "Quark adds a hint to your messages saying what was at the bottom of your chat log, and puts other Quark users' messages below the one they name. Off, messages show in the server's order, as in Element.",
     "debugSettings.disableGallerySend": "Don't send galleries",
     "debugSettings.disableGallerySendHint":
         "Attachments picked together normally go as one gallery message with one caption (MSC4274, sent as dm.filament.gallery). On, each goes as its own message instead. Galleries from others are still shown.",
@@ -769,7 +769,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.nativeMessageMenuOnDesktop":
         "Native message menu on desktop",
     "debugSettings.nativeMessageMenuOnDesktopHint":
-        "Right-clicking a message opens the system menu instead of Zam's. Without this, right-click again while Zam's menu is open for the system menu.",
+        "Right-clicking a message opens the system menu instead of Quark's. Without this, right-click again while Quark's menu is open for the system menu.",
     "debugSettings.imageMaxMegabytes": "Max image size (MB)",
     "debugSettings.imageMaxMegabytesHint":
         "Larger images show a download card instead of loading. 0 = no limit.",
@@ -780,7 +780,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Your homeserver doesn't support sticky events.",
     "debugSettings.stickyCallMembership": "Sticky call membership",
     "debugSettings.stickyCallMembershipHint":
-        "Join calls with a sticky m.rtc.member event (MSC4354) instead of an m.call.member state event. Clients that only read state events, including Zam before 1.51, won't see you in the call. Applies from your next call.",
+        "Join calls with a sticky m.rtc.member event (MSC4354) instead of an m.call.member state event. Clients that only read state events, including Quark before 1.51, won't see you in the call. Applies from your next call.",
     "debugSettings.indexSync": "Message index sync",
     "debugSettings.indexSyncHint":
         "Search-index entries are traded with your other verified sessions. Both sessions need to be running this version. Sessions: eligible / verified / all. Chunks: sent / received.",
@@ -1020,11 +1020,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "proxySettings.saved": "Saved",
     "proxySettings.applyFailed": "Couldn't apply: {error}",
     "generalSettings.minimiseToTrayOnClose": "Minimise to tray on close",
-    "generalSettings.keepZamRunningInTheSystem":
-        "Keep Zam running in the system tray when you close the window instead of quitting. Use the tray icon to reopen or quit.",
+    "generalSettings.keepQuarkRunningInTheSystem":
+        "Keep Quark running in the system tray when you close the window instead of quitting. Use the tray icon to reopen or quit.",
     "generalSettings.runAtStartup": "Run at startup",
-    "generalSettings.startZamWhenYouLogIn":
-        "Start Zam when you log in to your computer.",
+    "generalSettings.startQuarkWhenYouLogIn":
+        "Start Quark when you log in to your computer.",
     "generalSettings.runAtStartupFailed": "Your system didn't allow this.",
     "generalSettings.noGeneralSettingsAreAvailableOn":
         "No general settings are available on this platform.",
@@ -1041,9 +1041,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "richPresence.scanHint":
         "Look for running games on this computer, so ones that report nothing show up too. This reads the list of running programs every few seconds.",
     "richPresence.scanNeedsPermission":
-        "The Flatpak sandbox cannot see other programs. To let Zam look for games, run this command, then restart Zam:",
+        "The Flatpak sandbox cannot see other programs. To let Quark look for games, run this command, then restart Quark:",
     "richPresence.scanGrantCommand":
-        "flatpak override --user --talk-name=org.freedesktop.Flatpak moe.crafty.matrix",
+        "flatpak override --user --talk-name=org.freedesktop.Flatpak com.fatihertem.quark",
     "richPresence.scanFailed": "Couldn't look for games: {error}",
     "richPresence.media": "Report media playback",
     "richPresence.mediaHint":
@@ -1055,21 +1055,21 @@ const messages: Partial<Record<MessageKey, string>> = {
     "richPresence.listenFailed": "Couldn't start listening: {error}",
     "richPresence.arrpcFailed": "Couldn't start arRPC: {error}",
     "richPresence.hostNeedsPermission":
-        "The Flatpak sandbox cannot control other programs. To let Zam do this, run this command, then restart Zam:",
+        "The Flatpak sandbox cannot control other programs. To let Quark do this, run this command, then restart Quark:",
     "richPresence.fake": "Pretend Discord is running",
     "richPresence.fakeHint":
         "Some apps refuse to send Rich Presence unless a process named Discord is running. This starts an idle one, only while Discord itself isn't running.",
     "richPresence.fakeFailed": "Couldn't start it: {error}",
     "richPresence.discordFirst":
-        "Discord started before Zam, so apps report to Discord and Zam doesn't see them.",
+        "Discord started before Quark, so apps report to Discord and Quark doesn't see them.",
     "richPresence.restartDiscord": "Restart Discord",
     "richPresence.restartDiscordTitle": "Restart Discord?",
     "richPresence.restartDiscordBody":
-        "Discord will close and open again, which ends any call or stream you're in. Zam takes the first place so apps report to it, and Zam passes what they report on to Discord.",
+        "Discord will close and open again, which ends any call or stream you're in. Quark takes the first place so apps report to it, and Quark passes what they report on to Discord.",
     "richPresence.restartDiscordFailed": "Couldn't restart Discord: {error}",
     "richPresence.autoRestart": "Restart Discord automatically",
     "richPresence.autoRestartHint":
-        "When Zam starts and Discord is already running ahead of it, close and reopen Discord so apps report to Zam. This ends any call or stream you're in. Happens once each time Zam starts.",
+        "When Quark starts and Discord is already running ahead of it, close and reopen Discord so apps report to Quark. This ends any call or stream you're in. Happens once each time Quark starts.",
     "richPresence.publishFailed": "Couldn't update your profile.",
     "richPresence.gameList": "Game list: {count} games, updated {when}",
     "richPresence.gameListDownloading":
@@ -1140,7 +1140,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.encryptFavouriteGifs": "Encrypt favourite GIFs",
     "privateData.toggleLabel": "Encrypt favourite GIFs",
     "privateData.toggleHelp":
-        "Hides your favourite GIFs from the homeserver. Other devices need your recovery key or a verified session to read them, and older Zam versions won't see them.",
+        "Hides your favourite GIFs from the homeserver. Other devices need your recovery key or a verified session to read them, and older Quark versions won't see them.",
     "privateData.offWarning":
         "Turning this off makes your favourite GIFs readable by the homeserver again.",
     "privateData.turnOff": "Turn off encryption",
@@ -1344,7 +1344,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/components/layout/LoginView.svelte
     "loginView.signIn": "Sign In",
     "loginView.register": "Register",
-    "loginView.zam": "Zam - {value}",
+    "loginView.quark": "Quark - {value}",
     "loginView.addAnAccount": "Add an account",
     "loginView.welcomeBack": "Welcome back!",
     "loginView.signInWithAnotherMatrixAccount":
@@ -1395,21 +1395,21 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Sign-in could not be verified. Please try again.",
     "loginView.oauthFailed": "Sign-in failed. Please try again.",
     "loginView.oauthRegistrationRefused":
-        "This server would not let Zam register for sign-in.",
+        "This server would not let Quark register for sign-in.",
     "loginView.oauthRegistrationRefusedFallback":
-        "This server would not let Zam register for sign-in. Use one of the other options below.",
+        "This server would not let Quark register for sign-in. Use one of the other options below.",
     "loginView.oauthRegistrationRefusedReason": "The server said: {reason}",
     "loginView.oauthRegistrationNetworkError":
-        "Zam could not reach the server to register for sign-in. Check your connection and try again.",
+        "Quark could not reach the server to register for sign-in. Check your connection and try again.",
     "loginView.checkingServer": "Checking server…",
     "loginView.homeserverHint":
         "The server your account is on: the part after the colon in @you:server.",
     "loginView.homeserverHintRegister":
         "Your account lives on this server. Not sure? matrix.org is free and open to everyone.",
     "loginView.oauthLoginExplainer":
-        "{server} signs you in on its own account page. Zam opens it, and you come straight back here signed in.",
+        "{server} signs you in on its own account page. Quark opens it, and you come straight back here signed in.",
     "loginView.oauthRegisterExplainer":
-        "{server} creates new accounts on its own account page. Zam opens it; pick a username and password there, and you come straight back here signed in.",
+        "{server} creates new accounts on its own account page. Quark opens it; pick a username and password there, and you come straight back here signed in.",
     "loginView.continueTo": "Continue to {host}",
     "loginView.createAccountOn": "Create account on {server}",
     "loginView.advancedOptions": "Advanced options",
@@ -1426,7 +1426,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "encryptionSetup.saveKeyBody":
         "This key unlocks your encrypted messages on a new device. It's shown only once: save it in a password manager or download it. Without it, a lost device can mean lost messages.",
     "encryptionSetup.downloadKey": "Download",
-    "encryptionSetup.keyFileHeader": "Zam recovery key for {userId}",
+    "encryptionSetup.keyFileHeader": "Quark recovery key for {userId}",
     "encryptionSetup.doneTitle": "You're all set",
     "encryptionSetup.doneBody":
         "Encryption is set up on this device. Your messages, and your history from other devices, are available here.",
@@ -1438,15 +1438,15 @@ const messages: Partial<Record<MessageKey, string>> = {
     "encryptionSetup.verifyInsteadHint":
         "Approving this device from one where you're already signed in works without the recovery key.",
     "encryptionSetup.fromOtherDeviceTimeout":
-        "No device answered. Open Zam on a device where this already works, then try again.",
+        "No device answered. Open Quark on a device where this already works, then try again.",
     "encryptionSetup.fromOtherDeviceNone":
         "There's no other verified device to ask. Use your recovery key instead.",
     "encryptionSetup.fromOtherDeviceWaiting":
-        "Keep Zam open on a device where this already works. It sends the key on its own; nothing to approve.",
+        "Keep Quark open on a device where this already works. It sends the key on its own; nothing to approve.",
     "encryptionSetup.fromOtherDeviceTitle": "Asking your other devices",
     "encryptionSetup.fromOtherDevice": "Get it from another device",
     "encryptionSetup.anotherDeviceHint":
-        "Another device means one where you're already signed in, like the Zam or Element app on your phone. It'll show a request to approve.",
+        "Another device means one where you're already signed in, like the Quark or Element app on your phone. It'll show a request to approve.",
     "encryptionSetup.recoveryKeyHint":
         'Your recovery key starts with "EsT". You saved it when you first set up encryption.',
     "encryptionSetup.cantConfirm": "Lost your recovery key and other devices?",
@@ -1466,7 +1466,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/matrix/registration.ts
     "registration.cancelled": "Account creation was cancelled.",
     "registration.noSupportedFlow":
-        "This server asks for a sign-up step Zam can't complete. Try creating the account on the server's own website.",
+        "This server asks for a sign-up step Quark can't complete. Try creating the account on the server's own website.",
     "registration.stageKeptFailing":
         "The server kept rejecting a sign-up step. Please try again.",
     "registration.userInUse": "That username is taken. Try another one.",
@@ -2020,7 +2020,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.iosPushSendUnencryptedWarning":
         'Privacy warning: Turning this on sends sender names, room names, and message text from unencrypted rooms through the Sygnal push gateway, Bark/ntfy, and Apple APNs. Encrypted rooms still only expose sender and room metadata and display "Encrypted message". Leave this off to keep pushes event-ID only.',
     "notificationSettings.iosPushPwaDescription":
-        "Receive full end-to-end encrypted notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, then open Zam Push from your Home Screen to sign in, verify encryption, and enable push.",
+        "Receive full end-to-end encrypted notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, then open Quark Push from your Home Screen to sign in, verify encryption, and enable push.",
     "notificationSettings.iosPushPwaOpenSafari": "Open setup link",
     "notificationSettings.iosPushPwaCopyLink": "Copy link",
     "notificationSettings.iosPushPwaCopied": "Link copied",
@@ -2152,7 +2152,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.localFolder": "Local folder",
     "pluginsSettings.loadFromFolder": "Load a plugin from a folder",
     "pluginsSettings.loadFromFolderHint":
-        "For developing a plugin: pick the folder with its manifest.json and bundle, or a repo folder holding several such plugin folders. Zam keeps a copy and runs it like any plugin; use Reload after you rebuild. It runs full-trust code, so only load folders you wrote or trust.",
+        "For developing a plugin: pick the folder with its manifest.json and bundle, or a repo folder holding several such plugin folders. Quark keeps a copy and runs it like any plugin; use Reload after you rebuild. It runs full-trust code, so only load folders you wrote or trust.",
     "pluginsSettings.chooseFolder": "Choose folder",
     "pluginsSettings.reload": "Reload",
     "pluginsSettings.reloading": "Reloading…",
@@ -2239,9 +2239,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "privacySafetySettings.streamerMode": "Streamer mode",
     "privacySafetySettings.streamerModeHint":
         "Blurs your account ID, email addresses and recovery key, other people's profile pictures, DM names and member list names, and hides message text in notifications, so nothing private shows up on a stream. Applies to this device only.",
-    "privacySafetySettings.hideFromCapture": "Hide Zam from screen capture",
+    "privacySafetySettings.hideFromCapture": "Hide Quark from screen capture",
     "privacySafetySettings.hideFromCaptureHint":
-        "Screenshots, screen recordings and screen shares show whatever is behind Zam's windows instead of Zam, while you still see it normally. This also stops you capturing Zam yourself. On macOS, some newer capture apps can still see it. Applies to this device only.",
+        "Screenshots, screen recordings and screen shares show whatever is behind Quark's windows instead of Quark, while you still see it normally. This also stops you capturing Quark yourself. On macOS, some newer capture apps can still see it. Applies to this device only.",
     "privacySafetySettings.hideMessageTextInNotifications":
         "Hide message text in notifications",
     "privacySafetySettings.notificationsOnThisDeviceSayWho":
@@ -2443,7 +2443,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "renameThreadDialog.renameThread": "Rename thread",
     "renameThreadDialog.threadName": "Thread name",
     "renameThreadDialog.everyoneInTheRoomSeesIt":
-        "Everyone in the room sees this name in Zam. Other Matrix apps don't show it.",
+        "Everyone in the room sees this name in Quark. Other Matrix apps don't show it.",
     "renameThreadDialog.removeName": "Remove name",
     "renameThreadDialog.couldNotSaveTheName": "Could not save the name",
 
@@ -2827,7 +2827,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "screenSharePicker.audio": "Audio",
     "screenSharePicker.audioAuto":
         "The window's app, or all audio for a screen",
-    "screenSharePicker.audioSystemExceptZam": "All audio except Zam",
+    "screenSharePicker.audioSystemExceptQuark": "All audio except Quark",
     "screenSharePicker.audioSystem": "All system audio",
     "screenSharePicker.audioApps": "Applications",
     "screenSharePicker.audioNone": "No audio",
@@ -2880,7 +2880,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "screenShareQualityChips.borderlessCaptureHint":
         "Hides the yellow border around shared windows on Windows 10. Uses more CPU and adds a little delay.",
     "screenShareQualityChips.obsCaptureHelp":
-        "Uses OBS Studio's game capture files. Anti-cheat should treat this like OBS game capture, but Zam can't guarantee it won't be blocked or flagged. Use at your own risk.",
+        "Uses OBS Studio's game capture files. Anti-cheat should treat this like OBS game capture, but Quark can't guarantee it won't be blocked or flagged. Use at your own risk.",
     "screenShareQualityChips.obsCaptureFailed":
         "Couldn't set up OBS game capture. Check your connection and try again.",
     "screenShareQualityChips.shareSystemAudio": "Share system audio",
@@ -3257,15 +3257,15 @@ const messages: Partial<Record<MessageKey, string>> = {
 
     // src/lib/components/layout/StorageBanner.svelte
     "storageBanner.outOfStorage":
-        "Your device is out of storage. Zam can't save messages or encryption keys until you free up space.",
+        "Your device is out of storage. Quark can't save messages or encryption keys until you free up space.",
     "storageBanner.lowStorage":
-        "Your device is almost out of storage ({free} left). Free up space soon, or Zam won't be able to save messages or encryption keys.",
+        "Your device is almost out of storage ({free} left). Free up space soon, or Quark won't be able to save messages or encryption keys.",
     "storageBanner.checkAgain": "Check again",
     "storageBanner.dismissLowStorageWarning": "Dismiss storage warning",
 
     // src/lib/components/layout/InstallBanner.svelte
     "installBanner.text":
-        "Add Zam to your Home Screen (Share, then Add to Home Screen). Safari erases the data of sites that aren't installed after a week, including your login and encryption keys.",
+        "Add Quark to your Home Screen (Share, then Add to Home Screen). Safari erases the data of sites that aren't installed after a week, including your login and encryption keys.",
     "installBanner.dismiss": "Dismiss install notice",
 
     // src/lib/components/layout/UsageLimitBanner.svelte, stores/usageLimits.svelte.ts
@@ -3471,10 +3471,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "voiceAudioSettings.agcNormalize": "Normalize",
     "voiceAudioSettings.agcNormalizeHint":
         "The same volume evening-out incoming voices get, applied to your microphone after noise removal. Doesn't touch your system microphone volume.",
-    "voiceAudioSettings.agcZam": "AGC2",
+    "voiceAudioSettings.agcQuark": "AGC2",
     "voiceAudioSettings.agcBrowser": "Browser",
     "voiceAudioSettings.agcOff": "Off",
-    "voiceAudioSettings.agcZamHint":
+    "voiceAudioSettings.agcQuarkHint":
         "WebRTC's AGC2, run after noise removal. Evens out your voice without touching your system microphone volume.",
     "voiceAudioSettings.agcBrowserHint":
         "Your browser's built-in AGC. It may change your system microphone volume.",
@@ -3506,14 +3506,14 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Flip your own preview. Others always see you un-mirrored.",
     "voiceAudioSettings.cannotWatch": "Video I can't watch",
     "voiceAudioSettings.cannotWatchHint":
-        "Pick the codecs that show nothing (or a black picture) on this device. Others in the call then send you H.264 instead. Zam also fills this in when a stream arrives and never decodes.",
+        "Pick the codecs that show nothing (or a black picture) on this device. Others in the call then send you H.264 instead. Quark also fills this in when a stream arrives and never decodes.",
     "voiceAudioSettings.videoCodec": "Video codec",
     "voiceAudioSettings.videoCodecHint":
         "What your camera and screen share are sent as. Automatic picks the best codec your GPU encodes that everyone in the call can play. Anyone who can't play it gets an H.264 copy, and you can switch it from the call too. Applies the next time you turn them on.",
     "voiceAudioSettings.videoCodecAuto": "Automatic",
     "voiceAudioSettings.adaptiveStream": "Adaptive video quality",
     "voiceAudioSettings.adaptiveStreamHint":
-        "Receive each video at the size it's shown, and pause video that isn't on screen or while Zam is minimised. Saves bandwidth and decoding. Applies the next time you join a call.",
+        "Receive each video at the size it's shown, and pause video that isn't on screen or while Quark is minimised. Saves bandwidth and decoding. Applies the next time you join a call.",
     "voiceAudioSettings.shareSmoothing": "Smooth incoming screen shares",
     "voiceAudioSettings.shareSmoothingHint":
         "Holds a shared screen back a little so a jittery connection doesn't show as stutter or rubber-banding. Costs the same amount of delay.",
@@ -3601,7 +3601,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "callStats.videoNoPackets":
         "Nothing is arriving: check their sending side, or your connection",
     "callStats.videoCantDecrypt":
-        "Arriving but can't be decrypted: one of you may be on an older Zam, or the key hasn't arrived",
+        "Arriving but can't be decrypted: one of you may be on an older Quark, or the key hasn't arrived",
     "callStats.videoCantDecode":
         "Arriving but this device can't decode it: try another video codec in the screen-share quality menu",
     "callStats.videoNotShown":
@@ -3764,7 +3764,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "gameInvite.confirmLobby": "Join {game}'s lobby",
     "gameInvite.joinGame": "Join game",
     "gameInvite.joinSent": "Join sent to the game.",
-    "gameInvite.openInDesktop": "Open in the Zam desktop app to join.",
+    "gameInvite.openInDesktop": "Open in the Quark desktop app to join.",
     "gameInvite.joinUnsupported":
         "Joining this game is not supported on this computer.",
     "gameInvite.joinInvalid": "This invite is not valid.",
@@ -4149,12 +4149,12 @@ const messages: Partial<Record<MessageKey, string>> = {
     "voiceCall.voiceConnected": "Voice connected",
     "voiceCall.reconnecting": "Reconnecting…",
     "voiceCall.gpuGivenUp":
-        "Graphics kept crashing, so the GPU is off until Zam restarts and video is encoded in software.",
+        "Graphics kept crashing, so the GPU is off until Quark restarts and video is encoded in software.",
     "voiceCall.gpuRecovered":
         "Graphics restarted, so the call reconnected to keep video encoding on the GPU.",
     "voiceCall.gpuEncodeCrashed":
-        "The graphics driver crashed while encoding your video, so Zam encodes it in software from now on. If your screen share stopped, start it again.",
-    "voiceCall.restartZam": "Restart Zam",
+        "The graphics driver crashed while encoding your video, so Quark encodes it in software from now on. If your screen share stopped, start it again.",
+    "voiceCall.restartQuark": "Restart Quark",
     "voiceCall.youWereBannedFromThisRoom":
         "You were banned from this room - call ended",
     "voiceCall.youLeftThisRoomCallEnded": "You left this room - call ended",
@@ -4305,7 +4305,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Restoring your encrypted history…",
     "keyBackup.restoringOfKeys": "Restoring {successes} of {total} keys…",
     "keyBackup.restoringInBackground":
-        "Each key unlocks a batch of your older messages. You can keep using Zam: any message you open fetches its key right away, and the rest finish in the background.",
+        "Each key unlocks a batch of your older messages. You can keep using Quark: any message you open fetches its key right away, and the rest finish in the background.",
     "keyBackup.restoreFailed":
         "Couldn't restore all keys from your backup. Messages you open will still fetch their keys.",
     "keyBackup.noEncryptedHistoryToRestore": "No encrypted history to restore",
@@ -4524,7 +4524,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "This homeserver does not support presence, so there is no status to set.",
     "presence.shareViaProfile": "Share my status through my profile",
     "presence.shareViaProfileDescription":
-        "This homeserver has presence turned off. Zam can publish your status in a profile field instead. Other Zam users will see it, and so can anyone who can read your profile.",
+        "This homeserver has presence turned off. Quark can publish your status in a profile field instead. Other Quark users will see it, and so can anyone who can read your profile.",
     "presence.appearOfflineToOtherUsers": "Appear offline to other users",
 
     // src/lib/utils/pushRuleWrite.ts
@@ -4859,7 +4859,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Update ready{versionSuffix} - restart to apply",
     "updateStatus.restartToApply": "Restart to apply",
     "updateStatus.reopenToApply":
-        "Update installed{versionSuffix}. Quit Zam and open it again to finish",
+        "Update installed{versionSuffix}. Quit Quark and open it again to finish",
     "updateStatus.updateReadyReloadToApply":
         "Update ready{versionSuffix} - reload to apply",
     "updateStatus.reloadToApply": "Reload to apply",
@@ -4923,7 +4923,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "rootPage.failedToReconnectPleaseLogIn":
         "Failed to reconnect. Please log in again.",
     "rootPage.storageWipedSessionRecovered":
-        "Your browser reset Zam's storage, probably because the disk was full. Your sign-in was recovered, but some settings may be back to their defaults.",
+        "Your browser reset Quark's storage, probably because the disk was full. Your sign-in was recovered, but some settings may be back to their defaults.",
     "rootPage.sessionOpenInAnotherTab":
         "This session is open in another tab. This tab will continue once that one closes.",
     "rootPage.signedInButSyncingCouldNot":
@@ -4940,9 +4940,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageInput.sendDirectly": "Send directly",
     "messageItem.replyPreviewFileOffer": "File offer",
     "fileOffer.unavailable":
-        "This file offer can't be read by this version of Zam.",
+        "This file offer can't be read by this version of Quark.",
     "fileOffer.details": "{size}, sent directly",
-    "fileOffer.waiting": "Waiting for someone to accept. Keep Zam open.",
+    "fileOffer.waiting": "Waiting for someone to accept. Keep Quark open.",
     "fileOffer.fromElsewhere": "Offered from another of your sessions.",
     "fileOffer.gone": "No longer available from this session.",
     "fileOffer.expired": "This offer has expired.",
@@ -4965,7 +4965,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "fileOffer.sendingTo": "To {peer}",
     "fileOffer.cancelled": "Transfer cancelled.",
     "fileOffer.failedOffline":
-        "The sender isn't available. They need Zam open.",
+        "The sender isn't available. They need Quark open.",
     "fileOffer.failedRefused": "The sender's session refused this transfer.",
     "fileOffer.failedNoRelay":
         "A relay server is required for peer-to-peer connections, but there is no relay (TURN) server, so the file can't be sent without showing an IP address.",
@@ -5014,7 +5014,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "qrLogin.signInButton": "Sign in with QR code",
     "qrLogin.signInTitle": "Sign in with QR code",
     "qrLogin.signInSteps":
-        "On a device that is already signed in to Zam, open Settings, then Account, then Scan QR code to sign in a new device, and scan this code.",
+        "On a device that is already signed in to Quark, open Settings, then Account, then Scan QR code to sign in a new device, and scan this code.",
     "qrLogin.codeAlt": "QR code to scan from a signed-in device",
     "qrLogin.preparing": "Preparing the code...",
     "qrLogin.matchCode":
@@ -5098,7 +5098,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "richPresence.steamNeedsRestart":
         "Steam's debugging port isn't open yet. Restart Steam to open it.",
     "richPresence.steamNotRunning":
-        "Steam isn't running. Start it and Zam will connect automatically.",
+        "Steam isn't running. Start it and Quark will connect automatically.",
     "richPresence.restartSteam": "Restart Steam",
     "richPresence.restartSteamTitle": "Restart Steam?",
     "richPresence.restartSteamBody":
@@ -5136,9 +5136,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "meshConsent.titlePluginPublish": "Join this call over {label}?",
     "meshConsent.titlePluginReceive": "Someone in this call uses {label}",
     "meshConsent.pluginPublish":
-        "Your audio, video and screen share go over {label}, a way of carrying calls that a plugin adds. Only people whose Zam has the same plugin can hear and see you.",
+        "Your audio, video and screen share go over {label}, a way of carrying calls that a plugin adds. Only people whose Quark has the same plugin can hear and see you.",
     "meshConsent.pluginReceive":
-        "Someone in this call sends their audio and video over {label}, which a plugin adds. To hear and see them, Zam uses it too.",
+        "Someone in this call sends their audio and video over {label}, which a plugin adds. To hear and see them, Quark uses it too.",
     "meshConsent.pluginIpVisible":
         "People you reach over {label} can see your IP address, which can reveal roughly where you are.",
     "meshConsent.pluginIpHidden":
@@ -5361,7 +5361,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.origin.title": "Load {widget}?",
     "widgets.origin.from": "This widget loads from:",
     "widgets.origin.warning":
-        "Loading it connects your browser directly to {host}. That site can see your IP address and browser, can show anything, and Zam does not check it.",
+        "Loading it connects your browser directly to {host}. That site can see your IP address and browser, can show anything, and Quark does not check it.",
     "widgets.origin.sendsUserId":
         "This address also includes your Matrix ID, which is sent to {host}.",
     "widgets.origin.load": "Load widget",
@@ -5400,7 +5400,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.bundle.addAsWidget": "Add as widget",
     "widgets.bundle.upload": "Upload HTML file",
     "widgets.bundle.helper":
-        "A single HTML file, stored encrypted in this room and run isolated from Zam.",
+        "A single HTML file, stored encrypted in this room and run isolated from Quark.",
     "widgets.bundle.updateTo": "Update to {version}",
     "widgets.bundle.updating": "Updating…",
     "widgets.bundle.updated": "Widget updated",
@@ -5412,7 +5412,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.slash.invalidUrl": "Enter an http:// or https:// widget address.",
     "widgets.cap.alwaysOnScreen": "Stay open while you use other rooms",
     "widgets.cap.screenshot": "Take screenshots of the widget",
-    "widgets.cap.navigate": "Move Zam to other rooms",
+    "widgets.cap.navigate": "Move Quark to other rooms",
     "widgets.cap.requiresClient": "Require a Matrix client",
     "widgets.cap.userDirectory": "Search the user directory",
     "widgets.cap.uploadFile": "Upload files",
@@ -5450,7 +5450,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "widgets.cap.receiveAccountData":
         "Read this room's {eventType} account data",
     "widgets.unsupportedCapabilities":
-        "{widget} needs features Zam does not support yet, so it may not work: {features}",
+        "{widget} needs features Quark does not support yet, so it may not work: {features}",
     // Drag-and-drop sticker attachments
     "stickerAttachment.dropHintDesktop":
         "Drop on a message to stick · Scroll to rotate · Shift+Scroll to resize · Esc to cancel",

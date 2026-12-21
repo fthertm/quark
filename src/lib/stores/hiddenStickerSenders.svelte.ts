@@ -13,7 +13,7 @@ import {
     serializeHiddenStickerSenders,
 } from "$lib/utils/hiddenStickerSenders";
 
-const STORAGE_KEY = "zam_hidden_sticker_senders";
+const STORAGE_KEY = "quark_hidden_sticker_senders";
 
 const hiddenState = $state({ tick: 0 });
 

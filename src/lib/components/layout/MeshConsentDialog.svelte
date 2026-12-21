@@ -45,25 +45,25 @@
     <ModalDialog
         onClose={dismiss}
         labelledBy="mesh-consent-title"
-        panelClass="relative z-10 w-[min(30rem,calc(100vw-2rem))] rounded-lg bg-zam-backgroundSecondary p-5 shadow-xl"
+        panelClass="relative z-10 w-[min(30rem,calc(100vw-2rem))] rounded-lg bg-quark-backgroundSecondary p-5 shadow-xl"
     >
         <h2
             id="mesh-consent-title"
-            class="mb-2 text-lg font-semibold text-zam-textPrimary"
+            class="mb-2 text-lg font-semibold text-quark-textPrimary"
         >
             {pending.publishing
                 ? t("meshConsent.titlePluginPublish", { label: plugin.label })
                 : t("meshConsent.titlePluginReceive", { label: plugin.label })}
         </h2>
-        <p class="mb-3 text-sm text-zam-textMuted">
+        <p class="mb-3 text-sm text-quark-textMuted">
             {pending.publishing
                 ? t("meshConsent.pluginPublish", { label: plugin.label })
                 : t("meshConsent.pluginReceive", { label: plugin.label })}
         </p>
         <p
             class={plugin.exposesIp
-                ? "mb-3 rounded border border-zam-danger/40 bg-zam-danger/10 px-3 py-2 text-sm text-zam-danger"
-                : "mb-3 rounded border border-zam-divider px-3 py-2 text-sm text-zam-textMuted"}
+                ? "mb-3 rounded border border-quark-danger/40 bg-quark-danger/10 px-3 py-2 text-sm text-quark-danger"
+                : "mb-3 rounded border border-quark-divider px-3 py-2 text-sm text-quark-textMuted"}
             role={plugin.exposesIp ? "alert" : undefined}
         >
             {plugin.exposesIp
@@ -80,7 +80,7 @@
                 <button
                     type="button"
                     onclick={() => resolveMeshConsent("cancel")}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textSecondary hover:text-zam-textPrimary hover:underline transition-colors"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textSecondary hover:text-quark-textPrimary hover:underline transition-colors"
                 >
                     {t("common.cancel")}
                 </button>
@@ -88,7 +88,7 @@
             <button
                 type="button"
                 onclick={() => resolveMeshConsent("deny")}
-                class="rounded px-4 py-2 text-sm font-medium text-zam-textSecondary hover:text-zam-textPrimary hover:underline transition-colors"
+                class="rounded px-4 py-2 text-sm font-medium text-quark-textSecondary hover:text-quark-textPrimary hover:underline transition-colors"
             >
                 {pending.joining
                     ? t("meshConsent.pluginJoinWithout")
@@ -97,7 +97,7 @@
             <button
                 type="button"
                 onclick={() => resolveMeshConsent("allow")}
-                class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
             >
                 {t("meshConsent.usePlugin", { label: plugin.label })}
             </button>
@@ -107,11 +107,11 @@
     <ModalDialog
         onClose={dismiss}
         labelledBy="mesh-consent-title"
-        panelClass="relative z-10 w-[min(30rem,calc(100vw-2rem))] rounded-lg bg-zam-backgroundSecondary p-5 shadow-xl"
+        panelClass="relative z-10 w-[min(30rem,calc(100vw-2rem))] rounded-lg bg-quark-backgroundSecondary p-5 shadow-xl"
     >
         <h2
             id="mesh-consent-title"
-            class="mb-2 text-lg font-semibold text-zam-textPrimary"
+            class="mb-2 text-lg font-semibold text-quark-textPrimary"
         >
             {pending.fileTransfer
                 ? t("meshConsent.titleFileTransfer")
@@ -119,7 +119,7 @@
                   ? t("meshConsent.titleJoining")
                   : t("meshConsent.titleNewcomer")}
         </h2>
-        <p class="mb-3 text-sm text-zam-textMuted">
+        <p class="mb-3 text-sm text-quark-textMuted">
             {pending.fileTransfer
                 ? t("meshConsent.fileTransferDirect")
                 : pending.publishing
@@ -128,7 +128,7 @@
         </p>
         {#if relayOnly}
             <p
-                class="mb-3 rounded border border-zam-divider px-3 py-2 text-sm text-zam-textMuted"
+                class="mb-3 rounded border border-quark-divider px-3 py-2 text-sm text-quark-textMuted"
             >
                 {pending.relayed
                     ? t("meshConsent.relayed")
@@ -136,7 +136,7 @@
             </p>
         {:else}
             <p
-                class="mb-3 rounded border border-zam-danger/40 bg-zam-danger/10 px-3 py-2 text-sm text-zam-danger"
+                class="mb-3 rounded border border-quark-danger/40 bg-quark-danger/10 px-3 py-2 text-sm text-quark-danger"
                 role="alert"
             >
                 {t("meshConsent.ipVisible")}
@@ -144,7 +144,7 @@
         {/if}
         {#if pending.offerPublicStun && !relayOnly}
             <label
-                class="mb-3 flex items-start gap-2 text-sm text-zam-textMuted"
+                class="mb-3 flex items-start gap-2 text-sm text-quark-textMuted"
             >
                 <input
                     type="checkbox"
@@ -152,7 +152,7 @@
                     bind:checked={publicStun}
                 />
                 <span>
-                    <span class="font-medium text-zam-textPrimary"
+                    <span class="font-medium text-quark-textPrimary"
                         >{t("meshConsent.usePublicStun")}</span
                     >
                     {t("meshConsent.usePublicStunHint")}
@@ -164,7 +164,7 @@
                 <button
                     type="button"
                     onclick={() => resolveMeshConsent("cancel")}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textSecondary hover:text-zam-textPrimary hover:underline transition-colors"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textSecondary hover:text-quark-textPrimary hover:underline transition-colors"
                 >
                     {t("common.cancel")}
                 </button>
@@ -173,7 +173,7 @@
                 <button
                     type="button"
                     onclick={() => resolveMeshConsent("deny")}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textSecondary hover:text-zam-textPrimary hover:underline transition-colors"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textSecondary hover:text-quark-textPrimary hover:underline transition-colors"
                 >
                     {pending.joining
                         ? t("meshConsent.joinWithoutThem")
@@ -183,7 +183,7 @@
             <button
                 type="button"
                 onclick={allow}
-                class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
             >
                 {pending.joining && pending.publishing && !pending.fileTransfer
                     ? t("meshConsent.join")

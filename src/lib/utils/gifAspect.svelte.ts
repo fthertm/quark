@@ -10,7 +10,7 @@
  */
 import { safeAspectRatio } from "$lib/utils/mediaDimensions";
 
-const STORAGE_KEY = "moe.crafty.matrix.gif_aspect";
+const STORAGE_KEY = "com.fatihertem.quark.gif_aspect";
 // Newest wins; plenty for a favourites list without growing unbounded.
 const MAX_ENTRIES = 500;
 

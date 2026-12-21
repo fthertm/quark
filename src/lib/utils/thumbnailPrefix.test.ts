@@ -131,7 +131,7 @@ describe("thumbnailPrefixLength", () => {
         thumbnail_info: { mimetype: "image/jpeg", size: 12_347 },
     });
 
-    it("reads the length of a well-formed Zam prefix thumbnail", () => {
+    it("reads the length of a well-formed Quark prefix thumbnail", () => {
         expect(thumbnailPrefixLength(valid())).toBe(12_345);
     });
 
@@ -142,10 +142,12 @@ describe("thumbnailPrefixLength", () => {
             thumbnail_info: { mimetype: "image/jpeg", size: 779 },
         };
         expect(thumbnailPrefixLength(info)).toBe(777);
-        expect(THUMBNAIL_PREFIX_KEY).toBe("moe.crafty.zam.thumbnail_prefix");
+        expect(THUMBNAIL_PREFIX_KEY).toBe(
+            "com.fatihertem.quark.thumbnail_prefix",
+        );
     });
 
-    it("is null without the Zam key (other clients' JPEG thumbnails)", () => {
+    it("is null without the Quark key (other clients' JPEG thumbnails)", () => {
         const { [THUMBNAIL_PREFIX_KEY]: _unused, ...rest } = valid();
         expect(thumbnailPrefixLength(rest)).toBeNull();
     });

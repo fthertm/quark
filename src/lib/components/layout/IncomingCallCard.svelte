@@ -50,20 +50,20 @@
 </script>
 
 <div
-    class="flex items-center gap-3 w-80 px-4 py-3 rounded-lg shadow-lg bg-zam-background border border-zam-divider"
+    class="flex items-center gap-3 w-80 px-4 py-3 rounded-lg shadow-lg bg-quark-background border border-quark-divider"
 >
     <Avatar src={avatar} {name} id={partnerId} size={40} />
     <div class="flex-1 min-w-0">
-        <p class="text-sm font-semibold text-zam-textPrimary truncate">
+        <p class="text-sm font-semibold text-quark-textPrimary truncate">
             {name}
         </p>
-        <p class="text-xs text-zam-textMuted">
+        <p class="text-xs text-quark-textMuted">
             {t("incomingCallCard.incomingCall")}
         </p>
     </div>
     <button
         type="button"
-        class="p-2 rounded-full bg-zam-danger hover:bg-zam-dangerHover transition-colors"
+        class="p-2 rounded-full bg-quark-danger hover:bg-quark-dangerHover transition-colors"
         title={t("common.decline")}
         aria-label={t("incomingCallCard.declineCallFrom", { name })}
         onclick={() => onDecline(roomId)}
@@ -72,7 +72,7 @@
     </button>
     <button
         type="button"
-        class="p-2 rounded-full bg-zam-accent hover:bg-zam-accentHover transition-colors disabled:opacity-60"
+        class="p-2 rounded-full bg-quark-accent hover:bg-quark-accentHover transition-colors disabled:opacity-60"
         title={t("incomingCallCard.accept")}
         aria-label={t("incomingCallCard.acceptCallFrom", { name })}
         disabled={busy}

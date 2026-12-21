@@ -34,7 +34,7 @@ describe("parseRuntimeConfig", () => {
                 push_gateway_url:
                     "https://push.example.org/_matrix/push/v1/notify",
                 webpush_vapid_public_key: KEY,
-                webpush_app_id: "org.example.zam.webpush",
+                webpush_app_id: "org.example.quark.webpush",
                 update_check: false,
                 klipy_api_key: "abc_123",
             }),
@@ -43,7 +43,7 @@ describe("parseRuntimeConfig", () => {
             disableCustomHomeserver: true,
             pushGatewayUrl: "https://push.example.org/_matrix/push/v1/notify",
             webPushVapidPublicKey: KEY,
-            webPushAppId: "org.example.zam.webpush",
+            webPushAppId: "org.example.quark.webpush",
             updateCheck: false,
             klipyApiKey: "abc_123",
         });
@@ -122,14 +122,14 @@ describe("loadRuntimeConfig", () => {
             jsonResponse({ default_homeserver: "https://hs.example" });
         await loadRuntimeConfig(fetchFn as never);
         expect(runtimeConfig().defaultHomeserver).toBe("https://hs.example");
-        expect(localStorage.getItem("zam_runtime_config")).toContain(
+        expect(localStorage.getItem("quark_runtime_config")).toContain(
             "hs.example",
         );
     });
 
     it("applies the cached copy at once and refreshes it for next time", async () => {
         localStorage.setItem(
-            "zam_runtime_config",
+            "quark_runtime_config",
             JSON.stringify({ default_homeserver: "https://old.example" }),
         );
         let resolve!: (r: Response) => void;
@@ -138,7 +138,7 @@ describe("loadRuntimeConfig", () => {
         expect(runtimeConfig().defaultHomeserver).toBe("https://old.example");
         resolve(jsonResponse({ default_homeserver: "https://new.example" }));
         await vi.waitFor(() =>
-            expect(localStorage.getItem("zam_runtime_config")).toContain(
+            expect(localStorage.getItem("quark_runtime_config")).toContain(
                 "new.example",
             ),
         );
@@ -147,7 +147,7 @@ describe("loadRuntimeConfig", () => {
 
     it("keeps the cached copy when offline", async () => {
         localStorage.setItem(
-            "zam_runtime_config",
+            "quark_runtime_config",
             JSON.stringify({ update_check: false }),
         );
         await loadRuntimeConfig((async () => {
@@ -155,7 +155,7 @@ describe("loadRuntimeConfig", () => {
         }) as never);
         await Promise.resolve();
         expect(runtimeConfig().updateCheck).toBe(false);
-        expect(localStorage.getItem("zam_runtime_config")).toContain(
+        expect(localStorage.getItem("quark_runtime_config")).toContain(
             "update_check",
         );
     });
@@ -165,6 +165,6 @@ describe("loadRuntimeConfig", () => {
             throw new TypeError("offline");
         }) as never);
         expect(runtimeConfig()).toEqual({});
-        expect(localStorage.getItem("zam_runtime_config")).toBeNull();
+        expect(localStorage.getItem("quark_runtime_config")).toBeNull();
     });
 });

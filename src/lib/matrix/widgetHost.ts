@@ -657,7 +657,7 @@ async function backfillTimeline(
         return nearestMatches(scan.matches, need);
     } catch (e) {
         console.warn(
-            "[zam] widget timeline backfill failed; using the loaded timeline",
+            "[quark] widget timeline backfill failed; using the loaded timeline",
             e,
         );
         return [];
@@ -730,7 +730,7 @@ function planEncryptedToDevice(
     return [...groups].map(([payload, targets]) => ({ payload, targets }));
 }
 
-export class ZamWidgetDriver extends WidgetDriver {
+export class QuarkWidgetDriver extends WidgetDriver {
     private readonly deps: DriverDeps;
     /** One coalesced server state read per room, so rooms never share a result. */
     private readonly stateFetchers = new Map<
@@ -868,7 +868,7 @@ export class ZamWidgetDriver extends WidgetDriver {
             if (!ownedClient(this.deps.owner)) return new Set();
             return new Set([...approved].filter((c) => supported.has(c)));
         } catch (e) {
-            console.warn("[zam] widget capability request failed", e);
+            console.warn("[quark] widget capability request failed", e);
             return new Set();
         }
     }
@@ -1414,7 +1414,7 @@ export class ZamWidgetDriver extends WidgetDriver {
                 fetched = await this.fetchRoomState(roomId);
             } catch (e) {
                 console.warn(
-                    "[zam] widget state read fell back to local state",
+                    "[quark] widget state read fell back to local state",
                     e,
                 );
             }
@@ -1498,7 +1498,7 @@ export class ZamWidgetDriver extends WidgetDriver {
                 },
             });
         } catch (e) {
-            console.warn("[zam] widget openid failed", e);
+            console.warn("[quark] widget openid failed", e);
             observer.update({ state: OpenIDRequestState.Blocked });
         }
     }
@@ -1588,7 +1588,7 @@ export interface MountedWidget {
     notifyButtonClicked(id: string): void;
     /**
      * Hands the widget launch data from a widget launch message (the
-     * `moe.crafty.widget_launch` toWidget action). Sent once the widget is
+     * `com.fatihertem.quark.widget_launch` toWidget action). Sent once the widget is
      * ready; before that, the latest data waits for it.
      */
     launch(data: Record<string, unknown>): void;
@@ -1641,7 +1641,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
     try {
         owner = captureClient();
     } catch {
-        console.warn("[zam] widget mount without a client");
+        console.warn("[quark] widget mount without a client");
         return noop;
     }
     const client = owner.client;
@@ -1658,7 +1658,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
         data: opts.widget.data,
         waitForIframeLoad: opts.widget.waitForIframeLoad,
     });
-    const driver = new ZamWidgetDriver({
+    const driver = new QuarkWidgetDriver({
         roomId: opts.roomId,
         owner,
         // Read from the API, which holds the approved capabilities. It is
@@ -1741,7 +1741,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
             rememberId(fed, id);
         }
         api.feedEvent(toRaw(event)).catch((e) =>
-            console.warn("[zam] widget feedEvent failed", e),
+            console.warn("[quark] widget feedEvent failed", e),
         );
     };
 
@@ -1757,7 +1757,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
             rememberId(fedState, id);
         }
         api.feedStateUpdate(toRaw(event)).catch((e) =>
-            console.warn("[zam] widget feedStateUpdate failed", e),
+            console.warn("[quark] widget feedStateUpdate failed", e),
         );
     };
 
@@ -1806,7 +1806,9 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
                     content: event.getContent(),
                 },
                 encrypted,
-            ).catch((e) => console.warn("[zam] widget feedToDevice failed", e));
+            ).catch((e) =>
+                console.warn("[quark] widget feedToDevice failed", e),
+            );
         };
 
         client.on(RoomEvent.Timeline as never, onTimeline as never);
@@ -1858,7 +1860,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
         if (language !== null) applyLanguage(language);
         if (modal) {
             api.sendWidgetConfig(modal.config).catch((e) =>
-                console.warn("[zam] widget config failed", e),
+                console.warn("[quark] widget config failed", e),
             );
         }
         if (pendingLaunch) {
@@ -1869,7 +1871,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
         opts.onReady?.();
     });
     api.on("error:preparing", (e: unknown) => {
-        console.warn("[zam] widget failed to prepare", e);
+        console.warn("[quark] widget failed to prepare", e);
     });
 
     // Sticker sending: the widget's own room only, through the owned client.
@@ -1913,7 +1915,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
     // covers it. The history cache answers first, then the server. Only events
     // the widget may receive (the same rules as its live feed) are returned.
     api.on(
-        "action:moe.crafty.read_event",
+        "action:com.fatihertem.quark.read_event",
         (ev: CustomEvent<IWidgetApiRequest>) => {
             ev.preventDefault();
             const data = ev.detail.data as {
@@ -2044,7 +2046,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
 
     const applyTheme = (next: "light" | "dark") => {
         api.updateTheme({ name: next }).catch((e) =>
-            console.warn("[zam] widget theme update failed", e),
+            console.warn("[quark] widget theme update failed", e),
         );
     };
 
@@ -2053,12 +2055,12 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
     const sendLaunch = (data: Record<string, unknown>) => {
         api.transport
             .send(WIDGET_LAUNCH_ACTION, { data })
-            .catch((e) => console.warn("[zam] widget launch failed", e));
+            .catch((e) => console.warn("[quark] widget launch failed", e));
     };
 
     const applyLanguage = (code: string) => {
         api.updateLanguage(code).catch((e) =>
-            console.warn("[zam] widget language update failed", e),
+            console.warn("[quark] widget language update failed", e),
         );
     };
 
@@ -2072,7 +2074,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
             try {
                 api.stop();
             } catch (e) {
-                console.warn("[zam] widget stop failed", e);
+                console.warn("[quark] widget stop failed", e);
             }
             api.removeAllListeners();
         },
@@ -2087,7 +2089,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
         notifyModalClosed(data) {
             if (disposed || !ready) return;
             api.notifyModalWidgetClose(data).catch((e) =>
-                console.warn("[zam] widget modal close failed", e),
+                console.warn("[quark] widget modal close failed", e),
             );
         },
         launch(data) {
@@ -2098,7 +2100,7 @@ export function mountWidget(opts: MountWidgetOptions): MountedWidget {
         notifyButtonClicked(id) {
             if (disposed || !ready) return;
             api.notifyModalWidgetButtonClicked(id).catch((e) =>
-                console.warn("[zam] widget button notify failed", e),
+                console.warn("[quark] widget button notify failed", e),
             );
         },
     };

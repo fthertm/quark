@@ -293,9 +293,9 @@ describe("demuxWebmVideo", () => {
     });
 });
 
-// A real encoder's output, when one is supplied (ZAM_WEBM_SAMPLE=<path>,
-// ZAM_WEBM_SAMPLE_ALPHA=1 when it carries alpha). Skipped otherwise.
-const sample = process.env.ZAM_WEBM_SAMPLE;
+// A real encoder's output, when one is supplied (QUARK_WEBM_SAMPLE=<path>,
+// QUARK_WEBM_SAMPLE_ALPHA=1 when it carries alpha). Skipped otherwise.
+const sample = process.env.QUARK_WEBM_SAMPLE;
 describe.skipIf(!sample)("demuxWebmVideo on an encoder-written file", () => {
     it("finds every frame, and the alpha stream when there is one", async () => {
         const { readFileSync } = await import("node:fs");
@@ -305,7 +305,7 @@ describe.skipIf(!sample)("demuxWebmVideo on an encoder-written file", () => {
         expect(v.frames.length).toBeGreaterThan(0);
         expect(v.frames[0].key).toBe(true);
         expect(v.frames[0].durationUs).toBeGreaterThan(0);
-        const wantAlpha = process.env.ZAM_WEBM_SAMPLE_ALPHA === "1";
+        const wantAlpha = process.env.QUARK_WEBM_SAMPLE_ALPHA === "1";
         expect(v.alphaMode).toBe(wantAlpha);
         expect(
             v.frames.every((f) => (f.alpha !== undefined) === wantAlpha),

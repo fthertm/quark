@@ -16,10 +16,10 @@
  * (createNativeShareSource), since its share has no capture track.
  */
 import type * as LivekitClient from "livekit-client";
-import { ZAM_NATIVE_SHARE } from "$lib/audio/redundancy/protocol";
+import { QUARK_NATIVE_SHARE } from "$lib/audio/redundancy/protocol";
 import { NATIVE_PLACEHOLDER_SIZE } from "$lib/utils/nativeShareSubstitute";
 
-export const NATIVE_SHARE_PROCESSOR = "zam-native-share";
+export const NATIVE_SHARE_PROCESSOR = "quark-native-share";
 
 /** What the helper reports about itself (electron/ native-share protocol). */
 export interface NativeShareInfo {
@@ -375,12 +375,12 @@ export function senderHasTransform(
 /** Post the substitution port to an E2EE worker: the worker that encodes the
  *  room the share goes to. */
 export function attachToE2EEWorker(worker: Worker, port: MessagePort): void {
-    worker.postMessage({ kind: ZAM_NATIVE_SHARE, data: { port } }, [port]);
+    worker.postMessage({ kind: QUARK_NATIVE_SHARE, data: { port } }, [port]);
 }
 
 /** Detach an ended native share from an E2EE worker and release its port. */
 export function detachFromE2EEWorker(worker: Worker): void {
-    worker.postMessage({ kind: ZAM_NATIVE_SHARE, data: { port: null } });
+    worker.postMessage({ kind: QUARK_NATIVE_SHARE, data: { port: null } });
 }
 
 /** The worker that runs a plain call's share transform. */

@@ -1274,7 +1274,7 @@ describe("widget launch messages", () => {
                     msgtype: "m.image",
                     body: "invite.png",
                     url: "mxc://example.org/invite",
-                    "moe.crafty.widget_launch": launch,
+                    "com.fatihertem.quark.widget_launch": launch,
                 },
             }),
         );

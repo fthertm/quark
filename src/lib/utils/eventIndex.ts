@@ -177,14 +177,14 @@ export function legacyToCompact(
 
 /* ── Placeholder ids ───────────────────────────────────────────────────────
  * A search hit has no real event id. It carries a placeholder that is
- * recognisable (it can never be a server id: it starts with "$zamidx_") and
+ * recognisable (it can never be a server id: it starts with "$quarkidx_") and
  * holds the hash and timestamp that identify the message. */
 
-const PLACEHOLDER = /^\$zamidx_([0-9a-f]{8})_(0|[1-9][0-9]{0,15})$/;
+const PLACEHOLDER = /^\$quarkidx_([0-9a-f]{8})_(0|[1-9][0-9]{0,15})$/;
 
 /** The placeholder event id for a message. */
 export function indexPlaceholderId(h: number, t: number): string {
-    return `$zamidx_${(h >>> 0).toString(16).padStart(8, "0")}_${t}`;
+    return `$quarkidx_${(h >>> 0).toString(16).padStart(8, "0")}_${t}`;
 }
 
 /** The hash and timestamp in a placeholder id, or null for anything else. */

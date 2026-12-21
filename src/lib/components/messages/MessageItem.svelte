@@ -1873,10 +1873,10 @@
             const r = view.run();
             if (r && typeof r.then === "function")
                 r.catch((err) =>
-                    console.error("[zam] plugin message action threw", err),
+                    console.error("[quark] plugin message action threw", err),
                 );
         } catch (err) {
-            console.error("[zam] plugin message action threw", err);
+            console.error("[quark] plugin message action threw", err);
         }
     }
 
@@ -1890,7 +1890,7 @@
             ? gameInviteOf(event.getOriginalContent())
             : null,
     );
-    // A message that opens a room widget (moe.crafty.widget_launch): a
+    // A message that opens a room widget (com.fatihertem.quark.widget_launch): a
     // captioned image or text for other clients, plus an Open control here.
     // Read from the original content, like the game invite: an edit cannot
     // add or change it.
@@ -3332,11 +3332,11 @@
         function onClick(e: MouseEvent) {
             if (e.defaultPrevented || e.button !== 0) return;
             const chip = (e.target as Element).closest?.(
-                "[data-zam-theme-code]",
+                "[data-quark-theme-code]",
             );
             if (!chip || !node.contains(chip)) return;
             const preset = decodeThemePreset(
-                chip.getAttribute("data-zam-theme-code") ?? "",
+                chip.getAttribute("data-quark-theme-code") ?? "",
             );
             if (!preset) return;
             e.preventDefault();
@@ -3450,15 +3450,15 @@
     bind:this={rootEl}
     class="group {interfaceState.isTouchscreen
         ? 'select-none [-webkit-touch-callout:none]'
-        : 'hover:bg-zam-messageHover'} relative px-4 py-0.5 rounded transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zam-accent {mentionHighlight
-        ? 'bg-zam-warning/10 border-s-2 border-zam-warning'
+        : 'hover:bg-quark-messageHover'} relative px-4 py-0.5 rounded transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quark-accent {mentionHighlight
+        ? 'bg-quark-warning/10 border-s-2 border-quark-warning'
         : isBeingEdited
-          ? 'bg-zam-accent/10 border-s-2 border-zam-accent'
+          ? 'bg-quark-accent/10 border-s-2 border-quark-accent'
           : ''} {isStickerDropTarget
-        ? 'ring-1 ring-inset ring-zam-accent/70 bg-zam-accent/5'
+        ? 'ring-1 ring-inset ring-quark-accent/70 bg-quark-accent/5'
         : ''}"
     class:pt-3={showHeader}
-    class:bg-zam-messageHover={mobileSelected}
+    class:bg-quark-messageHover={mobileSelected}
     tabindex="0"
     onmouseenter={() => {
         if (!interfaceState.isTouchscreen) rowHovered = true;
@@ -3573,7 +3573,7 @@
                         }}
                         title={displayName}
                         style:color={nameColour}
-                        class="min-w-0 truncate font-semibold text-sm text-zam-textPrimary hover:underline cursor-pointer"
+                        class="min-w-0 truncate font-semibold text-sm text-quark-textPrimary hover:underline cursor-pointer"
                     >
                         {displayName}
                     </button>
@@ -3584,7 +3584,7 @@
                         />
                     {/if}
                     <span
-                        class="text-xs text-zam-textMuted whitespace-nowrap flex-shrink-0"
+                        class="text-xs text-quark-textMuted whitespace-nowrap flex-shrink-0"
                         title={fullTimestamp(timestamp)}
                         >{messageTimestamp(timestamp)}</span
                     >
@@ -3596,7 +3596,7 @@
             {:else if bubble.showTimeOnlyHeader}
                 <div class="flex items-baseline gap-2 mb-0.5 justify-end">
                     <span
-                        class="text-xs text-zam-textMuted whitespace-nowrap flex-shrink-0"
+                        class="text-xs text-quark-textMuted whitespace-nowrap flex-shrink-0"
                         title={fullTimestamp(timestamp)}
                         >{messageTimestamp(timestamp)}</span
                     >
@@ -3637,7 +3637,7 @@
             -->
                 <button
                     type="button"
-                    class="flex w-full text-start items-start gap-1 mb-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zam-accent"
+                    class="flex w-full text-start items-start gap-1 mb-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quark-accent"
                     class:justify-end={bubble.alignOwn}
                     onclick={(e) => {
                         e.preventDefault();
@@ -3648,19 +3648,19 @@
                         >{t("messageItem.jumpToTheRepliedToMessage")}</span
                     >
                     <Reply
-                        class="w-3.5 h-3.5 text-zam-textMuted flex-shrink-0 self-center"
+                        class="w-3.5 h-3.5 text-quark-textMuted flex-shrink-0 self-center"
                     />
                     <div
-                        class="w-0.5 bg-zam-textMuted rounded-full self-stretch flex-shrink-0 opacity-60"
+                        class="w-0.5 bg-quark-textMuted rounded-full self-stretch flex-shrink-0 opacity-60"
                     ></div>
                     <div class="flex items-center gap-1.5 min-w-0">
                         <span
-                            class="text-xs font-semibold text-zam-textSecondary flex-shrink-0"
+                            class="text-xs font-semibold text-quark-textSecondary flex-shrink-0"
                         >
                             {replyTargetSender}
                         </span>
                         <span
-                            class="text-xs text-zam-textSecondary truncate opacity-80"
+                            class="text-xs text-quark-textSecondary truncate opacity-80"
                         >
                             {replyTargetBody}
                         </span>
@@ -3681,7 +3681,7 @@
                  from the keyboard and read identically to assistive tech. -->
                 <button
                     type="button"
-                    class="flex w-full text-start items-start gap-1 mb-1 rounded cursor-pointer opacity-60 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zam-accent"
+                    class="flex w-full text-start items-start gap-1 mb-1 rounded cursor-pointer opacity-60 hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quark-accent"
                     class:justify-end={bubble.alignOwn}
                     onclick={(e) => {
                         e.preventDefault();
@@ -3692,15 +3692,15 @@
                         >{t("messageItem.jumpToTheRepliedToMessage")}</span
                     >
                     <div
-                        class="w-0.5 bg-zam-textMuted rounded-full self-stretch flex-shrink-0"
+                        class="w-0.5 bg-quark-textMuted rounded-full self-stretch flex-shrink-0"
                     ></div>
                     <div class="flex items-center gap-1.5 min-w-0">
                         {#if fallbackLine}
                             <span
-                                class="text-xs font-semibold text-zam-textSecondary flex-shrink-0"
+                                class="text-xs font-semibold text-quark-textSecondary flex-shrink-0"
                                 >{fallbackLine.sender}</span
                             >
-                            <span class="text-xs text-zam-textMuted truncate"
+                            <span class="text-xs text-quark-textMuted truncate"
                                 >{fallbackLine.text || "…"}</span
                             >
                         {:else}
@@ -3710,7 +3710,7 @@
                                  or a non-message type (sticker/poll) — call that
                                  "unavailable", not "deleted", so a decrypting
                                  target is not mislabelled. No parent = not loaded. -->
-                            <span class="text-xs text-zam-textMuted italic"
+                            <span class="text-xs text-quark-textMuted italic"
                                 >{!replyTarget
                                     ? t("messageItem.originalMessageNotLoaded")
                                     : replyTarget.isRedacted()
@@ -3727,7 +3727,7 @@
             <!-- The player row for uploaded audio. -->
             {#snippet audioCard()}
                 <div
-                    class="flex items-center gap-3 p-3 bg-zam-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
+                    class="flex items-center gap-3 p-3 bg-quark-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
                 >
                     <!-- svelte-ignore a11y_consider_explicit_label -->
                     <button
@@ -3740,7 +3740,7 @@
                                 audioClicked = true;
                             }
                         }}
-                        class="w-8 h-8 rounded-full bg-zam-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
+                        class="w-8 h-8 rounded-full bg-quark-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
                         disabled={audioLoading}
                     >
                         {#if audioLoading || (audioStreamUrl && !audioStreamReady)}
@@ -3767,14 +3767,14 @@
                     </button>
                     <div class="flex-1 min-w-0">
                         <p
-                            class="text-zam-textPrimary text-xs font-medium truncate mb-1"
+                            class="text-quark-textPrimary text-xs font-medium truncate mb-1"
                         >
                             {mediaFilename || t("messageItem.audio")}
                         </p>
                         {#snippet audioBar()}
                             {#if audioProgress?.total}
                                 <div
-                                    class="mt-1 h-1 rounded-full bg-zam-backgroundSecondary overflow-hidden"
+                                    class="mt-1 h-1 rounded-full bg-quark-backgroundSecondary overflow-hidden"
                                     role="progressbar"
                                     aria-label={t("common.loading")}
                                     aria-valuemin="0"
@@ -3786,7 +3786,7 @@
                                     )}
                                 >
                                     <div
-                                        class="h-full bg-zam-accent transition-[width] duration-150"
+                                        class="h-full bg-quark-accent transition-[width] duration-150"
                                         style="width: {Math.round(
                                             (audioProgress.loaded /
                                                 audioProgress.total) *
@@ -3836,8 +3836,8 @@
                         {:else}
                             <p
                                 class="text-xs {audioMode === 'failed'
-                                    ? 'text-zam-danger'
-                                    : 'text-zam-textMuted'}"
+                                    ? 'text-quark-danger'
+                                    : 'text-quark-textMuted'}"
                             >
                                 {audioStatusLabel(audioMode)}
                             </p>
@@ -3847,7 +3847,7 @@
                     {#if content?.file || content?.url}
                         <button
                             onclick={downloadAttachment}
-                            class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                             title={t("messageItem.download")}
                             aria-label={t("messageItem.download")}
                         >
@@ -3878,9 +3878,9 @@
                         use:codeBlocks={{ key: eventId }}
                         use:bodyImageGallery={{ onOpen: openBodyGallery }}
                         dir="auto"
-                        class="message-body text-sm text-zam-textPrimary leading-relaxed break-words"
+                        class="message-body text-sm text-quark-textPrimary leading-relaxed break-words"
                         class:opacity-50={isPending}
-                        class:text-zam-textMuted={awaitingHiddenEdit}
+                        class:text-quark-textMuted={awaitingHiddenEdit}
                         aria-label={awaitingHiddenEdit
                             ? t("messageItem.messageLoading")
                             : undefined}
@@ -3897,7 +3897,7 @@
                         {#if isEdited}
                             <button
                                 type="button"
-                                class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-zam-textMuted hover:underline"
+                                class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-quark-textMuted hover:underline"
                                 title={t("editHistory.open")}
                                 aria-label={t("editHistory.open")}
                                 onclick={onEditedLabelClick}
@@ -3934,7 +3934,7 @@
                  untouched. -->
                 {#if forward}
                     <div
-                        class="forward-label flex min-w-0 items-center gap-1 text-xs italic text-zam-textMuted"
+                        class="forward-label flex min-w-0 items-center gap-1 text-xs italic text-quark-textMuted"
                     >
                         <CornerUpRight size={12} class="flex-shrink-0" />
                         <span class="truncate"
@@ -3948,7 +3948,7 @@
                 {/if}
                 <div
                     class={forward
-                        ? "forward-block mt-0.5 border-s-[3px] border-zam-divider ps-3 min-w-0"
+                        ? "forward-block mt-0.5 border-s-[3px] border-quark-divider ps-3 min-w-0"
                         : "contents"}
                 >
                     <!-- Message body -->
@@ -3976,7 +3976,7 @@
                         {#key pluginRenderKey}
                             <div
                                 class="message-body"
-                                data-zam-plugin-render
+                                data-quark-plugin-render
                                 use:pluginMount={(el) => r.render(el, ctx)}
                             ></div>
                         {/key}
@@ -3987,7 +3987,7 @@
                  decryption tick re-runs this derived timeline and the row
                  swaps to real content (or to the UTD branch below). -->
                         <div
-                            class="message-body flex items-center gap-1.5 text-sm italic text-zam-textMuted leading-relaxed animate-pulse"
+                            class="message-body flex items-center gap-1.5 text-sm italic text-quark-textMuted leading-relaxed animate-pulse"
                         >
                             <Lock size={14} class="flex-shrink-0" />
                             <span>{DECRYPTING_MESSAGE_TEXT}</span>
@@ -3999,14 +3999,14 @@
                  re-runs this derived timeline and the row swaps to real
                  content automatically. -->
                         <div
-                            class="message-body flex items-center gap-1.5 text-sm italic text-zam-textMuted leading-relaxed"
+                            class="message-body flex items-center gap-1.5 text-sm italic text-quark-textMuted leading-relaxed"
                         >
                             <Lock size={14} class="flex-shrink-0" />
                             <span>{utdText}</span>
                             {#if utdRequestable}
                                 <button
                                     type="button"
-                                    class="not-italic text-xs font-medium text-zam-accent hover:underline disabled:opacity-60 disabled:no-underline"
+                                    class="not-italic text-xs font-medium text-quark-accent hover:underline disabled:opacity-60 disabled:no-underline"
                                     title={t("messageItem.requestKeysHelp")}
                                     disabled={keyRequest !== "idle"}
                                     onclick={onRequestKeys}
@@ -4096,7 +4096,7 @@
                             {#if spoilerHidden}
                                 <button
                                     type="button"
-                                    class="absolute inset-x-0 bottom-0 top-1 z-10 flex items-center justify-center rounded-lg bg-zam-backgroundDark text-sm font-bold uppercase tracking-wide text-zam-textPrimary hover:bg-zam-backgroundTertiary"
+                                    class="absolute inset-x-0 bottom-0 top-1 z-10 flex items-center justify-center rounded-lg bg-quark-backgroundDark text-sm font-bold uppercase tracking-wide text-quark-textPrimary hover:bg-quark-backgroundTertiary"
                                     aria-label={t("messageItem.revealSpoiler")}
                                     onclick={() => (spoilerRevealed = true)}
                                 >
@@ -4117,7 +4117,7 @@
                      box. The thumbnail is never covered: download and
                      decrypt progress is a rim round the box's border. -->
                                     <div
-                                        class="relative inline-block mt-1 max-w-full rounded-lg overflow-hidden bg-zam-backgroundSecondary {imageBox
+                                        class="relative inline-block mt-1 max-w-full rounded-lg overflow-hidden bg-quark-backgroundSecondary {imageBox
                                             ? ''
                                             : senderThumbUrl
                                               ? ''
@@ -4177,11 +4177,11 @@
                                     </div>
                                 {:else if file && imageDecryptFailed}
                                     <div
-                                        class="flex items-center gap-2 p-3 bg-zam-backgroundSecondary rounded-lg mt-1 max-w-sm"
+                                        class="flex items-center gap-2 p-3 bg-quark-backgroundSecondary rounded-lg mt-1 max-w-sm"
                                         role="alert"
                                     >
                                         <svg
-                                            class="w-4 h-4 text-zam-danger"
+                                            class="w-4 h-4 text-quark-danger"
                                             fill="currentColor"
                                             viewBox="0 0 24 24"
                                         >
@@ -4189,7 +4189,7 @@
                                                 d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
                                             />
                                         </svg>
-                                        <span class="text-xs text-zam-danger"
+                                        <span class="text-xs text-quark-danger"
                                             >{t(
                                                 "messageItem.couldnTDecryptImage",
                                             )}</span
@@ -4320,7 +4320,7 @@
                                     {@render mediaLoadFailed()}
                                 {:else}
                                     <span
-                                        class="text-xs text-zam-textMuted italic"
+                                        class="text-xs text-quark-textMuted italic"
                                         >{t(
                                             "messageItem.imageUnavailable",
                                         )}</span
@@ -4447,10 +4447,10 @@
                         {@render mediaCaption()}
                         <!-- svelte-ignore a11y_no_static_element_interactions -->
                         <div
-                            class="flex items-center gap-2 p-3 bg-zam-backgroundSecondary rounded-lg mt-1 max-w-sm w-full"
+                            class="flex items-center gap-2 p-3 bg-quark-backgroundSecondary rounded-lg mt-1 max-w-sm w-full"
                         >
                             <svg
-                                class="w-8 h-8 text-zam-accent flex-shrink-0"
+                                class="w-8 h-8 text-quark-accent flex-shrink-0"
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                             >
@@ -4460,11 +4460,11 @@
                             </svg>
                             <div class="min-w-0 flex-1">
                                 <p
-                                    class="text-zam-textPrimary text-sm font-medium truncate"
+                                    class="text-quark-textPrimary text-sm font-medium truncate"
                                 >
                                     {fileName}
                                 </p>
-                                <p class="text-zam-textMuted text-xs">
+                                <p class="text-quark-textMuted text-xs">
                                     {#if fileSize}{fileSize / 1024 < 1024
                                             ? t("messageItem.kb", {
                                                   toFixed: (
@@ -4483,7 +4483,7 @@
                             {#if fileUrl || file}
                                 <button
                                     onclick={downloadAttachment}
-                                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                                     title={t("messageItem.download")}
                                 >
                                     <svg
@@ -4503,7 +4503,7 @@
                                 type="button"
                                 onclick={addFileAsWidget}
                                 disabled={addingWidget}
-                                class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-zam-accent bg-zam-backgroundTertiary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-quark-accent bg-quark-backgroundTertiary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                             >
                                 <LayoutGrid size={14} aria-hidden="true" />
                                 {t("widgets.bundle.addAsWidget")}
@@ -4529,9 +4529,9 @@
                                     onOpen: openBodyGallery,
                                 }}
                                 dir="auto"
-                                class="message-body text-sm text-zam-textPrimary leading-relaxed break-words"
+                                class="message-body text-sm text-quark-textPrimary leading-relaxed break-words"
                                 class:opacity-50={isPending}
-                                class:text-zam-textMuted={awaitingHiddenEdit}
+                                class:text-quark-textMuted={awaitingHiddenEdit}
                                 aria-label={awaitingHiddenEdit
                                     ? t("messageItem.messageLoading")
                                     : undefined}
@@ -4560,7 +4560,7 @@
                                 {#if isEdited}
                                     <button
                                         type="button"
-                                        class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-zam-textMuted hover:underline"
+                                        class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-quark-textMuted hover:underline"
                                         title={t("editHistory.open")}
                                         aria-label={t("editHistory.open")}
                                         onclick={onEditedLabelClick}
@@ -4612,14 +4612,14 @@
                             {@const link = forwardLink}
                             <button
                                 type="button"
-                                class="forward-source mt-1 block max-w-full truncate text-start text-xs text-zam-textMuted hover:text-zam-textPrimary hover:underline"
+                                class="forward-source mt-1 block max-w-full truncate text-start text-xs text-quark-textMuted hover:text-quark-textPrimary hover:underline"
                                 title={fwdTs ? fullTimestamp(fwdTs) : undefined}
                                 onclick={() => openMatrixTarget(link)}
                                 >{footer}</button
                             >
                         {:else}
                             <p
-                                class="forward-source mt-1 truncate text-xs text-zam-textMuted"
+                                class="forward-source mt-1 truncate text-xs text-quark-textMuted"
                                 title={fwdTs ? fullTimestamp(fwdTs) : undefined}
                             >
                                 {footer}
@@ -4643,7 +4643,7 @@
                 <button
                     type="button"
                     onclick={() => (stickersHidden = false)}
-                    class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-zam-backgroundTertiary border border-zam-divider text-zam-textMuted hover:text-zam-textPrimary hover:border-zam-accent transition-colors"
+                    class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-quark-backgroundTertiary border border-quark-divider text-quark-textMuted hover:text-quark-textPrimary hover:border-quark-accent transition-colors"
                 >
                     {t("stickerAttachment.showCount", {
                         count: attachedStickers.length,
@@ -4654,7 +4654,7 @@
                 <button
                     type="button"
                     onclick={launchWidget}
-                    class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-zam-accent bg-zam-backgroundTertiary hover:bg-zam-messageHover transition-colors"
+                    class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-quark-accent bg-quark-backgroundTertiary hover:bg-quark-messageHover transition-colors"
                 >
                     <LayoutGrid size={14} aria-hidden="true" />
                     {t("widgetLaunch.open")}
@@ -4710,7 +4710,7 @@
             {#if isThreadRoot && onOpenThread}
                 <button
                     onclick={() => onOpenThread?.(eventId)}
-                    class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded text-xs text-zam-textMuted bg-zam-backgroundSecondary border border-zam-divider hover:text-zam-textPrimary hover:border-zam-accent/50 transition-colors"
+                    class="inline-flex items-center gap-1 mt-0.5 px-1.5 py-0.5 rounded text-xs text-quark-textMuted bg-quark-backgroundSecondary border border-quark-divider hover:text-quark-textPrimary hover:border-quark-accent/50 transition-colors"
                     title={t("messageItem.openThread")}
                 >
                     <svg
@@ -4724,14 +4724,14 @@
                     </svg>
                     {#if threadName}
                         <span
-                            class="font-semibold text-zam-textPrimary truncate max-w-48"
+                            class="font-semibold text-quark-textPrimary truncate max-w-48"
                             >{threadName}</span
                         >
                         <span>&middot;</span>
                     {/if}
                     {t("common.replyCount", { count: threadSummary.count })}
                     {#if threadSummary.latestTs > 0}
-                        <span class="text-zam-textMuted"
+                        <span class="text-quark-textMuted"
                             >&middot; {timeOnly(threadSummary.latestTs)}</span
                         >
                     {/if}
@@ -4761,7 +4761,7 @@
             <!-- Failed-send indicator: retry or delete a NOT_SENT local echo -->
             {#if isFailed}
                 <div
-                    class="flex items-center gap-2 px-4 py-0.5 text-xs text-zam-danger"
+                    class="flex items-center gap-2 px-4 py-0.5 text-xs text-quark-danger"
                 >
                     <svg
                         class="w-4 h-4 flex-shrink-0"
@@ -4791,7 +4791,7 @@
                             ? t("messageItem.retrying")
                             : t("common.retry")}
                     </button>
-                    <span class="text-zam-textMuted">·</span>
+                    <span class="text-quark-textMuted">·</span>
                     <button
                         class="font-semibold underline hover:no-underline"
                         onclick={() => deleteFailedMessage(event)}
@@ -4838,7 +4838,7 @@
                         </span>
                     {/each}
                     {#if receiptCluster.overflow > 0}
-                        <span class="text-[10px] text-zam-textMuted ms-1"
+                        <span class="text-[10px] text-quark-textMuted ms-1"
                             >+{receiptCluster.overflow}</span
                         >
                     {/if}
@@ -4869,7 +4869,7 @@
                  longer time spills toward the row edge, not the content. -->
             {#if bubble.showInlineHoverTime}
                 <span
-                    class="absolute start-0 w-[60px] flex justify-end whitespace-nowrap top-1/2 -translate-y-1/2 text-xs text-zam-textMuted opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none select-none"
+                    class="absolute start-0 w-[60px] flex justify-end whitespace-nowrap top-1/2 -translate-y-1/2 text-xs text-quark-textMuted opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none select-none"
                 >
                     {timeOnly(timestamp)}
                 </span>
@@ -4886,10 +4886,10 @@
             <div
                 class="flex items-center justify-center w-9 h-9 rounded-full transition-colors {swipeRevealIcon ===
                 'edit'
-                    ? 'bg-zam-backgroundTertiary text-zam-textPrimary'
+                    ? 'bg-quark-backgroundTertiary text-quark-textPrimary'
                     : swipeRevealIcon === 'reply'
-                      ? 'bg-zam-accent text-white'
-                      : 'bg-zam-backgroundTertiary text-zam-textSecondary'} {swipeRevealIcon !==
+                      ? 'bg-quark-accent text-white'
+                      : 'bg-quark-backgroundTertiary text-quark-textSecondary'} {swipeRevealIcon !==
                     'none' && motionOK()
                     ? 'swipe-armed-pop'
                     : ''}"
@@ -4950,13 +4950,13 @@
                 ? 'flex'
                 : `hidden ${
                       interfaceState.isTouchscreen ? '' : 'group-hover:flex'
-                  } group-focus-visible:flex group-has-[:focus-visible]:flex`} absolute end-4 top-0 -translate-y-3/4 items-center gap-1 bg-zam-backgroundSecondary border border-zam-divider rounded-lg px-1 py-0.5 shadow-md z-20"
+                  } group-focus-visible:flex group-has-[:focus-visible]:flex`} absolute end-4 top-0 -translate-y-3/4 items-center gap-1 bg-quark-backgroundSecondary border border-quark-divider rounded-lg px-1 py-0.5 shadow-md z-20"
         >
             {#if !interfaceState.isTouchscreen && canEditMessage}
                 <button
                     data-message-action
                     onclick={() => onStartEdit?.(event)}
-                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     title={t("messageItem.editMessage")}
                     aria-label={t("messageItem.editMessage")}
                 >
@@ -4971,7 +4971,7 @@
                 <button
                     data-message-action
                     onclick={() => quickReact(item)}
-                    class="p-1.5 rounded hover:bg-zam-messageHover transition-colors flex items-center justify-center"
+                    class="p-1.5 rounded hover:bg-quark-messageHover transition-colors flex items-center justify-center"
                     title={t("messageItem.reactWith", { emoji: label })}
                     aria-label={t("messageItem.reactWith", { emoji: label })}
                 >
@@ -4994,7 +4994,7 @@
                                 openReactionPicker();
                             }
                         }}
-                        class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                         title={t("messageItem.addReaction")}
                         aria-label={t("messageItem.addReaction")}
                         aria-expanded={showEmojiPicker}
@@ -5036,7 +5036,7 @@
             <button
                 data-message-action
                 onclick={() => onReply(event)}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 title={t("messageItem.reply")}
                 aria-label={t("messageItem.reply")}
             >
@@ -5049,7 +5049,7 @@
                 <button
                     data-message-action
                     onclick={() => onStartEdit?.(event)}
-                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     title={t("messageItem.editMessage")}
                     aria-label={t("messageItem.editMessage")}
                 >
@@ -5059,7 +5059,7 @@
                 <button
                     data-message-action
                     onclick={() => onOpenThread(threadRootId)}
-                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     title={isThreadReply
                         ? t("messageItem.openThread")
                         : t("messageItem.replyInThread")}
@@ -5074,7 +5074,7 @@
                 <button
                     data-message-action
                     onclick={openForwardDialog}
-                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     title={t("messageItem.forwardMessage")}
                     aria-label={t("messageItem.forwardMessage")}
                 >
@@ -5093,7 +5093,7 @@
                 aria-expanded={interfaceState.isTouchscreen
                     ? undefined
                     : showMoreMenu}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 title={t("messageItem.moreActions")}
                 aria-label={t("messageItem.moreActions")}
                 aria-haspopup="menu"
@@ -5104,7 +5104,7 @@
                  redact on others', so it sits in the same place on both. -->
             {#if !interfaceState.isTouchscreen && isOwnMessage}
                 {#if confirmingDelete}
-                    <span class="text-xs text-zam-textMuted px-1"
+                    <span class="text-xs text-quark-textMuted px-1"
                         >{t("messageItem.delete")}</span
                     >
                     <!--
@@ -5119,7 +5119,7 @@
                         bind:this={deleteYesEl}
                         onclick={() => resolveDelete(true)}
                         onkeydown={onDeleteKeydown}
-                        class="px-2 py-1 rounded text-xs font-semibold text-white bg-zam-danger hover:bg-zam-dangerHover transition-colors focus:outline-none focus:ring-2 focus:ring-zam-danger"
+                        class="px-2 py-1 rounded text-xs font-semibold text-white bg-quark-danger hover:bg-quark-dangerHover transition-colors focus:outline-none focus:ring-2 focus:ring-quark-danger"
                         aria-label={t("messageItem.yesDeleteMessage")}
                         >{t("messageItem.yes")}</button
                     >
@@ -5127,7 +5127,7 @@
                         bind:this={deleteNoEl}
                         onclick={() => resolveDelete(false)}
                         onkeydown={onDeleteKeydown}
-                        class="px-2 py-1 rounded text-xs font-semibold text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                        class="px-2 py-1 rounded text-xs font-semibold text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors focus:outline-none focus:ring-2 focus:ring-quark-accent"
                         aria-label={t("messageItem.noKeepMessage")}
                         >{t("messageItem.no")}</button
                     >
@@ -5139,7 +5139,7 @@
                             if (e.shiftKey) resolveDelete(true);
                             else confirmingDelete = true;
                         }}
-                        class="p-1.5 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors"
+                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors"
                         title={t("messageItem.deleteMessage")}
                         aria-label={t("messageItem.deleteMessage")}
                     >
@@ -5181,7 +5181,7 @@
 {#snippet mediaRetryButton(onRetry: () => void)}
     <button
         type="button"
-        class="ms-auto flex flex-shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-zam-accent hover:bg-zam-backgroundTertiary"
+        class="ms-auto flex flex-shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-quark-accent hover:bg-quark-backgroundTertiary"
         onclick={onRetry}
     >
         <RotateCw size={12} />
@@ -5208,7 +5208,7 @@
         .filter(Boolean)
         .join(" · ")}
     <div
-        class="mt-1 max-w-sm w-full rounded-lg bg-zam-backgroundSecondary overflow-hidden"
+        class="mt-1 max-w-sm w-full rounded-lg bg-quark-backgroundSecondary overflow-hidden"
     >
         {#if cardThumb && !oversizedThumbFailed}
             <button
@@ -5227,19 +5227,19 @@
             </button>
         {/if}
         <div class="flex items-center gap-2 p-3">
-            <ImageIcon size={28} class="flex-shrink-0 text-zam-accent" />
+            <ImageIcon size={28} class="flex-shrink-0 text-quark-accent" />
             <div class="min-w-0 flex-1">
-                <p class="text-zam-textPrimary text-sm font-medium truncate">
+                <p class="text-quark-textPrimary text-sm font-medium truncate">
                     {mediaFilename || t("messageItem.largeImage")}
                 </p>
                 {#if details}
-                    <p class="text-zam-textMuted text-xs">{details}</p>
+                    <p class="text-quark-textMuted text-xs">{details}</p>
                 {/if}
-                <p class="text-zam-textMuted text-xs">
+                <p class="text-quark-textMuted text-xs">
                     {t("messageItem.largeImage")}
                     <button
                         type="button"
-                        class="text-zam-accent hover:underline"
+                        class="text-quark-accent hover:underline"
                         onclick={openImageUpload}
                         >{t("messageItem.openLargeImage")}</button
                     >
@@ -5248,7 +5248,7 @@
             <button
                 type="button"
                 onclick={downloadAttachment}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                 title={t("messageItem.download")}
                 aria-label={t("messageItem.download")}
             >
@@ -5265,11 +5265,11 @@
      try again. -->
 {#snippet mediaLoadFailed()}
     <div
-        class="flex items-center gap-2 p-3 bg-zam-backgroundSecondary rounded-lg mt-1 max-w-sm"
+        class="flex items-center gap-2 p-3 bg-quark-backgroundSecondary rounded-lg mt-1 max-w-sm"
         role="alert"
     >
-        <ImageOff size={16} class="flex-shrink-0 text-zam-textMuted" />
-        <span class="text-xs text-zam-textMuted"
+        <ImageOff size={16} class="flex-shrink-0 text-quark-textMuted" />
+        <span class="text-xs text-quark-textMuted"
             >{t("messageItem.imageLoadFailed")}</span
         >
         {@render mediaRetryButton(() => mediaImgRetry.retry())}
@@ -5295,7 +5295,7 @@
     >
         {#if active}
             <svg
-                class="w-4 h-4 text-zam-warning"
+                class="w-4 h-4 text-quark-warning"
                 fill="currentColor"
                 viewBox="0 0 24 24"
             >
@@ -5329,9 +5329,9 @@
         use:spoilers
         use:relativeTimestamps={formattedBody()}
         dir="auto"
-        class="message-body sheet-preview text-sm text-zam-textPrimary leading-relaxed break-words"
+        class="message-body sheet-preview text-sm text-quark-textPrimary leading-relaxed break-words"
         class:opacity-50={isPending}
-        class:text-zam-textMuted={awaitingHiddenEdit}
+        class:text-quark-textMuted={awaitingHiddenEdit}
         aria-label={awaitingHiddenEdit
             ? t("messageItem.messageLoading")
             : undefined}
@@ -5350,7 +5350,7 @@
         {#if isEdited}
             <button
                 type="button"
-                class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-zam-textMuted hover:underline"
+                class="ms-1 cursor-pointer bg-transparent p-0 text-xs text-quark-textMuted hover:underline"
                 title={t("editHistory.open")}
                 aria-label={t("editHistory.open")}
                 onclick={onEditedLabelClick}>{t("messageItem.edited")}</button
@@ -5437,7 +5437,7 @@
     }
     /* Spoiler tags */
     :global([data-mx-spoiler]) {
-        background-color: var(--zam-spoiler-bg);
+        background-color: var(--quark-spoiler-bg);
         color: transparent;
         border-radius: 3px;
         padding: 0 3px;
@@ -5448,7 +5448,7 @@
             background-color 0.15s;
     }
     :global([data-mx-spoiler].revealed) {
-        background-color: var(--zam-spoiler-revealed-bg);
+        background-color: var(--quark-spoiler-revealed-bg);
         color: inherit;
         user-select: text;
     }
@@ -5497,9 +5497,9 @@
         overflow-x: auto;
         max-width: 100%;
         margin: 0.35rem 0;
-        border: 1px solid var(--zam-divider);
+        border: 1px solid var(--quark-divider);
         border-radius: 6px;
-        background: var(--zam-bg-tertiary);
+        background: var(--quark-bg-tertiary);
         padding: 0.75rem;
     }
     :global(.message-body pre code) {
@@ -5535,7 +5535,7 @@
         background: linear-gradient(
             to bottom,
             transparent,
-            var(--zam-bg-tertiary) 1.75rem
+            var(--quark-bg-tertiary) 1.75rem
         );
     }
     :global(.message-body .code-block-toggle-btn) {
@@ -5544,16 +5544,16 @@
         line-height: 1.25;
         padding: 0.2rem 0.75rem;
         border-radius: 999px;
-        border: 1px solid var(--zam-divider);
-        background: var(--zam-bg-secondary);
-        color: var(--zam-text-primary);
+        border: 1px solid var(--quark-divider);
+        background: var(--quark-bg-secondary);
+        color: var(--quark-text-primary);
         cursor: pointer;
     }
     :global(.message-body .code-block-toggle-btn:hover) {
-        border-color: var(--zam-accent);
+        border-color: var(--quark-accent);
     }
     :global(.message-body .code-block-toggle-btn:focus-visible) {
-        outline: 2px solid var(--zam-accent);
+        outline: 2px solid var(--quark-accent);
         outline-offset: 2px;
     }
     :global(.message-body .hljs-keyword),

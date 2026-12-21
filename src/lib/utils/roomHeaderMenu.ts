@@ -110,7 +110,7 @@ export function roomHeaderMenuRows(
 }
 
 /**
- * Plugin room-header button exports (zam.room.addHeaderButton, spec §6).
+ * Plugin room-header button exports (quark.room.addHeaderButton, spec §6).
  * Pure adapters for the plugin header-button registry → UI views, tested
  * without a DOM. The overflow menu's plugin rows reuse the same structure.
  */

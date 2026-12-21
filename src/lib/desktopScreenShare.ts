@@ -52,7 +52,7 @@ export interface ShareAudioResult {
     label?: string;
 }
 
-const PORT_TAG = "zam:share-audio-port:";
+const PORT_TAG = "quark:share-audio-port:";
 /** How long a share waits for its audio after the picker answered. */
 const SHARE_AUDIO_TIMEOUT_MS = 8000;
 
@@ -227,7 +227,7 @@ export interface NativeSharePort {
     port: MessagePort;
 }
 
-const NATIVE_PORT_TAG = "zam:native-share-port";
+const NATIVE_PORT_TAG = "quark:native-share-port";
 /** Main posts the helper's port to the window with this tag. */
 let nativePort: NativeSharePort | null = null;
 /** How long a helper port that arrived with nobody waiting is kept for

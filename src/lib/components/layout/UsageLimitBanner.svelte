@@ -31,13 +31,13 @@
         role="alert"
         class="flex max-w-full items-center gap-3 rounded-lg border px-4 py-2.5 shadow-lg {limit.kind ===
         'mediaQuota'
-            ? 'border-zam-warning/50'
-            : 'border-zam-danger/50'} bg-zam-backgroundSecondary"
+            ? 'border-quark-warning/50'
+            : 'border-quark-danger/50'} bg-quark-backgroundSecondary"
     >
         <svg
             class="h-5 w-5 flex-shrink-0 {limit.kind === 'mediaQuota'
-                ? 'text-zam-warning'
-                : 'text-zam-danger'}"
+                ? 'text-quark-warning'
+                : 'text-quark-danger'}"
             fill="currentColor"
             viewBox="0 0 24 24"
             aria-hidden="true"
@@ -47,14 +47,14 @@
             />
         </svg>
         <span class="flex min-w-0 flex-col gap-0.5 text-sm">
-            <span class="text-zam-textPrimary">
+            <span class="text-quark-textPrimary">
                 {t(usageLimitMessageKey(limit))}
                 {#if limit.canUpgrade}
                     {t("usageLimits.canUpgrade")}
                 {/if}
             </span>
             {#if limit.message}
-                <span class="break-words text-xs text-zam-textMuted">
+                <span class="break-words text-xs text-quark-textMuted">
                     {limit.message}
                 </span>
             {/if}
@@ -65,7 +65,7 @@
                             href={infoHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-zam-accent hover:underline"
+                            class="text-quark-accent hover:underline"
                         >
                             {t("usageLimits.learnMore")}
                         </a>
@@ -75,7 +75,7 @@
                             href={contactHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-zam-accent hover:underline"
+                            class="text-quark-accent hover:underline"
                         >
                             {t("usageLimits.contactAdmin")}
                         </a>
@@ -86,7 +86,7 @@
         <button
             onclick={dismissUsageLimitBanner}
             aria-label={t("usageLimits.dismiss")}
-            class="flex-shrink-0 text-zam-textMuted hover:text-zam-textPrimary"
+            class="flex-shrink-0 text-quark-textMuted hover:text-quark-textPrimary"
         >
             <svg
                 class="h-4 w-4"

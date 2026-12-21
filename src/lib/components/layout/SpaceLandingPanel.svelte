@@ -98,16 +98,16 @@
 <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
     {#if isMobile}
         <div
-            class="h-12 flex items-center gap-2 px-3 border-b border-zam-backgroundTertiary shrink-0"
+            class="h-12 flex items-center gap-2 px-3 border-b border-quark-backgroundTertiary shrink-0"
         >
             <button
                 onclick={onMenuOpen}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 aria-label={t("common.openRoomList")}
             >
                 <Menu size={20} />
             </button>
-            <span class="font-semibold text-zam-textPrimary truncate"
+            <span class="font-semibold text-quark-textPrimary truncate"
                 >{spaceName}</span
             >
         </div>
@@ -116,19 +116,19 @@
     <div class="flex-1 overflow-y-auto p-8">
         {#if roomsState.showSpaceHome}
             <div class="max-w-2xl mx-auto mb-8">
-                <h1 class="text-3xl font-bold text-zam-textPrimary">
+                <h1 class="text-3xl font-bold text-quark-textPrimary">
                     {spaceName}
                 </h1>
                 {#if spaceTopic}
                     <p
-                        class="mt-2 text-zam-textMuted whitespace-pre-wrap break-words"
+                        class="mt-2 text-quark-textMuted whitespace-pre-wrap break-words"
                     >
                         {spaceTopic}
                     </p>
                 {/if}
                 {#if joinedRooms.length > 0}
                     <h2
-                        class="mt-6 mb-2 text-sm font-semibold uppercase tracking-wide text-zam-textMuted"
+                        class="mt-6 mb-2 text-sm font-semibold uppercase tracking-wide text-quark-textMuted"
                     >
                         {t("spaceLandingPanel.yourRooms")}
                     </h2>
@@ -137,7 +137,7 @@
                             <li>
                                 <button
                                     onclick={() => setActiveRoom(room.roomId)}
-                                    class="w-full flex items-center gap-3 p-3 rounded-lg bg-zam-backgroundSecondary hover:bg-zam-messageHover text-left transition-colors"
+                                    class="w-full flex items-center gap-3 p-3 rounded-lg bg-quark-backgroundSecondary hover:bg-quark-messageHover text-left transition-colors"
                                 >
                                     {#if roomAvatarOf(room)}
                                         <div
@@ -154,11 +154,11 @@
                                     {:else}
                                         <Hash
                                             size={20}
-                                            class="text-zam-textMuted shrink-0"
+                                            class="text-quark-textMuted shrink-0"
                                         />
                                     {/if}
                                     <span
-                                        class="font-semibold text-zam-textPrimary truncate"
+                                        class="font-semibold text-quark-textPrimary truncate"
                                         >{room.name || room.roomId}</span
                                     >
                                 </button>
@@ -170,7 +170,7 @@
         {/if}
         {#if stillLoading}
             <div
-                class="h-full flex items-center justify-center gap-3 text-zam-textMuted"
+                class="h-full flex items-center justify-center gap-3 text-quark-textMuted"
             >
                 <div
                     class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"
@@ -179,16 +179,16 @@
             </div>
         {:else if joinable.length > 0}
             <div class="max-w-2xl mx-auto">
-                <h2 class="text-2xl font-bold text-zam-textPrimary mb-1">
+                <h2 class="text-2xl font-bold text-quark-textPrimary mb-1">
                     {t("spaceLandingPanel.browseRooms")}
                 </h2>
-                <p class="text-zam-textMuted mb-6">
+                <p class="text-quark-textMuted mb-6">
                     {t("spaceLandingPanel.youHavenTJoinedARoom", { spaceName })}
                 </p>
                 <ul class="flex flex-col gap-2">
                     {#each joinable as child (child.roomId)}
                         <li
-                            class="flex items-center gap-3 p-3 rounded-lg bg-zam-backgroundSecondary"
+                            class="flex items-center gap-3 p-3 rounded-lg bg-quark-backgroundSecondary"
                         >
                             {#if child.avatarUrl}
                                 <div class="shrink-0" aria-hidden="true">
@@ -202,25 +202,25 @@
                             {:else}
                                 <Hash
                                     size={20}
-                                    class="text-zam-textMuted shrink-0"
+                                    class="text-quark-textMuted shrink-0"
                                 />
                             {/if}
                             <div class="min-w-0 flex-1">
                                 <p
-                                    class="font-semibold text-zam-textPrimary truncate"
+                                    class="font-semibold text-quark-textPrimary truncate"
                                 >
                                     {child.name || child.roomId}
                                 </p>
                                 {#if child.topic}
                                     <p
-                                        class="text-sm text-zam-textMuted truncate"
+                                        class="text-sm text-quark-textMuted truncate"
                                     >
                                         {child.topic}
                                     </p>
                                 {/if}
                             </div>
                             <span
-                                class="text-xs text-zam-textMuted shrink-0 hidden sm:inline"
+                                class="text-xs text-quark-textMuted shrink-0 hidden sm:inline"
                                 >{t("common.memberCount", {
                                     count: child.numMembers,
                                 })}</span
@@ -228,7 +228,7 @@
                             <button
                                 onclick={() => handleJoin(child)}
                                 disabled={joiningIds.has(child.roomId)}
-                                class="px-4 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover disabled:opacity-50 text-white text-sm font-semibold transition-colors shrink-0"
+                                class="px-4 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover disabled:opacity-50 text-white text-sm font-semibold transition-colors shrink-0"
                             >
                                 {joiningIds.has(child.roomId)
                                     ? t("common.joining")
@@ -244,10 +244,10 @@
             <div
                 class="h-full flex flex-col items-center justify-center text-center"
             >
-                <h2 class="text-xl font-bold text-zam-textPrimary mb-2">
+                <h2 class="text-xl font-bold text-quark-textPrimary mb-2">
                     {t("spaceLandingPanel.nothingJoinedHereYet")}
                 </h2>
-                <p class="text-zam-textMuted max-w-sm">
+                <p class="text-quark-textMuted max-w-sm">
                     {t("spaceLandingPanel.onlyOtherSpacesLiveInsideOpen", {
                         spaceName,
                     })}
@@ -257,7 +257,7 @@
             <div
                 class="h-full flex flex-col items-center justify-center text-center"
             >
-                <p class="text-zam-textMuted max-w-sm">
+                <p class="text-quark-textMuted max-w-sm">
                     {t("spaceLandingPanel.thereAreNoRoomsInYet", { spaceName })}
                 </p>
             </div>

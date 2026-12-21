@@ -1,7 +1,7 @@
 /**
  * Folding plugin contributions for one user into what Zam shows: member
- * list decorations (zam.members.decorate) and profile card actions
- * (zam.members.addAction). Each plugin function is try/catch-wrapped so one
+ * list decorations (quark.members.decorate) and profile card actions
+ * (quark.members.addAction). Each plugin function is try/catch-wrapped so one
  * throwing plugin never blanks the list. Pure — no SDK/DOM imports.
  */
 import type {
@@ -33,7 +33,7 @@ export function collectMemberDecorations(
         try {
             d = fn(ctx);
         } catch (e) {
-            console.error("[zam] members.decorate threw", e);
+            console.error("[quark] members.decorate threw", e);
             continue;
         }
         if (!d) continue;
@@ -62,7 +62,7 @@ export function visibleUserActions(
         try {
             return a.when?.(ctx) ?? true;
         } catch (e) {
-            console.error("[zam] members.addAction when() threw", e);
+            console.error("[quark] members.addAction when() threw", e);
             return false;
         }
     });

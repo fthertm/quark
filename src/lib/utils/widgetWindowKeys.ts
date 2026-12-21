@@ -9,8 +9,8 @@ export type WidgetWindowKind = "popout" | "pip";
 
 /** Frame-name prefix per kind. The page appends a counter so two windows never share a name. */
 export const WIDGET_WINDOW_FRAME: Record<WidgetWindowKind, string> = {
-    popout: "zam-widget-popout",
-    pip: "zam-widget-pip",
+    popout: "quark-widget-popout",
+    pip: "quark-widget-pip",
 };
 
 /** Size asked for when the window opens. The desktop app uses the same numbers (electron/main.cjs). */

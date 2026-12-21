@@ -47,7 +47,7 @@ describe("detectInstallSource", () => {
     it("reads a package manager from the environment", () => {
         const s = detectInstallSource({
             ...base,
-            env: { ZAM_INSTALL_SOURCE: "aur" },
+            env: { QUARK_INSTALL_SOURCE: "aur" },
             readFile: noFile,
         });
         expect(s).toMatchObject({ id: "aur", managed: true });

@@ -621,20 +621,20 @@ installSharedReEmitter();
 // event types we read/write so `getAccountData`/`setAccountData` accept them.
 declare module "matrix-js-sdk" {
     interface AccountDataEvents {
-        "moe.crafty.matrix.favourite_gifs": { gifs: FavouriteGif[] };
+        "com.fatihertem.quark.favourite_gifs": { gifs: FavouriteGif[] };
         "m.favourite_gifs": { gifs: FavouriteGif[] };
-        "moe.crafty.matrix.recent_emoji": { items: RecentEmoji[] };
-        "moe.crafty.matrix.customization": ClientCustomization;
+        "com.fatihertem.quark.recent_emoji": { items: RecentEmoji[] };
+        "com.fatihertem.quark.customization": ClientCustomization;
         "im.client.space_layout": SpaceLayout;
         "im.client.space_order": { order?: string[] };
         "im.ponies.user_emotes": RoomEmoteContent;
-        "moe.crafty.soundboard": SoundPackContent;
-        "moe.crafty.soundboard_rooms": EmoteRoomsContent;
+        "com.fatihertem.quark.soundboard": SoundPackContent;
+        "com.fatihertem.quark.soundboard_rooms": EmoteRoomsContent;
         "im.ponies.emote_rooms": EmoteRoomsContent;
         "m.image_pack.rooms": EmoteRoomsContent;
-        "moe.crafty.matrix.active_session": ActiveSessionHeartbeat;
-        "moe.crafty.matrix.plugins": PluginSyncAccountData;
-        "moe.crafty.pinned_rooms": { rooms: string[] };
+        "com.fatihertem.quark.active_session": ActiveSessionHeartbeat;
+        "com.fatihertem.quark.plugins": PluginSyncAccountData;
+        "com.fatihertem.quark.pinned_rooms": { rooms: string[] };
         "m.media_preview_config": MediaPreviewConfigContent;
     }
     interface RoomAccountDataEvents {
@@ -805,7 +805,7 @@ function handleTokenRefresh(
 }
 
 /**
- * Dev only: a fetch that waits `localStorage["zam:devLatencyMs"]` ms before
+ * Dev only: a fetch that waits `localStorage["quark:devLatencyMs"]` ms before
  * each request, to measure startup under WAN latency. Undefined in production
  * builds (the body is dropped by the DEV guard).
  */
@@ -817,7 +817,7 @@ function devLatencyFetch(): typeof fetch | undefined {
     return (input, init) => {
         let ms = 0;
         try {
-            ms = Number(localStorage.getItem("zam:devLatencyMs"));
+            ms = Number(localStorage.getItem("quark:devLatencyMs"));
         } catch {
             // No storage: no injected latency.
         }
@@ -1211,7 +1211,7 @@ export async function login(
     const response = await tempClient.login("m.login.password", {
         identifier: { type: "m.id.user", user: username },
         password: password,
-        initial_device_display_name: "Zam",
+        initial_device_display_name: "Quark",
     });
 
     return finishLogin(tempClient, response, slidingSync);
@@ -1416,7 +1416,7 @@ export async function loginWithSsoToken(
     const tempClient = createClient({ baseUrl });
     const response = await tempClient.login("m.login.token", {
         token: loginToken,
-        initial_device_display_name: "Zam",
+        initial_device_display_name: "Quark",
     });
     return finishLogin(tempClient, response, slidingSync);
 }
@@ -1437,7 +1437,7 @@ export async function register(
     const body: Record<string, unknown> = {
         username,
         password,
-        initial_device_display_name: "Zam",
+        initial_device_display_name: "Quark",
         inhibit_login: false,
     };
 
@@ -2440,7 +2440,7 @@ export interface FavouriteGif {
 }
 
 /**
- * Manual plugin-sync payload (moe.crafty.matrix.plugins). Structurally matches
+ * Manual plugin-sync payload (com.fatihertem.quark.plugins). Structurally matches
  * plugins/pluginSync.ts::PluginSyncPayload; kept a local type so client.ts
  * imports nothing from plugins/ (the boundary runs plugins -> client, never
  * the reverse). The plugin boot glue validates the wire shape via parseSyncPayload.
@@ -2500,7 +2500,7 @@ export async function persistPrivateAccountData(
 // Namespaced under the app's own reverse-DNS id (the Android applicationId /
 // Electron appId) so it cannot collide with another client's account data —
 // same convention as the private account data types (privateAccountData.svelte.ts).
-const CUSTOMIZATION_KEY = "moe.crafty.matrix.customization";
+const CUSTOMIZATION_KEY = "com.fatihertem.quark.customization";
 
 // Fires once a live (non-cached) sync response has been processed in this sync
 // run, and again on each later run. The customization transport waits on this,
@@ -2535,7 +2535,7 @@ export async function persistCustomization(
 
 // Recently used emoji (utils/recentEmoji.ts). Raw on read: the store validates
 // it with parseRecentEmoji, since account data is untrusted.
-const RECENT_EMOJI_KEY = "moe.crafty.matrix.recent_emoji";
+const RECENT_EMOJI_KEY = "com.fatihertem.quark.recent_emoji";
 
 /** The synced recent-emoji items as stored, unvalidated, or null when absent. */
 export function loadRecentEmoji(): unknown {
@@ -3791,7 +3791,7 @@ function bottomEventId(room: Room): string | undefined {
     return undefined;
 }
 
-// Custom event types a plugin renders (zam.messages.registerRenderer). Set by
+// Custom event types a plugin renders (quark.messages.registerRenderer). Set by
 // the plugin store; client.ts never imports plugins/.
 let pluginTimelineTypes: () => ReadonlySet<string> = () => new Set();
 export function setPluginTimelineTypes(
@@ -7404,7 +7404,7 @@ async function fetchOneRoomMember(
             state_key: userId,
             sender: userId,
             content,
-            event_id: "$zam-member-" + userId,
+            event_id: "$quark-member-" + userId,
             // 0 so any real member event that arrives later wins.
             origin_server_ts: 0,
             room_id: room.roomId,
@@ -8459,7 +8459,7 @@ export async function deleteKeywordRule(ruleId: string): Promise<void> {
 // key, which other clients ignore; they still show the room unread.
 const MARKED_UNREAD_TYPE = "m.marked_unread";
 const LEGACY_MARKED_UNREAD_TYPE = "com.famedly.marked_unread";
-const UNREAD_FROM_KEY = "moe.crafty.unread_from";
+const UNREAD_FROM_KEY = "com.fatihertem.quark.unread_from";
 
 export interface UnreadFrom {
     /** The first message to show as unread. */
@@ -13827,7 +13827,7 @@ export function canDisconnectFromVoiceInRoom(
 }
 
 /** Disconnect a member from the room's voice call, without kicking them from
- *  the room. Sends `com.zam.call.kick`, which every Zam client in the call
+ *  the room. Sends `com.fatihertem.quark.call.kick`, which every Zam client in the call
  *  applies. Then clears the member's call state, best effort: a server usually
  *  refuses writing another user's state key, and that refusal is ignored.
  *
@@ -13835,7 +13835,7 @@ export function canDisconnectFromVoiceInRoom(
  *  server's default `.m.rule.encrypted` push rule would notify (and count) an
  *  encrypted kick in a group room, and an undecryptable copy shows as a
  *  placeholder. A plaintext custom type matches no default push rule, renders
- *  nowhere (isSilentZamEvent), and needs no decryption. It carries nothing the
+ *  nowhere (isSilentQuarkEvent), and needs no decryption. It carries nothing the
  *  membership state does not already expose. So the send is a raw PUT: the
  *  SDK's sendEvent would encrypt it. */
 export async function disconnectFromVoice(
@@ -13852,7 +13852,7 @@ export async function disconnectFromVoice(
     const content: CallKickContent = { user_id: userId, call_id: "" };
     if (deviceId) content.device_id = deviceId;
     if (reason) content.reason = reason;
-    const txnId = `zam-kick-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const txnId = `quark-kick-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     await matrixClient.http.authedRequest(
         Method.Put,
         `/rooms/${encodeURIComponent(roomId)}/send/${encodeURIComponent(CALL_KICK_EVENT_TYPE)}/${encodeURIComponent(txnId)}`,
@@ -14657,7 +14657,7 @@ onSessionTeardown(() => {
 });
 
 /**
- * Fetch and aggregate `moe.crafty.matrix.sticker_attachment` relations for
+ * Fetch and aggregate `com.fatihertem.quark.sticker_attachment` relations for
  * `eventId` when it lives outside a contiguous gap-free live timeline (e.g.,
  * context windows, threads, multi-timeline history, or after a timeline reset).
  * Returns a cleanup callback that cancels a still-queued request.

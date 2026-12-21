@@ -170,7 +170,7 @@ describe("call picture-in-picture: desktop app", () => {
         expect(spawnSize).toHaveBeenCalledWith({ width: 300, height: 169 });
         expect(open).toHaveBeenCalledWith(
             "about:blank",
-            "zam-call-pip",
+            "quark-call-pip",
             "popup",
         );
     });

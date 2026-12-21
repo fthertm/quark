@@ -2,7 +2,7 @@
 // anchors in the timeline in place (href untouched, so Zam's own matrix-link
 // handling still runs on click) and pairs each pill with its preview card for
 // hover highlighting. Unloading restores every anchor's original text.
-import type { ZamPluginApi, Disposable } from "../../types";
+import type { QuarkPluginApi, Disposable } from "../../types";
 import {
     distinctMessagePermalinks,
     embedIndexForHref,
@@ -11,11 +11,11 @@ import {
 } from "./links";
 import { pillLabelKey, type PillLabel } from "./label";
 
-const ROW_SELECTOR = '[data-zam-region="timeline"] [data-event-id]';
+const ROW_SELECTOR = '[data-quark-region="timeline"] [data-event-id]';
 const LINK_SELECTOR =
-    '[data-zam-region="timeline"] a[href*="matrix.to"], [data-zam-region="timeline"] a[href^="matrix:"]';
+    '[data-quark-region="timeline"] a[href*="matrix.to"], [data-quark-region="timeline"] a[href^="matrix:"]';
 const EMBED_BUTTON_SELECTOR =
-    '[data-zam-region="timeline"] [data-event-id] button';
+    '[data-quark-region="timeline"] [data-event-id] button';
 
 export interface PillText {
     viewMessage: string;
@@ -45,7 +45,7 @@ const BUBBLE_PATH =
 function icon(doc: Document, path: string, filled: boolean): SVGSVGElement {
     const svg = doc.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("class", "zam-linkpill-icon");
+    svg.setAttribute("class", "quark-linkpill-icon");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
     const el = doc.createElementNS(SVG_NS, "path");
@@ -80,20 +80,20 @@ function renderLabel(
     if (label.kind === "room") {
         // "Space > Sub-space > #room" for a room inside joined spaces.
         for (const space of label.path) {
-            nodes.push(span("zam-linkpill-space", space));
+            nodes.push(span("quark-linkpill-space", space));
             nodes.push(icon(doc, CHEVRON_PATH, false));
         }
-        nodes.push(span("zam-linkpill-hash", "#"));
-        nodes.push(span("zam-linkpill-text", label.name));
+        nodes.push(span("quark-linkpill-hash", "#"));
+        nodes.push(span("quark-linkpill-text", label.name));
     } else if (label.kind === "dm") {
         const initial = span(
-            "zam-linkpill-avatar zam-linkpill-initial",
+            "quark-linkpill-avatar quark-linkpill-initial",
             Array.from(label.name)[0]?.toUpperCase() ?? "?",
         );
         initial.setAttribute("aria-hidden", "true");
         if (label.avatarUrl) {
             const img = doc.createElement("img");
-            img.className = "zam-linkpill-avatar";
+            img.className = "quark-linkpill-avatar";
             img.alt = "";
             img.decoding = "async";
             img.draggable = false;
@@ -105,10 +105,10 @@ function renderLabel(
         } else {
             nodes.push(initial);
         }
-        nodes.push(span("zam-linkpill-text", label.name));
+        nodes.push(span("quark-linkpill-text", label.name));
     } else {
         nodes.push(icon(doc, BUBBLE_PATH, true));
-        nodes.push(span("zam-linkpill-text", text.viewMessage));
+        nodes.push(span("quark-linkpill-text", text.viewMessage));
     }
     // A named room or DM ends in a chevron and speech bubble, the way Discord
     // marks a link to a message rather than to the channel itself.
@@ -134,7 +134,7 @@ function renderLabel(
 }
 
 export function installMessageLinkPills(
-    zam: ZamPluginApi,
+    quark: QuarkPluginApi,
     labelFor: (roomOrAlias: string) => PillLabel,
     text: PillText,
 ): { dispose(): void; refresh(): void } {
@@ -158,14 +158,14 @@ export function installMessageLinkPills(
             restore(anchor, entry);
             return;
         }
-        anchor.classList.add("zam-linkpill");
+        anchor.classList.add("quark-linkpill");
         anchor.setAttribute("title", anchor.getAttribute("href")?.trim() ?? "");
         renderLabel(anchor, label, text, isMessage);
     }
 
     function restore(anchor: HTMLElement, original: Saved) {
         anchor.textContent = original.text;
-        anchor.classList.remove("zam-linkpill", "zam-linkpill-hot");
+        anchor.classList.remove("quark-linkpill", "quark-linkpill-hot");
         if (original.title === null) anchor.removeAttribute("title");
         else anchor.setAttribute("title", original.title);
         if (original.ariaLabel === null) anchor.removeAttribute("aria-label");
@@ -192,7 +192,7 @@ export function installMessageLinkPills(
         if (!original) return;
         try {
             restore(anchor, original);
-            anchor.removeAttribute("data-zam-linkpill-embed");
+            anchor.removeAttribute("data-quark-linkpill-embed");
         } catch {
             // The anchor may already be gone; nothing to restore.
         }
@@ -211,10 +211,10 @@ export function installMessageLinkPills(
         pairings.delete(row);
         pairing.controller.abort();
         for (const pill of pairing.pills)
-            pill.classList.remove("zam-linkpill-hot");
+            pill.classList.remove("quark-linkpill-hot");
         for (const embed of pairing.embeds) {
-            embed.classList.remove("zam-linkpill-target-hot");
-            embed.removeAttribute("data-zam-linkpill-embed");
+            embed.classList.remove("quark-linkpill-target-hot");
+            embed.removeAttribute("data-quark-linkpill-embed");
         }
     }
 
@@ -243,22 +243,22 @@ export function installMessageLinkPills(
                 anchor.getAttribute("href") ?? "",
             );
             if (index === -1) continue;
-            anchor.setAttribute("data-zam-linkpill-embed", String(index));
-            if (anchor.classList.contains("zam-linkpill")) pills.push(anchor);
+            anchor.setAttribute("data-quark-linkpill-embed", String(index));
+            if (anchor.classList.contains("quark-linkpill")) pills.push(anchor);
         }
         embeds.forEach((embed, index) =>
-            embed.setAttribute("data-zam-linkpill-embed", String(index)),
+            embed.setAttribute("data-quark-linkpill-embed", String(index)),
         );
         const setHot = (index: string, on: boolean) => {
             for (const pill of pills)
-                if (pill.getAttribute("data-zam-linkpill-embed") === index)
-                    pill.classList.toggle("zam-linkpill-hot", on);
+                if (pill.getAttribute("data-quark-linkpill-embed") === index)
+                    pill.classList.toggle("quark-linkpill-hot", on);
             for (const embed of embeds)
-                if (embed.getAttribute("data-zam-linkpill-embed") === index)
-                    embed.classList.toggle("zam-linkpill-target-hot", on);
+                if (embed.getAttribute("data-quark-linkpill-embed") === index)
+                    embed.classList.toggle("quark-linkpill-target-hot", on);
         };
         for (const el of [...pills, ...embeds]) {
-            const index = el.getAttribute("data-zam-linkpill-embed") ?? "";
+            const index = el.getAttribute("data-quark-linkpill-embed") ?? "";
             const on = () => setHot(index, true);
             const off = () => setHot(index, false);
             el.addEventListener("mouseenter", on, { signal });
@@ -285,14 +285,14 @@ export function installMessageLinkPills(
     function forgetRow(row: HTMLElement) {
         clearPairing(row);
         for (const anchor of row.querySelectorAll<HTMLElement>(
-            "a.zam-linkpill",
+            "a.quark-linkpill",
         ))
             saved.delete(anchor);
     }
 
     const disposables: Disposable[] = [];
     disposables.push(
-        zam.dom.observe(ROW_SELECTOR, {
+        quark.dom.observe(ROW_SELECTOR, {
             added(row) {
                 for (const a of row.querySelectorAll<HTMLElement>("a[href]"))
                     pillOne(a);
@@ -302,7 +302,7 @@ export function installMessageLinkPills(
         }),
     );
     disposables.push(
-        zam.dom.observe(LINK_SELECTOR, {
+        quark.dom.observe(LINK_SELECTOR, {
             added(anchor) {
                 const row = anchor.closest<HTMLElement>("[data-event-id]");
                 pillOne(anchor);
@@ -315,7 +315,7 @@ export function installMessageLinkPills(
         }),
     );
     disposables.push(
-        zam.dom.observe(EMBED_BUTTON_SELECTOR, {
+        quark.dom.observe(EMBED_BUTTON_SELECTOR, {
             added(el) {
                 const row = el.closest<HTMLElement>("[data-event-id]");
                 if (row) schedulePair(row);

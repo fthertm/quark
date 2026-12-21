@@ -224,8 +224,8 @@ export function muxWebm(video: WebmVideo): Uint8Array {
         ID.Info,
         concat([
             uintEl(ID.TimestampScale, 1_000_000),
-            strEl(ID.MuxingApp, "Zam"),
-            strEl(ID.WritingApp, "Zam"),
+            strEl(ID.MuxingApp, "Quark"),
+            strEl(ID.WritingApp, "Quark"),
             floatEl(ID.Duration, video.durationMs),
         ]),
     );

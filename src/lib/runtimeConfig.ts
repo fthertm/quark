@@ -27,7 +27,7 @@ export interface RuntimeConfig {
     klipyApiKey?: string;
 }
 
-const CACHE_KEY = "zam_runtime_config";
+const CACHE_KEY = "quark_runtime_config";
 const CONFIG_PATH = "/config.json";
 /** How long a first boot (nothing cached) waits for the file. */
 const FIRST_LOAD_TIMEOUT_MS = 4000;

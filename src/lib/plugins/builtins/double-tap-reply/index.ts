@@ -1,8 +1,8 @@
 // Built-in double-tap-to-reply plugin (item 16 migration). Consumes the core
-// double-tap gesture (zam.messages.onDoubleTap; detection stays core in
+// double-tap gesture (quark.messages.onDoubleTap; detection stays core in
 // MessageItem) and runs the user's configured action: reply, react, or edit.
 // Interop-safe — the reply/reaction/edit it triggers are standard events
-// rendered by core. Written against the `zam` host API only — no client.ts.
+// rendered by core. Written against the `quark` host API only — no client.ts.
 //
 // The onDoubleTap handler is registered ONLY while an action is configured
 // (own or other != "none"), re-evaluated on settings change. This preserves
@@ -20,11 +20,11 @@ import { resolveDoubleTapAction, isActive } from "./resolve";
 import { resolveSwipeAction as resolveSwipe } from "./swipeResolve";
 
 export const manifest: Manifest = {
-    id: "zam.double-tap-reply",
+    id: "quark.double-tap-reply",
     name: t("doubleTapReply.doubleTapSwipeActions"),
     version: "1.0.0",
     description: t("doubleTapReply.doubleTapAMessageToReply"),
-    author: "Zam",
+    author: "Quark",
     entry: "builtin",
     capabilities: ["composer", "messages:read", "messages:send"],
     settings: [
@@ -73,8 +73,8 @@ let handlerDisposable: Disposable | null = null;
 let swipeHandlerDisposable: Disposable | null = null;
 
 export const plugin: PluginModule = {
-    onload(zam) {
-        zam.settings.define(manifest.settings!);
+    onload(quark) {
+        quark.settings.define(manifest.settings!);
 
         const handleDoubleTap = (ctx: {
             roomId: string;
@@ -83,25 +83,33 @@ export const plugin: PluginModule = {
         }) => {
             const action = resolveDoubleTapAction(
                 ctx.isOwn,
-                zam.settings.get<string>("ownAction", "none"),
-                zam.settings.get<string>("otherAction", "none"),
+                quark.settings.get<string>("ownAction", "none"),
+                quark.settings.get<string>("otherAction", "none"),
             );
             if (action === "reply") {
-                zam.composer.startReply({
+                quark.composer.startReply({
                     roomId: ctx.roomId,
                     eventId: ctx.eventId,
                 });
             } else if (action === "edit") {
-                zam.composer.startEdit({
+                quark.composer.startEdit({
                     roomId: ctx.roomId,
                     eventId: ctx.eventId,
                 });
             } else if (action === "reaction") {
-                const key = zam.settings.get<string>("reaction", "👍") || "👍";
-                zam.matrix.react(ctx.roomId, ctx.eventId, key).catch((err) => {
-                    console.error("[zam.double-tap-reply] react failed", err);
-                    zam.ui.notify({ body: t("doubleTapReply.failedToReact") });
-                });
+                const key =
+                    quark.settings.get<string>("reaction", "👍") || "👍";
+                quark.matrix
+                    .react(ctx.roomId, ctx.eventId, key)
+                    .catch((err) => {
+                        console.error(
+                            "[quark.double-tap-reply] react failed",
+                            err,
+                        );
+                        quark.ui.notify({
+                            body: t("doubleTapReply.failedToReact"),
+                        });
+                    });
             }
         };
 
@@ -115,15 +123,15 @@ export const plugin: PluginModule = {
             const action = resolveSwipe(
                 ctx.threshold,
                 ctx.canEdit ?? ctx.isOwn,
-                zam.settings.get<boolean>("swipeEnabled", true),
+                quark.settings.get<boolean>("swipeEnabled", true),
             );
             if (action === "reply") {
-                zam.composer.startReply({
+                quark.composer.startReply({
                     roomId: ctx.roomId,
                     eventId: ctx.eventId,
                 });
             } else if (action === "edit") {
-                zam.composer.startEdit({
+                quark.composer.startEdit({
                     roomId: ctx.roomId,
                     eventId: ctx.eventId,
                 });
@@ -134,22 +142,22 @@ export const plugin: PluginModule = {
         // the desktop word-select is preserved at none/none.
         const sync = () => {
             const active = isActive(
-                zam.settings.get<string>("ownAction", "none"),
-                zam.settings.get<string>("otherAction", "none"),
+                quark.settings.get<string>("ownAction", "none"),
+                quark.settings.get<string>("otherAction", "none"),
             );
             if (active && !handlerDisposable) {
-                handlerDisposable = zam.messages.onDoubleTap(handleDoubleTap);
+                handlerDisposable = quark.messages.onDoubleTap(handleDoubleTap);
             } else if (!active && handlerDisposable) {
                 handlerDisposable.dispose();
                 handlerDisposable = null;
             }
 
-            const swipeEnabled = zam.settings.get<boolean>(
+            const swipeEnabled = quark.settings.get<boolean>(
                 "swipeEnabled",
                 true,
             );
             if (swipeEnabled && !swipeHandlerDisposable) {
-                swipeHandlerDisposable = zam.messages.onSwipe(handleSwipe);
+                swipeHandlerDisposable = quark.messages.onSwipe(handleSwipe);
             } else if (!swipeEnabled && swipeHandlerDisposable) {
                 swipeHandlerDisposable.dispose();
                 swipeHandlerDisposable = null;
@@ -157,7 +165,7 @@ export const plugin: PluginModule = {
         };
 
         sync();
-        disposables.push(zam.settings.onChange(sync));
+        disposables.push(quark.settings.onChange(sync));
     },
     onunload() {
         handlerDisposable?.dispose();

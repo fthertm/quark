@@ -32,14 +32,14 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const KEEP_IN_STEP =
     "src/lib/utils/nativeSessionRecord.ts, static/sw.js and " +
-    "android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java " +
+    "android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java " +
     "hand-mirror one another — change one, change all three.";
 
 /** The two copies that cannot import the constants and must re-type them. */
 const MIRRORS = [
     { path: "static/sw.js" },
     {
-        path: "android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java",
+        path: "android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java",
     },
 ] as const;
 

@@ -287,7 +287,7 @@ function globalKey(
 /** Ctrl+Shift, the toggles' default modifiers off macOS. */
 const MOD = { ctrl: true, shift: true };
 
-describe("while Zam isn't focused", () => {
+describe("while Quark isn't focused", () => {
     beforeEach(() => setGlobalVoiceKeybinds(true));
 
     it("does nothing until the setting is on", () => {
@@ -348,7 +348,7 @@ describe("while Zam isn't focused", () => {
         expect(call.toggleCallDeafen).toHaveBeenCalledTimes(1);
     });
 
-    it("leaves toggles to the window while Zam is focused", () => {
+    it("leaves toggles to the window while Quark is focused", () => {
         // The window's keydown runs it; the hook's copy must not run it again.
         expect(
             handleKeybindDown(

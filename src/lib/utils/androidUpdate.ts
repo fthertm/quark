@@ -21,8 +21,8 @@ function hasAbiQualifier(name: string): boolean {
 
 /** The repository in-app updates are fetched from. `update.ts` imports these
  *  so the release API URL and the download allowlist can never drift apart. */
-export const GITHUB_OWNER = "az4521";
-export const GITHUB_REPO = "Zam";
+export const GITHUB_OWNER = "fthertm";
+export const GITHUB_REPO = "quark";
 
 const RELEASE_DOWNLOAD_PREFIX = `/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/`;
 

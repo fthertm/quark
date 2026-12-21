@@ -57,9 +57,9 @@
 </script>
 
 <div class="space-y-3">
-    <p class="text-sm text-zam-textSecondary">
+    <p class="text-sm text-quark-textSecondary">
         {t("invitePanel.invitePeopleTo")}
-        <span class="text-zam-textPrimary font-medium"
+        <span class="text-quark-textPrimary font-medium"
             >{room?.name ??
                 (isSpace
                     ? t("invitePanel.thisSpace")
@@ -79,16 +79,16 @@
                             ? t("invitePanel.invited")
                             : t("invitePanel.failed")}
                         class="flex items-center {o.ok
-                            ? 'text-zam-textPositive'
-                            : 'text-zam-danger'}"
+                            ? 'text-quark-textPositive'
+                            : 'text-quark-danger'}"
                     >
                         {#if o.ok}<Check size={14} />{:else}<X size={14} />{/if}
                     </span>
-                    <span class="text-zam-textSecondary truncate"
+                    <span class="text-quark-textSecondary truncate"
                         >{o.userId}</span
                     >
                     {#if !o.ok && o.error}
-                        <span class="text-zam-textMuted truncate"
+                        <span class="text-quark-textMuted truncate"
                             >- {o.error}</span
                         >
                     {/if}
@@ -101,14 +101,14 @@
         {#if onClose}
             <button
                 onclick={onClose}
-                class="px-4 py-2 text-sm text-zam-textSecondary hover:text-zam-textPrimary transition-colors"
+                class="px-4 py-2 text-sm text-quark-textSecondary hover:text-quark-textPrimary transition-colors"
                 >{t("common.close")}</button
             >
         {/if}
         <button
             onclick={doInvite}
             disabled={!selected.length || inviting}
-            class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+            class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
             >{inviting
                 ? t("invitePanel.inviting")
                 : selected.length > 1

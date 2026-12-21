@@ -1,6 +1,6 @@
 /**
  * Bounded, deduplicated, concurrency-limited scheduler and eligibility predicate
- * for hydrating `moe.crafty.matrix.sticker_attachment` relations on messages
+ * for hydrating `com.fatihertem.quark.sticker_attachment` relations on messages
  * that live outside a contiguous live timeline (e.g., context windows,
  * threads, or rooms that experienced a timeline gap/reset).
  */

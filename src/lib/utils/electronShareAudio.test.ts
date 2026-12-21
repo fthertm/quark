@@ -36,7 +36,7 @@ describe("resolveShareAudio", () => {
     };
     const apps = new Map([["pid:42", { mode: "include", pid: 42 }]]);
 
-    it("captures everything but Zam for system audio", () => {
+    it("captures everything but Quark for system audio", () => {
         expect(resolveShareAudio("system", "screen:0:0", wasapi, apps)).toEqual(
             { kind: "capture", target: { mode: "exclude", pid: 100 } },
         );
@@ -79,12 +79,12 @@ describe("resolveShareAudio", () => {
 });
 
 describe("groupPipewireApps", () => {
-    it("lists each application once, without Zam or recording streams", () => {
+    it("lists each application once, without Quark or recording streams", () => {
         const apps = groupPipewireApps(
             [
                 { "application.name": "Firefox", "node.name": "a" },
                 { "application.name": "Firefox", "node.name": "b" },
-                { "application.name": "Zam", "application.process.id": "9" },
+                { "application.name": "Quark", "application.process.id": "9" },
                 {
                     "application.name": "Chromium",
                     "application.process.id": "7",
@@ -102,7 +102,7 @@ describe("groupPipewireApps", () => {
                 null,
             ],
             new Set(["7"]),
-            new Set(["Zam"]),
+            new Set(["Quark"]),
         );
         expect(apps.map((a: { name: string }) => a.name)).toEqual([
             "Firefox",

@@ -1,5 +1,5 @@
 /**
- * Pure shaper for `zam.matrix.getRecentMessages`. client.ts extracts each
+ * Pure shaper for `quark.matrix.getRecentMessages`. client.ts extracts each
  * renderable MatrixEvent into a plain PluginTimelineRecord; this util applies
  * the limit + isOwn logic with zero SDK/DOM imports (the countReactions
  * pattern). Never returns live SDK objects.

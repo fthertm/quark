@@ -47,17 +47,20 @@ const wasmCachePath = join(root, "src/lib/utils/pushWasmCache.ts");
 // (bypassing CacheStorage in a Service Worker) and caches a rejected promise
 // forever.
 const cryptoWasmCachePlugin = {
-    name: "zam-crypto-wasm-cache",
+    name: "quark-crypto-wasm-cache",
     setup(buildApi) {
         buildApi.onResolve(
             { filter: /^@matrix-org\/matrix-sdk-crypto-wasm$/ },
             () => ({
-                path: "zam-crypto-wasm-entry",
-                namespace: "zam-crypto-wasm",
+                path: "quark-crypto-wasm-entry",
+                namespace: "quark-crypto-wasm",
             }),
         );
         buildApi.onLoad(
-            { filter: /^zam-crypto-wasm-entry$/, namespace: "zam-crypto-wasm" },
+            {
+                filter: /^quark-crypto-wasm-entry$/,
+                namespace: "quark-crypto-wasm",
+            },
             () => ({
                 resolveDir: root,
                 loader: "js",

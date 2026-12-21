@@ -20,22 +20,22 @@ export const KNOWN_CAPABILITIES = [
     "storage",
     "network",
     "unsafe",
-    /** zam.audio: noise filters for the user's own microphone. */
+    /** quark.audio: noise filters for the user's own microphone. */
     "audio",
-    /** zam.native: run the plugin's own native code (desktop only, after the
+    /** quark.native: run the plugin's own native code (desktop only, after the
      *  user agrees in a system dialog). Full access to the computer. */
     "native",
-    /** zam.frames: run scripts in the pages embedded in Zam, e.g. a YouTube
+    /** quark.frames: run scripts in the pages embedded in Zam, e.g. a YouTube
      *  player (desktop only). */
     "frames",
-    /** zam.presence.set: put rich presence on the user's profile. */
+    /** quark.presence.set: put rich presence on the user's profile. */
     "presence",
-    /** zam.call: data packets and data tracks in the voice call you are in. */
+    /** quark.call: data packets and data tracks in the voice call you are in. */
     "call",
-    /** zam.call.registerTransport: carry call media over the plugin's own
+    /** quark.call.registerTransport: carry call media over the plugin's own
      *  network. */
     "call:transport",
-    /** zam.network: raw TCP/UDP sockets to the endpoints the manifest's
+    /** quark.network: raw TCP/UDP sockets to the endpoints the manifest's
      *  `sockets` lists (desktop only). */
     "sockets",
 ] as const;
@@ -53,14 +53,14 @@ export interface ManifestFile {
     size: number;
 }
 
-/** One platform's native code (zam.native). */
+/** One platform's native code (quark.native). */
 export interface ManifestNativePlatform {
     /** Desktop ("win32-x64", ...): a CommonJS script Electron starts in a
      *  utility process. Android ("android-arm64", ...): a .dex or .jar Zam
      *  loads in its own process. Must be one of `files`. */
     host: string;
     /** Android only: the host's class (implements
-     *  moe.crafty.matrix.PluginNativeHost). */
+     *  com.fatihertem.quark.PluginNativeHost). */
     entry?: string;
     /** Every file the host needs, laid out as in the plugin directory. On
      *  Android, `.so` files go under a `lib/` directory next to the host. */
@@ -86,7 +86,7 @@ export interface Manifest {
     settings?: SettingsSchema;
     assets?: ManifestFile[];
     native?: ManifestNative;
-    /** Endpoints zam.network may reach ("tcp:127.0.0.1:7656"; socketRules.ts). */
+    /** Endpoints quark.network may reach ("tcp:127.0.0.1:7656"; socketRules.ts). */
     sockets?: string[];
 }
 

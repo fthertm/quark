@@ -186,7 +186,7 @@ afterEach(() => {
 });
 
 describe("attachIndexSync", () => {
-    it("probes a single offline/non-Zam session, sends zero requests, and releases backfill", async () => {
+    it("probes a single offline/non-Quark session, sends zero requests, and releases backfill", async () => {
         client.devices.add("ELEMENT_WEB");
         client.verified.add("ELEMENT_WEB");
         detach = attachIndexSync(client as unknown as MatrixClient);
@@ -203,7 +203,7 @@ describe("attachIndexSync", () => {
         expect(holdBackfill).toHaveBeenLastCalledWith(0);
     });
 
-    it("asks only the online Zam peer in a mixed fleet and finishes on INDEX_SYNC_DONE without probing silent peers", async () => {
+    it("asks only the online Quark peer in a mixed fleet and finishes on INDEX_SYNC_DONE without probing silent peers", async () => {
         for (const id of ["DESKTOP", "OFF1", "OFF2", "OFF3", "OFF4"]) {
             client.devices.add(id);
             client.verified.add(id);

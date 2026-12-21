@@ -34,7 +34,7 @@
 </script>
 
 <div
-    class="inline-flex max-w-full flex-col items-center justify-center gap-2 rounded-lg border border-zam-divider bg-zam-backgroundSecondary p-3 text-center text-zam-textMuted mt-1"
+    class="inline-flex max-w-full flex-col items-center justify-center gap-2 rounded-lg border border-quark-divider bg-quark-backgroundSecondary p-3 text-center text-quark-textMuted mt-1"
     style="width: {box.w}px; height: {box.h}px;"
     data-media-hidden
 >
@@ -55,7 +55,7 @@
     <span class="text-xs">{t("mediaPreview.hidden")}</span>
     <button
         type="button"
-        class="rounded px-2.5 py-1 text-xs font-medium text-zam-textPrimary bg-zam-backgroundTertiary transition-colors hover:bg-zam-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent"
+        class="rounded px-2.5 py-1 text-xs font-medium text-quark-textPrimary bg-quark-backgroundTertiary transition-colors hover:bg-quark-accent/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent"
         aria-label={t("mediaPreview.show")}
         onclick={(e) => {
             e.stopPropagation();

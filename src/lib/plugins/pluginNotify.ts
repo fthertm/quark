@@ -1,5 +1,5 @@
 /**
- * zam.ui.notify: a plugin's short notice, shown as a neutral toast.
+ * quark.ui.notify: a plugin's short notice, shown as a neutral toast.
  * Kept pure so the text shaping is testable; pluginBoot wires it to the
  * toast store through hostBridge.notify.
  */

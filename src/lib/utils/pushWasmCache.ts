@@ -6,11 +6,11 @@
  * `fetch(url)` (which inside a Service Worker bypasses the SW's own `fetch`
  * listener and `CacheStorage`), and caches the rejected promise forever if
  * one attempt fails. This helper checks CacheStorage first, validates against
- * SPA-fallback HTML / non-200 responses, stores under `zam-crypto-wasm`, and
+ * SPA-fallback HTML / non-200 responses, stores under `quark-crypto-wasm`, and
  * prunes older hashed WASM versions.
  */
 
-export const CRYPTO_WASM_CACHE_NAME = "zam-crypto-wasm";
+export const CRYPTO_WASM_CACHE_NAME = "quark-crypto-wasm";
 export const CRYPTO_WASM_PATH_RE = /\/matrix_sdk_crypto_wasm_bg\.[\w-]+\.wasm$/;
 
 export interface FetchCryptoWasmDeps {

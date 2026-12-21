@@ -93,16 +93,16 @@
 <div class="space-y-6">
     <section data-setting-anchor="cust-messages">
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("messagesMediaSettings.messages")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.showMatrixIds")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.showFullMatrixIdsLikeUser")}
                 </p>
             </div>
@@ -112,12 +112,12 @@
                 label={t("messagesMediaSettings.showMatrixIds")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.readReceiptAvatars")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.showWhoHasReadEachMessage")}
                 </p>
             </div>
@@ -127,12 +127,12 @@
                 label={t("messagesMediaSettings.readReceiptAvatars")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.showJoinEvents")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.showJoinEventsDesc")}
                 </p>
             </div>
@@ -142,12 +142,12 @@
                 label={t("messagesMediaSettings.showJoinEvents")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.showLeaveEvents")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.showLeaveEventsDesc")}
                 </p>
             </div>
@@ -157,12 +157,12 @@
                 label={t("messagesMediaSettings.showLeaveEvents")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.pingOnReply")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.pingOnReplyDescription")}
                 </p>
             </div>
@@ -172,12 +172,12 @@
                 label={t("messagesMediaSettings.pingOnReply")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.holdToOpenMessageMenu")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.onTouchDevicesOpenAMessage")}
                 </p>
             </div>
@@ -187,12 +187,12 @@
                 label={t("messagesMediaSettings.holdToOpenMessageMenu")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.checkSpelling")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.underlineMisspelledWordsAnd")}
                 </p>
             </div>
@@ -206,10 +206,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("messagesMediaSettings.linkPreviews")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.whenOffNoLinkPreviewIs")}
                 </p>
             </div>
@@ -223,10 +223,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("messagesMediaSettings.sendLinkPreviews")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.sendLinkPreviewsDescription")}
                 </p>
             </div>
@@ -238,10 +238,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.pauseVideosOffScreen")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.pauseAPlayingVideoWhenIt")}
                 </p>
             </div>
@@ -253,10 +253,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.autoplayGifVideos")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.autoplayGifVideosDescription")}
                 </p>
             </div>
@@ -270,10 +270,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("messagesMediaSettings.mediaPreviews")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.mediaPreviewsDescription")}
                 </p>
             </div>
@@ -286,10 +286,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.inviteAvatars")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.inviteAvatarsDescription")}
                 </p>
             </div>
@@ -301,10 +301,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.fitImagesToScreen")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.fitImagesToScreenDescription")}
                 </p>
             </div>
@@ -316,10 +316,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.sendVideosThatStreamFaster")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.rearrangeMp4VideosYouSend")}
                 </p>
             </div>
@@ -331,10 +331,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.sendPhotosThatAppearSooner")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.rewriteJpegPhotosYouSend")}
                 </p>
             </div>
@@ -346,13 +346,13 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.removeLocationAndMetadata")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.stripMetadataDescription")}
                 </p>
-                <p class="mt-1 text-xs font-semibold text-zam-danger">
+                <p class="mt-1 text-xs font-semibold text-quark-danger">
                     {t("messagesMediaSettings.stripMetadataWarning")}
                 </p>
             </div>
@@ -364,10 +364,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.randomizeFileNames")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.randomizeFileNamesDescription")}
                 </p>
             </div>
@@ -379,10 +379,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.sendGifsAsGifv")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.sendGifsAsGifvDescription")}
                 </p>
             </div>
@@ -394,10 +394,10 @@
         </div>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.hideRecentEmoji")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.hideRecentEmojiDescription")}
                 </p>
             </div>
@@ -410,15 +410,15 @@
         {#if !settingsState.hideRecentEmoji}
             <div class="flex items-center gap-3 py-2">
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("messagesMediaSettings.recentEmojiCount")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("messagesMediaSettings.recentEmojiCountDescription")}
                     </p>
                 </div>
                 <select
-                    class="bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-2 py-1.5 border border-zam-divider focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                    class="bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-2 py-1.5 border border-quark-divider focus:outline-none focus:ring-2 focus:ring-quark-accent"
                     value={settingsState.recentEmojiCount}
                     onchange={(e) =>
                         setRecentEmojiCount(Number(e.currentTarget.value))}
@@ -432,15 +432,15 @@
         {/if}
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messagesMediaSettings.quickReactions")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.quickReactionsDescription")}
                 </p>
             </div>
             <select
-                class="bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-2 py-1.5 border border-zam-divider focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                class="bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-2 py-1.5 border border-quark-divider focus:outline-none focus:ring-2 focus:ring-quark-accent"
                 value={settingsState.quickReactionCount}
                 onchange={(e) =>
                     setQuickReactionCount(Number(e.currentTarget.value))}
@@ -459,7 +459,7 @@
 
     <section data-setting-anchor="cust-gifs">
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("common.gifs")}
         </p>
@@ -467,10 +467,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("messagesMediaSettings.defaultTab")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("messagesMediaSettings.whichTabTheGifPickerOpens")}
                 </p>
             </div>
@@ -485,14 +485,14 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("privateData.toggleLabel")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privateData.toggleHelp")}
                 </p>
                 {#if confirmingEncryptionOff}
-                    <p class="text-xs text-zam-textPrimary mt-1" role="alert">
+                    <p class="text-xs text-quark-textPrimary mt-1" role="alert">
                         {t("privateData.offWarning")}
                     </p>
                 {/if}
@@ -501,13 +501,13 @@
                 <div class="flex items-center gap-2 shrink-0">
                     <button
                         type="button"
-                        class="px-3 py-1.5 rounded bg-zam-backgroundSecondary text-sm text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="px-3 py-1.5 rounded bg-quark-backgroundSecondary text-sm text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                         onclick={() => (confirmingEncryptionOff = false)}
                         >{t("common.cancel")}</button
                     >
                     <button
                         type="button"
-                        class="px-3 py-1.5 rounded bg-zam-backgroundSecondary text-sm text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50 transition-colors"
+                        class="px-3 py-1.5 rounded bg-quark-backgroundSecondary text-sm text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50 transition-colors"
                         onclick={() => setEncryption(false)}
                         disabled={encryptionBusy}
                         >{t("privateData.turnOff")}</button
@@ -518,7 +518,7 @@
                     {#if encryptionBusy}
                         <Loader2
                             size={16}
-                            class="animate-spin text-zam-accent"
+                            class="animate-spin text-quark-accent"
                         />
                     {/if}
                     <div

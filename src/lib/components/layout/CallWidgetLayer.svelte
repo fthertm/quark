@@ -224,7 +224,7 @@
         <div
             data-call-widget-box={w.id}
             class="absolute z-30 pointer-events-auto rounded-lg overflow-hidden bg-black border-2 {focused
-                ? 'border-zam-accent'
+                ? 'border-quark-accent'
                 : 'border-transparent'}"
             style="visibility: hidden;"
         >
@@ -242,7 +242,7 @@
             <div class="absolute top-1 end-1 z-20 flex items-center gap-1">
                 <button
                     type="button"
-                    class="{CHROME_BTN} {focused ? 'text-zam-accent' : ''}"
+                    class="{CHROME_BTN} {focused ? 'text-quark-accent' : ''}"
                     title={focused
                         ? t("callView.exitSpotlightFor", { label: w.name })
                         : t("callView.spotlight", { label: w.name })}

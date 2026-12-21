@@ -101,7 +101,7 @@ describe("latestMessagePreview with a hidden-history placeholder", () => {
     const PLACEHOLDER = {
         msgtype: "m.text",
         body: "_",
-        "moe.crafty.hidden_history": true,
+        "com.fatihertem.quark.hidden_history": true,
     };
 
     it("skips a placeholder still waiting for its edit", () => {

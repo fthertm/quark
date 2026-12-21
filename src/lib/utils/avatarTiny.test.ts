@@ -52,7 +52,7 @@ describe("avatarTiny", () => {
     });
 
     it("survives a corrupt saved record", async () => {
-        localStorage.setItem("moe.crafty.matrix.avatar_tiny", "{not json");
+        localStorage.setItem("com.fatihertem.quark.avatar_tiny", "{not json");
         const t = await fresh();
         expect(t.tinyAvatarFor("https://hs/a")).toBeNull();
     });

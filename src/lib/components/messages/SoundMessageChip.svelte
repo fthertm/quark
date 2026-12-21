@@ -56,11 +56,11 @@
 </script>
 
 <div
-    class="flex items-center gap-3 p-3 bg-zam-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
+    class="flex items-center gap-3 p-3 bg-quark-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
     data-sound-message
 >
     <span
-        class="flex h-8 w-8 flex-shrink-0 items-center justify-center text-zam-textPrimary"
+        class="flex h-8 w-8 flex-shrink-0 items-center justify-center text-quark-textPrimary"
         aria-hidden="true"
     >
         {#if sound.emoji}
@@ -70,11 +70,11 @@
         {/if}
     </span>
     <div class="flex-1 min-w-0">
-        <p class="text-zam-textPrimary text-sm font-medium truncate">
+        <p class="text-quark-textPrimary text-sm font-medium truncate">
             {sound.name}
         </p>
         <div
-            class="mt-1.5 h-1 rounded-full bg-zam-backgroundSecondary overflow-hidden"
+            class="mt-1.5 h-1 rounded-full bg-quark-backgroundSecondary overflow-hidden"
             role="progressbar"
             aria-label={t("soundMessage.label")}
             aria-valuemin="0"
@@ -82,7 +82,7 @@
             aria-valuenow={Math.round(player.progress * 100)}
         >
             <div
-                class="h-full bg-zam-accent"
+                class="h-full bg-quark-accent"
                 style="width: {player.progress * 100}%"
             ></div>
         </div>
@@ -91,7 +91,7 @@
         type="button"
         onclick={() => player.toggle()}
         disabled={player.loading}
-        class="w-8 h-8 rounded-full bg-zam-accent flex-shrink-0 flex items-center justify-center text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent"
+        class="w-8 h-8 rounded-full bg-quark-accent flex-shrink-0 flex items-center justify-center text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent"
         aria-label={t(
             player.playing ? "soundMessage.stop" : "soundMessage.play",
             { name: sound.name },
@@ -108,7 +108,7 @@
     </button>
     {#if mine}
         <span
-            class="p-1.5 text-zam-textMuted flex-shrink-0"
+            class="p-1.5 text-quark-textMuted flex-shrink-0"
             title={t("soundMessage.alreadyMine")}
             aria-label={t("soundMessage.alreadyMine")}
         >
@@ -119,7 +119,7 @@
             type="button"
             onclick={addToMine}
             disabled={adding}
-            class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0 disabled:opacity-40"
+            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0 disabled:opacity-40"
             title={t("soundMessage.addToMine", { name: sound.name })}
             aria-label={t("soundMessage.addToMine", { name: sound.name })}
         >

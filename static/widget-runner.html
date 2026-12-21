@@ -3,9 +3,9 @@
   Bundle widget runner. The app mounts this page in a sandboxed iframe WITHOUT
   allow-same-origin, so this document has an opaque ("null") origin and its own
   CSP, isolated from the app's origin and storage. The app posts the widget HTML
-  to it (zam-widget-runner-load); the runner rewrites itself with that HTML, and
+  to it (quark-widget-runner-load); the runner rewrites itself with that HTML, and
   the widget talks to the app over the normal Matrix widget postMessage protocol.
-  The handshake is: runner posts zam-widget-runner-ready to the parent, the parent
+  The handshake is: runner posts quark-widget-runner-ready to the parent, the parent
   answers with the load message, and only the parent window at the app origin
   is accepted in either direction.
 -->
@@ -44,7 +44,7 @@
             function post(op, key, value) {
                 if (!persist) return;
                 try {
-                    var msg = { type: "zam-widget-storage", op: op };
+                    var msg = { type: "quark-widget-storage", op: op };
                     if (key !== undefined) msg.key = key;
                     if (value !== undefined) msg.value = value;
                     window.parent.postMessage(msg, parentOrigin);
@@ -121,7 +121,7 @@
         if (ev.source !== window.parent && (!opener || ev.source !== opener)) return;
         if (ev.origin !== parentOrigin) return;
         var d = ev.data;
-        if (!d || d.type !== "zam-widget-runner-load" || typeof d.html !== "string") return;
+        if (!d || d.type !== "quark-widget-runner-load" || typeof d.html !== "string") return;
         window.removeEventListener("message", onMessage);
         var storage = isPlainObject(d.storage) ? d.storage : {};
         var tag = "<script>(" + shim.toString() + ")(" + safeJson(storage) + "," +
@@ -133,7 +133,7 @@
     }
 
     window.addEventListener("message", onMessage);
-    window.parent.postMessage({ type: "zam-widget-runner-ready" }, parentOrigin);
+    window.parent.postMessage({ type: "quark-widget-runner-ready" }, parentOrigin);
 })();
 </script>
 </body>

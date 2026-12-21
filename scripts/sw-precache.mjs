@@ -54,7 +54,7 @@ const missing = buildPrecacheManifest(html).filter(
 );
 if (missing.length > 0) {
     throw new Error(
-        `zam-sw-precache: ${missing.length} precache entr${
+        `quark-sw-precache: ${missing.length} precache entr${
             missing.length === 1 ? "y is" : "ies are"
         } missing from build/: ${missing.join(", ")}`,
     );

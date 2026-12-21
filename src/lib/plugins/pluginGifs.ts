@@ -1,5 +1,5 @@
 /**
- * GIF providers (zam.gifs.registerProvider). Pure: validates a registration
+ * GIF providers (quark.gifs.registerProvider). Pure: validates a registration
  * and turns a provider's untrusted results into what the picker renders, so
  * this module imports no SDK/DOM — it stays inside the plugin boundary.
  */

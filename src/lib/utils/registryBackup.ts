@@ -15,7 +15,7 @@
 
 import { parseRegistry, type AccountRegistry } from "./accounts";
 
-const DB_NAME = "zam-account-backup";
+const DB_NAME = "quark-account-backup";
 const STORE = "registry";
 const KEY = "matrix_accounts";
 

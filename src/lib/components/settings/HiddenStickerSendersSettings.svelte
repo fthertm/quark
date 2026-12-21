@@ -33,18 +33,18 @@
 </script>
 
 <div class="space-y-4">
-    <p class="text-xs text-zam-textMuted">
+    <p class="text-xs text-quark-textMuted">
         {t("hiddenStickerSendersSettings.stickersAreHiddenOnThisDevice")}
     </p>
     {#if senders.length === 0}
-        <p class="text-sm text-zam-textMuted text-center py-8">
+        <p class="text-sm text-quark-textMuted text-center py-8">
             {t("hiddenStickerSendersSettings.noneHidden")}
         </p>
     {:else}
         <div class="space-y-1">
             {#each senders as sender (sender.userId)}
                 <div
-                    class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                    class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
                 >
                     <Avatar
                         src={getKnownUserAvatarUrl(sender.userId)}
@@ -53,12 +53,12 @@
                         size={28}
                     />
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary truncate">
+                        <p class="text-sm text-quark-textPrimary truncate">
                             {sender.label}
                         </p>
                         {#if sender.label !== sender.userId}
                             <p
-                                class="text-xs text-zam-textMuted font-mono truncate"
+                                class="text-xs text-quark-textMuted font-mono truncate"
                             >
                                 {sender.userId}
                             </p>
@@ -66,7 +66,7 @@
                     </div>
                     <button
                         onclick={() => unhideStickerSender(sender.userId)}
-                        class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors"
+                        class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors"
                         >{t("hiddenStickerSendersSettings.unhide")}</button
                     >
                 </div>

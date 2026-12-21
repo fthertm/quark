@@ -9,10 +9,10 @@ import {
 
 describe("repoIdentity", () => {
     it("normalizes slug, URL and @main to the same identity", () => {
-        const a = repoIdentity("Az4521/Zam-Plugins");
-        const b = repoIdentity("https://github.com/az4521/zam-plugins");
-        const c = repoIdentity("az4521/zam-plugins@main");
-        expect(a).toBe("az4521/zam-plugins@main");
+        const a = repoIdentity("Fthertm/Quark-Plugins");
+        const b = repoIdentity("https://github.com/fthertm/quark-plugins");
+        const c = repoIdentity("fthertm/quark-plugins@main");
+        expect(a).toBe("fthertm/quark-plugins@main");
         expect(b).toBe(a);
         expect(c).toBe(a);
     });
@@ -42,7 +42,9 @@ describe("mergeRepoList", () => {
         expect(list.slice(1).every((r) => r.official === false)).toBe(true);
     });
     it("drops a user entry duplicating the official repo (any form)", () => {
-        const list = mergeRepoList(["https://github.com/az4521/zam-plugins"]);
+        const list = mergeRepoList([
+            "https://github.com/fthertm/quark-plugins",
+        ]);
         expect(list).toHaveLength(1);
     });
     it("dedupes user repos among themselves and drops invalid refs", () => {
@@ -51,7 +53,7 @@ describe("mergeRepoList", () => {
     });
 
     it("mergeRepoList drops the official repo entered as an uppercase slug", () => {
-        const merged = mergeRepoList(["Az4521/Zam-Plugins"]);
+        const merged = mergeRepoList(["Fthertm/Quark-Plugins"]);
         // exactly one entry, and it is the official (non-removable) one
         const officialCount = merged.filter((r) => r.official).length;
         expect(officialCount).toBe(1);
@@ -59,7 +61,7 @@ describe("mergeRepoList", () => {
     });
 
     it("mergeRepoList drops the official repo entered with an explicit @main", () => {
-        const merged = mergeRepoList(["az4521/zam-plugins@main"]);
+        const merged = mergeRepoList(["fthertm/quark-plugins@main"]);
         expect(merged.length).toBe(1);
         expect(merged[0].official).toBe(true);
     });
@@ -75,7 +77,7 @@ describe("canAddRepo", () => {
         expect(r.reason).toMatch(/owner\/repo/i);
     });
     it("rejects the official repo", () => {
-        const r = canAddRepo([], "az4521/zam-plugins");
+        const r = canAddRepo([], "fthertm/quark-plugins");
         expect(r.ok).toBe(false);
         expect(r.reason).toMatch(/official/i);
     });
@@ -94,7 +96,10 @@ describe("canAddRepo", () => {
     });
 
     it("canAddRepo rejects the official repo entered as a .git URL", () => {
-        const res = canAddRepo([], "https://github.com/az4521/zam-plugins.git");
+        const res = canAddRepo(
+            [],
+            "https://github.com/fthertm/quark-plugins.git",
+        );
         expect(res.ok).toBe(false);
         expect(res.reason).toMatch(/official/i);
     });
@@ -108,7 +113,7 @@ describe("canAddRepo", () => {
     it("allows the official repo when allowOfficial=true", () => {
         const r = canAddRepo([], OFFICIAL_REPO, true);
         expect(r.ok).toBe(true);
-        expect(r.normalized).toBe("az4521/zam-plugins");
+        expect(r.normalized).toBe("fthertm/quark-plugins");
     });
 
     it("still rejects malformed input when allowOfficial=true", () => {

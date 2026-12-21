@@ -190,7 +190,7 @@ describe("text-style symbols stay as text", () => {
         ["®️", "®"],
         ["™️", "™"],
     ])("renderHtml shows %j as the plain glyph", (sym, plain) => {
-        expect(renderHtml(`Zam${sym}`, "emoji")).toBe(`Zam${plain}`);
+        expect(renderHtml(`Quark${sym}`, "emoji")).toBe(`Quark${plain}`);
         expect(renderEmoji(sym, "emoji")).toBe(plain);
     });
 

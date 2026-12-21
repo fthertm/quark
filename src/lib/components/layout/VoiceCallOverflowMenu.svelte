@@ -104,9 +104,9 @@
                 role={entry.toggle ? "menuitemcheckbox" : "menuitem"}
                 aria-checked={entry.toggle ? entry.active : undefined}
                 onclick={() => choose(entry.id)}
-                class="w-full flex items-center gap-3 px-4 py-2.5 text-start text-sm transition-colors hover:bg-zam-messageHover {entry.active
+                class="w-full flex items-center gap-3 px-4 py-2.5 text-start text-sm transition-colors hover:bg-quark-messageHover {entry.active
                     ? entry.activeClass
-                    : 'text-zam-textPrimary'}"
+                    : 'text-quark-textPrimary'}"
             >
                 <Icon size={20} class="flex-shrink-0" />
                 <span class="flex-1 min-w-0 truncate">{entry.label}</span>
@@ -133,7 +133,7 @@
                 opacity: 0,
                 duration: motionOK() ? 120 : 0,
             }}
-            class="fixed z-50 w-56 rounded-lg bg-zam-backgroundTertiary border border-zam-divider shadow-xl overflow-y-auto"
+            class="fixed z-50 w-56 rounded-lg bg-quark-backgroundTertiary border border-quark-divider shadow-xl overflow-y-auto"
             role="dialog"
             aria-label={label}
         >

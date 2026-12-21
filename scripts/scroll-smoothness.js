@@ -8,7 +8,7 @@
 // visible jerk; the report says what changed in that frame.
 (() => {
     const timeline = () =>
-        document.querySelector('[data-zam-region="timeline"]');
+        document.querySelector('[data-quark-region="timeline"]');
 
     async function run({ step = -12, frames = 300 } = {}) {
         const el = timeline();

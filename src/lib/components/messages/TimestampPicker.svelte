@@ -58,7 +58,7 @@
     role="dialog"
     tabindex="-1"
     aria-label={t("timestampPicker.title")}
-    class="w-64 bg-zam-backgroundSecondary border border-zam-divider rounded-lg shadow-lg p-3"
+    class="w-64 bg-quark-backgroundSecondary border border-quark-divider rounded-lg shadow-lg p-3"
     onkeydown={onKeydown}
 >
     <form
@@ -68,22 +68,22 @@
             insert();
         }}
     >
-        <p class="text-sm font-semibold text-zam-textPrimary">
+        <p class="text-sm font-semibold text-quark-textPrimary">
             {t("timestampPicker.title")}
         </p>
-        <label class="flex flex-col gap-1 text-xs text-zam-textMuted">
+        <label class="flex flex-col gap-1 text-xs text-quark-textMuted">
             {t("timestampPicker.dateAndTime")}
             <input
                 type="datetime-local"
                 bind:value
-                class="bg-zam-background border border-zam-divider rounded px-2 py-1 text-sm text-zam-textPrimary"
+                class="bg-quark-background border border-quark-divider rounded px-2 py-1 text-sm text-quark-textPrimary"
             />
         </label>
-        <label class="flex flex-col gap-1 text-xs text-zam-textMuted">
+        <label class="flex flex-col gap-1 text-xs text-quark-textMuted">
             {t("timestampPicker.format")}
             <select
                 bind:value={style}
-                class="bg-zam-background border border-zam-divider rounded px-2 py-1 text-sm text-zam-textPrimary"
+                class="bg-quark-background border border-quark-divider rounded px-2 py-1 text-sm text-quark-textPrimary"
             >
                 {#each TIMESTAMP_STYLES as s (s)}
                     <option value={s}>{styleLabel(s)}</option>
@@ -94,14 +94,14 @@
             <button
                 type="button"
                 onclick={onClose}
-                class="px-3 py-1 rounded text-sm text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                class="px-3 py-1 rounded text-sm text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
             >
                 {t("timestampPicker.cancel")}
             </button>
             <button
                 type="submit"
                 disabled={seconds === null}
-                class="px-3 py-1 rounded text-sm bg-zam-accent text-white disabled:opacity-40"
+                class="px-3 py-1 rounded text-sm bg-quark-accent text-white disabled:opacity-40"
             >
                 {t("timestampPicker.insert")}
             </button>

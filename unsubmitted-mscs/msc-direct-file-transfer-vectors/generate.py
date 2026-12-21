@@ -1,4 +1,4 @@
-"""Test vectors for the direct file transfer v2 draft (Vommet issue 1474, with Zam).
+"""Test vectors for the direct file transfer v2 draft (Vommet issue 1474, with Quark).
 
 Deterministic inputs; run with Python 3 and the `cryptography` package:
     python3 generate.py > vectors.json

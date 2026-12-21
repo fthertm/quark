@@ -1,5 +1,5 @@
 // Theme share codes inside chat messages. A code is what encodeThemePreset
-// (themeShare.ts) emits: the literal prefix "zam-theme:" followed by standard
+// (themeShare.ts) emits: the literal prefix "quark-theme:" followed by standard
 // base64 (A-Z a-z 0-9 + /) with at most two trailing "=" pad characters. A
 // code is only recognised when it decodes to a theme, so arbitrary text that
 // merely starts with the prefix stays plain.
@@ -10,12 +10,12 @@
 
 import { decodeThemePreset, type SharedPreset } from "./themeShare";
 
-const PREFIX = "zam-theme:";
+const PREFIX = "quark-theme:";
 
 /** Class on the chip button; the delegated click handler keys on the
- *  `data-zam-theme-code` attribute, not this class. */
+ *  `data-quark-theme-code` attribute, not this class. */
 export const THEME_CODE_CHIP_CLASS =
-    "zam-theme-code inline-flex items-center gap-1 align-baseline rounded-md border border-zam-divider bg-zam-backgroundTertiary px-1.5 py-0.5 text-xs text-zam-textPrimary cursor-pointer hover:border-zam-accent transition-colors";
+    "quark-theme-code inline-flex items-center gap-1 align-baseline rounded-md border border-quark-divider bg-quark-backgroundTertiary px-1.5 py-0.5 text-xs text-quark-textPrimary cursor-pointer hover:border-quark-accent transition-colors";
 
 export interface ThemeCodeSpan {
     /** Index of the code's first character (the "z" of the prefix). */
@@ -95,7 +95,7 @@ function makeChip(code: string, label: string): HTMLButtonElement {
     const button = document.createElement("button");
     button.setAttribute("type", "button");
     button.setAttribute("class", THEME_CODE_CHIP_CLASS);
-    button.setAttribute("data-zam-theme-code", code);
+    button.setAttribute("data-quark-theme-code", code);
     button.setAttribute("title", code);
     button.appendChild(makePaletteIcon());
     const span = document.createElement("span");

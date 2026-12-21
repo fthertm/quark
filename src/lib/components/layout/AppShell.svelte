@@ -7,7 +7,7 @@
     import { localeInfo, t } from "$lib/i18n";
     import { onMount, untrack } from "svelte";
     import { motionOK } from "$lib/utils/motionPreference";
-    import { isSilentZamEvent } from "$lib/utils/silentZamEvents";
+    import { isSilentQuarkEvent } from "$lib/utils/silentQuarkEvents";
     import { targetCanScrollHoriz } from "$lib/utils/scrollHoriz";
     import { canStartLayoutSwipe } from "$lib/utils/gestureTarget";
     import { bootMark } from "$lib/utils/bootTiming";
@@ -453,7 +453,7 @@
     import type { NativeNotificationTap } from "$lib/utils/nativeNotificationTap";
     import { Capacitor } from "@capacitor/core";
     import { App } from "@capacitor/app";
-    import { parseZamDeepLinkUrl } from "$lib/utils/nativeDeepLink";
+    import { parseQuarkDeepLinkUrl } from "$lib/utils/nativeDeepLink";
     import { isSlidingSyncEnabled } from "$lib/matrix/slidingSyncPref";
 
     // Room shown in the RoomSettings modal (covers both room and space settings).
@@ -750,11 +750,11 @@
                 const r = shortcut.run();
                 if (r && typeof (r as { then?: unknown }).then === "function") {
                     (r as Promise<void>).catch((err) =>
-                        console.error("[zam] plugin shortcut threw", err),
+                        console.error("[quark] plugin shortcut threw", err),
                     );
                 }
             } catch (err) {
-                console.error("[zam] plugin shortcut threw", err);
+                console.error("[quark] plugin shortcut threw", err);
             }
             return;
         }
@@ -2607,8 +2607,8 @@
                 queueRedactedForget(userId, deviceId, target);
         });
         const unsubTimeline = onTimelineEvent((event, room, isLiveAppend) => {
-            // Commands (com.zam.call.kick) are not messages: no unread, no alert.
-            if (isSilentZamEvent(event.getType())) return;
+            // Commands (com.fatihertem.quark.call.kick) are not messages: no unread, no alert.
+            if (isSilentQuarkEvent(event.getType())) return;
             bumpUnreadTick();
             // Mid-timeline insertions (out-of-order/threaded events the SDK
             // slots into the middle of the timeline) are forwarded so the view
@@ -2642,7 +2642,7 @@
         // see them, because it gates on the cleartext type.
         const unsubDecryptedNotify = onDecryptedTimelineEvent(
             (event, room, meta) => {
-                if (isSilentZamEvent(event.getType())) return;
+                if (isSilentQuarkEvent(event.getType())) return;
                 bumpUnreadTick();
                 const eventId = event.getId();
                 // The SDK caches push actions against the ciphertext envelope
@@ -3165,7 +3165,7 @@
                 type === "im.client.space_layout" ||
                 type === "im.client.space_order" ||
                 type === "chat.commet.sidebar_ordering" ||
-                type === "moe.crafty.pinned_rooms"
+                type === "com.fatihertem.quark.pinned_rooms"
             )
                 refreshRooms();
             if (type === ACTIVE_SESSION_KEY) {
@@ -3195,8 +3195,8 @@
         let onPopState: (() => void) | undefined;
 
         if (Capacitor.isNativePlatform()) {
-            const handleZamDeepLink = (rawUrl: string) => {
-                const parsed = parseZamDeepLinkUrl(rawUrl);
+            const handleQuarkDeepLink = (rawUrl: string) => {
+                const parsed = parseQuarkDeepLinkUrl(rawUrl);
                 if (!parsed) return;
                 const resolvedUserId =
                     parsed.userId ??
@@ -3216,14 +3216,14 @@
                 .then((launch) => {
                     if (!launch?.url || launch.url === handledLaunchDeepLink)
                         return;
-                    if (!parseZamDeepLinkUrl(launch.url)) return;
+                    if (!parseQuarkDeepLinkUrl(launch.url)) return;
                     handledLaunchDeepLink = launch.url;
-                    handleZamDeepLink(launch.url);
+                    handleQuarkDeepLink(launch.url);
                 })
                 .catch(() => {});
-            App.addListener("appUrlOpen", (e) => handleZamDeepLink(e.url)).then(
-                (h) => (nativeUrlHandle = h),
-            );
+            App.addListener("appUrlOpen", (e) =>
+                handleQuarkDeepLink(e.url),
+            ).then((h) => (nativeUrlHandle = h));
             App.addListener("backButton", () => {
                 if (handleBack()) return;
                 App.exitApp();
@@ -3456,8 +3456,8 @@
 <svelte:head>
     <title
         >{notificationCount > 0
-            ? t("appShell.zam", { notificationCount })
-            : "Zam"}</title
+            ? t("appShell.quark", { notificationCount })
+            : "Quark"}</title
     >
 </svelte:head>
 
@@ -3466,10 +3466,10 @@
 {#if !auth.isAuthenticated}
     <div
         role="status"
-        class="flex items-center justify-center bg-zam-backgroundTertiary"
+        class="flex items-center justify-center bg-quark-backgroundTertiary"
         style="min-height: 100vh; min-height: 100dvh;"
     >
-        <div class="flex items-center gap-3 text-zam-textMuted">
+        <div class="flex items-center gap-3 text-quark-textMuted">
             <div
                 aria-hidden="true"
                 class="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin"
@@ -3484,8 +3484,8 @@
          get the UI direction back via `dir={uiDir}` wrappers below. -->
     <div
         dir="ltr"
-        data-zam-region="app"
-        class="flex overflow-hidden bg-zam-background animate-fade-in"
+        data-quark-region="app"
+        class="flex overflow-hidden bg-quark-background animate-fade-in"
         style="position: fixed; inset: 0;"
         ontouchstart={drawerDragStart}
     >
@@ -3527,7 +3527,7 @@
                     aria-valuemin={ROOM_LIST_MIN_W}
                     tabindex="0"
                     title={t("appShell.resizeRoomList")}
-                    class="absolute inset-y-0 -right-1 w-2 z-20 cursor-col-resize touch-none hover:bg-zam-accent/40 focus-visible:bg-zam-accent/40 transition-colors"
+                    class="absolute inset-y-0 -right-1 w-2 z-20 cursor-col-resize touch-none hover:bg-quark-accent/40 focus-visible:bg-quark-accent/40 transition-colors"
                     onpointerdown={startRoomListResize}
                     ondblclick={() => {
                         roomListWidth = clampRoomListWidth(240);
@@ -3586,7 +3586,7 @@
 
         <main
             dir={uiDir}
-            class="flex flex-1 min-w-0 overflow-hidden bg-zam-background"
+            class="flex flex-1 min-w-0 overflow-hidden bg-quark-background"
         >
             {#if roomsState.showInbox}
                 {#await loadInboxPanel() then { default: InboxPanel }}
@@ -3640,9 +3640,9 @@
                     class="flex-1 flex flex-col items-center justify-center text-center p-8"
                 >
                     <div
-                        class="w-24 h-24 rounded-full bg-zam-backgroundSecondary flex items-center justify-center mb-6"
+                        class="w-24 h-24 rounded-full bg-quark-backgroundSecondary flex items-center justify-center mb-6"
                     >
-                        <span class="text-5xl font-bold text-zam-textMuted"
+                        <span class="text-5xl font-bold text-quark-textMuted"
                             >#</span
                         >
                     </div>
@@ -3652,36 +3652,36 @@
                     {#if settingsState.splitHomeDms && roomsState.homeSection === "dms"}
                         <!-- The split DMs section is open, so the copy is about DMs. -->
                         <h2
-                            class="text-2xl font-bold text-zam-textPrimary mb-2"
+                            class="text-2xl font-bold text-quark-textPrimary mb-2"
                         >
                             {t("appShell.noDmOpen")}
                         </h2>
-                        <p class="text-zam-textMuted max-w-sm">
+                        <p class="text-quark-textMuted max-w-sm">
                             {t("appShell.noDmOpenDesc")}
                         </p>
                     {:else if roomsState.spaces.length === 0}
                         <h2
-                            class="text-2xl font-bold text-zam-textPrimary mb-2"
+                            class="text-2xl font-bold text-quark-textPrimary mb-2"
                         >
                             {t("appShell.noRoomsYet")}
                         </h2>
-                        <p class="text-zam-textMuted max-w-sm">
+                        <p class="text-quark-textMuted max-w-sm">
                             {t("appShell.createARoomOrStartA")}
                         </p>
                     {:else}
                         <h2
-                            class="text-2xl font-bold text-zam-textPrimary mb-2"
+                            class="text-2xl font-bold text-quark-textPrimary mb-2"
                         >
                             {t("appShell.nothingInHome")}
                         </h2>
-                        <p class="text-zam-textMuted max-w-sm">
+                        <p class="text-quark-textMuted max-w-sm">
                             {t("appShell.allOfYourRoomsLiveIn")}
                         </p>
                     {/if}
                     {#if interfaceState.isMobile}
                         <button
                             onclick={() => (interfaceState.leftOpen = true)}
-                            class="mt-6 px-5 py-2.5 bg-zam-accent hover:bg-zam-accentHover text-white rounded-lg text-sm font-semibold transition-colors"
+                            class="mt-6 px-5 py-2.5 bg-quark-accent hover:bg-quark-accentHover text-white rounded-lg text-sm font-semibold transition-colors"
                             >{t("appShell.openRoomList")}</button
                         >
                     {/if}

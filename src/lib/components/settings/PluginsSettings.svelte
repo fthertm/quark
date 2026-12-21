@@ -560,11 +560,11 @@
         <button
             type="button"
             onclick={closeSync}
-            class="text-sm text-zam-textMuted hover:text-zam-textPrimary"
+            class="text-sm text-quark-textMuted hover:text-quark-textPrimary"
         >
             {t("pluginsSettings.back")}
         </button>
-        <p class="text-xs text-zam-textMuted">
+        <p class="text-xs text-quark-textMuted">
             {t("pluginsSettings.syncYourEnabledPluginsSettingsTo")}
         </p>
         <div class="flex gap-2">
@@ -572,7 +572,7 @@
                 type="button"
                 onclick={doPush}
                 disabled={syncBusy}
-                class="flex-1 px-3 py-2 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                class="flex-1 px-3 py-2 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
             >
                 {t("pluginsSettings.pushToAccount")}
             </button>
@@ -580,17 +580,17 @@
                 type="button"
                 onclick={doPullPreview}
                 disabled={syncBusy}
-                class="flex-1 px-3 py-2 rounded text-sm font-semibold bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                class="flex-1 px-3 py-2 rounded text-sm font-semibold bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
             >
                 {t("pluginsSettings.pullFromAccount")}
             </button>
         </div>
         {#if syncMessage}
-            <p class="text-sm text-zam-textSecondary">{syncMessage}</p>
+            <p class="text-sm text-quark-textSecondary">{syncMessage}</p>
         {/if}
         {#if syncError}
             <div class="flex items-start gap-2" role="alert">
-                <p class="text-sm text-zam-danger flex-1 min-w-0">
+                <p class="text-sm text-quark-danger flex-1 min-w-0">
                     {syncError}
                 </p>
                 {#if failedPullPayload}
@@ -598,7 +598,7 @@
                         type="button"
                         onclick={retryFailedPull}
                         disabled={syncBusy}
-                        class="shrink-0 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50"
+                        class="shrink-0 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50"
                     >
                         {t("common.retry")}
                     </button>
@@ -607,20 +607,20 @@
         {/if}
         {#if pullSummary}
             <div
-                class="p-3 rounded bg-zam-backgroundTertiary space-y-2 text-sm"
+                class="p-3 rounded bg-quark-backgroundTertiary space-y-2 text-sm"
             >
-                <p class="font-semibold text-zam-textPrimary">
+                <p class="font-semibold text-quark-textPrimary">
                     {t("pluginsSettings.thisPullWill")}
                 </p>
                 {#if pullSummary.reposToAdd.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.addRepos", {
                             join: pullSummary.reposToAdd.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if pullSummary.toInstall.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.installFromRepos", {
                             join: pullSummary.toInstall
                                 .map((p) => `${p.id} (${p.repoRef})`)
@@ -629,35 +629,35 @@
                     </p>
                 {/if}
                 {#if pullSummary.toEnable.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.enable", {
                             join: pullSummary.toEnable.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if pullSummary.toDisable.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.disable", {
                             join: pullSummary.toDisable.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if pullSummary.settingsChanges.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.updateSettingsFor", {
                             join: pullSummary.settingsChanges.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if pullSummary.autoUpdateChange !== null}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.setAutoUpdate", {
                             value: pullSummary.autoUpdateChange ? "on" : "off",
                         })}
                     </p>
                 {/if}
                 {#if pullSummary.autoUpdateOverrides.length}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.setPerPluginAutoUpdate", {
                             join: pullSummary.autoUpdateOverrides
                                 .map((o) => `${o.id}=${o.value ? "on" : "off"}`)
@@ -666,7 +666,7 @@
                     </p>
                 {/if}
                 {#if pullSummary.notInstalledHere.length}
-                    <p class="text-zam-textMuted text-xs">
+                    <p class="text-quark-textMuted text-xs">
                         {t("pluginsSettings.notInstalledOnThisDeviceInstall", {
                             join: pullSummary.notInstalledHere
                                 .map((n) => n.id)
@@ -675,7 +675,7 @@
                     </p>
                 {/if}
                 {#if pullSummary.reposToAdd.length === 0 && pullSummary.toInstall.length === 0 && pullSummary.toEnable.length === 0 && pullSummary.toDisable.length === 0 && pullSummary.settingsChanges.length === 0 && pullSummary.autoUpdateChange === null && pullSummary.autoUpdateOverrides.length === 0}
-                    <p class="text-zam-textSecondary">
+                    <p class="text-quark-textSecondary">
                         {t("pluginsSettings.nothingToChangeAlreadyInSync")}
                     </p>
                 {/if}
@@ -684,7 +684,7 @@
                         type="button"
                         onclick={doApplyPull}
                         disabled={syncBusy}
-                        class="px-3 py-1.5 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                        class="px-3 py-1.5 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                     >
                         {t("pluginsSettings.apply")}
                     </button>
@@ -695,7 +695,7 @@
                             pullPayload = null;
                             failedPullPayload = null;
                         }}
-                        class="px-3 py-1.5 rounded text-sm font-semibold bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors"
+                        class="px-3 py-1.5 rounded text-sm font-semibold bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors"
                     >
                         {t("common.cancel")}
                     </button>
@@ -708,12 +708,12 @@
         <!-- Installed -->
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
             >
                 {t("pluginsSettings.installed")}
             </p>
             {#if installedList.length === 0}
-                <p class="text-sm text-zam-textMuted text-center py-8">
+                <p class="text-sm text-quark-textMuted text-center py-8">
                     {t("pluginsSettings.noPluginsInstalled")}
                 </p>
             {:else}
@@ -723,15 +723,15 @@
                             (installedPlugins[p.id]?.manifest.settings
                                 ?.length ?? 0) > 0}
                         <div
-                            class="flex items-start gap-3 p-3 rounded bg-zam-backgroundTertiary"
+                            class="flex items-start gap-3 p-3 rounded bg-quark-backgroundTertiary"
                         >
                             <div class="flex-1 min-w-0">
                                 <p
-                                    class="text-sm font-medium text-zam-textPrimary"
+                                    class="text-sm font-medium text-quark-textPrimary"
                                 >
                                     {p.name}
                                 </p>
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     v{p.version} · {p.author}
                                     {#if p.source === "repo" && p.repoRef}
                                         · {repoLabel(
@@ -748,10 +748,10 @@
                                     >
                                         <TriangleAlert
                                             size={14}
-                                            class="text-zam-danger flex-shrink-0"
+                                            class="text-quark-danger flex-shrink-0"
                                         />
                                         <p
-                                            class="text-xs text-zam-danger flex-1 min-w-0"
+                                            class="text-xs text-quark-danger flex-1 min-w-0"
                                         >
                                             {p.error}
                                         </p>
@@ -762,7 +762,7 @@
                                                     retryPluginError(p)}
                                                 disabled={updateBusy[p.id] ||
                                                     busy[p.id]}
-                                                class="shrink-0 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50"
+                                                class="shrink-0 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50"
                                             >
                                                 {t("common.retry")}
                                             </button>
@@ -773,7 +773,7 @@
                                     <div class="flex items-center gap-2 mt-1">
                                         {#if pluginNeedsUpdate[p.id]}
                                             <span
-                                                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zam-danger/20 text-zam-danger"
+                                                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-quark-danger/20 text-quark-danger"
                                             >
                                                 {t(
                                                     "pluginsSettings.needsUpdate",
@@ -781,7 +781,7 @@
                                             </span>
                                         {:else if pluginUpdates.available[p.id]}
                                             <span
-                                                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zam-accent/20 text-zam-accent"
+                                                class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-quark-accent/20 text-quark-accent"
                                             >
                                                 {t(
                                                     "pluginsSettings.updateToV",
@@ -796,7 +796,7 @@
                                             type="button"
                                             onclick={() => doUpdate(p.id)}
                                             disabled={updateBusy[p.id]}
-                                            class="text-xs text-zam-accent hover:underline disabled:opacity-50"
+                                            class="text-xs text-quark-accent hover:underline disabled:opacity-50"
                                         >
                                             {updateBusy[p.id]
                                                 ? t("pluginsSettings.updating")
@@ -810,7 +810,7 @@
                                         role="alert"
                                     >
                                         <p
-                                            class="text-xs text-zam-danger flex-1 min-w-0"
+                                            class="text-xs text-quark-danger flex-1 min-w-0"
                                         >
                                             {updateError[p.id]}
                                         </p>
@@ -818,7 +818,7 @@
                                             type="button"
                                             onclick={() => doUpdate(p.id)}
                                             disabled={updateBusy[p.id]}
-                                            class="shrink-0 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50"
+                                            class="shrink-0 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50"
                                         >
                                             {t("common.retry")}
                                         </button>
@@ -826,7 +826,7 @@
                                 {/if}
                                 {#if removeError[p.id]}
                                     <p
-                                        class="text-xs text-zam-danger mt-1"
+                                        class="text-xs text-quark-danger mt-1"
                                         role="alert"
                                     >
                                         {removeError[p.id]}
@@ -842,7 +842,7 @@
                                         title={t(
                                             "pluginsSettings.pluginSettings",
                                         )}
-                                        class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                                     >
                                         <Settings size={16} />
                                     </button>
@@ -865,7 +865,7 @@
                                         title={t(
                                             "pluginsSettings.reloadFromFolder",
                                         )}
-                                        class="px-2 py-1 rounded text-xs font-semibold text-zam-accent hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                        class="px-2 py-1 rounded text-xs font-semibold text-quark-accent hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                     >
                                         {localBusy === p.id
                                             ? t("pluginsSettings.reloading")
@@ -883,7 +883,7 @@
                                         title={t(
                                             "pluginsSettings.autoUpdateThisPlugin",
                                         )}
-                                        class="text-xs rounded bg-zam-backgroundSecondary text-zam-textMuted border border-zam-divider px-1 py-0.5"
+                                        class="text-xs rounded bg-quark-backgroundSecondary text-quark-textMuted border border-quark-divider px-1 py-0.5"
                                     >
                                         <option value="default"
                                             >{t(
@@ -908,7 +908,7 @@
                                             type="button"
                                             onclick={() =>
                                                 (removePending = null)}
-                                            class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                                            class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                                         >
                                             {t("common.cancel")}
                                         </button>
@@ -919,7 +919,7 @@
                                                 "pluginsSettings.confirmRemove",
                                                 { name: p.name },
                                             )}
-                                            class="px-2 py-1 rounded text-xs text-white bg-zam-danger hover:bg-zam-dangerHover transition-colors"
+                                            class="px-2 py-1 rounded text-xs text-white bg-quark-danger hover:bg-quark-dangerHover transition-colors"
                                         >
                                             {t("common.remove")}
                                         </button>
@@ -936,7 +936,7 @@
                                                 "pluginsSettings.remove",
                                                 { name: p.name },
                                             )}
-                                            class="p-1.5 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                         >
                                             <Trash2 size={16} />
                                         </button>
@@ -952,13 +952,13 @@
         <!-- Browse -->
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
             >
                 {t("pluginsSettings.browse")}
             </p>
             {#if installError}
                 <div class="flex items-start gap-2 mb-2" role="alert">
-                    <p class="text-sm text-zam-danger flex-1 min-w-0">
+                    <p class="text-sm text-quark-danger flex-1 min-w-0">
                         {installError}
                     </p>
                     {#if failedInstall}
@@ -968,7 +968,7 @@
                                 failedInstall &&
                                 install(failedInstall.ref, failedInstall.entry)}
                             disabled={installBusy !== null}
-                            class="shrink-0 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50"
+                            class="shrink-0 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50"
                         >
                             {t("common.retry")}
                         </button>
@@ -976,7 +976,7 @@
                 </div>
             {/if}
             <div
-                class="flex items-center gap-1 mb-4 p-1 rounded bg-zam-backgroundTertiary"
+                class="flex items-center gap-1 mb-4 p-1 rounded bg-quark-backgroundTertiary"
                 role="tablist"
             >
                 {#each BROWSE_TABS as tab (tab)}
@@ -987,8 +987,8 @@
                         onclick={() => (browseTab = tab)}
                         class="flex-1 py-1 text-xs rounded transition-colors {browseTab ===
                         tab
-                            ? 'bg-zam-messageHover text-zam-textPrimary'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                            ? 'bg-quark-messageHover text-quark-textPrimary'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                     >
                         {tab === "plugins"
                             ? t("pluginsSettings.tabPlugins")
@@ -1002,28 +1002,30 @@
                 {#each repoList as repo (repo.ref)}
                     <div>
                         <p
-                            class="text-sm font-semibold text-zam-textPrimary mb-2"
+                            class="text-sm font-semibold text-quark-textPrimary mb-2"
                         >
                             {repo.ref}
                         </p>
                         {#if browse[repo.ref]?.loading}
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {t("pluginsSettings.loading")}
                             </p>
                         {:else if browse[repo.ref]?.error}
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {browse[repo.ref].error}
                             </p>
                         {:else if browseTab === "widgets"}
                             {#if !browse[repo.ref]?.widgets.length}
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     {t(
                                         "pluginsSettings.noWidgetsInThisRepoYet",
                                     )}
                                 </p>
                             {:else}
                                 {#if !targetRooms.length}
-                                    <p class="text-xs text-zam-textMuted mb-2">
+                                    <p
+                                        class="text-xs text-quark-textMuted mb-2"
+                                    >
                                         {t(
                                             "pluginsSettings.noRoomsToAddWidget",
                                         )}
@@ -1033,21 +1035,21 @@
                                     {#each browse[repo.ref].widgets as widget (widget.id)}
                                         {@const key = `${repo.ref}|${widget.id}`}
                                         <div
-                                            class="flex flex-col gap-2 p-2 rounded bg-zam-backgroundSecondary"
+                                            class="flex flex-col gap-2 p-2 rounded bg-quark-backgroundSecondary"
                                         >
                                             <div>
                                                 <p
-                                                    class="text-sm font-medium text-zam-textPrimary"
+                                                    class="text-sm font-medium text-quark-textPrimary"
                                                 >
                                                     {widget.name}
                                                 </p>
                                                 <p
-                                                    class="text-xs text-zam-textMuted"
+                                                    class="text-xs text-quark-textMuted"
                                                 >
                                                     v{widget.version} · {widget.author}
                                                 </p>
                                                 <p
-                                                    class="text-xs text-zam-textSecondary mt-0.5"
+                                                    class="text-xs text-quark-textSecondary mt-0.5"
                                                 >
                                                     {widget.description}
                                                 </p>
@@ -1066,7 +1068,7 @@
                                                         { name: widget.name },
                                                     )}
                                                     disabled={!targetRooms.length}
-                                                    class="flex-1 min-w-0 text-xs rounded bg-zam-backgroundTertiary text-zam-textPrimary border border-zam-divider px-1 py-1"
+                                                    class="flex-1 min-w-0 text-xs rounded bg-quark-backgroundTertiary text-quark-textPrimary border border-quark-divider px-1 py-1"
                                                 >
                                                     <option value=""
                                                         >{t(
@@ -1091,7 +1093,7 @@
                                                     disabled={!widgetTarget[
                                                         key
                                                     ] || widgetBusy[key]}
-                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                                                     >{t(
                                                         "pluginsSettings.addToRoom",
                                                     )}</button
@@ -1102,7 +1104,7 @@
                                 </div>
                             {/if}
                         {:else if !visibleEntries(repo.ref).length}
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {browseTab === "themes"
                                     ? t("pluginsSettings.noThemesInThisRepoYet")
                                     : t(
@@ -1115,28 +1117,28 @@
                                     {@const alreadyInstalled =
                                         entry.id in installedPlugins}
                                     <div
-                                        class="flex items-start gap-3 p-2 rounded bg-zam-backgroundSecondary"
+                                        class="flex items-start gap-3 p-2 rounded bg-quark-backgroundSecondary"
                                     >
                                         <div class="flex-1 min-w-0">
                                             <p
-                                                class="text-sm font-medium text-zam-textPrimary"
+                                                class="text-sm font-medium text-quark-textPrimary"
                                             >
                                                 {entry.name}
                                             </p>
                                             <p
-                                                class="text-xs text-zam-textMuted"
+                                                class="text-xs text-quark-textMuted"
                                             >
                                                 v{entry.version} · {entry.author}
                                             </p>
                                             <p
-                                                class="text-xs text-zam-textSecondary mt-0.5"
+                                                class="text-xs text-quark-textSecondary mt-0.5"
                                             >
                                                 {entry.description}
                                             </p>
                                         </div>
                                         {#if alreadyInstalled}
                                             <span
-                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundTertiary text-zam-textMuted"
+                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundTertiary text-quark-textMuted"
                                                 >{t(
                                                     "pluginsSettings.installed",
                                                 )}</span
@@ -1147,7 +1149,7 @@
                                                 disabled={installBusy !== null}
                                                 onclick={() =>
                                                     install(repo.ref, entry)}
-                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                                                 >{t(
                                                     "pluginsSettings.install",
                                                 )}</button
@@ -1165,15 +1167,15 @@
         <!-- Local folder (plugin development) -->
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
             >
                 {t("pluginsSettings.localFolder")}
             </p>
-            <div class="p-3 rounded bg-zam-backgroundTertiary space-y-3">
-                <p class="text-xs text-zam-textPrimary font-medium">
+            <div class="p-3 rounded bg-quark-backgroundTertiary space-y-3">
+                <p class="text-xs text-quark-textPrimary font-medium">
                     {t("pluginsSettings.loadFromFolder")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("pluginsSettings.loadFromFolderHint")}
                 </p>
                 <input
@@ -1188,11 +1190,11 @@
                     type="button"
                     onclick={() => chooseFolder()}
                     disabled={localBusy !== null}
-                    class="px-3 py-1.5 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                    class="px-3 py-1.5 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                     >{t("pluginsSettings.chooseFolder")}</button
                 >
                 {#if localError}
-                    <p class="text-xs text-zam-danger" role="alert">
+                    <p class="text-xs text-quark-danger" role="alert">
                         {localError}
                     </p>
                 {/if}
@@ -1202,21 +1204,21 @@
         <!-- Repos -->
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
             >
                 {t("pluginsSettings.repos")}
             </p>
             <div class="space-y-2 mb-4">
                 {#each repoList as repo (repo.ref)}
                     <div
-                        class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                        class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
                     >
                         <div class="flex-1 min-w-0">
-                            <p class="text-sm text-zam-textPrimary truncate">
+                            <p class="text-sm text-quark-textPrimary truncate">
                                 {repo.ref}
                             </p>
                             {#if repo.official}
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     {t("pluginsSettings.official")}
                                 </p>
                             {/if}
@@ -1226,7 +1228,7 @@
                                 type="button"
                                 onclick={() => removeRepo(repo.ref)}
                                 title={t("pluginsSettings.removeRepo")}
-                                class="p-1.5 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors"
+                                class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors"
                             >
                                 <Trash2 size={16} />
                             </button>
@@ -1235,11 +1237,11 @@
                 {/each}
             </div>
 
-            <div class="p-3 rounded bg-zam-backgroundTertiary space-y-3">
-                <p class="text-xs text-zam-textPrimary font-medium">
+            <div class="p-3 rounded bg-quark-backgroundTertiary space-y-3">
+                <p class="text-xs text-quark-textPrimary font-medium">
                     {t("pluginsSettings.addARepo")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("pluginsSettings.thirdPartyReposRunFullTrust")}
                 </p>
                 <div class="flex gap-2">
@@ -1247,7 +1249,7 @@
                         type="text"
                         bind:value={repoInput}
                         placeholder={t("pluginsSettings.ownerRepoOrGithubUrl")}
-                        class="flex-1 px-2.5 py-1.5 rounded bg-zam-backgroundSecondary text-sm text-zam-textPrimary border border-zam-divider focus:border-zam-accent outline-none"
+                        class="flex-1 px-2.5 py-1.5 rounded bg-quark-backgroundSecondary text-sm text-quark-textPrimary border border-quark-divider focus:border-quark-accent outline-none"
                         onkeydown={(e) => {
                             if (e.key === "Enter") submitAddRepo();
                         }}
@@ -1255,12 +1257,12 @@
                     <button
                         type="button"
                         onclick={submitAddRepo}
-                        class="px-3 py-1.5 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors"
+                        class="px-3 py-1.5 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors"
                         >{t("pluginsSettings.addRepo")}</button
                     >
                 </div>
                 {#if repoError}
-                    <p class="text-xs text-zam-danger">{repoError}</p>
+                    <p class="text-xs text-quark-danger">{repoError}</p>
                 {/if}
             </div>
         </section>
@@ -1268,7 +1270,7 @@
         <!-- Actions -->
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
             >
                 {t("common.actions")}
             </p>
@@ -1276,7 +1278,7 @@
                 <button
                     type="button"
                     onclick={openSync}
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded bg-zam-backgroundTertiary text-sm font-semibold text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded bg-quark-backgroundTertiary text-sm font-semibold text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 >
                     <RefreshCw size={16} />
                     {t("pluginsSettings.syncPlugins")}
@@ -1285,20 +1287,20 @@
                 <button
                     type="button"
                     onclick={disableAll}
-                    class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded bg-zam-backgroundTertiary text-sm font-semibold text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded bg-quark-backgroundTertiary text-sm font-semibold text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 >
                     <Power size={16} />
                     {t("pluginsSettings.disableAllPlugins")}
                 </button>
 
                 <div
-                    class="flex items-center gap-3 py-2 border-t border-zam-divider pt-3"
+                    class="flex items-center gap-3 py-2 border-t border-quark-divider pt-3"
                 >
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary">
+                        <p class="text-sm text-quark-textPrimary">
                             {t("pluginsSettings.autoUpdatePlugins")}
                         </p>
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t(
                                 "pluginsSettings.automaticallyPullNewerVersionsOfRepo",
                             )}

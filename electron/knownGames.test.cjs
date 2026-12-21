@@ -255,7 +255,7 @@ test("a large pseudo-random list matches the old index on every key", () => {
 });
 
 test("load() reads the list from disk into the same index", async () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "zam-known-"));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "quark-known-"));
     try {
         const file = path.join(dir, "known-games.bin");
         // The codec only keeps hex icons, so give it the same list it would keep.

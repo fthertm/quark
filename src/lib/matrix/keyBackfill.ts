@@ -35,8 +35,8 @@ import type { CryptoApi } from "matrix-js-sdk/lib/crypto-api";
 import { isUserBlocked } from "$lib/stores/ignoredUsers.svelte";
 import { readScoped } from "$lib/utils/scopedStorage";
 
-export const KEY_REQUEST_TYPE = "moe.crafty.room_key_request";
-export const KEY_RESPONSE_TYPE = "moe.crafty.room_key";
+export const KEY_REQUEST_TYPE = "com.fatihertem.quark.room_key_request";
+export const KEY_RESPONSE_TYPE = "com.fatihertem.quark.room_key";
 
 /** A room key as exported by the crypto store. */
 type ExportedRoomKey = Parameters<CryptoApi["importRoomKeys"]>[0][number];

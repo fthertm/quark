@@ -1,5 +1,5 @@
 /**
- * Build the Windows now-playing helper (native/media-session/zam-media.cpp)
+ * Build the Windows now-playing helper (native/media-session/quark-media.cpp)
  * into native/media-session/build/, where electron/mediaSession.cjs finds it in development
  * and electron-builder copies it from.
  *
@@ -19,9 +19,9 @@ if (process.platform !== "win32") {
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const srcDir = join(root, "native", "media-session");
-const src = join(srcDir, "zam-media.cpp");
+const src = join(srcDir, "quark-media.cpp");
 const outDir = join(srcDir, "build");
-const out = join(outDir, "zam-media.exe");
+const out = join(outDir, "quark-media.exe");
 const libs = ["windowsapp"];
 mkdirSync(outDir, { recursive: true });
 
@@ -90,5 +90,5 @@ execFileSync(
         windowsVerbatimArguments: true,
     },
 );
-rmSync(join(outDir, "zam-media.obj"), { force: true });
+rmSync(join(outDir, "quark-media.obj"), { force: true });
 console.log(`build-media-session: built ${out}`);

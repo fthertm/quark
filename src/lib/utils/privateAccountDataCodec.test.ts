@@ -10,7 +10,7 @@ import {
     toBase64,
 } from "./privateAccountDataCodec";
 
-const TYPE = "com.zam.private.favourites";
+const TYPE = "com.fatihertem.quark.private.favourites";
 const value = { gifs: [{ url: "https://example.org/a.gif", addedAt: 1 }] };
 
 async function freshKey(): Promise<CryptoKey> {
@@ -70,7 +70,7 @@ describe("privateAccountDataCodec", () => {
         const key = await freshKey();
         const env = await encryptPrivate(key, TYPE, value);
         await expect(
-            decryptPrivate(key, "com.zam.private.other", env),
+            decryptPrivate(key, "com.fatihertem.quark.private.other", env),
         ).resolves.toEqual({ ok: false, reason: "undecryptable" });
     });
 

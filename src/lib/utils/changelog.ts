@@ -27,7 +27,7 @@ export function normalizeVersion(v: string): string {
  */
 export function stripDownloadTable(body: string): string {
     return body.replace(
-        /^## Download Zam[ \t]*\r?\n(?:[ \t]*\r?\n|\|[^\n]*\n)*[^\n]*\r?\n(?:[ \t]*\r?\n)*/m,
+        /^## Download Quark[ \t]*\r?\n(?:[ \t]*\r?\n|\|[^\n]*\n)*[^\n]*\r?\n(?:[ \t]*\r?\n)*/m,
         "",
     );
 }

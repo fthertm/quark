@@ -18,7 +18,7 @@
 {#if detached.length > 0}
     <div class="mb-2" role="group" aria-label={t("joins.section")}>
         <p
-            class="px-2 py-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="px-2 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {t("joins.section")}
         </p>
@@ -36,13 +36,13 @@
                 />
                 <span class="flex-1 min-w-0 flex flex-col">
                     <span
-                        class="text-sm text-zam-textSecondary truncate"
+                        class="text-sm text-quark-textSecondary truncate"
                         title={join.label}>{join.label}</span
                     >
                     {#if join.status === "running"}
                         <!-- Only the phase is announced; the timer ticks
                              outside the live region. -->
-                        <span class="text-xs text-zam-textMuted truncate">
+                        <span class="text-xs text-quark-textMuted truncate">
                             <span aria-live="polite"
                                 >{join.phase === "loading"
                                     ? t("joins.phaseLoading")
@@ -56,7 +56,7 @@
                         </span>
                     {:else}
                         <span
-                            class="text-xs text-zam-danger truncate"
+                            class="text-xs text-quark-danger truncate"
                             role="alert"
                             title={join.error ?? undefined}
                             >{join.errorShort}</span
@@ -66,7 +66,7 @@
                 {#if join.status === "failed"}
                     <button
                         onclick={() => void retryJoin(join.key)}
-                        class="flex-shrink-0 p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="flex-shrink-0 p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                         title={t("common.retry")}
                         aria-label={t("common.retry")}
                     >
@@ -74,7 +74,7 @@
                     </button>
                     <button
                         onclick={() => dismissJoin(join.key)}
-                        class="flex-shrink-0 p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="flex-shrink-0 p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                         title={t("joins.dismiss")}
                         aria-label={t("joins.dismiss")}
                     >

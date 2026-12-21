@@ -65,7 +65,7 @@ import {
     type PluginSyncAccountData,
 } from "./client";
 
-const PLUGIN_SYNC_KEY = "moe.crafty.matrix.plugins";
+const PLUGIN_SYNC_KEY = "com.fatihertem.quark.plugins";
 
 // mxc → client generation for every `uploadPluginMedia` result, so a plugin
 // cannot upload as one account and send the mxc as the next one.
@@ -282,7 +282,7 @@ export async function setPluginState(
 ): Promise<void> {
     if (CORE_STATE_TYPES.has(type))
         throw new Error(
-            `setState: ${type} is managed by Zam; use the room settings`,
+            `setState: ${type} is managed by Quark; use the room settings`,
         );
     const owner = captureClient();
     assertMediaOwned(mxcUrlsInContent(content), owner.generation);
@@ -328,7 +328,7 @@ export async function setPluginAccountData(
     roomId?: string,
 ): Promise<void> {
     if (isProtectedAccountData(type))
-        throw new Error(`setAccountData: ${type} is managed by Zam`);
+        throw new Error(`setAccountData: ${type} is managed by Quark`);
     const owner = captureClient();
     if (roomId)
         await owner.client.setRoomAccountData(
@@ -494,7 +494,7 @@ export async function redactOwnEvent(
     await deleteMessage(roomId, eventId, reason);
 }
 
-/** Plugin-facing sticker send (host API `zam.matrix.sendSticker`). Same
+/** Plugin-facing sticker send (host API `quark.matrix.sendSticker`). Same
  *  `m.sticker` content shape as `sendSticker`, but accepts the minimal plain
  *  payload a plugin passes (no `url` field required). */
 export async function sendPluginSticker(
@@ -526,8 +526,8 @@ export async function sendPluginSticker(
 }
 
 /** The attachment of a media event as a Blob (decrypted when the room is
- *  encrypted), for host API `zam.matrix.getMedia`. */
-// Full-size image URLs for plugins (zam.matrix.getImageUrl), one per mxc. The
+ *  encrypted), for host API `quark.matrix.getMedia`. */
+// Full-size image URLs for plugins (quark.matrix.getImageUrl), one per mxc. The
 // authed fetch runs the JPEG XL / HEIF decode where the engine needs it, so
 // the URL is a PNG-or-original blob: that is why plugins can't build their
 // own http URL for a JXL. Revoked on account switch and sign-out.

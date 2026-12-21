@@ -110,7 +110,7 @@ function stubSteamPresence() {
 }
 
 function setup(extra: Record<string, unknown> = {}) {
-    const dir = mkdtempSync(join(tmpdir(), "zam-rp-"));
+    const dir = mkdtempSync(join(tmpdir(), "quark-rp-"));
     dirs.push(dir);
     const events: Event[] = [];
     const rp = createRichPresence({
@@ -192,7 +192,9 @@ describe("MSC4544 transport", () => {
                 userId: "@alice:example.org",
             });
             const sock = st.msc4544.socket as string;
-            expect(sock).toMatch(/^\/tmp\/\.zam_[0-9a-f]{16}\/presence\.sock$/);
+            expect(sock).toMatch(
+                /^\/tmp\/\.quark_[0-9a-f]{16}\/presence\.sock$/,
+            );
             expect(sock).not.toContain("alice");
             expect(statSync(dirname(sock)).mode & 0o777).toBe(0o700);
 
@@ -356,7 +358,7 @@ const okFetch = (body: unknown = detectable()) =>
     }));
 
 function listFile() {
-    const dir = mkdtempSync(join(tmpdir(), "zam-kg-"));
+    const dir = mkdtempSync(join(tmpdir(), "quark-kg-"));
     dirs.push(dir);
     return join(dir, "known-games.bin");
 }
@@ -791,7 +793,7 @@ describe("Flatpak paths", () => {
     });
     const env = {
         XDG_RUNTIME_DIR: "/run/user/1000",
-        FLATPAK_ID: "moe.crafty.matrix",
+        FLATPAK_ID: "com.fatihertem.quark",
     };
 
     it("puts discord-ipc in the folder shared with the host", () => {
@@ -810,21 +812,21 @@ describe("Flatpak paths", () => {
         expect(
             posixAll(socketLocation({ inFlatpak: true, env, id: "abc" })),
         ).toEqual({
-            dir: "/run/user/1000/app/moe.crafty.matrix",
-            sock: "/run/user/1000/app/moe.crafty.matrix/presence.sock",
+            dir: "/run/user/1000/app/com.fatihertem.quark",
+            sock: "/run/user/1000/app/com.fatihertem.quark/presence.sock",
             owned: false,
         });
         expect(
             posixAll(socketLocation({ inFlatpak: false, env, id: "abc" })),
         ).toEqual({
-            dir: "/tmp/.zam_abc",
-            sock: "/tmp/.zam_abc/presence.sock",
+            dir: "/tmp/.quark_abc",
+            sock: "/tmp/.quark_abc/presence.sock",
             owned: true,
         });
     });
 
     function flatpakRp(hostAccess: () => Promise<boolean>) {
-        const dir = mkdtempSync(join(tmpdir(), "zam-rp-"));
+        const dir = mkdtempSync(join(tmpdir(), "quark-rp-"));
         dirs.push(dir);
         const rp = createRichPresence({
             send: () => {},
@@ -1059,7 +1061,7 @@ describe("Steam presence", () => {
     });
 
     it("says when a Flatpak needs permission to change Steam", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "zam-rp-"));
+        const dir = mkdtempSync(join(tmpdir(), "quark-rp-"));
         dirs.push(dir);
         const rp = createRichPresence({
             send: () => {},

@@ -22,7 +22,7 @@ const path = require("path");
 const { unpackBundle, verifyManifest } = require("./bundleFormat.cjs");
 const { PACK_PATH, isPackedPath } = require("./twemojiPack.cjs");
 
-const MANIFEST_ASSET = "zam-bundle.json";
+const MANIFEST_ASSET = "quark-bundle.json";
 const MAX_BUNDLE_BYTES = 300 * 1024 * 1024;
 
 /** -1, 0 or 1. Numeric x.y.z; a pre-release sorts below its release. */

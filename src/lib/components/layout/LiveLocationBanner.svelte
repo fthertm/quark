@@ -89,9 +89,9 @@
 
 {#if ownShare}
     <div
-        class="flex items-center gap-2 border-b border-zam-divider bg-zam-danger/10 px-4 py-2 text-sm"
+        class="flex items-center gap-2 border-b border-quark-divider bg-quark-danger/10 px-4 py-2 text-sm"
     >
-        <span class="h-2 w-2 flex-shrink-0 rounded-full bg-zam-danger"></span>
+        <span class="h-2 w-2 flex-shrink-0 rounded-full bg-quark-danger"></span>
         <!-- A stop that is in flight or was rejected must say so: the beacon is
              still live on the server until it acks, and a failed stop reads as
              an error, not as a healthy share. -->
@@ -99,8 +99,8 @@
             type="button"
             onclick={() => openLiveLocationMap(room.roomId)}
             class="text-start hover:underline {ownStop?.phase === 'failed'
-                ? 'font-semibold text-zam-danger'
-                : 'text-zam-textPrimary'}"
+                ? 'font-semibold text-quark-danger'
+                : 'text-quark-textPrimary'}"
             title={t("liveLocationBanner.openMap")}
             >{stopStatusLabel(ownStop) ??
                 t("liveLocationBanner.sharingLiveLocation")} · {remainingLabel(
@@ -119,7 +119,7 @@
         <button
             type="button"
             onclick={() => openLiveLocationMap(room.roomId)}
-            class="ms-auto rounded bg-zam-backgroundSecondary px-3 py-1 text-xs font-semibold text-zam-textPrimary transition-colors hover:bg-zam-messageHover"
+            class="ms-auto rounded bg-quark-backgroundSecondary px-3 py-1 text-xs font-semibold text-quark-textPrimary transition-colors hover:bg-quark-messageHover"
         >
             {t("liveLocationBanner.map")}
         </button>
@@ -131,19 +131,19 @@
             type="button"
             disabled={ownStop?.phase === "stopping"}
             onclick={() => stopShare(room.roomId)}
-            class="rounded bg-zam-danger px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+            class="rounded bg-quark-danger px-3 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
             {stopButtonLabel(ownStop)}
         </button>
     </div>
 {:else if others.length > 0}
-    <div class="border-b border-zam-divider bg-zam-backgroundSecondary">
+    <div class="border-b border-quark-divider bg-quark-backgroundSecondary">
         <button
             type="button"
             onclick={() => openLiveLocationMap(room.roomId)}
-            class="flex w-full items-center gap-2 px-4 py-2 text-sm text-zam-textPrimary transition-colors hover:bg-zam-messageHover"
+            class="flex w-full items-center gap-2 px-4 py-2 text-sm text-quark-textPrimary transition-colors hover:bg-quark-messageHover"
         >
-            <LocateFixed size={16} class="text-zam-accent flex-shrink-0" />
+            <LocateFixed size={16} class="text-quark-accent flex-shrink-0" />
             {#if others.length === 1}
                 <span
                     >{t("liveLocationBanner.isSharingLiveLocation", {
@@ -161,7 +161,7 @@
                 >
             {/if}
             <span
-                class="ms-auto text-xs text-zam-accent flex items-center gap-0.5"
+                class="ms-auto text-xs text-quark-accent flex items-center gap-0.5"
             >
                 {t("liveLocationBanner.viewMap")}
                 <ChevronRight class="mirror:-scale-x-100" size={14} />

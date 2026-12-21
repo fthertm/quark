@@ -137,13 +137,13 @@
     {onClose}
     labelledBy="quick-switcher-title"
     layerClass="z-50 flex items-start justify-center pt-[15vh] px-4"
-    panelClass="relative w-full max-w-xl bg-zam-backgroundSecondary rounded-lg shadow-xl overflow-hidden"
+    panelClass="relative w-full max-w-xl bg-quark-backgroundSecondary rounded-lg shadow-xl overflow-hidden"
     {onKeydown}
 >
     <div class="p-4 flex flex-col gap-3">
         <h2
             id="quick-switcher-title"
-            class="text-sm font-semibold text-zam-textPrimary"
+            class="text-sm font-semibold text-quark-textPrimary"
         >
             {t("quickSwitcher.title")}
         </h2>
@@ -159,11 +159,11 @@
                 : undefined}
             aria-label={t("quickSwitcher.placeholder")}
             placeholder={t("quickSwitcher.placeholder")}
-            class="w-full px-3 py-2.5 rounded bg-zam-backgroundTertiary text-zam-textPrimary text-base placeholder-zam-textMuted outline-none focus:ring-2 focus:ring-zam-accent"
+            class="w-full px-3 py-2.5 rounded bg-quark-backgroundTertiary text-quark-textPrimary text-base placeholder-quark-textMuted outline-none focus:ring-2 focus:ring-quark-accent"
         />
         {#if !query.trim() && results.length > 0}
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("quickSwitcher.recentAndUnread")}
             </p>
@@ -182,7 +182,7 @@
                     data-index={i}
                     class="flex items-center gap-3 px-2 py-1.5 mx-1 rounded cursor-pointer {i ===
                     selected
-                        ? 'bg-zam-messageHover'
+                        ? 'bg-quark-messageHover'
                         : ''}"
                     onclick={() => choose(e)}
                     onkeydown={() => {}}
@@ -197,31 +197,31 @@
                     />
                     <span
                         class="flex-1 min-w-0 truncate text-sm {e.unread
-                            ? 'text-zam-textPrimary font-semibold'
-                            : 'text-zam-textSecondary'} {e.dm
+                            ? 'text-quark-textPrimary font-semibold'
+                            : 'text-quark-textSecondary'} {e.dm
                             ? 'streamer-hide'
                             : ''}">{e.name}</span
                     >
                     {#if e.mention}
                         <span
-                            class="w-2 h-2 rounded-full bg-zam-danger flex-shrink-0"
+                            class="w-2 h-2 rounded-full bg-quark-danger flex-shrink-0"
                             aria-label={t("quickSwitcher.mentioned")}
                         ></span>
                     {/if}
                     <span
-                        class="text-xs text-zam-textMuted truncate max-w-[40%]"
+                        class="text-xs text-quark-textMuted truncate max-w-[40%]"
                         >{e.space
                             ? t("quickSwitcher.space")
                             : (e.where ?? t("quickSwitcher.home"))}</span
                     >
                 </li>
             {:else}
-                <li class="px-2 py-3 text-sm text-zam-textMuted">
+                <li class="px-2 py-3 text-sm text-quark-textMuted">
                     {t("quickSwitcher.noResults")}
                 </li>
             {/each}
         </ul>
-        <p class="text-xs text-zam-textMuted">
+        <p class="text-xs text-quark-textMuted">
             {t("quickSwitcher.hint")}
         </p>
     </div>

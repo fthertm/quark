@@ -3,13 +3,15 @@ import { callWidgetKey, widgetIdFromTileKey } from "./callWidgets";
 
 describe("callWidgetKey", () => {
     it("prefixes the widget id", () => {
-        expect(callWidgetKey("zam_abc")).toBe("widget:zam_abc");
+        expect(callWidgetKey("quark_abc")).toBe("widget:quark_abc");
     });
 });
 
 describe("widgetIdFromTileKey", () => {
     it("round-trips a widget key", () => {
-        expect(widgetIdFromTileKey(callWidgetKey("zam_abc"))).toBe("zam_abc");
+        expect(widgetIdFromTileKey(callWidgetKey("quark_abc"))).toBe(
+            "quark_abc",
+        );
     });
 
     it("returns null for a video tile key", () => {

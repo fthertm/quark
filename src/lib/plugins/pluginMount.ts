@@ -16,7 +16,7 @@ export function pluginMount(
     try {
         cleanup = render(node);
     } catch (e) {
-        console.error("[zam] plugin popover render threw", e);
+        console.error("[quark] plugin popover render threw", e);
     }
     return {
         destroy() {
@@ -25,7 +25,7 @@ export function pluginMount(
             try {
                 cleanup?.();
             } catch (e) {
-                console.error("[zam] plugin popover cleanup threw", e);
+                console.error("[quark] plugin popover cleanup threw", e);
             }
         },
     };

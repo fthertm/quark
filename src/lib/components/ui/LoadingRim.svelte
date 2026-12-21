@@ -78,7 +78,7 @@
         container-type: size;
         /* Static faint track on the ring itself; the growing gradient arc
            rotates on ::before via compositor-only transform. */
-        background: rgb(var(--zam-accent-rgb) / 0.18);
+        background: rgb(var(--quark-accent-rgb) / 0.18);
         transition:
             --rim-arc 180ms ease-out,
             --rim-tail-alpha 180ms ease-out,
@@ -107,11 +107,12 @@
         transform: translate(-50%, -50%);
         background: conic-gradient(
             from 0deg,
-            rgb(var(--zam-accent-rgb) / var(--rim-tail-alpha, 0)) 0deg,
-            rgb(var(--zam-accent-rgb)) 48deg,
-            rgb(var(--zam-accent-rgb))
+            rgb(var(--quark-accent-rgb) / var(--rim-tail-alpha, 0)) 0deg,
+            rgb(var(--quark-accent-rgb)) 48deg,
+            rgb(var(--quark-accent-rgb))
                 calc(var(--rim-arc) - var(--rim-tip, 8deg)),
-            rgb(var(--zam-accent-rgb) / var(--rim-tail-alpha, 0)) var(--rim-arc)
+            rgb(var(--quark-accent-rgb) / var(--rim-tail-alpha, 0))
+                var(--rim-arc)
         );
         will-change: transform;
         animation: loading-rim-spin 1.4s linear infinite;
@@ -156,17 +157,17 @@
             animation: none;
         }
         .loading-rim:not(.determinate) {
-            background: rgb(var(--zam-accent-rgb) / 0.35);
+            background: rgb(var(--quark-accent-rgb) / 0.35);
         }
         .loading-rim.determinate {
             background:
                 conic-gradient(
-                    rgb(var(--zam-accent-rgb)) var(--rim-sweep, 0deg),
+                    rgb(var(--quark-accent-rgb)) var(--rim-sweep, 0deg),
                     transparent var(--rim-sweep, 0deg)
                 ),
                 linear-gradient(
-                    rgb(var(--zam-accent-rgb) / 0.18),
-                    rgb(var(--zam-accent-rgb) / 0.18)
+                    rgb(var(--quark-accent-rgb) / 0.18),
+                    rgb(var(--quark-accent-rgb) / 0.18)
                 );
         }
     }
@@ -181,17 +182,17 @@
         animation: none;
     }
     :global(:root[data-reduce-motion="true"]) .loading-rim:not(.determinate) {
-        background: rgb(var(--zam-accent-rgb) / 0.35);
+        background: rgb(var(--quark-accent-rgb) / 0.35);
     }
     :global(:root[data-reduce-motion="true"]) .loading-rim.determinate {
         background:
             conic-gradient(
-                rgb(var(--zam-accent-rgb)) var(--rim-sweep, 0deg),
+                rgb(var(--quark-accent-rgb)) var(--rim-sweep, 0deg),
                 transparent var(--rim-sweep, 0deg)
             ),
             linear-gradient(
-                rgb(var(--zam-accent-rgb) / 0.18),
-                rgb(var(--zam-accent-rgb) / 0.18)
+                rgb(var(--quark-accent-rgb) / 0.18),
+                rgb(var(--quark-accent-rgb) / 0.18)
             );
     }
 </style>

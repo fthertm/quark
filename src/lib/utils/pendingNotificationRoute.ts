@@ -3,7 +3,7 @@
 // to survive the reload. Stored for the account it belongs to, and only
 // briefly, so a switch that never happened can't hijack a later boot.
 
-export const PENDING_ROUTE_KEY = "zam:pendingNotificationRoute";
+export const PENDING_ROUTE_KEY = "quark:pendingNotificationRoute";
 
 /** How long a pending route stays usable: the switch is a single reload, but
  *  a cold Android start can take minutes before the app reads it. */

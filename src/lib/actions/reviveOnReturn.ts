@@ -4,7 +4,7 @@ export const MIN_HIDDEN_MS = 5000;
 
 /** Window event the desktop preload fires when the window is back after its
  *  GPU process was recycled (electron/main.cjs). */
-export const GPU_RECYCLED_EVENT = "zam:gpu-recycled";
+export const GPU_RECYCLED_EVENT = "quark:gpu-recycled";
 
 /** How long a looping video gets, once the page is back, to put up a frame
  *  before it is taken for dead. */

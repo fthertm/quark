@@ -23,7 +23,7 @@ describe("emoji shortcodes", () => {
     });
 
     it("converts a shortcode as its closing colon is typed", () => {
-        expect(convertTrailingShortcode("Zam:tm:")).toBe("Zam™");
+        expect(convertTrailingShortcode("Quark:tm:")).toBe("Quark™");
         expect(convertTrailingShortcode("nice :thumbsup:")).toBe("nice 👍");
         expect(convertTrailingShortcode("nice :thumbsup")).toBeNull();
         expect(convertTrailingShortcode("time 12:30:")).toBeNull();

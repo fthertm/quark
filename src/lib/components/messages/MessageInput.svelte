@@ -3235,7 +3235,7 @@
 </script>
 
 <div
-    data-zam-region={isThread ? undefined : "composer"}
+    data-quark-region={isThread ? undefined : "composer"}
     class="px-4 pt-2 pb-[calc(1rem_+_env(safe-area-inset-bottom,0px))] md:pb-[calc(0.5rem_+_env(safe-area-inset-bottom,0px))] flex-shrink-0 relative"
 >
     <!-- Typing indicator: a reserved (fixed-height) row ABOVE the input, in
@@ -3243,7 +3243,7 @@
          message and never shifts the timeline when it appears or clears. -->
     <div class="h-4 mb-1 px-1">
         {#if typingUsers.length > 0}
-            <p class="truncate text-xs leading-4 text-zam-textMuted">
+            <p class="truncate text-xs leading-4 text-quark-textMuted">
                 {typingText()}
             </p>
         {/if}
@@ -3252,21 +3252,21 @@
          reply target itself is kept and returns when the edit ends. -->
     {#if activeEdit}
         <div
-            class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
+            class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-quark-backgroundTertiary rounded-t-lg border-s-2 border-quark-accent"
         >
-            <Pencil class="w-4 h-4 text-zam-accent flex-shrink-0" />
+            <Pencil class="w-4 h-4 text-quark-accent flex-shrink-0" />
             <div class="flex-1 min-w-0 text-xs flex items-baseline gap-2">
-                <span class="text-zam-accent font-semibold flex-shrink-0">
+                <span class="text-quark-accent font-semibold flex-shrink-0">
                     {t("messageInput.editingMessage")}
                 </span>
-                <span class="text-zam-textMuted min-w-0 truncate"
+                <span class="text-quark-textMuted min-w-0 truncate"
                     >{getEditPreview()}</span
                 >
             </div>
             <button
                 type="button"
                 onclick={() => onCancelEdit?.()}
-                class="flex-shrink-0 p-0.5 rounded text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                 title={t("messageInput.cancelEditEsc")}
                 aria-label={t("messageInput.cancelEditEsc")}
             >
@@ -3280,10 +3280,10 @@
     {:else if replyToEvent}
         <!-- Reply preview bar -->
         <div
-            class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent"
+            class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-quark-backgroundTertiary rounded-t-lg border-s-2 border-quark-accent"
         >
             <svg
-                class="w-4 h-4 text-zam-accent flex-shrink-0"
+                class="w-4 h-4 text-quark-accent flex-shrink-0"
                 fill="currentColor"
                 viewBox="0 0 24 24"
             >
@@ -3292,10 +3292,10 @@
                 />
             </svg>
             <div class="flex-1 min-w-0 text-xs flex items-baseline gap-2">
-                <span class="text-zam-accent font-semibold flex-shrink-0">
+                <span class="text-quark-accent font-semibold flex-shrink-0">
                     {t("messageInput.replyingTo", { replyTargetName })}
                 </span>
-                <span class="text-zam-textMuted min-w-0 truncate"
+                <span class="text-quark-textMuted min-w-0 truncate"
                     >{getReplyPreview()}</span
                 >
             </div>
@@ -3303,8 +3303,8 @@
                 type="button"
                 onclick={() => (replyPing = !replyPing)}
                 class="flex-shrink-0 px-1 text-xs font-bold rounded transition-colors {replyPing
-                    ? 'text-zam-accent'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'text-quark-accent'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                 title={replyPing
                     ? t("messageInput.pingOffTitle")
                     : t("messageInput.pingOnTitle")}
@@ -3316,7 +3316,7 @@
             </button>
             <button
                 onclick={onCancelReply}
-                class="flex-shrink-0 p-0.5 rounded text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                 title={t("messageInput.cancelReplyEsc")}
             >
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -3365,7 +3365,7 @@
 
     <!-- In-flight attachment send indicator (drawer was cleared optimistically) -->
     {#if sendingRoomId === effComposerKey && sendingFileCount > 0}
-        <div class="flex items-center gap-2 mb-2 text-xs text-zam-textMuted">
+        <div class="flex items-center gap-2 mb-2 text-xs text-quark-textMuted">
             <Loader2 class="w-3.5 h-3.5 animate-spin" />
             <span
                 >{t("messageInput.sendingAttachments", {
@@ -3377,7 +3377,7 @@
             {/if}
             <button
                 type="button"
-                class="font-semibold underline hover:no-underline hover:text-zam-text"
+                class="font-semibold underline hover:no-underline hover:text-quark-text"
                 aria-label={t("messageInput.cancelSendingAttachments")}
                 title={t("messageInput.cancelSendingAttachments")}
                 onclick={cancelAttachmentSend}
@@ -3405,7 +3405,7 @@
                         aria-label={t("messageInput.editAttachment2", {
                             name: item.name,
                         })}
-                        class="relative w-20 h-20 rounded-lg bg-zam-backgroundTertiary flex items-center justify-center overflow-hidden border border-zam-divider hover:border-zam-accent transition-colors"
+                        class="relative w-20 h-20 rounded-lg bg-quark-backgroundTertiary flex items-center justify-center overflow-hidden border border-quark-divider hover:border-quark-accent transition-colors"
                     >
                         {#if item.previewUrl && item.file.type.startsWith("video/")}
                             <!-- A file with no decodable picture (unsupported
@@ -3442,7 +3442,7 @@
                             />
                         {:else}
                             <svg
-                                class="w-8 h-8 text-zam-textMuted"
+                                class="w-8 h-8 text-quark-textMuted"
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                             >
@@ -3453,11 +3453,11 @@
                         {/if}
                         {#if preUploadFor(item.id).status === "uploading"}
                             <span
-                                class="absolute inset-x-0 bottom-0 h-1 bg-zam-backgroundSecondary"
+                                class="absolute inset-x-0 bottom-0 h-1 bg-quark-backgroundSecondary"
                                 aria-hidden="true"
                             >
                                 <span
-                                    class="block h-full bg-zam-accent transition-[width] duration-200"
+                                    class="block h-full bg-quark-accent transition-[width] duration-200"
                                     style:width="{preUploadPercent(item.id)}%"
                                 ></span>
                             </span>
@@ -3467,25 +3467,26 @@
                     <button
                         type="button"
                         onclick={() => openRename(item)}
-                        class="text-[10px] text-zam-textMuted hover:text-zam-textPrimary text-center leading-tight w-full truncate px-0.5"
+                        class="text-[10px] text-quark-textMuted hover:text-quark-textPrimary text-center leading-tight w-full truncate px-0.5"
                         title={item.name}>{item.name}</button
                     >
                     {#if item.direct}
                         <span
-                            class="text-[10px] font-semibold text-zam-accent"
+                            class="text-[10px] font-semibold text-quark-accent"
                             title={t("messageInput.directFileHint")}
                             >{t("messageInput.directFile")}</span
                         >
                     {/if}
                     {#if item.gif}
-                        <span class="text-[10px] font-semibold text-zam-accent"
+                        <span
+                            class="text-[10px] font-semibold text-quark-accent"
                             >{t("messageItem.gifBadge")}</span
                         >
                     {/if}
                     <!-- Remove button -->
                     <button
                         onclick={() => removeFromQueue(item.id)}
-                        class="absolute -top-0 -end-1.5 w-5 h-5 rounded-full bg-zam-backgroundSecondary border border-zam-divider text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover flex items-center justify-center transition-colors"
+                        class="absolute -top-0 -end-1.5 w-5 h-5 rounded-full bg-quark-backgroundSecondary border border-quark-divider text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover flex items-center justify-center transition-colors"
                         title={t("common.remove")}
                     >
                         <svg
@@ -3542,40 +3543,40 @@
                     onmousedown={(e) => e.preventDefault()}
                     onclick={() => commitCandidate(candidate)}
                     class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start transition-colors"
-                    class:bg-zam-messageHover={i === mentionSelectedIdx}
+                    class:bg-quark-messageHover={i === mentionSelectedIdx}
                     onpointerenter={() => (mentionSelectedIdx = i)}
                 >
                     {#if candidate.kind === "room"}
                         <span
-                            class="w-6 h-6 shrink-0 flex items-center justify-center text-zam-textMuted"
+                            class="w-6 h-6 shrink-0 flex items-center justify-center text-quark-textMuted"
                             aria-hidden="true"
                         >
                             <Hash size={16} />
                         </span>
                         <span
-                            class="text-sm text-zam-textPrimary font-medium truncate shrink-0 max-w-[60%]"
+                            class="text-sm text-quark-textPrimary font-medium truncate shrink-0 max-w-[60%]"
                         >
                             {candidate.room.name}
                         </span>
                         {#if candidate.room.path.length}
-                            <span class="text-xs text-zam-textMuted truncate">
+                            <span class="text-xs text-quark-textMuted truncate">
                                 {candidate.room.path.join(" › ")}
                             </span>
                         {/if}
                     {:else if candidate.kind === "group"}
                         <span
-                            class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center bg-zam-messageHover text-zam-textMuted"
+                            class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center bg-quark-messageHover text-quark-textMuted"
                             aria-hidden="true"
                         >
                             <Users size={14} />
                         </span>
                         <span class="flex flex-col min-w-0">
                             <span
-                                class="text-sm text-zam-textPrimary font-medium truncate"
+                                class="text-sm text-quark-textPrimary font-medium truncate"
                             >
                                 @{candidate.group.handle}
                             </span>
-                            <span class="text-xs text-zam-textMuted truncate">
+                            <span class="text-xs text-quark-textMuted truncate">
                                 {t("mentionGroups.suggestion", {
                                     count: candidate.group.users.length,
                                 })}
@@ -3590,11 +3591,11 @@
                             size={24}
                         />
                         <span
-                            class="text-sm text-zam-textPrimary font-medium truncate"
+                            class="text-sm text-quark-textPrimary font-medium truncate"
                         >
                             {member.rawDisplayName || member.userId}
                         </span>
-                        <span class="text-xs text-zam-textMuted truncate">
+                        <span class="text-xs text-quark-textMuted truncate">
                             {member.userId}
                         </span>
                     {/if}
@@ -3615,19 +3616,19 @@
                     onclick={() => commitSlashCommand(command)}
                     onpointerenter={() => (slashSelectedIdx = i)}
                     class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start transition-colors"
-                    class:bg-zam-messageHover={i === slashSelectedIdx}
+                    class:bg-quark-messageHover={i === slashSelectedIdx}
                 >
                     <span
-                        class="text-sm font-mono text-zam-textPrimary flex-shrink-0"
+                        class="text-sm font-mono text-quark-textPrimary flex-shrink-0"
                         >/{command.name}</span
                     >
                     {#if command.argHint}
                         <span
-                            class="text-xs text-zam-textMuted font-mono flex-shrink-0"
+                            class="text-xs text-quark-textMuted font-mono flex-shrink-0"
                             >{command.argHint}</span
                         >
                     {/if}
-                    <span class="text-xs text-zam-textMuted truncate ms-auto"
+                    <span class="text-xs text-quark-textMuted truncate ms-auto"
                         >{command.description}</span
                     >
                 </button>
@@ -3638,7 +3639,7 @@
     <!-- Armed "create thread" banner: mirrors the reply banner pattern -->
     {#if createThreadArmed && !isThread}
         <div
-            class="flex items-center justify-between gap-2 px-3 py-1.5 bg-zam-backgroundSecondary rounded-t-lg text-xs text-zam-textMuted"
+            class="flex items-center justify-between gap-2 px-3 py-1.5 bg-quark-backgroundSecondary rounded-t-lg text-xs text-quark-textMuted"
         >
             <span
                 >{t("messageInput.yourNextMessageWillStartA")}
@@ -3646,7 +3647,7 @@
             >
             <button
                 onclick={() => (createThreadArmed = false)}
-                class="p-0.5 rounded hover:text-zam-textPrimary transition-colors"
+                class="p-0.5 rounded hover:text-quark-textPrimary transition-colors"
                 title={t("messageInput.cancelThreadCreation")}
             >
                 <svg
@@ -3689,17 +3690,17 @@
         {/if}
         {#if scheduleAt !== null}
             <div
-                class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-zam-backgroundTertiary rounded-t-lg border-s-2 border-zam-accent text-xs"
+                class="flex items-center gap-2 mb-1 px-3 py-1.5 bg-quark-backgroundTertiary rounded-t-lg border-s-2 border-quark-accent text-xs"
             >
                 <svg
-                    class="w-4 h-4 text-zam-accent flex-shrink-0"
+                    class="w-4 h-4 text-quark-accent flex-shrink-0"
                     fill="currentColor"
                     viewBox="0 0 24 24"
                     ><path
                         d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
                     /></svg
                 >
-                <span class="flex-1 min-w-0 truncate text-zam-textPrimary"
+                <span class="flex-1 min-w-0 truncate text-quark-textPrimary"
                     >{t("messageInput.scheduledFor", {
                         when: compactDateTime(scheduleAt),
                     })}</span
@@ -3709,7 +3710,7 @@
                     onclick={() => (scheduleAt = null)}
                     title={t("messageInput.cancelSchedule")}
                     aria-label={t("messageInput.cancelSchedule")}
-                    class="flex-shrink-0 p-0.5 rounded text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                    class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                 >
                     <svg
                         class="w-3.5 h-3.5"
@@ -3723,7 +3724,7 @@
             </div>
         {/if}
         <div
-            class="input-box relative flex items-end gap-2 bg-zam-backgroundSecondary rounded-lg px-2.5 py-2.5 border border-transparent transition-colors"
+            class="input-box relative flex items-end gap-2 bg-quark-backgroundSecondary rounded-lg px-2.5 py-2.5 border border-transparent transition-colors"
             class:rounded-ss-none={!!replyToEvent ||
                 !!activeEdit ||
                 scheduleAt !== null}
@@ -3746,7 +3747,7 @@
                         }
                     }}
                     disabled={disabled || !!activeEdit}
-                    class="relative p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    class="relative p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     class:z-50={showActionsMenu}
                     title={t("common.add")}
                 >
@@ -3981,7 +3982,7 @@
                     ? {}
                     : { autocorrect: "off" }}
                 tabindex={disabled ? -1 : 0}
-                class="composer-editor flex-1 min-w-0 self-center bg-transparent text-zam-textPrimary outline-none focus-visible:outline-none composer-text leading-relaxed py-[3px] !min-h-[32px] max-h-48 overflow-y-auto disabled:cursor-not-allowed"
+                class="composer-editor flex-1 min-w-0 self-center bg-transparent text-quark-textPrimary outline-none focus-visible:outline-none composer-text leading-relaxed py-[3px] !min-h-[32px] max-h-48 overflow-y-auto disabled:cursor-not-allowed"
             ></div>
 
             <!-- GIF picker button -->
@@ -4003,7 +4004,7 @@
                     disabled={disabled || !!activeEdit}
                     class="{interfaceState.isTouchscreen
                         ? 'hidden'
-                        : ''} p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        : ''} p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title={t("messageInput.favouriteGifs")}
                 >
                     <ImagePlay size={20} />
@@ -4057,7 +4058,7 @@
                     onclick={() => openPicker("sticker")}
                     class="{interfaceState.isTouchscreen
                         ? 'hidden'
-                        : ''} p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        : ''} p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title={t("common.stickers")}
                     disabled={disabled || !!activeEdit}
                 >
@@ -4102,7 +4103,7 @@
             <div class="flex-shrink-0">
                 <button
                     onclick={() => openPicker("emoji")}
-                    class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                    class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                     title={t("common.emoji")}
                     {disabled}
                 >
@@ -4154,19 +4155,19 @@
                                 if (r && typeof r.then === "function")
                                     r.catch((err) =>
                                         console.error(
-                                            "[zam] plugin composer button threw",
+                                            "[quark] plugin composer button threw",
                                             err,
                                         ),
                                     );
                             } catch (err) {
                                 console.error(
-                                    "[zam] plugin composer button threw",
+                                    "[quark] plugin composer button threw",
                                     err,
                                 );
                             }
                         }}
                         disabled={disabled || !!activeEdit}
-                        class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         title={btn.label}
                         aria-label={btn.label}
                     >
@@ -4194,8 +4195,8 @@
                       isSending ||
                       disabled}
                 class="flex-shrink-0 p-1.5 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed {canSend
-                    ? 'text-zam-accent hover:text-zam-accentHover hover:bg-zam-messageHover'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                    ? 'text-quark-accent hover:text-quark-accentHover hover:bg-quark-messageHover'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                 title={scheduleAt !== null
                     ? t("messageInput.scheduleSend")
                     : t("messageInput.sendMessage")}
@@ -4221,6 +4222,6 @@
 <style>
     .input-box:focus-within {
         outline: none;
-        border-color: rgb(var(--zam-accent-rgb) / 0.3);
+        border-color: rgb(var(--quark-accent-rgb) / 0.3);
     }
 </style>

@@ -420,7 +420,7 @@
     style={interfaceState.isMobile ? undefined : `width: ${shownWidth}px;`}
     class="{interfaceState.isMobile
         ? ''
-        : 'relative flex-shrink-0 border-l border-zam-divider'} h-full flex flex-col bg-zam-backgroundSecondary"
+        : 'relative flex-shrink-0 border-l border-quark-divider'} h-full flex flex-col bg-quark-backgroundSecondary"
 >
     {#if !interfaceState.isMobile}
         <!-- Resize grip on the left edge. A focusable separator is the ARIA
@@ -435,20 +435,20 @@
             aria-valuemax={maxWidth}
             tabindex="0"
             title={t("widgets.resizePanel")}
-            class="absolute inset-y-0 -left-1 w-2 z-20 cursor-col-resize touch-none hover:bg-zam-accent/40 focus-visible:bg-zam-accent/40 transition-colors"
+            class="absolute inset-y-0 -left-1 w-2 z-20 cursor-col-resize touch-none hover:bg-quark-accent/40 focus-visible:bg-quark-accent/40 transition-colors"
             onpointerdown={startResize}
             ondblclick={resetWidth}
             onkeydown={onResizeKey}
         ></div>
     {/if}
     <div
-        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-zam-divider flex-shrink-0"
+        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-quark-divider flex-shrink-0"
     >
         {#if activeWidget}
             <button
                 type="button"
                 onclick={() => setActiveWidget(null, null)}
-                class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                 title={t("widgets.back")}
                 aria-label={t("widgets.back")}
             >
@@ -464,12 +464,12 @@
             />
             <div class="flex items-baseline gap-1.5 flex-1 min-w-0">
                 <h3
-                    class="text-xs font-semibold text-zam-textPrimary truncate min-w-0"
+                    class="text-xs font-semibold text-quark-textPrimary truncate min-w-0"
                 >
                     {activeWidget.name}
                 </h3>
                 {#if activeWidget.bundle?.source?.version}
-                    <span class="shrink-0 text-xs text-zam-textMuted"
+                    <span class="shrink-0 text-xs text-quark-textMuted"
                         >v{activeWidget.bundle.source.version}</span
                     >
                 {/if}
@@ -479,7 +479,7 @@
                     type="button"
                     disabled={updatingKey !== null}
                     onclick={() => applyUpdate(activeWidget!)}
-                    class="rounded px-2 py-1 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50 whitespace-nowrap"
+                    class="rounded px-2 py-1 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50 whitespace-nowrap"
                 >
                     {updateLabel(activeWidget)}
                 </button>
@@ -488,7 +488,7 @@
                 <button
                     type="button"
                     onclick={() => openInCall(activeWidget!.id)}
-                    class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                    class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                     title={t("callView.openInCall")}
                     aria-label={t("callView.openInCall")}
                 >
@@ -500,7 +500,7 @@
                     href={openUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                    class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                     title={t("widgets.openInBrowser")}
                     aria-label={t("widgets.openInBrowser")}
                 >
@@ -512,7 +512,7 @@
                     <button
                         type="button"
                         onclick={toggleFullscreen}
-                        class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                        class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                         title={fullscreenOn
                             ? t("widgets.exitFullscreen")
                             : t("widgets.fullscreen")}
@@ -532,7 +532,7 @@
                         type="button"
                         onclick={() =>
                             openWidgetWindow(room, activeWidget!, "popout")}
-                        class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                        class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                         title={t("widgets.popOut")}
                         aria-label={t("widgets.popOut")}
                     >
@@ -544,7 +544,7 @@
                         type="button"
                         onclick={() =>
                             openWidgetWindow(room, activeWidget!, "pip")}
-                        class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                        class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                         title={t("widgets.pictureInPicture")}
                         aria-label={t("widgets.pictureInPicture")}
                     >
@@ -555,7 +555,7 @@
             <button
                 type="button"
                 onclick={() => openModal("widget-permissions", () => {})}
-                class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                 title={t("widgets.permissions.button")}
                 aria-label={t("widgets.permissions.button")}
             >
@@ -565,7 +565,7 @@
                 <button
                     type="button"
                     onclick={openAddDialog}
-                    class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                    class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                     title={t("widgets.add")}
                     aria-label={t("widgets.add")}
                 >
@@ -576,14 +576,14 @@
                         type="button"
                         disabled={removing}
                         onclick={() => removeWidget(activeWidget!)}
-                        class="rounded px-2 py-1 text-xs font-medium text-zam-danger hover:underline disabled:opacity-50"
+                        class="rounded px-2 py-1 text-xs font-medium text-quark-danger hover:underline disabled:opacity-50"
                     >
                         {t("widgets.confirmRemoveButton")}
                     </button>
                     <button
                         type="button"
                         onclick={() => (confirmingRemoveId = null)}
-                        class="rounded px-2 py-1 text-xs font-medium text-zam-textPrimary hover:underline"
+                        class="rounded px-2 py-1 text-xs font-medium text-quark-textPrimary hover:underline"
                     >
                         {t("common.cancel")}
                     </button>
@@ -591,7 +591,7 @@
                     <button
                         type="button"
                         onclick={() => (confirmingRemoveId = activeWidget!.id)}
-                        class="p-1 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover"
+                        class="p-1 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover"
                         title={t("widgets.remove")}
                         aria-label={t("widgets.remove")}
                     >
@@ -601,7 +601,7 @@
             {/if}
         {:else}
             <h3
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide flex-1"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide flex-1"
             >
                 {t("widgets.panelTitle")}
             </h3>
@@ -609,7 +609,7 @@
                 <button
                     type="button"
                     onclick={openAddDialog}
-                    class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                    class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                     title={t("widgets.add")}
                     aria-label={t("widgets.add")}
                 >
@@ -624,7 +624,7 @@
         <button
             type="button"
             onclick={onClose}
-            class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover flex-shrink-0"
+            class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover flex-shrink-0"
             title={t("widgets.close")}
             aria-label={t("widgets.close")}
         >
@@ -639,7 +639,7 @@
                     <div
                         class="p-4 flex flex-col items-center gap-3 text-center"
                     >
-                        <p class="text-sm text-zam-textMuted">
+                        <p class="text-sm text-quark-textMuted">
                             {t("widgets.inOtherWindow")}
                         </p>
                         <button
@@ -650,7 +650,7 @@
                                     room.roomId,
                                     activeWidget.id,
                                 )}
-                            class="rounded px-4 py-2 text-sm font-medium text-zam-accent hover:underline"
+                            class="rounded px-4 py-2 text-sm font-medium text-quark-accent hover:underline"
                         >
                             {t("widgets.bringBack")}
                         </button>
@@ -662,7 +662,7 @@
                                     room.roomId,
                                     activeWidget.id,
                                 )}
-                            class="rounded px-4 py-2 text-sm font-medium text-zam-accent hover:underline"
+                            class="rounded px-4 py-2 text-sm font-medium text-quark-accent hover:underline"
                         >
                             {t("widgets.focusWindow")}
                         </button>
@@ -671,7 +671,7 @@
                     <div
                         class="p-4 flex flex-col items-center gap-3 text-center"
                     >
-                        <p class="text-sm text-zam-textMuted">
+                        <p class="text-sm text-quark-textMuted">
                             {t("callView.widgetInCall")}
                         </p>
                         <button
@@ -679,7 +679,7 @@
                             onclick={() =>
                                 activeWidget &&
                                 closeCallWidget(activeWidget.id)}
-                            class="rounded px-4 py-2 text-sm font-medium text-zam-accent hover:underline"
+                            class="rounded px-4 py-2 text-sm font-medium text-quark-accent hover:underline"
                         >
                             {t("callView.showWidgetHere")}
                         </button>
@@ -690,7 +690,7 @@
                         role="presentation"
                         onpointermove={wakeExitButton}
                         onpointerdown={wakeExitButton}
-                        class="relative flex-1 h-full w-full min-h-0 flex flex-col bg-zam-backgroundSecondary"
+                        class="relative flex-1 h-full w-full min-h-0 flex flex-col bg-quark-backgroundSecondary"
                     >
                         {#if surfaces}
                             <WidgetSurfaceSlot {room} widget={activeWidget} />
@@ -717,14 +717,14 @@
                 {/if}
             {/key}
         {:else if widgets.length === 0}
-            <p class="text-sm text-zam-textMuted text-center mt-8 px-4">
+            <p class="text-sm text-quark-textMuted text-center mt-8 px-4">
                 {t("widgets.empty")}
             </p>
         {:else}
             {#if liveGames.length > 0}
-                <section class="p-2 pb-1 border-b border-zam-divider">
+                <section class="p-2 pb-1 border-b border-quark-divider">
                     <h4
-                        class="px-2 pb-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                        class="px-2 pb-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                     >
                         {t("widgets.liveGames")}
                     </h4>
@@ -744,7 +744,7 @@
                                 />
                                 <span class="min-w-0 flex-1">
                                     <span
-                                        class="block text-sm font-semibold text-zam-textPrimary truncate"
+                                        class="block text-sm font-semibold text-quark-textPrimary truncate"
                                         >{widget.name}</span
                                     >
                                     <span
@@ -766,7 +766,7 @@
                                             />
                                         {/each}
                                         <span
-                                            class="text-xs text-zam-textMuted truncate"
+                                            class="text-xs text-quark-textMuted truncate"
                                             >{game.players
                                                 .map((p) =>
                                                     getMemberName(room, p),
@@ -775,7 +775,7 @@
                                         >
                                     </span>
                                     <span
-                                        class="block text-xs text-zam-textMuted truncate"
+                                        class="block text-xs text-quark-textMuted truncate"
                                         title={t("widgets.gameStarted", {
                                             time: ago(game.startTs),
                                         })}
@@ -788,7 +788,7 @@
                                     type="button"
                                     onclick={() =>
                                         openGame(widget, game.gameId)}
-                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-zam-accent hover:underline whitespace-nowrap"
+                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-quark-accent hover:underline whitespace-nowrap"
                                 >
                                     {mine
                                         ? t("widgets.openGame")
@@ -805,7 +805,7 @@
                         <button
                             type="button"
                             onclick={() => setActiveWidget(room.roomId, w.id)}
-                            class="flex-1 min-w-0 flex items-center gap-2.5 text-start p-2 rounded-lg hover:bg-zam-messageHover transition-colors"
+                            class="flex-1 min-w-0 flex items-center gap-2.5 text-start p-2 rounded-lg hover:bg-quark-messageHover transition-colors"
                         >
                             <Avatar
                                 src={mxcToHttp(w.avatarUrl)}
@@ -820,18 +820,18 @@
                                     class="flex items-baseline gap-1.5 min-w-0"
                                 >
                                     <span
-                                        class="text-sm font-semibold text-zam-textPrimary truncate"
+                                        class="text-sm font-semibold text-quark-textPrimary truncate"
                                         >{w.name}</span
                                     >
                                     {#if w.bundle?.source?.version}
                                         <span
-                                            class="shrink-0 text-xs text-zam-textMuted"
+                                            class="shrink-0 text-xs text-quark-textMuted"
                                             >v{w.bundle.source.version}</span
                                         >
                                     {/if}
                                 </span>
                                 <span
-                                    class="block text-xs text-zam-textMuted truncate"
+                                    class="block text-xs text-quark-textMuted truncate"
                                     >{w.bundle
                                         ? t("widgets.bundle.storedInRoom")
                                         : (widgetOrigin(w.url) ?? w.url)}</span
@@ -843,7 +843,7 @@
                                 type="button"
                                 disabled={updatingKey !== null}
                                 onclick={() => applyUpdate(w)}
-                                class="shrink-0 rounded px-2 py-1 text-xs font-medium text-zam-accent hover:underline disabled:opacity-50 whitespace-nowrap"
+                                class="shrink-0 rounded px-2 py-1 text-xs font-medium text-quark-accent hover:underline disabled:opacity-50 whitespace-nowrap"
                             >
                                 {updateLabel(w)}
                             </button>
@@ -852,7 +852,7 @@
                             <button
                                 type="button"
                                 onclick={() => openInCall(w.id)}
-                                class="p-2 rounded-lg text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                                class="p-2 rounded-lg text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                                 title={t("callView.openInCall")}
                                 aria-label={t("callView.openInCall")}
                             >
@@ -865,14 +865,14 @@
                                     type="button"
                                     disabled={removing}
                                     onclick={() => removeWidget(w)}
-                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-zam-danger hover:underline disabled:opacity-50 whitespace-nowrap"
+                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-quark-danger hover:underline disabled:opacity-50 whitespace-nowrap"
                                 >
                                     {t("widgets.confirmRemoveButton")}
                                 </button>
                                 <button
                                     type="button"
                                     onclick={() => (confirmingRemoveId = null)}
-                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-zam-textPrimary hover:underline whitespace-nowrap"
+                                    class="shrink-0 rounded px-2 py-1 text-xs font-medium text-quark-textPrimary hover:underline whitespace-nowrap"
                                 >
                                     {t("common.cancel")}
                                 </button>
@@ -880,7 +880,7 @@
                                 <button
                                     type="button"
                                     onclick={() => (confirmingRemoveId = w.id)}
-                                    class="p-2 rounded-lg text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover"
+                                    class="p-2 rounded-lg text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover"
                                     title={t("widgets.remove")}
                                     aria-label={t("widgets.remove")}
                                 >

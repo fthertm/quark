@@ -193,7 +193,7 @@ declare global {
                     opts?: { needsTimers?: boolean },
                 ) => void;
             };
-            /** The call's pop-out window (electron/main.cjs, "zam-call-pip"):
+            /** The call's pop-out window (electron/main.cjs, "quark-call-pip"):
              *  its size, following the cursor during a drag, and docking
              *  back when it is dropped over the Zam window. Screen
              *  coordinates in DIPs. */
@@ -233,18 +233,18 @@ declare global {
                     hardwareAcceleration: boolean;
                     /** What this run started with. */
                     hardwareAccelerationAtLaunch: boolean;
-                    /** Flatpak only: NVIDIA's Vulkan video decode path (zam.sh). */
+                    /** Flatpak only: NVIDIA's Vulkan video decode path (quark.sh). */
                     nvidiaVideo: {
                         /** The saved choice (applies on the next launch). */
                         mode: "auto" | "vulkan" | "off";
                         /** Whether this run uses the Vulkan path. */
                         activeAtLaunch: boolean;
-                        /** Chromium reported an NVIDIA GPU (zam.sh missed it). */
+                        /** Chromium reported an NVIDIA GPU (quark.sh missed it). */
                         detected: boolean;
                         /** When automatic mode gave up after GPU crashes. */
                         failedAt: number | null;
                     } | null;
-                    /** Flatpak only: NVENC encoding through flatpak/va-nvenc (zam.sh). */
+                    /** Flatpak only: NVENC encoding through flatpak/va-nvenc (quark.sh). */
                     nvidiaEncode: {
                         /** The saved choice (applies on the next launch). */
                         enabled: boolean;
@@ -369,7 +369,7 @@ declare global {
                 ) => void;
                 /** How a picked share's audio was set up; a PCM port
                  *  comes separately, posted to the window as
-                 *  "zam:share-audio-port:<id>". */
+                 *  "quark:share-audio-port:<id>". */
                 onAudio?: (
                     cb: (info: {
                         id: number;
@@ -381,7 +381,7 @@ declare global {
                 stopAudio?: () => void;
                 /** Native Windows capture helper, set up before each share
                  *  (electron/ native-share). Its port comes separately, posted
-                 *  to the window as "zam:native-share-port". */
+                 *  to the window as "quark:native-share-port". */
                 configureNative?: (cfg: {
                     enabled: boolean;
                     fps: number;
@@ -579,7 +579,7 @@ declare global {
             /** Plugins' native code ($lib/plugins/pluginNative): open()
              *  installs (after a system consent dialog) and starts the
              *  plugin's host, whose port arrives as the window message
-             *  "zam:plugin-native-port:<id>". */
+             *  "quark:plugin-native-port:<id>". */
             pluginNative?: {
                 /** `${process.platform}-${process.arch}`, e.g. "win32-x64". */
                 platform: string;
@@ -593,7 +593,7 @@ declare global {
                 }) => Promise<{ ok: boolean; error?: string }>;
                 remove: (pluginId: string) => Promise<void>;
             };
-            /** zam.frames (electron/pluginFrames.cjs): the Referer main
+            /** quark.frames (electron/pluginFrames.cjs): the Referer main
              *  sends and the script it runs for the window's iframes whose
              *  URL starts with a rule's prefix. */
             pluginFrames?: {
@@ -605,7 +605,7 @@ declare global {
                 }) => Promise<boolean>;
                 remove: (id: string) => Promise<void>;
             };
-            /** zam.network (electron/pluginSockets.cjs): raw sockets. */
+            /** quark.network (electron/pluginSockets.cjs): raw sockets. */
             pluginSockets?: {
                 tcp: (req: {
                     pluginId: string;

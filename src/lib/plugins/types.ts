@@ -1,6 +1,6 @@
 /**
  * Type contracts for the Zam plugin host API. Pure types only — no runtime,
- * no SDK/DOM imports. `ZamPluginApi` is the `zam` object a plugin's onload
+ * no SDK/DOM imports. `QuarkPluginApi` is the `quark` object a plugin's onload
  * receives; the value types below are what each extension point stores in the
  * registry. Grown as extension points are wired; keep it the single source of
  * truth for the plugin contract.
@@ -250,9 +250,9 @@ export interface MessageRenderContext {
     isOwn: boolean;
 }
 
-/** Named parts of Zam's window, for zam.dom.region. Each is marked with a
- *  `data-zam-region` attribute, which is also fine to use in CSS. */
-export type ZamRegion =
+/** Named parts of Zam's window, for quark.dom.region. Each is marked with a
+ *  `data-quark-region` attribute, which is also fine to use in CSS. */
+export type QuarkRegion =
     | "app"
     | "space-sidebar"
     | "room-list"
@@ -499,7 +499,7 @@ export interface MicFilterOptions {
     attenuationDb: number;
 }
 
-/** A rule for embedded pages (zam.frames): a script, a referrer, or both. */
+/** A rule for embedded pages (quark.frames): a script, a referrer, or both. */
 export interface FrameScript {
     /** Each names at least a whole origin, e.g. "https://www.youtube.com/"
      *  or "https://www.youtube.com/embed/". */
@@ -512,7 +512,7 @@ export interface FrameScript {
     referrer?: string;
 }
 
-/** A noise filter for the user's own microphone (zam.audio). It appears in
+/** A noise filter for the user's own microphone (quark.audio). It appears in
  *  Settings > Voice & Audio > Noise suppression; Zam's AGC (WebRTC AGC2), soft clipper
  *  and (with dryOutput) pause gate run after it, and FastEnhancer stands in
  *  wherever it can't run. */
@@ -558,7 +558,7 @@ export interface PluginPresenceActivity extends PluginPresenceBase {
     /** Unix ms, shown as elapsed or remaining time. */
     since?: number;
     until?: number;
-    /** mxc:// URIs (zam.matrix.uploadMedia). A small icon needs a large one. */
+    /** mxc:// URIs (quark.matrix.uploadMedia). A small icon needs a large one. */
     largeIconUrl?: string;
     smallIconUrl?: string;
     largeIconTooltip?: string;
@@ -579,21 +579,21 @@ export interface PluginPresenceMusic extends PluginPresenceBase {
 
 export type PluginPresence = PluginPresenceActivity | PluginPresenceMusic;
 
-/** A button in the call screen's control bar (zam.call.addControl). */
+/** A button in the call screen's control bar (quark.call.addControl). */
 export interface CallControl {
     id: string;
     label: string;
     /** An SVG path (`d`) drawn in a 24x24 box. */
     icon?: string;
     /** Whether it shows as switched on (accent colour). Read on every
-     *  repaint of the bar, so keep it cheap; call `zam.call.refreshUi()`
+     *  repaint of the bar, so keep it cheap; call `quark.call.refreshUi()`
      *  after the answer changes. */
     active?(): boolean;
     onClick(ctx: { roomId: string; anchor: HTMLElement }): void | Promise<void>;
 }
 
 /** An area of the call screen between the tiles and the control bar, shown
- *  while open (zam.call.openPanel). */
+ *  while open (quark.call.openPanel). */
 export interface CallPanelRegistration {
     id: string;
     title: string;
@@ -615,7 +615,7 @@ export interface CallTileDecoration {
     ): void | (() => void);
 }
 
-/** A data packet from someone in the call (zam.call.onData). */
+/** A data packet from someone in the call (quark.call.onData). */
 export interface PluginCallPacket {
     payload: Uint8Array;
     /** Matrix ID of the sender. */
@@ -764,7 +764,7 @@ export interface PluginCallTransport {
 }
 
 /** A way to carry call media that is not WebRTC through an SFU or the full
- *  mesh (an overlay network, say) (zam.call.registerTransport). */
+ *  mesh (an overlay network, say) (quark.call.registerTransport). */
 export interface PluginCallTransportFactory {
     /** Stable within the plugin (letters, digits, `.`, `_`, `-`; max 64). */
     id: string;
@@ -792,7 +792,7 @@ export interface PluginCallTransportFactory {
     create(ctx: PluginCallTransportContext): PluginCallTransport;
 }
 
-/** A TCP connection (zam.network.connectTcp). */
+/** A TCP connection (quark.network.connectTcp). */
 export interface PluginTcpSocket {
     readonly remoteHost: string;
     readonly remotePort: number;
@@ -804,7 +804,7 @@ export interface PluginTcpSocket {
     close(): void;
 }
 
-/** A UDP socket (zam.network.openUdp). */
+/** A UDP socket (quark.network.openUdp). */
 export interface PluginUdpSocket {
     /** The local port it is bound to. */
     readonly localPort: number;
@@ -825,7 +825,7 @@ interface PluginRingtoneBase {
 }
 
 /** A ringtone that loops an audio file. `src` is an https:, blob: (e.g. from
- *  zam.assets.url) or data: URL. Plays at the ringtone volume. */
+ *  quark.assets.url) or data: URL. Plays at the ringtone volume. */
 export interface PluginRingtoneAudio extends PluginRingtoneBase {
     src: string;
     start?: never;
@@ -847,8 +847,8 @@ export interface PluginRingtoneCallback extends PluginRingtoneBase {
 
 export type PluginRingtone = PluginRingtoneAudio | PluginRingtoneCallback;
 
-/** The `zam` object a plugin's `onload` receives (spec §6). */
-export interface ZamPluginApi {
+/** The `quark` object a plugin's `onload` receives (spec §6). */
+export interface QuarkPluginApi {
     app: { version: string };
     plugin: { id: string; manifest: Manifest };
 
@@ -941,12 +941,12 @@ export interface ZamPluginApi {
      * removing or moving its nodes breaks it. So: read it, decorate it with
      * `style()` and classes, put your own nodes beside it or in an overlay,
      * and treat anything not named here (a Tailwind class, nesting depth) as
-     * changeable without notice. The stable hooks are `data-zam-region`,
+     * changeable without notice. The stable hooks are `data-quark-region`,
      * `data-event-id` and `data-sender` on message rows, `data-user-id` on
      * member rows and `data-room-id` on room list rows.
      */
     dom: {
-        region(name: ZamRegion): HTMLElement | null;
+        region(name: QuarkRegion): HTMLElement | null;
         /** The row of a message in the open timeline, if it is on screen. */
         messageElement(eventId: string): HTMLElement | null;
         /** Watch for elements matching a CSS selector (see DomObserver). */
@@ -988,7 +988,7 @@ export interface ZamPluginApi {
          *  before the user's custom CSS. Removed when the returned handle is
          *  disposed or the plugin unloads. Call it again for a new stylesheet;
          *  each call is its own. The theme's colours are variables set on <html>
-         *  (`--zam-bg`, ...), so override them with `!important`. */
+         *  (`--quark-bg`, ...), so override them with `!important`. */
         addStyles(css: string): Disposable;
     };
 
@@ -1184,7 +1184,7 @@ export interface ZamPluginApi {
      *  then starts the platform's host: on desktop a script in a utility
      *  process (it receives each port as a {type: "connect"} message on
      *  process.parentPort); on Android a class loaded into the app
-     *  (moe.crafty.matrix.PluginNativeHost). Each connect() is a new
+     *  (com.fatihertem.quark.PluginNativeHost). Each connect() is a new
      *  MessagePort to it; send only strings and ArrayBuffers over it, and
      *  don't transfer the buffers (copy them): Electron drops transferred
      *  ones, Android's ports carry nothing else. */
@@ -1302,6 +1302,6 @@ export interface ZamPluginApi {
 
 /** The shape a plugin bundle's default export (or built-in module) satisfies. */
 export interface PluginModule {
-    onload(zam: ZamPluginApi): void | Promise<void>;
+    onload(quark: QuarkPluginApi): void | Promise<void>;
     onunload?(): void | Promise<void>;
 }

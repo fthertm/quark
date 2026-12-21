@@ -11,9 +11,9 @@
 /** Served from static/. Root-absolute, like the bundle runner. */
 export const RELAY_SCRIPT_PATH = "/widget-window-relay.js";
 /** Message type the relay script acts on. */
-export const RELAY_MESSAGE_TYPE = "zam-widget-relay";
+export const RELAY_MESSAGE_TYPE = "quark-widget-relay";
 /** The attribute naming a frame to the relay script. */
-export const RELAY_FRAME_ATTR = "data-zam-relay";
+export const RELAY_FRAME_ATTR = "data-quark-relay";
 
 export type FramePost = (message: unknown, targetOrigin: string) => void;
 
@@ -83,7 +83,7 @@ export function installFrameRelay(doc: Document): Promise<void> {
         script.src = new URL(RELAY_SCRIPT_PATH, location.href).href;
         script.onload = () => resolve();
         script.onerror = () => {
-            console.warn("[zam] widget window relay did not load");
+            console.warn("[quark] widget window relay did not load");
             resolve();
         };
         doc.head.append(script);

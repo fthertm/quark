@@ -6,12 +6,12 @@ import {
 } from "./customCss";
 
 const sheets = () =>
-    Array.from(document.head.querySelectorAll("style[data-zam-css]")).map(
-        (el) => [el.getAttribute("data-zam-css"), el.textContent],
+    Array.from(document.head.querySelectorAll("style[data-quark-css]")).map(
+        (el) => [el.getAttribute("data-quark-css"), el.textContent],
     );
 
 beforeEach(() => {
-    for (const el of document.head.querySelectorAll("style[data-zam-css]"))
+    for (const el of document.head.querySelectorAll("style[data-quark-css]"))
         el.remove();
 });
 

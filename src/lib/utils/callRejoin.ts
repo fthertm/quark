@@ -7,7 +7,7 @@
  */
 
 /** Per-account localStorage base key for the record (scopedStorage). */
-export const CALL_RECORD_KEY = "zam.activeCall";
+export const CALL_RECORD_KEY = "quark.activeCall";
 
 /** A heartbeat older than this means the app was gone too long to rejoin. */
 export const CALL_RECORD_MAX_AGE_MS = 10 * 60_000;

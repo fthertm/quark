@@ -7,7 +7,7 @@
 
 import { openSharedDb } from "$lib/utils/sharedIdb";
 
-const DB_NAME = "zam-plugin-dev";
+const DB_NAME = "quark-plugin-dev";
 const STORE = "handles";
 
 function openDb(): Promise<IDBDatabase> {
@@ -45,7 +45,7 @@ export function pickDirectory(): Promise<FileSystemDirectoryHandle> {
                 id?: string;
             }): Promise<FileSystemDirectoryHandle>;
         }
-    ).showDirectoryPicker({ id: "zam-plugin-dev" });
+    ).showDirectoryPicker({ id: "quark-plugin-dev" });
 }
 
 /** A folder picked in the Android app: the tree URI the picker granted, and the

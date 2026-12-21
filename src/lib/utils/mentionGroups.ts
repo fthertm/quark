@@ -1,11 +1,11 @@
 /**
  * Mention groups: Discord-style role pings. A room or space defines groups as
- * state events of type `moe.crafty.mention_group` (state_key = handle, content
+ * state events of type `com.fatihertem.quark.mention_group` (state_key = handle, content
  * `{ name, users }`). Typing `@handle` in a message pings every member of the
  * group. Pure logic only; the SDK reads live in client.ts.
  */
 
-export const MENTION_GROUP_EVENT_TYPE = "moe.crafty.mention_group";
+export const MENTION_GROUP_EVENT_TYPE = "com.fatihertem.quark.mention_group";
 
 export interface MentionGroup {
     handle: string;

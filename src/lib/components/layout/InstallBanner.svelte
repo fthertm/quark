@@ -13,10 +13,10 @@
 {#if installPrompt.iosManualHint && !dismissed}
     <div
         role="status"
-        class="flex max-w-full items-center gap-3 rounded-lg border border-zam-accent/50 bg-zam-backgroundSecondary px-4 py-2.5 shadow-lg"
+        class="flex max-w-full items-center gap-3 rounded-lg border border-quark-accent/50 bg-quark-backgroundSecondary px-4 py-2.5 shadow-lg"
     >
         <svg
-            class="h-5 w-5 flex-shrink-0 text-zam-accent"
+            class="h-5 w-5 flex-shrink-0 text-quark-accent"
             fill="currentColor"
             viewBox="0 0 24 24"
             aria-hidden="true"
@@ -25,13 +25,13 @@
                 d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"
             />
         </svg>
-        <span class="min-w-0 text-sm text-zam-textPrimary">
+        <span class="min-w-0 text-sm text-quark-textPrimary">
             {t("installBanner.text")}
         </span>
         <button
             onclick={() => (dismissed = true)}
             aria-label={t("installBanner.dismiss")}
-            class="flex-shrink-0 text-zam-textMuted hover:text-zam-textPrimary"
+            class="flex-shrink-0 text-quark-textMuted hover:text-quark-textPrimary"
         >
             <svg
                 class="h-4 w-4"

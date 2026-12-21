@@ -32,7 +32,7 @@ export function setFontLoadTimeoutForTests(ms: number | null): void {
 }
 
 /** Family name used by the preview line in the editor. */
-export const THEME_FONT_PREVIEW_FAMILY = "ZamThemeFontPreview";
+export const THEME_FONT_PREVIEW_FAMILY = "QuarkThemeFontPreview";
 
 export interface ThemeFont {
     /** mxc URI of the font file on the homeserver. */
@@ -186,7 +186,7 @@ export function themeFontFamily(mxc: string): string {
     for (let i = 0; i < mxc.length; i++) {
         hash = ((hash * 33) ^ mxc.charCodeAt(i)) >>> 0;
     }
-    return `ZamThemeFont${hash.toString(36)}${mxc.length.toString(36)}`;
+    return `QuarkThemeFont${hash.toString(36)}${mxc.length.toString(36)}`;
 }
 
 /**
@@ -226,7 +226,7 @@ export function droppedThemeFonts(
 // eviction live here so the settings store can drop a font without importing
 // the media layer.
 
-export const THEME_FONT_CACHE_NAME = "zam-theme-fonts-v1";
+export const THEME_FONT_CACHE_NAME = "quark-theme-fonts-v1";
 const CACHE_HOST = "https://themefont.invalid/";
 
 export const themeFontCacheRequest = (mxc: string) =>

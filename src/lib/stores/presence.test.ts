@@ -179,7 +179,7 @@ describe("presence watching", () => {
             currentlyActive: false,
         });
         setCachedProfile("@remote:matrix.org", {
-            "moe.crafty.zam.presence": {
+            "com.fatihertem.quark.presence": {
                 presence: "online",
                 ts: Date.now() - 5000,
             },

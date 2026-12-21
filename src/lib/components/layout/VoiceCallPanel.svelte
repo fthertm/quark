@@ -159,7 +159,7 @@
         "soundboard",
     ];
     const PINNED_CONTROLS = new Set(["mic", "deafen", "hangup"]);
-    const IDLE_CLASS = "text-zam-textMuted hover:text-zam-textPrimary";
+    const IDLE_CLASS = "text-quark-textMuted hover:text-quark-textPrimary";
 
     interface ControlDef {
         id: string;
@@ -185,7 +185,7 @@
             icon: voiceCallState.micMuted ? MicOff : Mic,
             toggle: true,
             active: voiceCallState.micMuted,
-            activeClass: "text-zam-danger",
+            activeClass: "text-quark-danger",
             run: toggleCallMute,
         });
         defs.push({
@@ -196,7 +196,7 @@
             icon: voiceCallState.deafened ? HeadphoneOff : Headphones,
             toggle: true,
             active: voiceCallState.deafened,
-            activeClass: "text-zam-danger",
+            activeClass: "text-quark-danger",
             run: toggleCallDeafen,
         });
         if (!settingsState.cameraDisabled) {
@@ -208,7 +208,7 @@
                 icon: voiceCallState.cameraOn ? Video : VideoOff,
                 toggle: true,
                 active: voiceCallState.cameraOn,
-                activeClass: "text-zam-accent",
+                activeClass: "text-quark-accent",
                 run: () => void toggleCamera(),
             });
         }
@@ -221,7 +221,7 @@
                 icon: MonitorUp,
                 toggle: true,
                 active: voiceCallState.screenSharing,
-                activeClass: "text-zam-accent",
+                activeClass: "text-quark-accent",
                 run: onScreenShareControl,
             });
         }
@@ -234,7 +234,7 @@
                 icon: FileVideo,
                 toggle: true,
                 active: fileShareState.active,
-                activeClass: "text-zam-accent",
+                activeClass: "text-quark-accent",
                 run: () => toggleFileShare(),
             });
         }
@@ -398,12 +398,12 @@
 
 {#if voiceCallState.roomId}
     <div
-        class="px-2 py-2 border-t border-zam-divider bg-zam-backgroundSecondary"
+        class="px-2 py-2 border-t border-quark-divider bg-quark-backgroundSecondary"
     >
         {#if voiceCallState.playbackBlocked}
             <button
                 onclick={() => void resumeVoicePlayback()}
-                class="w-full mb-1.5 px-2 py-1.5 rounded bg-zam-warning text-black text-xs font-semibold"
+                class="w-full mb-1.5 px-2 py-1.5 rounded bg-quark-warning text-black text-xs font-semibold"
             >
                 {t("voiceCallPanel.enableAudio")}
             </button>
@@ -418,8 +418,8 @@
                 <span
                     class="block text-xs font-semibold {voiceCallState.connState ===
                     'connected'
-                        ? 'text-zam-accent'
-                        : 'text-zam-warning'}"
+                        ? 'text-quark-accent'
+                        : 'text-quark-warning'}"
                 >
                     {connStateLabel(voiceCallState.connState)}
                     {#if voiceCallState.roomId}
@@ -429,18 +429,18 @@
                         />
                     {/if}
                     {#if elapsed}
-                        <span class="ms-1 font-normal text-zam-textMuted"
+                        <span class="ms-1 font-normal text-quark-textMuted"
                             >{elapsed}</span
                         >
                     {/if}
                 </span>
-                <span class="block text-xs text-zam-textMuted truncate">
+                <span class="block text-xs text-quark-textMuted truncate">
                     {locationLabel}
                 </span>
             </button>
             <button
                 onclick={() => (statsOpen = true)}
-                class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover flex-shrink-0"
+                class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover flex-shrink-0"
                 title={t("voiceCallPanel.connectionStats")}
                 aria-label={t("voiceCallPanel.connectionStats")}
             >
@@ -452,7 +452,7 @@
         {#if !callViewShowing}
             <button
                 onclick={openCallView}
-                class="mt-1.5 w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-xs font-medium text-zam-textPrimary"
+                class="mt-1.5 w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-xs font-medium text-quark-textPrimary"
             >
                 <Maximize2 size={14} />
                 {voiceCallState.videoTiles.some((t) => !t.isLocal)
@@ -465,18 +465,18 @@
         {/if}
         {#if voiceCallState.screenSharing}
             <div
-                class="mt-1.5 flex items-center gap-1 px-2 py-1 rounded bg-zam-accent/15 text-xs"
+                class="mt-1.5 flex items-center gap-1 px-2 py-1 rounded bg-quark-accent/15 text-xs"
                 role="status"
             >
-                <MonitorUp size={14} class="text-zam-accent flex-shrink-0" />
+                <MonitorUp size={14} class="text-quark-accent flex-shrink-0" />
                 <!-- The text gives way first; the icon and Stop buttons keep
                      their size (shrink-0) at any sidebar width. -->
-                <span class="flex-1 min-w-0 truncate text-zam-textPrimary"
+                <span class="flex-1 min-w-0 truncate text-quark-textPrimary"
                     >{t("voiceCallPanel.sharingYourScreen")}</span
                 >
                 <button
                     onclick={openShareQuality}
-                    class="shrink-0 p-0.5 rounded text-zam-textMuted hover:text-zam-textPrimary"
+                    class="shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary"
                     title={t("voiceCallPanel.shareQuality")}
                     aria-label={t("voiceCallPanel.shareQuality")}
                 >
@@ -485,7 +485,7 @@
                 {#if voiceCallState.ownShareAudio}
                     <button
                         onclick={() => toggleShareAudioMute()}
-                        class="shrink-0 p-0.5 rounded text-zam-textMuted hover:text-zam-textPrimary"
+                        class="shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary"
                         title={voiceCallState.shareAudioMuted
                             ? t("callView.unmuteShareAudio")
                             : t("callView.muteShareAudio")}
@@ -515,14 +515,14 @@
                         {#if soundboardRoom}
                             <SoundboardButton
                                 room={soundboardRoom}
-                                buttonClass="{controlPad} rounded hover:bg-zam-messageHover"
+                                buttonClass="{controlPad} rounded hover:bg-quark-messageHover"
                                 idleClass={IDLE_CLASS}
                             />
                         {/if}
                     {:else}
                         <button
                             onclick={def.run}
-                            class="{controlPad} rounded hover:bg-zam-messageHover {def.active
+                            class="{controlPad} rounded hover:bg-quark-messageHover {def.active
                                 ? def.activeClass
                                 : IDLE_CLASS}"
                             title={def.label}
@@ -544,8 +544,8 @@
             {#if overflowDefs.length > 0}
                 <button
                     onclick={toggleMore}
-                    class="{controlPad} rounded hover:bg-zam-messageHover {moreOpen
-                        ? 'text-zam-accent'
+                    class="{controlPad} rounded hover:bg-quark-messageHover {moreOpen
+                        ? 'text-quark-accent'
                         : IDLE_CLASS}"
                     title={t("voiceCallPanel.moreControls")}
                     aria-label={t("voiceCallPanel.moreControls")}
@@ -557,7 +557,7 @@
             {/if}
             <button
                 onclick={leaveCall}
-                class="ms-auto {controlPad} rounded hover:bg-zam-messageHover text-zam-danger"
+                class="ms-auto {controlPad} rounded hover:bg-quark-messageHover text-quark-danger"
                 title={t("voiceCallPanel.disconnect")}
                 aria-label={t("voiceCallPanel.disconnect")}
             >

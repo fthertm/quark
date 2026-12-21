@@ -1,10 +1,10 @@
 /**
  * Live games in a room, read from the loaded timeline. A game widget stores its
- * games as room events and marks each one with a v2 field (see the zam-plugins
- * widgets/GAMES.md spec): `content["moe.crafty.game"] = { v: 2, bundle, over?,
+ * games as room events and marks each one with a v2 field (see the quark-plugins
+ * widgets/GAMES.md spec): `content["com.fatihertem.quark.game"] = { v: 2, bundle, over?,
  * result? }`. The genesis event (the one that starts a game) has no relation,
  * and its event id is the game id; later events relate to it with
- * `m.relates_to = { rel_type: "moe.crafty.game", event_id }`.
+ * `m.relates_to = { rel_type: "com.fatihertem.quark.game", event_id }`.
  *
  * Pure: no SDK or DOM imports, so the rules are unit-testable. The caller
  * passes the events it already has loaded; nothing here touches the network.
@@ -14,10 +14,10 @@ import { findLaunchWidget } from "$lib/utils/widgetLaunch";
 import type { RoomWidget } from "$lib/utils/widgets";
 
 /** The content key holding the v2 game marker. */
-export const GAME_MARKER_KEY = "moe.crafty.game";
+export const GAME_MARKER_KEY = "com.fatihertem.quark.game";
 
 /** The relation type that links a game event to its genesis event. */
-export const GAME_RELATION_TYPE = "moe.crafty.game";
+export const GAME_RELATION_TYPE = "com.fatihertem.quark.game";
 
 /** A game with no activity for this long is no longer listed as live. */
 export const LIVE_GAME_WINDOW_MS = 12 * 60 * 60 * 1000;

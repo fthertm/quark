@@ -1,8 +1,8 @@
-/** Parses an app deep link that opens a room (moe.crafty.matrix://open?...). */
+/** Parses an app deep link that opens a room (com.fatihertem.quark://open?...). */
 
 import { isValidPushTag } from "$lib/utils/pushTag";
 
-export function parseZamDeepLinkUrl(rawUrl: string): {
+export function parseQuarkDeepLinkUrl(rawUrl: string): {
     roomId: string;
     eventId?: string;
     pushTag?: string;
@@ -11,15 +11,15 @@ export function parseZamDeepLinkUrl(rawUrl: string): {
 } | null {
     try {
         let clean = rawUrl.trim();
-        if (clean.startsWith("moe.crafty.matrix://")) {
+        if (clean.startsWith("com.fatihertem.quark://")) {
             clean = clean.replace(
-                "moe.crafty.matrix://",
-                "https://moe.crafty.matrix/",
+                "com.fatihertem.quark://",
+                "https://com.fatihertem.quark/",
             );
-        } else if (clean.startsWith("moe.crafty.matrix:/")) {
+        } else if (clean.startsWith("com.fatihertem.quark:/")) {
             clean = clean.replace(
-                "moe.crafty.matrix:/",
-                "https://moe.crafty.matrix/",
+                "com.fatihertem.quark:/",
+                "https://com.fatihertem.quark/",
             );
         } else {
             return null;
@@ -44,7 +44,7 @@ export function parseZamDeepLinkUrl(rawUrl: string): {
         ) {
             // valid host=open
         } else if (
-            u.hostname === "moe.crafty.matrix" &&
+            u.hostname === "com.fatihertem.quark" &&
             u.pathname === "/open"
         ) {
             // valid path=/open

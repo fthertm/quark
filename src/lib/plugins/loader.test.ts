@@ -1,19 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
 import { createPluginLoader, type LoadablePlugin } from "./loader";
 import type { Manifest } from "./manifest";
-import type { PluginModule, ZamPluginApi } from "./types";
+import type { PluginModule, QuarkPluginApi } from "./types";
 
 function fakeOps() {
     const enabled: Record<string, boolean> = {};
     const errors: Record<string, string | null> = {};
     const disposed: string[] = [];
-    const zam = {} as ZamPluginApi;
+    const quark = {} as QuarkPluginApi;
     return {
         enabled,
         errors,
         disposed,
         ops: {
-            createHost: vi.fn((_id: string, _m: Manifest) => ({ zam })),
+            createHost: vi.fn((_id: string, _m: Manifest) => ({ quark })),
             disposeHost: vi.fn((id: string) => disposed.push(id)),
             markEnabled: vi.fn((id: string, v: boolean) => (enabled[id] = v)),
             markError: vi.fn(

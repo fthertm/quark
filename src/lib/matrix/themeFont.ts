@@ -24,7 +24,7 @@ async function isUsableFont(bytes: ArrayBuffer): Promise<boolean> {
     if (typeof FontFace === "undefined") return false;
     try {
         // A copy: the probe must not consume the bytes the caller keeps.
-        const face = await loadFontFace("ZamThemeFontProbe", bytes.slice(0));
+        const face = await loadFontFace("QuarkThemeFontProbe", bytes.slice(0));
         return face.status === "loaded";
     } catch {
         return false;

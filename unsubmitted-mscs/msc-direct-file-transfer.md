@@ -1,9 +1,9 @@
 # MSCXXXX: Direct file transfer (version 2)
 
-Draft, written together by the Zam and Vommet projects. Not submitted. Discussion:
+Draft, written together by the Quark and Vommet projects. Not submitted. Discussion:
 https://nether.codes/nether/vommet/issues/1482. Version 1 was
-[Zam's earlier draft](https://github.com/az4521/Zam/blob/cac332d5/unsubmitted-mscs/msc-direct-file-transfer.md),
-which Zam shipped before moving to version 2. Version 2 keeps its names, its event flow and its LiveKit transport, and
+[Quark's earlier draft](https://github.com/fthertm/quark/blob/cac332d5/unsubmitted-mscs/msc-direct-file-transfer.md),
+which Quark shipped before moving to version 2. Version 2 keeps its names, its event flow and its LiveKit transport, and
 adds:
 
 - a keyed block hash tree that checks every block as it arrives and lets a transfer resume across
@@ -440,12 +440,12 @@ one transfer.
 
 | Stable | Unstable |
 |---|---|
-| `m.file_offer` | `moe.crafty.matrix.file_offer` |
-| `m.file_transfer.*` (to-device) | `moe.crafty.matrix.file_transfer.*` |
-| `m.file_transfer` (LiveKit topic, data channel label) | `zam.file.v1` |
-| `m.file_transfer-` (LiveKit room name) | `zam-transfer-` |
-| `m.file_transfer.v2\|` (AAD) | `zam-file-v2\|` |
-| `m.file_transfer.v2 mac` (HKDF info) | `zam-file-v2 mac` |
+| `m.file_offer` | `com.fatihertem.quark.file_offer` |
+| `m.file_transfer.*` (to-device) | `com.fatihertem.quark.file_transfer.*` |
+| `m.file_transfer` (LiveKit topic, data channel label) | `quark.file.v1` |
+| `m.file_transfer-` (LiveKit room name) | `quark-transfer-` |
+| `m.file_transfer.v2\|` (AAD) | `quark-file-v2\|` |
+| `m.file_transfer.v2 mac` (HKDF info) | `quark-file-v2 mac` |
 
 ## Test vectors
 
@@ -471,7 +471,7 @@ prefix is in use, regenerate with `PREFIX` changed. They cover:
 
 ## Reference implementation
 
-Zam (<https://github.com/az4521/Zam>) implements version 2 with the unstable names. The Matrix side is
+Quark (<https://github.com/fthertm/quark>) implements version 2 with the unstable names. The Matrix side is
 in `src/lib/matrix/fileTransfer.ts`, the block sender and receiver in
 `src/lib/matrix/fileTransferEngine.ts`, the direct data channel in
 `src/lib/matrix/fileTransferDirect.ts`, and the wire format and cryptography in

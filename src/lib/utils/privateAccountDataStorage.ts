@@ -10,7 +10,9 @@ export const PRIVATE_KEY_STATE_STORAGE = "privateAccountData.keyState";
 export const PRIVATE_CACHE_STORAGE = "privateAccountData.cache";
 
 /** Every account data type that holds an encrypted private list. */
-export const PRIVATE_DATA_TYPES = ["com.zam.private.favourites"] as const;
+export const PRIVATE_DATA_TYPES = [
+    "com.fatihertem.quark.private.favourites",
+] as const;
 
 /** Forget everything this device kept for `userId`'s private account data. */
 export function clearPrivateAccountDataLocal(userId: string): void {

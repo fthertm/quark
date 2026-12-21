@@ -393,7 +393,7 @@ export async function linkDeviceByShowingTokenQr(
     if (!roomId) throw new QrLoginError(t("qrLogin.tokenNoRoom"));
 
     // Two tokens for one hidden room: ours, and the one the new device gets.
-    const alias = `zam-qrlogin-${randomToken(16)}`;
+    const alias = `quark-qrlogin-${randomToken(16)}`;
     const [own, theirs] = await slotTokens(roomId, alias, [
         randomToken(12),
         randomToken(12),

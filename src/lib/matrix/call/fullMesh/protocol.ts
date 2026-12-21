@@ -24,11 +24,11 @@ export const CONTROL_CHANNEL_ID = 0;
 
 /** Our data channel protocols (Common Namespaced Identifier Grammar). */
 /** Reliable and ordered: topic + binary payload. */
-export const DATA_PROTOCOL = "moe.crafty.rtc.data";
+export const DATA_PROTOCOL = "com.fatihertem.quark.rtc.data";
 /** Unordered with no retransmits, same framing; for data that goes stale. */
-export const LOSSY_DATA_PROTOCOL = "moe.crafty.rtc.data.lossy";
+export const LOSSY_DATA_PROTOCOL = "com.fatihertem.quark.rtc.data.lossy";
 /** One channel per plugin data track; the channel label is the track name. */
-export const DATA_TRACK_PROTOCOL = "moe.crafty.rtc.data_track";
+export const DATA_TRACK_PROTOCOL = "com.fatihertem.quark.rtc.data_track";
 /** Element Call's text data channel, accepted so its clients interoperate. */
 export const EC_DATA_PROTOCOL = "io.element.matrixrtc.topic_text";
 

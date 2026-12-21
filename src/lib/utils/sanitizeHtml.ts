@@ -31,7 +31,7 @@ export interface SanitizeOptions {
 }
 
 /** Where a deferred image's real URL waits (see SanitizeOptions.deferSrc). */
-export const DEFERRED_SRC_ATTR = "data-zam-src";
+export const DEFERRED_SRC_ATTR = "data-quark-src";
 
 export interface EmoticonSprite {
     /** CSS declarations from spriteFor; only blob: backgrounds are accepted. */
@@ -113,7 +113,7 @@ const ALLOWED_ATTR = [
     "data-mx-maths",
     "data-mx-emoticon",
     "datetime",
-    "data-zam-ts-style",
+    "data-quark-ts-style",
 ];
 
 // Spec v1.19 m.room.message HTML subset: which attrs are legal on which tag.
@@ -138,7 +138,7 @@ const PER_TAG_ATTRS: Record<string, Set<string>> = {
     code: new Set(["class"]),
     ol: new Set(["start"]),
     // Zam inline timestamp only: the value is validated where it is rendered.
-    time: new Set(["datetime", "data-zam-ts-style"]),
+    time: new Set(["datetime", "data-quark-ts-style"]),
 };
 const HREF_SCHEME = /^(?:https?|ftp|mailto|magnet|matrix):/i;
 

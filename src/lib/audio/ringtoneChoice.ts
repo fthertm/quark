@@ -1,6 +1,6 @@
 /**
  * Which ringtone rings an incoming call: the built-in tone, or one a plugin
- * registered with zam.ringtones.register. Selection is pure; the runner keeps a
+ * registered with quark.ringtones.register. Selection is pure; the runner keeps a
  * plugin's ringtone from ever leaving a call silent. A ringtone that is missing,
  * unloaded, throws, rejects or hangs hands the call to the built-in tone.
  * No SDK or DOM imports at module scope (Audio is touched only at play time).

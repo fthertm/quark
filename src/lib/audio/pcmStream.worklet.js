@@ -111,7 +111,7 @@ export class PcmJitterBuffer {
 
 if (typeof registerProcessor === "function") {
     registerProcessor(
-        "zam-pcm-stream",
+        "quark-pcm-stream",
         class extends AudioWorkletProcessor {
             constructor() {
                 super();

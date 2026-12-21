@@ -15,9 +15,9 @@
 
 import { createSha256 } from "$lib/utils/sha256";
 
-export const FILE_OFFER_EVENT = "moe.crafty.matrix.file_offer";
+export const FILE_OFFER_EVENT = "com.fatihertem.quark.file_offer";
 
-const TO_DEVICE_PREFIX = "moe.crafty.matrix.file_transfer";
+const TO_DEVICE_PREFIX = "com.fatihertem.quark.file_transfer";
 export const FILE_REQUEST_TYPE = `${TO_DEVICE_PREFIX}.request`;
 /** From the receiver while the sender hashes the file or waits for a slot. */
 export const FILE_PREPARING_TYPE = `${TO_DEVICE_PREFIX}.preparing`;
@@ -34,7 +34,7 @@ export const FILE_CANCEL_TYPE = `${TO_DEVICE_PREFIX}.cancel`;
 export const FILE_ACCEPTED_TYPE = `${TO_DEVICE_PREFIX}.accepted`;
 
 /** LiveKit data topic of the block and acknowledgement packets. */
-export const FILE_DATA_TOPIC = "zam.file.v1";
+export const FILE_DATA_TOPIC = "quark.file.v1";
 
 export const FILE_TRANSFER_VERSION = 2;
 export const BLOCK_SIZE = 1024 * 1024;
@@ -47,9 +47,9 @@ export const MAX_FILE_SIZE = 2 ** 40;
 export const OFFER_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
 /** AAD prefix of sealed blocks (the stable form is `m.file_transfer.v2`). */
-export const AAD_PREFIX = "zam-file-v2";
+export const AAD_PREFIX = "quark-file-v2";
 /** HKDF info of the packet MAC key (stable: `m.file_transfer.v2 mac`). */
-export const MAC_INFO = "zam-file-v2 mac";
+export const MAC_INFO = "quark-file-v2 mac";
 
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
@@ -218,7 +218,7 @@ export async function transferPeerIdentities(
  * way the random secret keeps it hidden from the rest of the room.
  */
 export function transferRoomAlias(secret: string): string {
-    return `zam-transfer-${secret}`;
+    return `quark-transfer-${secret}`;
 }
 
 export function randomToken(bytes = 16): string {

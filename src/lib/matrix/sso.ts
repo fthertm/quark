@@ -8,7 +8,7 @@
 //   - web:      this origin, `/?sso_state=…&loginToken=…` (full page load)
 //   - Electron: the system browser hits the app's local server at
 //               `/sso-callback`, which forwards it over IPC (electron/main.cjs)
-//   - Android:  the `moe.crafty.matrix://sso` deep link (AndroidManifest.xml)
+//   - Android:  the `com.fatihertem.quark://sso` deep link (AndroidManifest.xml)
 // A random `sso_state` nonce round-trips through the redirect and must match
 // the pending attempt saved here before a token is ever redeemed.
 
@@ -20,7 +20,7 @@ import {
     openLoginUrl,
 } from "$lib/matrix/loginRedirect";
 
-const PENDING_KEY = "zam_sso_pending";
+const PENDING_KEY = "quark_sso_pending";
 const STATE_PARAM = "sso_state";
 const TOKEN_PARAM = "loginToken";
 const NATIVE_CALLBACK = `${NATIVE_SCHEME}://sso`;

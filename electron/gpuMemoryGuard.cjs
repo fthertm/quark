@@ -16,7 +16,7 @@ const GPU_COOLDOWN_MS = 120_000; // 2 minutes between emergency recycles
 const GPU_LOOP_COUNT = 2;
 const GPU_LOOP_WINDOW_MS = 10 * 60_000; // 10 minutes
 
-const INPUT_HOOK_SERVICE_NAME = "Zam input hook";
+const INPUT_HOOK_SERVICE_NAME = "Quark input hook";
 const INPUT_HOOK_LIMIT_KB = 256 * 1024; // 256 MB
 const INPUT_HOOK_COOLDOWN_MS = 60_000; // 1 minute
 

@@ -18,7 +18,7 @@ const {
 
 let tmp: string;
 beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zam-twemoji-test-"));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "quark-twemoji-test-"));
 });
 afterEach(() => {
     fs.rmSync(tmp, { recursive: true, force: true });

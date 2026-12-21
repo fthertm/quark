@@ -50,7 +50,7 @@ test("formatMemoryBreakdown formats metrics concisely", () => {
         hookMetric(300 * MB, 310 * MB, 99),
     ]);
     assert.match(out, /GPU\(pid=42,priv=1600MB,ws=1800MB\)/);
-    assert.match(out, /Utility:Zam input hook\(pid=99,priv=300MB,ws=310MB\)/);
+    assert.match(out, /Utility:Quark input hook\(pid=99,priv=300MB,ws=310MB\)/);
     assert.equal(formatMemoryBreakdown([]), "(no metrics)");
 });
 
@@ -149,7 +149,7 @@ test("GPU cooldown blocks thrashing and 10-minute window expires old recycles", 
     assert.equal(muchLater.disableGpuNextRun, false);
 });
 
-test("recycles runaway Zam input hook utility process with 60s cooldown", () => {
+test("recycles runaway Quark input hook utility process with 60s cooldown", () => {
     const guard = createMemoryGuard();
     const t0 = 5_000_000;
 

@@ -3,8 +3,9 @@ import {
     RTC_NOTIFICATION_EVENT_TYPE,
 } from "./callNotify";
 
-export const CALL_NOTIFY_RULE_ID = "moe.crafty.rule.call_notify";
-export const RTC_NOTIFICATION_RULE_ID = "moe.crafty.rule.rtc_notification";
+export const CALL_NOTIFY_RULE_ID = "com.fatihertem.quark.rule.call_notify";
+export const RTC_NOTIFICATION_RULE_ID =
+    "com.fatihertem.quark.rule.rtc_notification";
 
 /** Underride push rules that ring on an MSC4075 ring event, so a device whose
  *  app is closed still gets pushed. One per wire type: the SDK's

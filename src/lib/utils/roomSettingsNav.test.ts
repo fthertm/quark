@@ -140,7 +140,7 @@ describe("roomSettingsNavView", () => {
 describe("plugin tabs", () => {
     const plug = { id: "plugin:3" as const, label: "Plug" };
 
-    it("come after Zam's own tabs, in the given order", () => {
+    it("come after Quark's own tabs, in the given order", () => {
         const other = { id: "plugin:4" as const, label: "Other" };
         const core = roomSettingsTabs({ isSpace: false }).map((t) => t.id);
         const ids = roomSettingsTabs({

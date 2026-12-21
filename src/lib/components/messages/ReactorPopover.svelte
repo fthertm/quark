@@ -105,19 +105,19 @@
                     id={r.userId}
                     size={20}
                 />
-                <span class="text-sm text-zam-textPrimary truncate"
+                <span class="text-sm text-quark-textPrimary truncate"
                     >{r.name}</span
                 >
                 {#if r.ts && r.ts > 0}
                     <span
-                        class="ms-auto shrink-0 ps-2 text-xs text-zam-textMuted"
+                        class="ms-auto shrink-0 ps-2 text-xs text-quark-textMuted"
                         >{messageTimestamp(r.ts)}</span
                     >
                 {/if}
             </div>
         {/each}
         {#if overflow > 0}
-            <div class="px-3 py-1 text-xs text-zam-textMuted">
+            <div class="px-3 py-1 text-xs text-quark-textMuted">
                 {t("reactorPopover.more", { overflow })}
             </div>
         {/if}
@@ -129,13 +129,13 @@
         <BottomSheet onClose={() => onClose?.()}>
             {#if label}
                 <div
-                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-zam-textMuted border-b border-zam-divider"
+                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-quark-textMuted border-b border-quark-divider"
                 >
                     {t("reactorPopover.reactedWith", { label })}
                 </div>
             {:else if dialogLabel && !label}
                 <div
-                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-zam-textMuted border-b border-zam-divider"
+                    class="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-quark-textMuted border-b border-quark-divider"
                 >
                     {dialogLabel}
                 </div>
@@ -162,7 +162,7 @@
                     opacity: 0,
                     duration: motionOK() ? 120 : 0,
                 }}
-                class="fixed z-50 bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-40 max-w-64"
+                class="fixed z-50 bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-40 max-w-64"
                 role="dialog"
                 aria-label={dialogLabel || t("reactorPopover.userList")}
             >
@@ -176,7 +176,7 @@
                     opacity: 0,
                     duration: motionOK() ? 120 : 0,
                 }}
-                class="fixed z-50 pointer-events-none bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-40 max-w-64"
+                class="fixed z-50 pointer-events-none bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-40 max-w-64"
             >
                 {@render rows()}
             </div>

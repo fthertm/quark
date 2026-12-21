@@ -98,7 +98,7 @@
             data-message-action
             bind:this={buttonEl}
             onclick={() => (open ? closeModal() : show())}
-            class="p-1.5 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors"
+            class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors"
             title={t("messageReportAction.reportMessage")}
             aria-label={t("messageReportAction.reportMessage")}
             aria-expanded={open}
@@ -121,18 +121,18 @@
                 ? 'fixed start-2 end-2 z-50'
                 : below
                   ? 'absolute top-full end-0 mt-1 z-50 w-72'
-                  : 'absolute bottom-full end-0 mb-1 z-50 w-72'} bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl p-3 text-start"
+                  : 'absolute bottom-full end-0 mb-1 z-50 w-72'} bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl p-3 text-start"
             style={interfaceState.isTouchscreen
                 ? `bottom: ${keyboardOffset + 8}px;`
                 : ""}
         >
             {#if status === "sent"}
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("messageReportAction.reportSent")}
                 </p>
             {:else}
                 <p
-                    class="text-xs font-semibold uppercase text-zam-textMuted mb-2"
+                    class="text-xs font-semibold uppercase text-quark-textMuted mb-2"
                 >
                     {t("messageReportAction.reportMessage")}
                 </p>
@@ -144,10 +144,10 @@
                         "messageReportAction.whyAreYouReportingThisMessage",
                     )}
                     disabled={status === "sending"}
-                    class="w-full resize-none rounded bg-zam-backgroundSecondary border border-zam-divider p-2 text-sm text-zam-textPrimary placeholder:text-zam-textMuted focus:outline-none focus:border-zam-accent"
+                    class="w-full resize-none rounded bg-quark-backgroundSecondary border border-quark-divider p-2 text-sm text-quark-textPrimary placeholder:text-quark-textMuted focus:outline-none focus:border-quark-accent"
                 ></textarea>
                 <label
-                    class="flex items-center gap-2 mt-2 text-xs text-zam-textMuted select-none cursor-pointer"
+                    class="flex items-center gap-2 mt-2 text-xs text-quark-textMuted select-none cursor-pointer"
                 >
                     <input
                         type="checkbox"
@@ -157,19 +157,19 @@
                     {t("messageReportAction.markAsExtremelyOffensive")}
                 </label>
                 {#if status === "error"}
-                    <p class="text-xs text-zam-danger mt-2">{error}</p>
+                    <p class="text-xs text-quark-danger mt-2">{error}</p>
                 {/if}
                 <div class="flex justify-end gap-2 mt-2">
                     <button
                         onclick={closeModal}
-                        class="px-2 py-1 rounded text-xs font-semibold text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="px-2 py-1 rounded text-xs font-semibold text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                         >{t("common.cancel")}</button
                     >
                     <button
                         onclick={submit}
                         disabled={!canSubmitReport(reason) ||
                             status === "sending"}
-                        class="px-2 py-1 rounded text-xs font-semibold text-white bg-zam-danger hover:bg-zam-dangerHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="px-2 py-1 rounded text-xs font-semibold text-white bg-quark-danger hover:bg-quark-dangerHover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >{status === "sending"
                             ? t("messageReportAction.reporting")
                             : t("messageReportAction.report")}</button

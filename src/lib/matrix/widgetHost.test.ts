@@ -39,7 +39,7 @@ vi.mock("$lib/matrix/media", () => ({
 }));
 
 import {
-    ZamWidgetDriver,
+    QuarkWidgetDriver,
     clearWidgetHistoryCache,
     coalescedFetch,
     filterStateEvents,
@@ -384,11 +384,11 @@ describe("mountWidget", () => {
     });
 });
 
-describe("ZamWidgetDriver getMediaConfig", () => {
+describe("QuarkWidgetDriver getMediaConfig", () => {
     const fake = fakeClient as unknown as Record<string, unknown>;
 
     function driver() {
-        return new ZamWidgetDriver({
+        return new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: () => false,
@@ -443,13 +443,13 @@ describe("ZamWidgetDriver getMediaConfig", () => {
     });
 });
 
-describe("ZamWidgetDriver sendToDevice", () => {
+describe("QuarkWidgetDriver sendToDevice", () => {
     const fake = fakeClient as unknown as Record<string, unknown>;
     const ME = "@me:example.org";
     const BOB = "@bob:example.org";
 
     function driver() {
-        return new ZamWidgetDriver({
+        return new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: () => false,
@@ -584,7 +584,7 @@ function msg(roomId: string, eventId: string, ts = Date.now()): MatrixEvent {
     });
 }
 
-describe("ZamWidgetDriver across rooms", () => {
+describe("QuarkWidgetDriver across rooms", () => {
     const timelines = new Map<string, MatrixEvent[]>();
     const stateByRoom = new Map<string, ServerStateEvent[]>();
     const joined = [ROOM, OTHER, THIRD];
@@ -592,7 +592,7 @@ describe("ZamWidgetDriver across rooms", () => {
 
     /** OTHER is covered by a timeline capability, THIRD is not. */
     function driver(canUse: (id: string) => boolean = (id) => id === OTHER) {
-        return new ZamWidgetDriver({
+        return new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: canUse,
@@ -866,13 +866,13 @@ describe("mountWidget cross-room feeds", () => {
     });
 });
 
-describe("ZamWidgetDriver MSC4533 LiveKit actions", () => {
+describe("QuarkWidgetDriver MSC4533 LiveKit actions", () => {
     const fake = fakeClient as unknown as Record<string, unknown>;
     const authedRequest = vi.fn();
     const PREFIX = "/_matrix/client/unstable/io.element.msc4195";
 
     function driver() {
-        return new ZamWidgetDriver({
+        return new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: () => false,
@@ -1049,7 +1049,7 @@ describe("ZamWidgetDriver MSC4533 LiveKit actions", () => {
         function createApi(approvedCaps: string[] = []) {
             const iframe = document.createElement("iframe");
             document.body.appendChild(iframe);
-            const drv = new ZamWidgetDriver({
+            const drv = new QuarkWidgetDriver({
                 roomId: ROOM,
                 owner: undefined as never,
                 canUseRoom: () => false,
@@ -1197,7 +1197,7 @@ describe("ZamWidgetDriver MSC4533 LiveKit actions", () => {
     });
 });
 
-describe("ZamWidgetDriver timeline backfill", () => {
+describe("QuarkWidgetDriver timeline backfill", () => {
     const fake = fakeClient as unknown as Record<string, unknown>;
     let liveEvents: MatrixEvent[];
     let token: string | null;
@@ -1206,7 +1206,7 @@ describe("ZamWidgetDriver timeline backfill", () => {
     let requested: unknown[][];
 
     function driver() {
-        return new ZamWidgetDriver({
+        return new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: () => false,
@@ -1484,7 +1484,7 @@ describe("ZamWidgetDriver timeline backfill", () => {
             };
         });
         fake.createMessagesRequest = createMessages;
-        const d = new ZamWidgetDriver({
+        const d = new QuarkWidgetDriver({
             roomId: ROOM,
             owner: undefined as never,
             canUseRoom: () => true,
@@ -1528,7 +1528,7 @@ describe("ZamWidgetDriver timeline backfill", () => {
 
         function read(d = driver(), args: readonly unknown[] = LIMIT3) {
             return d.readRoomTimeline(
-                ...(args as Parameters<ZamWidgetDriver["readRoomTimeline"]>),
+                ...(args as Parameters<QuarkWidgetDriver["readRoomTimeline"]>),
             );
         }
 
@@ -1570,7 +1570,7 @@ describe("ZamWidgetDriver timeline backfill", () => {
             await read();
             // A copy of the fake client stands for a second client object.
             const otherClient = { ...fakeClient };
-            const other = new ZamWidgetDriver({
+            const other = new QuarkWidgetDriver({
                 roomId: ROOM,
                 owner: { client: otherClient, generation: 2 } as never,
                 canUseRoom: () => false,
@@ -1648,10 +1648,10 @@ describe("ZamWidgetDriver timeline backfill", () => {
     });
 });
 
-describe("moe.crafty.read_event through mountWidget", () => {
+describe("com.fatihertem.quark.read_event through mountWidget", () => {
     const fake = fakeClient as unknown as Record<string, unknown>;
     const rawEvent = {
-        type: "moe.crafty.fourinarow",
+        type: "com.fatihertem.quark.fourinarow",
         event_id: "$game",
         room_id: ROOM,
         sender: "@me:example.org",
@@ -1702,7 +1702,7 @@ describe("moe.crafty.read_event through mountWidget", () => {
                     api: "fromWidget",
                     widgetId: "w1",
                     requestId: "req-read",
-                    action: "moe.crafty.read_event",
+                    action: "com.fatihertem.quark.read_event",
                     data,
                 },
             }),
@@ -1716,14 +1716,16 @@ describe("moe.crafty.read_event through mountWidget", () => {
         vi.spyOn(
             ClientWidgetApi.prototype,
             "canReceiveRoomEvent",
-        ).mockImplementation((type) => type === "moe.crafty.fourinarow");
+        ).mockImplementation(
+            (type) => type === "com.fatihertem.quark.fourinarow",
+        );
         const reply = await readEvent({ event_id: "$game" });
         expect(fake.fetchRoomEvent).toHaveBeenCalledWith(ROOM, "$game");
         expect(reply).toMatchObject({
             event: {
                 event_id: "$game",
                 room_id: ROOM,
-                type: "moe.crafty.fourinarow",
+                type: "com.fatihertem.quark.fourinarow",
             },
         });
         expect(reply).not.toHaveProperty("error");

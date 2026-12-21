@@ -1,4 +1,4 @@
-// zam.frames (src/lib/plugins/pluginFrames.ts): plugins' rules for the pages
+// quark.frames (src/lib/plugins/pluginFrames.ts): plugins' rules for the pages
 // embedded in Zam's window, e.g. a YouTube player. The page hands main a rule
 // (URL prefixes, plus a script and/or a referrer). When an iframe in the
 // window loads a URL a rule matches, main sends the rule's referrer as that

@@ -11,7 +11,7 @@
 // (the album art, PNG/JPEG/WebP) or undefined.
 //
 // Windows reads go through one long-lived native helper,
-// native/media-session/zam-media.exe (C++/WinRT, scripts/build-media-session.mjs).
+// native/media-session/quark-media.exe (C++/WinRT, scripts/build-media-session.mjs).
 // Its output is one JSON line per session and an end marker after each poll.
 
 const { spawn } = require("child_process");
@@ -23,7 +23,7 @@ const { fileURLToPath } = require("url");
 const POLL_MS = 2000;
 // Cover art: a file or download at most this big, and a Windows thumbnail
 // (sent base64 in its line) at most SMTC_COVER_MAX bytes (COVER_MAX in
-// zam-media.cpp).
+// quark-media.cpp).
 const ART_MAX_BYTES = 4 * 1024 * 1024;
 const ART_TIMEOUT_MS = 10_000;
 const SMTC_COVER_MAX = 1536 * 1024;
@@ -95,7 +95,7 @@ function coverOf(bytes, types = ["image/png", "image/jpeg", "image/webp"]) {
 }
 
 /**
- * One line from the zam-media helper: a session as { end: false, playerId,
+ * One line from the quark-media helper: a session as { end: false, playerId,
  * playerName, playing, title, artist, album, durationMs, positionMs, cover }, the
  * end of a poll as { end: true }, or null for anything else. `cover` is { type,
  * data } when the line carried a PNG or JPEG thumbnail that is not too big.
@@ -292,12 +292,12 @@ function startSmtc({ diff, status, log, mediaDir }) {
     const helper = path.join(
         mediaDir ||
             path.join(process.cwd(), "native", "media-session", "build"),
-        "zam-media.exe",
+        "quark-media.exe",
     );
     if (!fs.existsSync(helper)) {
         log(
             "media",
-            "zam-media.exe not built; run npm run build:media-session",
+            "quark-media.exe not built; run npm run build:media-session",
         );
         status.error = "media helper missing";
         return { stop() {} };
@@ -549,7 +549,7 @@ function startMacos({ diff, status, log, mediaDir }) {
 }
 
 /**
- * The media listener. `mediaDir` is the folder holding zam-media.exe on
+ * The media listener. `mediaDir` is the folder holding quark-media.exe on
  * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter.
  */
 function createMediaSession({ onTrack, log = () => {}, mediaDir }) {

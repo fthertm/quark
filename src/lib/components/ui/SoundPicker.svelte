@@ -32,7 +32,7 @@
 <div
     class="{interfaceState.isTouchscreen
         ? 'w-full rounded-t-xl'
-        : 'w-80 rounded-xl'} relative bg-zam-backgroundSecondary border border-zam-divider shadow-2xl flex flex-col"
+        : 'w-80 rounded-xl'} relative bg-quark-backgroundSecondary border border-quark-divider shadow-2xl flex flex-col"
     style={interfaceState.isTouchscreen
         ? "height: 50vh; height: 50dvh;"
         : "max-height: min(28rem, 60vh);"}
@@ -43,15 +43,15 @@
         <div
             class="flex-1 flex flex-col items-center justify-center gap-3 text-center py-8 px-4"
         >
-            <AudioLines size={28} class="text-zam-textMuted" />
-            <p class="text-zam-textMuted text-sm">{t("soundPicker.empty")}</p>
+            <AudioLines size={28} class="text-quark-textMuted" />
+            <p class="text-quark-textMuted text-sm">{t("soundPicker.empty")}</p>
         </div>
     {:else}
         <div class="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-3">
             {#each packs as pack (pack.id)}
                 <section class="space-y-1.5">
                     <h3
-                        class="text-xs text-zam-textMuted uppercase font-semibold tracking-wide truncate"
+                        class="text-xs text-quark-textMuted uppercase font-semibold tracking-wide truncate"
                     >
                         {pack.name}
                     </h3>

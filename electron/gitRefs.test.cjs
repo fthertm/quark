@@ -26,7 +26,7 @@ function fakeFetch(routes) {
 
 test("validName accepts GitHub-style names and rejects traversal", () => {
     assert.equal(validName("owner"), true);
-    assert.equal(validName("zam-plugins"), true);
+    assert.equal(validName("quark-plugins"), true);
     assert.equal(validName("a.b_c"), true);
     assert.equal(validName(".."), false);
     assert.equal(validName("a..b"), false);

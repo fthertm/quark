@@ -1,6 +1,6 @@
 // Renderer-side bridge to the custom Android APK updater plugin. The real
 // logic lives in native Java (ApkUpdaterPlugin, see
-// android/app/src/main/java/moe/crafty/matrix/ApkUpdaterPlugin.java) and is
+// android/app/src/main/java/com/fatihertem/quark/ApkUpdaterPlugin.java) and is
 // surfaced through Capacitor's registerPlugin. This module is a thin, guarded
 // pass-through: on web/desktop/iOS `isAndroidUpdater()` is false and callers
 // guard on it, so importing this module anywhere is safe.

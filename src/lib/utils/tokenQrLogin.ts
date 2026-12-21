@@ -4,9 +4,9 @@
 // the SFU, so frames are numbered and acked (ReliableLink).
 
 export const TOKEN_QR_PREFIX = "zamqr1:";
-export const TOKEN_QR_TOPIC = "zam-qr-login";
+export const TOKEN_QR_TOPIC = "quark-qr-login";
 
-const CHANNEL_CONTEXT = "zam-qr-login-v1";
+const CHANNEL_CONTEXT = "quark-qr-login-v1";
 const ECDH_P256 = { name: "ECDH", namedCurve: "P-256" } as const;
 const encoder = new TextEncoder();
 

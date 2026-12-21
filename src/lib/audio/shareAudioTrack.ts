@@ -25,7 +25,7 @@ async function fromPcmPort(port: MessagePort): Promise<ShareAudioTrack> {
     });
     try {
         await ctx.audioWorklet.addModule(pcmStreamUrl);
-        const node = new AudioWorkletNode(ctx, "zam-pcm-stream", {
+        const node = new AudioWorkletNode(ctx, "quark-pcm-stream", {
             numberOfInputs: 0,
             numberOfOutputs: 1,
             outputChannelCount: [2],

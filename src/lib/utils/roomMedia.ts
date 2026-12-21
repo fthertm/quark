@@ -79,7 +79,7 @@ export interface RoomMediaItem {
     /** A video sent as a GIF (fi.mau.gif / fi.mau.autoplay): opens muted and
      *  looping, like the timeline plays it. */
     gif?: boolean;
-    /** A widget launch message (moe.crafty.widget_launch): a game or widget
+    /** A widget launch message (com.fatihertem.quark.widget_launch): a game or widget
      *  invite, hidden from the media browser when the user opts out. */
     widgetLaunch?: boolean;
 }

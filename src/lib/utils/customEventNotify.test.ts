@@ -22,15 +22,15 @@ const sw = new Function(
 )() as { isCustomNotifyType: (type: unknown) => boolean };
 
 const CASES: [string, boolean][] = [
-    ["moe.crafty.eightball", true],
+    ["com.fatihertem.quark.eightball", true],
     ["com.example.game.move", true],
-    ["com.zam.call.kick", false],
-    ["moe.crafty.matrix.sticker_attachment", false],
+    ["com.fatihertem.quark.call.kick", false],
+    ["com.fatihertem.quark.sticker_attachment", false],
     ["m.room.message", false],
     ["m.sticker", false],
     ["m.poll.start", false],
     ["org.matrix.msc3381.poll.start", false],
-    ["moe.crafty.matrix.file_offer", false],
+    ["com.fatihertem.quark.file_offer", false],
     ["m.reaction", false],
     ["m.room.encrypted", false],
     ["m.call.invite", false],
@@ -60,7 +60,7 @@ describe("isCustomNotifyType", () => {
         const java = readFileSync(
             resolve(
                 ROOT,
-                "android/app/src/main/java/moe/crafty/matrix/MatrixMessagingService.java",
+                "android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java",
             ),
             "utf-8",
         );
@@ -95,8 +95,12 @@ describe("isMessageNotifyType", () => {
         expect(isMessageNotifyType("m.room.message")).toBe(true);
         expect(isMessageNotifyType("m.sticker")).toBe(true);
         expect(isMessageNotifyType("m.poll.start")).toBe(true);
-        expect(isMessageNotifyType("moe.crafty.matrix.file_offer")).toBe(true);
-        expect(isMessageNotifyType("moe.crafty.eightball")).toBe(false);
+        expect(isMessageNotifyType("com.fatihertem.quark.file_offer")).toBe(
+            true,
+        );
+        expect(isMessageNotifyType("com.fatihertem.quark.eightball")).toBe(
+            false,
+        );
     });
 });
 

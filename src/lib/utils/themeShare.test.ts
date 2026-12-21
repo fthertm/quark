@@ -2,14 +2,14 @@ import { describe, it, expect } from "vitest";
 import { encodeThemePreset, decodeThemePreset } from "./themeShare";
 
 describe("theme share round-trip", () => {
-    it("encodes with the zam-theme: prefix", () => {
+    it("encodes with the quark-theme: prefix", () => {
         expect(
             encodeThemePreset({
                 name: "Sunset",
                 base: "dark",
                 colors: { accent: "#ff8800" },
             }),
-        ).toMatch(/^zam-theme:/);
+        ).toMatch(/^quark-theme:/);
     });
     it("round-trips name + colors", () => {
         const code = encodeThemePreset({
@@ -53,7 +53,7 @@ describe("theme share round-trip", () => {
     });
     it("defaults missing base to dark", () => {
         const code =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(JSON.stringify({ v: 1, colors: { accent: "#abcdef" } }));
         expect(decodeThemePreset(code)).toEqual({
             base: "dark",
@@ -62,7 +62,7 @@ describe("theme share round-trip", () => {
     });
     it("defaults invalid base to dark", () => {
         const code =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(
                 JSON.stringify({
                     v: 1,
@@ -77,7 +77,7 @@ describe("theme share round-trip", () => {
     });
     it("sanitizes decoded colors (drops junk keys/values)", () => {
         const code =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(
                 JSON.stringify({
                     v: 1,
@@ -94,13 +94,13 @@ describe("theme share round-trip", () => {
         expect(decodeThemePreset(btoa("{}"))).toBeNull();
     });
     it("returns null on malformed base64/JSON", () => {
-        expect(decodeThemePreset("zam-theme:!!!not-base64!!!")).toBeNull();
-        expect(decodeThemePreset("zam-theme:" + btoa("not json"))).toBeNull();
+        expect(decodeThemePreset("quark-theme:!!!not-base64!!!")).toBeNull();
+        expect(decodeThemePreset("quark-theme:" + btoa("not json"))).toBeNull();
     });
     it("returns null when no valid colors remain", () => {
         expect(
             decodeThemePreset(
-                "zam-theme:" +
+                "quark-theme:" +
                     btoa(JSON.stringify({ v: 1, colors: { bogus: "#fff" } })),
             ),
         ).toBeNull();
@@ -117,7 +117,7 @@ describe("theme share round-trip", () => {
             colors: {},
         });
         const fontOnly =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(
                 JSON.stringify({
                     v: 1,
@@ -130,8 +130,8 @@ describe("theme share round-trip", () => {
         );
     });
     it("returns null for a payload that is not an object", () => {
-        expect(decodeThemePreset("zam-theme:" + btoa("[]"))).toBeNull();
-        expect(decodeThemePreset("zam-theme:" + btoa("1"))).toBeNull();
+        expect(decodeThemePreset("quark-theme:" + btoa("[]"))).toBeNull();
+        expect(decodeThemePreset("quark-theme:" + btoa("1"))).toBeNull();
     });
     it("trims surrounding whitespace before decoding", () => {
         const code =

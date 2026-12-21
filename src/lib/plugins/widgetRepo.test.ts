@@ -90,7 +90,7 @@ describe("installRepoWidget", () => {
     let fileHeaders: Record<string, string>;
 
     beforeEach(() => {
-        addBundleWidget.mockReset().mockResolvedValue("zam_1");
+        addBundleWidget.mockReset().mockResolvedValue("quark_1");
         prepareBundleFromBytes.mockReset().mockResolvedValue({
             name: undefined,
             file: { url: "mxc://x/y" },
@@ -134,7 +134,7 @@ describe("installRepoWidget", () => {
 
     it("fetches at the pinned commit, verifies, and adds a bundle with provenance", async () => {
         const id = await installRepoWidget("owner/repo", "clock", "!room:x");
-        expect(id).toBe("zam_1");
+        expect(id).toBe("quark_1");
         const fetched = (
             globalThis.fetch as ReturnType<typeof vi.fn>
         ).mock.calls.map((c) => String(c[0]));
@@ -178,7 +178,7 @@ describe("installRepoWidget", () => {
         };
         await expect(
             installRepoWidget("owner/repo", "clock", "!room:x"),
-        ).resolves.toBe("zam_1");
+        ).resolves.toBe("quark_1");
         expect(addBundleWidget).toHaveBeenCalledOnce();
     });
 
@@ -320,7 +320,7 @@ describe("repo widget icons", () => {
     };
 
     beforeEach(() => {
-        addBundleWidget.mockReset().mockResolvedValue("zam_1");
+        addBundleWidget.mockReset().mockResolvedValue("quark_1");
         updateBundleWidget.mockReset().mockResolvedValue(undefined);
         uploadWidgetIcon.mockReset().mockResolvedValue("mxc://x/icon");
         prepareBundleFromBytes.mockReset().mockResolvedValue({
@@ -348,7 +348,7 @@ describe("repo widget icons", () => {
     it("installs without an avatar when the icon hash is wrong", async () => {
         mockFetch({ ...validIcon, sha256: "0".repeat(64) });
         const id = await installRepoWidget("owner/repo", "clock", "!room:x");
-        expect(id).toBe("zam_1");
+        expect(id).toBe("quark_1");
         expect(uploadWidgetIcon).not.toHaveBeenCalled();
         expect(addBundleWidget.mock.calls[0][1].avatarUrl).toBeUndefined();
     });
@@ -357,7 +357,7 @@ describe("repo widget icons", () => {
         iconStatus = 404;
         mockFetch(validIcon);
         const id = await installRepoWidget("owner/repo", "clock", "!room:x");
-        expect(id).toBe("zam_1");
+        expect(id).toBe("quark_1");
         expect(uploadWidgetIcon).not.toHaveBeenCalled();
         expect(addBundleWidget).toHaveBeenCalledTimes(1);
     });
@@ -366,7 +366,7 @@ describe("repo widget icons", () => {
         uploadWidgetIcon.mockRejectedValue(new Error("quota"));
         mockFetch(validIcon);
         const id = await installRepoWidget("owner/repo", "clock", "!room:x");
-        expect(id).toBe("zam_1");
+        expect(id).toBe("quark_1");
         expect(addBundleWidget.mock.calls[0][1].avatarUrl).toBeUndefined();
     });
 
@@ -380,7 +380,7 @@ describe("repo widget icons", () => {
     it("uploads the icon on update and passes it as the avatar", async () => {
         mockFetch(validIcon);
         const widget = {
-            id: "zam_old",
+            id: "quark_old",
             stateType: "im.vector.modular.widgets",
             type: "m.custom",
             url: "https://zam.crafty.moe/widget.html",
@@ -419,7 +419,7 @@ describe("updateRepoWidget", () => {
 
     function roomWidget(): RoomWidget {
         return {
-            id: "zam_old",
+            id: "quark_old",
             stateType: "im.vector.modular.widgets",
             type: "m.custom",
             url: "https://zam.crafty.moe/widget.html",

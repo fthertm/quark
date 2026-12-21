@@ -54,7 +54,7 @@
 
 <section>
     <p
-        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
     >
         {t("extendedProfileDebug.extendedProfile")}
     </p>
@@ -63,7 +63,7 @@
             type="button"
             onclick={load}
             disabled={loading}
-            class="px-3 py-1.5 bg-zam-accent text-white rounded text-sm disabled:opacity-50"
+            class="px-3 py-1.5 bg-quark-accent text-white rounded text-sm disabled:opacity-50"
             >{loading
                 ? t("common.loading")
                 : t("extendedProfileDebug.fetchFromServer")}</button
@@ -72,27 +72,27 @@
             <button
                 type="button"
                 onclick={copy}
-                class="px-3 py-1.5 bg-zam-backgroundTertiary text-zam-textPrimary rounded text-sm"
+                class="px-3 py-1.5 bg-quark-backgroundTertiary text-quark-textPrimary rounded text-sm"
                 >{t("common.copy")}</button
             >
         {/if}
     </div>
-    {#if error}<p class="text-xs text-zam-danger">{error}</p>{/if}
+    {#if error}<p class="text-xs text-quark-danger">{error}</p>{/if}
     {#if profile === null}
-        <p class="text-xs text-zam-textMuted">
+        <p class="text-xs text-quark-textMuted">
             {t("extendedProfileDebug.thisServerDoesNotSupportExtended")}
         </p>
     {:else if profile}
         <pre
-            class="text-xs font-mono text-zam-textSecondary bg-zam-backgroundTertiary rounded p-3 overflow-auto max-h-96 whitespace-pre-wrap break-all">{profileJson}</pre>
-        <p class="mt-2 text-xs text-zam-textMuted">
+            class="text-xs font-mono text-quark-textSecondary bg-quark-backgroundTertiary rounded p-3 overflow-auto max-h-96 whitespace-pre-wrap break-all">{profileJson}</pre>
+        <p class="mt-2 text-xs text-quark-textMuted">
             {t("extendedProfileDebug.presenceGetPresenceStraightFromThe", {
                 value: presence
                     ? JSON.stringify(presence)
                     : t("extendedProfileDebug.noneOrTheServerRefused"),
             })}
         </p>
-        <p class="mt-1 text-xs text-zam-textMuted">
+        <p class="mt-1 text-xs text-quark-textMuted">
             {t("extendedProfileDebug.serverRulesForFieldsMProfile", {
                 value:
                     profileFields === undefined

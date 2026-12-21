@@ -1,4 +1,4 @@
-// Raw TCP and UDP sockets for plugins (zam.network, src/lib/plugins/
+// Raw TCP and UDP sockets for plugins (quark.network, src/lib/plugins/
 // pluginSockets.ts). The page asks for a socket over IPC and gets an id;
 // what arrives on it comes back as "plugin-sockets:event" messages to the
 // page that opened it. Plugins are full-trust code in the page, so the

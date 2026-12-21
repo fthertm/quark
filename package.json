@@ -1,5 +1,5 @@
 {
-    "name": "zam",
+    "name": "quark",
     "version": "1.69.4",
     "private": true,
     "main": "electron/main.cjs",
@@ -27,13 +27,13 @@
         "dev:https": "vite dev --mode https --port 5443 --strictPort"
     },
     "build": {
-        "appId": "moe.crafty.matrix",
-        "productName": "Zam",
+        "appId": "com.fatihertem.quark",
+        "productName": "Quark",
         "publish": [
             {
                 "provider": "github",
-                "owner": "az4521",
-                "repo": "Zam"
+                "owner": "fthertm",
+                "repo": "quark"
             }
         ],
         "directories": {
@@ -57,16 +57,16 @@
             "icon": "electron/icons/icon.ico",
             "extraResources": [
                 {
-                    "from": "native/app-audio/build/zam-app-audio.exe",
-                    "to": "zam-app-audio.exe"
+                    "from": "native/app-audio/build/quark-app-audio.exe",
+                    "to": "quark-app-audio.exe"
                 },
                 {
-                    "from": "native/share-capture/build/zam-share.exe",
-                    "to": "zam-share.exe"
+                    "from": "native/share-capture/build/quark-share.exe",
+                    "to": "quark-share.exe"
                 },
                 {
-                    "from": "native/media-session/build/zam-media.exe",
-                    "to": "zam-media.exe"
+                    "from": "native/media-session/build/quark-media.exe",
+                    "to": "quark-media.exe"
                 }
             ]
         },

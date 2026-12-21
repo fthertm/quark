@@ -177,7 +177,7 @@ describe("legacy blocks", () => {
 describe("placeholder ids", () => {
     it("formats and parses the hash and timestamp", () => {
         const id = indexPlaceholderId(0x0000ab12, 1_700_000_000_123);
-        expect(id).toBe("$zamidx_0000ab12_1700000000123");
+        expect(id).toBe("$quarkidx_0000ab12_1700000000123");
         expect(parseIndexPlaceholderId(id)).toEqual({
             h: 0xab12,
             t: 1_700_000_000_123,
@@ -193,12 +193,12 @@ describe("placeholder ids", () => {
     it("rejects anything that isn't a placeholder", () => {
         for (const bad of [
             "$event:example.org",
-            "$zamidx_1234_5",
-            "$zamidx_0000ab12_",
-            "$zamidx_0000ab12_-5",
-            "$zamidx_0000ab12_01",
-            "$zamidx_0000AB12_5",
-            "$zamidx_0000ab12_9999999999999999999",
+            "$quarkidx_1234_5",
+            "$quarkidx_0000ab12_",
+            "$quarkidx_0000ab12_-5",
+            "$quarkidx_0000ab12_01",
+            "$quarkidx_0000AB12_5",
+            "$quarkidx_0000ab12_9999999999999999999",
             "",
         ]) {
             expect(parseIndexPlaceholderId(bad)).toBeNull();

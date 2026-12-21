@@ -174,7 +174,7 @@ function createSurface(room: Room, widget: RoomWidget): Surface | null {
         if (s.closed) return;
         const root = doc.createElement("div");
         root.className =
-            "h-full w-full min-h-0 flex flex-col bg-zam-backgroundSecondary text-zam-textPrimary";
+            "h-full w-full min-h-0 flex flex-col bg-quark-backgroundSecondary text-quark-textPrimary";
         doc.body.append(root);
         // The frame's dialogs portal into this root (see pickPortalTarget):
         // Svelte delegates events to the mount target and the main document

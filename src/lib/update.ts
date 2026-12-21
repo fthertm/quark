@@ -106,7 +106,7 @@ export function parseReleaseAssets(raw: unknown): ReleaseAsset[] {
 // latter is per tab (sessionStorage): it stops a reload loop when the server
 // keeps serving an older build than the release.
 let offeredVersion: string | null = null;
-const RELOAD_TARGET_KEY = "zam:pwa-reload-target";
+const RELOAD_TARGET_KEY = "quark:pwa-reload-target";
 
 function readReloadTarget(): string | null {
     try {

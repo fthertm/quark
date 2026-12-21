@@ -5,7 +5,7 @@ vi.mock("$lib/matrix/client", async (importOriginal) => ({
     ...(await importOriginal<typeof import("$lib/matrix/client")>()),
     getRoom: () => ({
         getMember: (id: string) =>
-            id === "@old:example.org" ? { name: "Old Zam" } : null,
+            id === "@old:example.org" ? { name: "Old Quark" } : null,
     }),
 }));
 
@@ -54,7 +54,7 @@ describe("CallEncryptionBadge", () => {
             unencrypted: ["@old:example.org", "@stranger:example.org"],
         };
         const label = render()?.getAttribute("aria-label") ?? "";
-        expect(label).toContain("except Old Zam, @stranger:example.org");
+        expect(label).toContain("except Old Quark, @stranger:example.org");
         expect(label).toContain("they can't hear or see you");
         expect(host!.textContent).toContain("Partly encrypted");
     });

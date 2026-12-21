@@ -498,7 +498,7 @@
     {#if canAdd}
         <div class="space-y-2">
             <h3
-                class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("imagePackEditor.addImage")}
             </h3>
@@ -517,7 +517,7 @@
                         <select
                             bind:value={selectedEmotePackKey}
                             disabled={!canAdd || emoteUploading}
-                            class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+                            class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                         >
                             {#each editableEmotePacks() as pack (pack.id)}
                                 <option value={packKey(pack)}
@@ -535,34 +535,34 @@
                                 bind:value={newEmotePackName}
                                 disabled={!canAdd || emoteUploading}
                                 placeholder={t("imagePackEditor.packName")}
-                                class="w-full min-w-0 text-ellipsis bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+                                class="w-full min-w-0 text-ellipsis bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                             />
                         {/if}
                     </div>
                 {/snippet}
                 {#snippet extra()}
                     <div
-                        class="flex items-center gap-3 px-3 py-2 rounded bg-zam-backgroundTertiary"
+                        class="flex items-center gap-3 px-3 py-2 rounded bg-quark-backgroundTertiary"
                     >
                         <label
-                            class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                            class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                         >
                             <input
                                 type="checkbox"
                                 bind:checked={newEmoteAsEmoji}
                                 disabled={!canAdd || emoteUploading}
-                                class="accent-zam-accent"
+                                class="accent-quark-accent"
                             />
                             {t("imagePackEditor.useAsEmoji")}
                         </label>
                         <label
-                            class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                            class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                         >
                             <input
                                 type="checkbox"
                                 bind:checked={newEmoteAsSticker}
                                 disabled={!canAdd || emoteUploading}
-                                class="accent-zam-accent"
+                                class="accent-quark-accent"
                             />
                             {t("imagePackEditor.useAsSticker")}
                         </label>
@@ -572,16 +572,16 @@
         </div>
     {/if}
 
-    {#if emoteError}<p class="text-sm text-zam-danger">
+    {#if emoteError}<p class="text-sm text-quark-danger">
             {emoteError}
         </p>{/if}
-    {#if notice}<p class="text-sm text-zam-textMuted">{notice}</p>{/if}
+    {#if notice}<p class="text-sm text-quark-textMuted">{notice}</p>{/if}
 
     <div class="space-y-3">
         {#each emotePacks as pack (pack.id)}
-            <div class="rounded bg-zam-backgroundTertiary overflow-hidden">
+            <div class="rounded bg-quark-backgroundTertiary overflow-hidden">
                 <div
-                    class="flex items-center gap-2 px-3 py-2 border-b border-zam-divider"
+                    class="flex items-center gap-2 px-3 py-2 border-b border-quark-divider"
                 >
                     {#if pack.avatarUrl}
                         <img
@@ -592,11 +592,11 @@
                     {/if}
                     <div class="min-w-0 flex-1">
                         <p
-                            class="text-sm font-semibold text-zam-textPrimary truncate"
+                            class="text-sm font-semibold text-quark-textPrimary truncate"
                         >
                             {pack.name}
                         </p>
-                        <p class="text-xs text-zam-textMuted truncate">
+                        <p class="text-xs text-quark-textMuted truncate">
                             {pack.inherited
                                 ? t("imagePackEditor.inheritedFrom", {
                                       sourceName: pack.sourceName,
@@ -605,7 +605,7 @@
                         </p>
                         {#if pack.attribution}
                             <p
-                                class="text-xs text-zam-textMuted truncate"
+                                class="text-xs text-quark-textMuted truncate"
                                 title={pack.attribution}
                             >
                                 {t("imagePackEditor.attribution", {
@@ -618,7 +618,7 @@
                         <button
                             onclick={() => addToMine(pack)}
                             disabled={packBusy === packBusyKey(pack, "mine")}
-                            class="px-2 py-1 rounded text-xs text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                            class="px-2 py-1 rounded text-xs text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                             title={t("imagePackEditor.addAllToMyPack")}
                         >
                             {t("imagePackEditor.addToMine")}
@@ -629,7 +629,7 @@
                                     editingKey === pack.id
                                         ? (editingKey = null)
                                         : startEdit(pack)}
-                                class="px-2 py-1 rounded text-xs text-zam-textPrimary hover:bg-zam-messageHover"
+                                class="px-2 py-1 rounded text-xs text-quark-textPrimary hover:bg-quark-messageHover"
                             >
                                 {t("imagePackEditor.editDetails")}
                             </button>
@@ -637,7 +637,7 @@
                                 onclick={() => doDeletePack(pack)}
                                 disabled={packBusy ===
                                     packBusyKey(pack, "delete")}
-                                class="px-2 py-1 rounded text-xs text-zam-danger hover:bg-zam-messageHover disabled:opacity-50"
+                                class="px-2 py-1 rounded text-xs text-quark-danger hover:bg-quark-messageHover disabled:opacity-50"
                             >
                                 {t("imagePackEditor.deletePack")}
                             </button>
@@ -645,7 +645,7 @@
                     </div>
                 </div>
                 <label
-                    class="flex items-center gap-2 px-3 py-2 border-b border-zam-divider text-xs text-zam-textPrimary"
+                    class="flex items-center gap-2 px-3 py-2 border-b border-quark-divider text-xs text-quark-textPrimary"
                 >
                     <input
                         type="checkbox"
@@ -656,34 +656,34 @@
                                 (e.target as HTMLInputElement).checked,
                             )}
                         disabled={packBusy === packBusyKey(pack, "global")}
-                        class="accent-zam-accent"
+                        class="accent-quark-accent"
                     />
                     <span class="flex-1 min-w-0">
                         {t("imagePackEditor.useInAllRooms")}
-                        <span class="text-zam-textMuted">
+                        <span class="text-quark-textMuted">
                             {t("imagePackEditor.useInAllRoomsHint")}
                         </span>
                     </span>
                 </label>
                 {#if editingKey === pack.id}
                     <div
-                        class="grid gap-2 px-3 py-2 border-b border-zam-divider sm:grid-cols-2"
+                        class="grid gap-2 px-3 py-2 border-b border-quark-divider sm:grid-cols-2"
                     >
                         <input
                             bind:value={editName}
                             placeholder={t("imagePackEditor.packName")}
-                            class="min-w-0 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                            class="min-w-0 bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                         />
                         <input
                             bind:value={editAttribution}
                             placeholder={t(
                                 "imagePackEditor.attributionPlaceholder",
                             )}
-                            class="min-w-0 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                            class="min-w-0 bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                         />
                         <div class="flex items-center gap-2 sm:col-span-2">
                             <label
-                                class="cursor-pointer px-3 py-1.5 rounded bg-zam-backgroundSecondary hover:bg-zam-messageHover text-xs text-zam-textPrimary"
+                                class="cursor-pointer px-3 py-1.5 rounded bg-quark-backgroundSecondary hover:bg-quark-messageHover text-xs text-quark-textPrimary"
                             >
                                 {t("imagePackEditor.uploadPackAvatar")}
                                 <input
@@ -694,14 +694,14 @@
                                 />
                             </label>
                             {#if editAvatarMxc}
-                                <span class="text-xs text-zam-textMuted"
+                                <span class="text-xs text-quark-textMuted"
                                     >{t("imagePackEditor.avatarReady")}</span
                                 >
                             {/if}
                             {#if pack.avatarUrl || editAvatarMxc}
                                 <button
                                     onclick={() => (editAvatarMxc = null)}
-                                    class="text-xs text-zam-textMuted hover:text-zam-textPrimary"
+                                    class="text-xs text-quark-textMuted hover:text-quark-textPrimary"
                                 >
                                     {t("imagePackEditor.removePackAvatar")}
                                 </button>
@@ -711,7 +711,7 @@
                                 onclick={() => saveEdit(pack)}
                                 disabled={packBusy ===
                                     packBusyKey(pack, "edit")}
-                                class="px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-xs font-semibold disabled:opacity-50"
+                                class="px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-xs font-semibold disabled:opacity-50"
                             >
                                 {t("common.save")}
                             </button>
@@ -721,10 +721,10 @@
                 <div class="space-y-1 p-2">
                     {#each pack.images as item (pack.id + ":" + item.shortcode)}
                         <div
-                            class="flex items-center gap-3 p-2 rounded bg-zam-backgroundSecondary"
+                            class="flex items-center gap-3 p-2 rounded bg-quark-backgroundSecondary"
                         >
                             <div
-                                class="w-12 h-12 rounded bg-zam-backgroundTertiary flex-shrink-0 overflow-hidden flex items-center justify-center"
+                                class="w-12 h-12 rounded bg-quark-backgroundTertiary flex-shrink-0 overflow-hidden flex items-center justify-center"
                             >
                                 <img
                                     src={item.url}
@@ -744,12 +744,12 @@
                             {:else}
                                 <div class="flex-1 min-w-0">
                                     <p
-                                        class="text-sm font-medium text-zam-textPrimary truncate"
+                                        class="text-sm font-medium text-quark-textPrimary truncate"
                                     >
                                         :{item.shortcode}:
                                     </p>
                                     <p
-                                        class="text-xs text-zam-textMuted truncate"
+                                        class="text-xs text-quark-textMuted truncate"
                                     >
                                         {item.mxcUrl}
                                     </p>
@@ -758,7 +758,7 @@
                             <div class="flex items-center gap-3">
                                 {#if canEditPack(pack)}
                                     <label
-                                        class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                                        class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                                     >
                                         <input
                                             type="checkbox"
@@ -775,19 +775,19 @@
                                             disabled={!canEditPack(pack) ||
                                                 emoteActionPending ===
                                                     `${packKey(pack)}:${item.shortcode}:emoticon`}
-                                            class="accent-zam-accent"
+                                            class="accent-quark-accent"
                                         />
                                         {t("common.emoji")}
                                     </label>
                                 {:else if item.canEmoji}
                                     <span
-                                        class="px-1.5 py-0.5 rounded bg-zam-backgroundTertiary text-xs text-zam-textMuted"
+                                        class="px-1.5 py-0.5 rounded bg-quark-backgroundTertiary text-xs text-quark-textMuted"
                                         >{t("common.emoji")}</span
                                     >
                                 {/if}
                                 {#if canEditPack(pack)}
                                     <label
-                                        class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                                        class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                                     >
                                         <input
                                             type="checkbox"
@@ -804,13 +804,13 @@
                                             disabled={!canEditPack(pack) ||
                                                 emoteActionPending ===
                                                     `${packKey(pack)}:${item.shortcode}:sticker`}
-                                            class="accent-zam-accent"
+                                            class="accent-quark-accent"
                                         />
                                         {t("imagePackEditor.sticker")}
                                     </label>
                                 {:else if item.canSticker}
                                     <span
-                                        class="px-1.5 py-0.5 rounded bg-zam-backgroundTertiary text-xs text-zam-textMuted"
+                                        class="px-1.5 py-0.5 rounded bg-quark-backgroundTertiary text-xs text-quark-textMuted"
                                         >{t("imagePackEditor.sticker")}</span
                                     >
                                 {/if}
@@ -819,7 +819,7 @@
                                 onclick={() => addToMine(pack, item)}
                                 disabled={packBusy ===
                                     packBusyKey(pack, `mine:${item.shortcode}`)}
-                                class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                                 title={t("imagePackEditor.addImageToMyPack")}
                             >
                                 {t("imagePackEditor.addToMine")}
@@ -830,7 +830,7 @@
                                         renamingKey = renameKey(pack, item);
                                     }}
                                     disabled={emoteActionPending !== null}
-                                    class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                    class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                                 >
                                     {t("common.rename")}
                                 </button>
@@ -839,7 +839,7 @@
                                         doRemoveEmote(pack, item.shortcode)}
                                     disabled={emoteActionPending ===
                                         `${packKey(pack)}:${item.shortcode}:remove`}
-                                    class="p-1 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                    class="p-1 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                     title={t("imagePackEditor.removeImage")}
                                 >
                                     <svg
@@ -858,7 +858,7 @@
             </div>
         {/each}
         {#if emotePacks.length === 0}<p
-                class="text-sm text-zam-textMuted text-center py-4"
+                class="text-sm text-quark-textMuted text-center py-4"
             >
                 {t("imagePackEditor.noCustomImages")}
             </p>{/if}

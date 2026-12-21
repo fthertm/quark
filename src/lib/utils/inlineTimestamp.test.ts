@@ -58,12 +58,14 @@ describe("fallback text and sender HTML", () => {
 
     it("builds the <time> element with the style", () => {
         expect(inlineTimestampHtml(T0, "F")).toBe(
-            '<time datetime="2023-11-14T22:13:20Z" data-zam-ts-style="F">2023-11-14 22:13 UTC</time>',
+            '<time datetime="2023-11-14T22:13:20Z" data-quark-ts-style="F">2023-11-14 22:13 UTC</time>',
         );
     });
 
     it("falls back to the default style for an unknown one", () => {
-        expect(inlineTimestampHtml(T0, "q")).toContain('data-zam-ts-style="f"');
+        expect(inlineTimestampHtml(T0, "q")).toContain(
+            'data-quark-ts-style="f"',
+        );
     });
 
     it("builds the composer token", () => {
@@ -97,7 +99,7 @@ describe("parseMarkdown with inline timestamps", () => {
     it("turns a token into a <time> element", () => {
         const { formattedBody, hasFormatting } = parseMarkdown(`<t:${T0}:F>`);
         expect(formattedBody).toBe(
-            '<time datetime="2023-11-14T22:13:20Z" data-zam-ts-style="F">2023-11-14 22:13 UTC</time>',
+            '<time datetime="2023-11-14T22:13:20Z" data-quark-ts-style="F">2023-11-14 22:13 UTC</time>',
         );
         expect(hasFormatting).toBe(true);
     });
@@ -105,7 +107,7 @@ describe("parseMarkdown with inline timestamps", () => {
     it("keeps surrounding markdown working", () => {
         const { formattedBody } = parseMarkdown(`**deadline** <t:${T0}:R>`);
         expect(formattedBody).toContain("<strong>deadline</strong>");
-        expect(formattedBody).toContain('data-zam-ts-style="R"');
+        expect(formattedBody).toContain('data-quark-ts-style="R"');
     });
 
     it("does not convert a token inside a code span", () => {
@@ -118,7 +120,7 @@ describe("parseMarkdown with inline timestamps", () => {
             `https://example.org/a<t:${T0}>`,
         );
         expect(formattedBody).toContain('<a href="https://example.org/a">');
-        expect(formattedBody).toContain('data-zam-ts-style="f"');
+        expect(formattedBody).toContain('data-quark-ts-style="f"');
     });
 
     it("escapes an invalid token rather than rendering it", () => {
@@ -128,12 +130,12 @@ describe("parseMarkdown with inline timestamps", () => {
 });
 
 describe("sanitizer allowlist for <time>", () => {
-    it("keeps datetime and the Zam style, drops everything else", () => {
+    it("keeps datetime and the Quark style, drops everything else", () => {
         const out = sanitizeMatrixHtml(
-            '<time datetime="2023-11-14T22:13:20Z" data-zam-ts-style="F" onclick="x()" class="y">t</time>',
+            '<time datetime="2023-11-14T22:13:20Z" data-quark-ts-style="F" onclick="x()" class="y">t</time>',
         );
         expect(out).toContain('datetime="2023-11-14T22:13:20Z"');
-        expect(out).toContain('data-zam-ts-style="F"');
+        expect(out).toContain('data-quark-ts-style="F"');
         expect(out).not.toContain("onclick");
         expect(out).not.toContain("class=");
     });
@@ -175,18 +177,18 @@ describe("formatInlineTimestamp and rendering", () => {
     });
 
     it("localizes a sanitized <time> element", () => {
-        const html = `<p><time datetime="2023-11-15T12:00:00Z" data-zam-ts-style="D">2023-11-15 12:00 UTC</time></p>`;
+        const html = `<p><time datetime="2023-11-15T12:00:00Z" data-quark-ts-style="D">2023-11-15 12:00 UTC</time></p>`;
         const out = renderInlineTimestampsHtml(html, "en-US", now);
         expect(out).toContain(">November 15, 2023</time>");
-        expect(out).toContain('data-zam-ts-style="D"');
+        expect(out).toContain('data-quark-ts-style="D"');
         expect(out).not.toContain("2023-11-15 12:00 UTC");
     });
 
     it("marks relative elements for the ticker", () => {
-        const html = `<time datetime="2023-11-15T12:00:00Z" data-zam-ts-style="R">x</time>`;
+        const html = `<time datetime="2023-11-15T12:00:00Z" data-quark-ts-style="R">x</time>`;
         const out = renderInlineTimestampsHtml(html, "en-US", now);
-        expect(out).toContain(`data-zam-ts-unix="${NOON}"`);
-        expect(out).toContain("data-zam-ts-rel");
+        expect(out).toContain(`data-quark-ts-unix="${NOON}"`);
+        expect(out).toContain("data-quark-ts-rel");
     });
 
     it("leaves a <time> with a non-date datetime unchanged", () => {
@@ -219,7 +221,7 @@ describe("composer date picker helpers", () => {
 describe("edit read-back: restoreInlineTimestampTokens", () => {
     it("puts the token back where the UTC text was", () => {
         const plain = "meet 2023-11-14 22:13 UTC, bye";
-        const html = `<p>meet <time datetime="2023-11-14T22:13:20Z" data-zam-ts-style="R">2023-11-14 22:13 UTC</time>, bye</p>`;
+        const html = `<p>meet <time datetime="2023-11-14T22:13:20Z" data-quark-ts-style="R">2023-11-14 22:13 UTC</time>, bye</p>`;
         expect(restoreInlineTimestampTokens(plain, html)).toBe(
             `meet <t:${T0}:R>, bye`,
         );
@@ -234,7 +236,7 @@ describe("edit read-back: restoreInlineTimestampTokens", () => {
         );
     });
 
-    it("leaves elements without the Zam style or a valid date alone", () => {
+    it("leaves elements without the Quark style or a valid date alone", () => {
         const plain = "2023-11-14 22:13 UTC";
         expect(
             restoreInlineTimestampTokens(
@@ -245,7 +247,7 @@ describe("edit read-back: restoreInlineTimestampTokens", () => {
         expect(
             restoreInlineTimestampTokens(
                 plain,
-                `<time datetime="garbage" data-zam-ts-style="F">2023-11-14 22:13 UTC</time>`,
+                `<time datetime="garbage" data-quark-ts-style="F">2023-11-14 22:13 UTC</time>`,
             ),
         ).toBe(plain);
     });
@@ -257,7 +259,7 @@ describe("edit read-back: restoreInlineTimestampTokens", () => {
 });
 
 describe("renderInlineTimestampsHtml — per-message cap and formatter reuse", () => {
-    const el = `<time datetime="2023-11-15T12:00:00Z" data-zam-ts-style="D">2023-11-15 12:00 UTC</time>`;
+    const el = `<time datetime="2023-11-15T12:00:00Z" data-quark-ts-style="D">2023-11-15 12:00 UTC</time>`;
 
     it("localizes only the first 100 dated elements", () => {
         const html = Array.from({ length: 150 }, () => el).join(" ");

@@ -39,7 +39,7 @@ export async function createAgc2Node(
         ready.catch(() => loaded.delete(ctx));
     }
     const [, wasm] = await Promise.all([ready, loadWasm()]);
-    return new AudioWorkletNode(ctx, "zam-agc2", {
+    return new AudioWorkletNode(ctx, "quark-agc2", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         channelCount: 1,

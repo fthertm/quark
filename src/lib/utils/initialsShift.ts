@@ -3,7 +3,7 @@
 // A line box centres the font's ascent and descent, so capitals sit off-centre
 // by an amount that depends on the font (custom and pixel fonts often declare
 // wrong vertical metrics, which `text-box` trim inherits). Instead, the app
-// measures the UI font once with a canvas and sets `--zam-initials-shift` (in
+// measures the UI font once with a canvas and sets `--quark-initials-shift` (in
 // em) on the root. `.initials-glyph` (app.css) translates by that amount.
 
 /** Largest shift accepted, in em. Anything beyond is a broken measurement. */
@@ -67,13 +67,13 @@ export function measureInitialsShift(
     });
 }
 
-const SHIFT_PROPERTY = "--zam-initials-shift";
+const SHIFT_PROPERTY = "--quark-initials-shift";
 const shiftByFamily = new Map<string, number>();
 let probeCtx: CanvasRenderingContext2D | null | undefined;
 
 /**
  * Measure the UI font (the family the body, and so every avatar, inherits)
- * and set `--zam-initials-shift` on the root. Cached per family string; the
+ * and set `--quark-initials-shift` on the root. Cached per family string; the
  * cache is cleared whenever a font finishes loading, because a family measured
  * before its FontFace loaded used the fallback. DOM-guarded: a no-op outside
  * the browser or when no canvas is available.
@@ -102,7 +102,7 @@ export function refreshInitialsShift(): void {
 /**
  * Keep the shift current: measure now, after fonts settle, whenever a font
  * finishes loading, and whenever the root's inline style changes (the message
- * font sets --zam-font-family there). Returns the teardown.
+ * font sets --quark-font-family there). Returns the teardown.
  */
 export function installInitialsShift(): () => void {
     if (typeof document === "undefined") return () => {};

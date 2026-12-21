@@ -57,12 +57,12 @@
     <div class="flex items-start gap-2 min-w-0">
         <Hash
             size={20}
-            class="text-zam-textMuted flex-shrink-0 mt-1"
+            class="text-quark-textMuted flex-shrink-0 mt-1"
             aria-hidden="true"
         />
         <h2
             id="room-info-title"
-            class="font-semibold text-zam-textPrimary break-words min-w-0 text-lg"
+            class="font-semibold text-quark-textPrimary break-words min-w-0 text-lg"
         >
             <span class={isDm ? "streamer-hide" : ""}
                 >{@html renderPlainTextWithTwemoji(roomName)}</span
@@ -72,45 +72,45 @@
 
     {#if topic}
         <div
-            class="text-sm text-zam-textPrimary whitespace-pre-wrap break-words [&_a]:text-zam-accent [&_a]:underline"
+            class="text-sm text-quark-textPrimary whitespace-pre-wrap break-words [&_a]:text-quark-accent [&_a]:underline"
         >
             {@html topicHtml}
         </div>
     {/if}
 
     {#if hasPolicies}
-        <div class="border-t border-zam-divider pt-3 flex flex-col gap-1.5">
+        <div class="border-t border-quark-divider pt-3 flex flex-col gap-1.5">
             <p
-                class="text-xs font-semibold uppercase text-zam-textMuted tracking-wide"
+                class="text-xs font-semibold uppercase text-quark-textMuted tracking-wide"
             >
                 {t("roomInfo.policiesTitle")}
             </p>
             {#if policy}
-                <p class="text-sm text-zam-textPrimary break-words">
+                <p class="text-sm text-quark-textPrimary break-words">
                     {t("roomInfo.policyServer", { server: policy.via })}
                 </p>
             {/if}
             {#if acl}
                 {#if acl.deny.length > 0}
-                    <p class="text-sm text-zam-textPrimary break-words">
+                    <p class="text-sm text-quark-textPrimary break-words">
                         {t("roomInfo.aclBlocked", {
                             servers: acl.deny.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if acl.allow.length === 0}
-                    <p class="text-sm text-zam-textPrimary break-words">
+                    <p class="text-sm text-quark-textPrimary break-words">
                         {t("roomInfo.aclNoneAllowed")}
                     </p>
                 {:else if !(acl.allow.length === 1 && acl.allow[0] === "*")}
-                    <p class="text-sm text-zam-textPrimary break-words">
+                    <p class="text-sm text-quark-textPrimary break-words">
                         {t("roomInfo.aclOnly", {
                             servers: acl.allow.join(", "),
                         })}
                     </p>
                 {/if}
                 {#if !acl.allowIpLiterals}
-                    <p class="text-sm text-zam-textPrimary break-words">
+                    <p class="text-sm text-quark-textPrimary break-words">
                         {t("roomInfo.aclIpBlocked")}
                     </p>
                 {/if}

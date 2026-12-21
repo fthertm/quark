@@ -22,8 +22,8 @@ beforeEach(() => localStorage.clear());
 
 describe("settingsStorageKey", () => {
     it("is the stable per-plugin key", () => {
-        expect(settingsStorageKey("zam.slash-fun")).toBe(
-            "zam.plugin.zam.slash-fun.settings",
+        expect(settingsStorageKey("quark.slash-fun")).toBe(
+            "quark.plugin.quark.slash-fun.settings",
         );
     });
 });
@@ -67,11 +67,11 @@ describe("writePluginSettings", () => {
         });
     });
     it("round-trips through the same key hostApi uses", () => {
-        writePluginSettings("zam.slash-fun", schema, {
+        writePluginSettings("quark.slash-fun", schema, {
             greeting: "x",
             count: 1,
         });
-        const raw = localStorage.getItem(settingsStorageKey("zam.slash-fun"));
+        const raw = localStorage.getItem(settingsStorageKey("quark.slash-fun"));
         expect(JSON.parse(raw!)).toEqual({ greeting: "x", count: 1 });
     });
 });

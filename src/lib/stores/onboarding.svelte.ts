@@ -13,7 +13,7 @@ import type { MessageKey } from "$lib/i18n";
 const PASSWORD_TTL_MS = 10 * 60 * 1000;
 // sessionStorage, so an add-account sign-in (which reloads into the new
 // account) still opens setup once it boots.
-const FRESH_SIGN_IN_KEY = "zam_fresh_sign_in";
+const FRESH_SIGN_IN_KEY = "quark_fresh_sign_in";
 
 let remembered: { userId: string; password: string; at: number } | null = null;
 

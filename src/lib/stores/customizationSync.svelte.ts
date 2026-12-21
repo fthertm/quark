@@ -1,5 +1,5 @@
 // Mirrors the Customization panel's settings to the homeserver as account
-// data under `moe.crafty.matrix.customization`, so they follow the account
+// data under `com.fatihertem.quark.customization`, so they follow the account
 // across devices the way favourite GIFs already do.
 //
 // Model: the server is the source of truth once a LIVE sync has landed;
@@ -37,7 +37,7 @@ import type { PresetCollection } from "$lib/utils/themePresetMerge";
  *  into one PUT rather than one per keystroke. */
 const UPLOAD_DEBOUNCE_MS = 500;
 
-const CUSTOMIZATION_TYPE = "moe.crafty.matrix.customization";
+const CUSTOMIZATION_TYPE = "com.fatihertem.quark.customization";
 
 /** Set once a live sync response has been processed. Until then the account
  *  data may come from the IndexedDB cache, so nothing is merged or uploaded. */

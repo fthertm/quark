@@ -282,11 +282,11 @@ describe("pluginCommandToSlash — transform/emote commands", () => {
                 argHint: "[message]",
                 transform: (a) => (a ? `${a} shrug` : "shrug"),
             },
-            "zam.slash-fun",
+            "quark.slash-fun",
         );
         expect(s.name).toBe("shrug");
         expect(s.kind).toBe("text-transform");
-        expect(s.pluginId).toBe("zam.slash-fun");
+        expect(s.pluginId).toBe("quark.slash-fun");
         expect(s.pluginRun).toBeUndefined();
         expect(s.transform?.("hi")).toBe("hi shrug");
         expect(s.transform?.("")).toBe("shrug");

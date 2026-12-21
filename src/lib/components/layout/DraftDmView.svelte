@@ -184,17 +184,17 @@
 >
     {#if dragOver}
         <div
-            class="absolute inset-2 z-30 rounded-xl border-2 border-dashed border-zam-accent bg-zam-backgroundPrimary/80 pointer-events-none"
+            class="absolute inset-2 z-30 rounded-xl border-2 border-dashed border-quark-accent bg-quark-backgroundPrimary/80 pointer-events-none"
         ></div>
     {/if}
 
     <div
-        class="h-12 px-4 flex items-center gap-3 border-b border-zam-divider shadow-sm flex-shrink-0"
+        class="h-12 px-4 flex items-center gap-3 border-b border-quark-divider shadow-sm flex-shrink-0"
     >
         {#if isMobile}
             <button
                 onclick={onMenuOpen}
-                class="p-1.5 -ms-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                class="p-1.5 -ms-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                 title={t("common.openRoomList")}
                 aria-label={t("common.openRoomList")}
             >
@@ -204,12 +204,12 @@
             </button>
         {/if}
         <Avatar src={profile.avatarUrl} {name} id={userId} size={24} />
-        <h2 class="font-semibold text-zam-textPrimary truncate" title={name}>
+        <h2 class="font-semibold text-quark-textPrimary truncate" title={name}>
             {@html renderPlainTextWithTwemoji(name)}
         </h2>
         {#if encrypt}
             <span
-                class="text-zam-textMuted flex-shrink-0"
+                class="text-quark-textMuted flex-shrink-0"
                 title={t("draftDm.encrypted")}
                 aria-label={t("draftDm.encrypted")}
             >
@@ -218,7 +218,7 @@
         {/if}
         <button
             onclick={closeDraftDm}
-            class="ms-auto p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+            class="ms-auto p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
             title={t("draftDm.discard")}
             aria-label={t("draftDm.discard")}
         >
@@ -233,17 +233,17 @@
         <div class="max-w-xl">
             <Avatar src={profile.avatarUrl} {name} id={userId} size={80} />
             <h3
-                class="mt-3 text-2xl font-bold text-zam-textPrimary break-words"
+                class="mt-3 text-2xl font-bold text-quark-textPrimary break-words"
             >
                 {@html renderPlainTextWithTwemoji(name)}
             </h3>
             {#if profile.displayName}
-                <p class="text-zam-textMuted text-sm break-all">{userId}</p>
+                <p class="text-quark-textMuted text-sm break-all">{userId}</p>
             {/if}
-            <p class="mt-3 text-zam-textSecondary">
+            <p class="mt-3 text-quark-textSecondary">
                 {t("draftDm.intro", { name })}
             </p>
-            <p class="mt-1 text-sm text-zam-textMuted">
+            <p class="mt-1 text-sm text-quark-textMuted">
                 {t("draftDm.lazyNote", { name })}
             </p>
         </div>
@@ -251,7 +251,7 @@
 
     <div class="flex-shrink-0">
         {#if error}
-            <p role="alert" class="px-4 mb-1 text-sm text-zam-danger">
+            <p role="alert" class="px-4 mb-1 text-sm text-quark-danger">
                 {error}
             </p>
         {/if}

@@ -19,7 +19,7 @@ const ctx = {
     baseUrl: "https://matrix.example.org",
     theme: "dark" as const,
     language: "en",
-    clientId: "moe.crafty.zam",
+    clientId: "com.fatihertem.quark",
 };
 
 function decodePart(part: string): Record<string, unknown> {
@@ -200,12 +200,14 @@ describe("Jitsi widgets in state and url building", () => {
             { type: "jitsi", url: element, data },
             "@a:example.org",
         );
-        const plain = new URL(buildWidgetUrl(w!, ctx, "https://zam.example/"));
+        const plain = new URL(
+            buildWidgetUrl(w!, ctx, "https://quark.example/"),
+        );
         expect(plain.host).toBe("meet.example.org");
         expect(plain.searchParams.has("widgetId")).toBe(false);
         expect(plain.searchParams.has("jwt")).toBe(false);
         const authed = new URL(
-            buildWidgetUrl(w!, ctx, "https://zam.example/", "x.y.z"),
+            buildWidgetUrl(w!, ctx, "https://quark.example/", "x.y.z"),
         );
         expect(authed.searchParams.get("jwt")).toBe("x.y.z");
     });

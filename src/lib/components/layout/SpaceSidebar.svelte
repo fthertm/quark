@@ -1326,12 +1326,12 @@
     {#if v.active}
         {#if v.live}
             <span
-                class="absolute -end-1.5 -bottom-1.5 h-4 px-1 rounded bg-zam-danger text-white text-[9px] font-bold leading-4 tracking-wide ring-[3px] ring-zam-backgroundTertiary pointer-events-none"
+                class="absolute -end-1.5 -bottom-1.5 h-4 px-1 rounded bg-quark-danger text-white text-[9px] font-bold leading-4 tracking-wide ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
                 aria-hidden="true">{t("spaceSidebar.liveBadge")}</span
             >
         {:else}
             <span
-                class="absolute -end-1.5 -bottom-1.5 rounded-full bg-zam-textPositive text-white flex items-center justify-center ring-[3px] ring-zam-backgroundTertiary pointer-events-none {small
+                class="absolute -end-1.5 -bottom-1.5 rounded-full bg-quark-textPositive text-white flex items-center justify-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none {small
                     ? 'w-4 h-4'
                     : 'w-[18px] h-[18px]'}"
                 aria-hidden="true"
@@ -1343,8 +1343,8 @@
 {/snippet}
 
 <nav
-    data-zam-region="space-sidebar"
-    class="space-rail w-[4.5rem] bg-zam-backgroundTertiary flex flex-col items-center py-3 gap-2 overflow-y-auto scrollbar-hide flex-shrink-0"
+    data-quark-region="space-sidebar"
+    class="space-rail w-[4.5rem] bg-quark-backgroundTertiary flex flex-col items-center py-3 gap-2 overflow-y-auto scrollbar-hide flex-shrink-0"
     bind:this={navEl}
     ondragover={onNavDragOver}
     ondrop={onDrop}
@@ -1365,11 +1365,11 @@
             onclick={pick}
             data-nav-space=""
             class="group relative w-12 h-12 flex items-center justify-center transition-all duration-200 flex-shrink-0 {active
-                ? 'bg-[rgb(var(--zam-accent-rgb))]'
-                : 'hover:bg-[rgb(var(--zam-accent-rgb))]'}"
+                ? 'bg-[rgb(var(--quark-accent-rgb))]'
+                : 'hover:bg-[rgb(var(--quark-accent-rgb))]'}"
             class:rounded-2xl={!active}
             class:rounded-xl={active}
-            class:bg-zam-backgroundSecondary={!active}
+            class:bg-quark-backgroundSecondary={!active}
             class:hover:rounded-xl={!active}
             aria-label={label}
             onpointerenter={(e) => onIconPointerEnter(e, label, getVoice)}
@@ -1380,7 +1380,7 @@
             <svg
                 class="w-6 h-6 transition-colors {active
                     ? 'text-white'
-                    : 'text-zam-textPrimary group-hover:text-white'}"
+                    : 'text-quark-textPrimary group-hover:text-white'}"
                 fill="currentColor"
                 viewBox="0 0 24 24"
             >
@@ -1389,21 +1389,21 @@
             {#each [getNotifs()] as n}
                 {#if active}
                     <div
-                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-zam-textPrimary rounded-e-full"
+                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-quark-textPrimary rounded-e-full"
                     ></div>
                 {:else if n.unread}
                     <div
                         class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {n.loud ||
                         n.highlight
-                            ? 'h-4 bg-zam-danger'
-                            : 'h-2 bg-zam-textPrimary'}"
+                            ? 'h-4 bg-quark-danger'
+                            : 'h-2 bg-quark-textPrimary'}"
                     ></div>
                 {/if}
             {/each}
             {#each [getNotifs()] as hn}
                 {#if hn.mentions > 0}
                     <span
-                        class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full bg-zam-danger text-white font-bold text-center ring-[3px] ring-zam-backgroundTertiary pointer-events-none"
+                        class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full bg-quark-danger text-white font-bold text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
                         aria-hidden="true"
                         >{formatMentionBadge(hn.mentions)}</span
                     >
@@ -1435,7 +1435,7 @@
     {/if}
 
     <!-- Separator -->
-    <div class="w-8 h-px bg-zam-divider my-1 flex-shrink-0"></div>
+    <div class="w-8 h-px bg-quark-divider my-1 flex-shrink-0"></div>
 
     <!-- Pinned rooms: round avatars straight into a room, in the Home context.
          Not draggable: their order is the order they were pinned in. -->
@@ -1466,25 +1466,25 @@
                 size={48}
                 rounded="none"
                 class="rounded-full transition-all duration-200 {isActive
-                    ? 'ring-2 ring-zam-textPrimary'
-                    : 'group-hover:ring-2 group-hover:ring-zam-textMuted'}"
+                    ? 'ring-2 ring-quark-textPrimary'
+                    : 'group-hover:ring-2 group-hover:ring-quark-textMuted'}"
             />
             {@render voiceBadge(getPinnedVoice(room), false)}
             {#if isActive}
                 <div
-                    class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-zam-textPrimary rounded-e-full"
+                    class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-quark-textPrimary rounded-e-full"
                 ></div>
             {:else if notifs.unread}
                 <div
                     class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {notifs.loud ||
                     notifs.highlight > 0
-                        ? 'h-4 bg-zam-danger'
-                        : 'h-2 bg-zam-textPrimary'}"
+                        ? 'h-4 bg-quark-danger'
+                        : 'h-2 bg-quark-textPrimary'}"
                 ></div>
             {/if}
             {#if notifs.highlight > 0}
                 <span
-                    class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 rounded-full bg-zam-danger text-white text-[10px] font-bold leading-[18px] text-center ring-[3px] ring-zam-backgroundTertiary pointer-events-none"
+                    class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 rounded-full bg-quark-danger text-white text-[10px] font-bold leading-[18px] text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
                     aria-hidden="true"
                     >{notifs.highlight > 99 ? "99+" : notifs.highlight}</span
                 >
@@ -1492,7 +1492,7 @@
         </button>
     {/each}
     {#if pinnedRailRooms.length > 0}
-        <div class="w-8 h-px bg-zam-divider my-1 flex-shrink-0"></div>
+        <div class="w-8 h-px bg-quark-divider my-1 flex-shrink-0"></div>
     {/if}
 
     <!-- Root items -->
@@ -1537,7 +1537,7 @@
                 class="group relative w-12 h-12 flex items-center justify-center transition-all duration-200 flex-shrink-0"
                 class:opacity-40={dragState?.id === item.id}
                 class:ring-2={isMergeTarget}
-                class:ring-zam-accent={isMergeTarget}
+                class:ring-quark-accent={isMergeTarget}
                 class:rounded-xl={isMergeTarget}
                 aria-label={spaceName}
                 onpointerenter={(e) =>
@@ -1565,30 +1565,30 @@
                 {@render voiceBadge(spaceVoice, false)}
                 {#if spaceNotifs.mentions > 0}
                     <span
-                        class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full bg-zam-danger text-white font-bold text-center ring-[3px] ring-zam-backgroundTertiary pointer-events-none"
+                        class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full bg-quark-danger text-white font-bold text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
                         aria-hidden="true"
                         >{formatMentionBadge(spaceNotifs.mentions)}</span
                     >
                 {/if}
                 {#if isActive}
                     <div
-                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-zam-textPrimary rounded-e-full"
+                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-quark-textPrimary rounded-e-full"
                     ></div>
                 {:else if spaceNotifs.unread}
                     <div
                         class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {spaceNotifs.loud ||
                         spaceNotifs.highlight
-                            ? 'h-4 bg-zam-danger'
-                            : 'h-2 bg-zam-textPrimary'}"
+                            ? 'h-4 bg-quark-danger'
+                            : 'h-2 bg-quark-textPrimary'}"
                     ></div>
                 {:else}
                     <div
-                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-zam-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-5 transition-all duration-200"
+                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-quark-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-5 transition-all duration-200"
                     ></div>
                 {/if}
                 {#if dropTarget?.id === item.id && dropTarget.position !== "into"}
                     <div
-                        class="absolute left-1/2 -translate-x-1/2 w-10 h-0.5 bg-zam-accent rounded-full pointer-events-none {dropTarget.position ===
+                        class="absolute left-1/2 -translate-x-1/2 w-10 h-0.5 bg-quark-accent rounded-full pointer-events-none {dropTarget.position ===
                         'before'
                             ? '-top-[5px]'
                             : '-bottom-[5px]'}"
@@ -1628,7 +1628,7 @@
             >
                 {#if dropTarget?.id === item.id && dropTarget.position !== "into"}
                     <div
-                        class="absolute left-1/2 -translate-x-1/2 w-10 h-0.5 bg-zam-accent rounded-full pointer-events-none {dropTarget.position ===
+                        class="absolute left-1/2 -translate-x-1/2 w-10 h-0.5 bg-quark-accent rounded-full pointer-events-none {dropTarget.position ===
                         'before'
                             ? '-top-[5px]'
                             : '-bottom-[5px]'}"
@@ -1657,7 +1657,7 @@
                         : folderSpaceIds.join(" ")}
                     class="group relative w-12 h-12 flex items-center justify-center flex-shrink-0"
                     class:ring-2={isIntoTarget}
-                    class:ring-zam-accent={isIntoTarget}
+                    class:ring-quark-accent={isIntoTarget}
                     class:rounded-xl={isIntoTarget}
                     aria-label={folderName}
                     aria-expanded={isExpanded}
@@ -1683,7 +1683,7 @@
                             .length > 2
                             ? 2
                             : 1}, 1fr); gap: 2px; padding: 6px; background-color: {folderColor ??
-                            'var(--zam-backgroundSecondary)'};"
+                            'var(--quark-backgroundSecondary)'};"
                     >
                         {#each item.spaces.slice(0, 4) as space}
                             <div class="rounded-sm overflow-hidden">
@@ -1702,7 +1702,7 @@
                                 class="flex items-center justify-center"
                             >
                                 <svg
-                                    class="w-4 h-4 text-zam-textMuted"
+                                    class="w-4 h-4 text-quark-textMuted"
                                     fill="currentColor"
                                     viewBox="0 0 24 24"
                                 >
@@ -1718,25 +1718,25 @@
                     {/if}
                     {#if folderHasActive && !isExpanded}
                         <div
-                            class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-zam-textPrimary rounded-e-full"
+                            class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-quark-textPrimary rounded-e-full"
                         ></div>
                     {:else if folderNotifs.unread && !isExpanded}
                         <div
                             class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {folderNotifs.loud ||
                             folderNotifs.highlight
-                                ? 'h-4 bg-zam-danger'
-                                : 'h-2 bg-zam-textPrimary'}"
+                                ? 'h-4 bg-quark-danger'
+                                : 'h-2 bg-quark-textPrimary'}"
                         ></div>
                     {:else if !isExpanded}
                         <div
-                            class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-zam-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-5 transition-all duration-200"
+                            class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-quark-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-5 transition-all duration-200"
                         ></div>
                     {/if}
                 </button>
 
                 {#if isExpanded}
                     <div
-                        class="flex flex-col items-center gap-1 bg-zam-backgroundSecondary/50 rounded-xl px-1 py-1 w-12"
+                        class="flex flex-col items-center gap-1 bg-quark-backgroundSecondary/50 rounded-xl px-1 py-1 w-12"
                         data-folder-inner
                     >
                         {#each item.spaces as space (space.roomId)}
@@ -1803,7 +1803,7 @@
                                 {@render voiceBadge(childVoice, true)}
                                 {#if isn.mentions > 0}
                                     <span
-                                        class="absolute -end-1 -top-1 min-w-[16px] h-[16px] px-0.5 text-[9px] leading-[16px] rounded-full bg-zam-danger text-white font-bold text-center ring-[3px] ring-zam-backgroundTertiary pointer-events-none"
+                                        class="absolute -end-1 -top-1 min-w-[16px] h-[16px] px-0.5 text-[9px] leading-[16px] rounded-full bg-quark-danger text-white font-bold text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
                                         aria-hidden="true"
                                         >{formatMentionBadge(
                                             isn.mentions,
@@ -1812,23 +1812,23 @@
                                 {/if}
                                 {#if isActive}
                                     <div
-                                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-6 bg-zam-textPrimary rounded-e-full"
+                                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-6 bg-quark-textPrimary rounded-e-full"
                                     ></div>
                                 {:else if isn.unread}
                                     <div
                                         class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {isn.loud ||
                                         isn.highlight
-                                            ? 'h-3 bg-zam-danger'
-                                            : 'h-1.5 bg-zam-textPrimary'}"
+                                            ? 'h-3 bg-quark-danger'
+                                            : 'h-1.5 bg-quark-textPrimary'}"
                                     ></div>
                                 {:else}
                                     <div
-                                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-zam-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-4 transition-all duration-200"
+                                        class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-quark-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-4 transition-all duration-200"
                                     ></div>
                                 {/if}
                                 {#if dropTarget?.id === space.roomId && dropTarget.position !== "into"}
                                     <div
-                                        class="absolute left-1/2 -translate-x-1/2 w-8 h-0.5 bg-zam-accent rounded-full pointer-events-none {dropTarget.position ===
+                                        class="absolute left-1/2 -translate-x-1/2 w-8 h-0.5 bg-quark-accent rounded-full pointer-events-none {dropTarget.position ===
                                         'before'
                                             ? '-top-[3px]'
                                             : '-bottom-[3px]'}"
@@ -1843,20 +1843,20 @@
     {/each}
 
     {#if roomsState.spaces.length > 0}
-        <div class="w-8 h-px bg-zam-divider my-1 flex-shrink-0"></div>
+        <div class="w-8 h-px bg-quark-divider my-1 flex-shrink-0"></div>
     {/if}
 
     <!-- Add / create a space -->
     <button
         onclick={openAddMenu}
-        class="group w-12 h-12 rounded-2xl flex items-center justify-center bg-zam-backgroundSecondary hover:rounded-xl hover:bg-zam-textPositive transition-all duration-200 flex-shrink-0"
+        class="group w-12 h-12 rounded-2xl flex items-center justify-center bg-quark-backgroundSecondary hover:rounded-xl hover:bg-quark-textPositive transition-all duration-200 flex-shrink-0"
         title={t("spaceSidebar.addASpace")}
         aria-label={t("spaceSidebar.addASpace")}
         aria-haspopup="menu"
         aria-expanded={addMenuOpen}
     >
         <svg
-            class="w-6 h-6 text-zam-textPositive group-hover:text-white transition-colors"
+            class="w-6 h-6 text-quark-textPositive group-hover:text-white transition-colors"
             fill="currentColor"
             viewBox="0 0 24 24"
         >
@@ -1867,11 +1867,11 @@
     <!-- Explore public rooms -->
     <button
         onclick={openExplore}
-        class="group w-12 h-12 rounded-2xl flex items-center justify-center bg-zam-backgroundSecondary hover:rounded-xl hover:bg-zam-textPositive transition-all duration-200 flex-shrink-0"
+        class="group w-12 h-12 rounded-2xl flex items-center justify-center bg-quark-backgroundSecondary hover:rounded-xl hover:bg-quark-textPositive transition-all duration-200 flex-shrink-0"
         title={t("spaceSidebar.exploreRooms")}
     >
         <svg
-            class="w-6 h-6 text-zam-textSecondary group-hover:text-white transition-colors"
+            class="w-6 h-6 text-quark-textSecondary group-hover:text-white transition-colors"
             fill="currentColor"
             viewBox="0 0 24 24"
         >
@@ -1901,10 +1901,10 @@
                 />
             {:else}
                 <div
-                    class="w-12 h-12 rounded-xl bg-zam-backgroundSecondary flex items-center justify-center"
+                    class="w-12 h-12 rounded-xl bg-quark-backgroundSecondary flex items-center justify-center"
                 >
                     <svg
-                        class="w-6 h-6 text-zam-textMuted"
+                        class="w-6 h-6 text-quark-textMuted"
                         fill="currentColor"
                         viewBox="0 0 24 24"
                     >
@@ -1943,7 +1943,7 @@
         role="menu"
         aria-label={t("spaceSidebar.addASpace")}
         use:activeFocusTrap={{ active: addMenuOpen, onEscape: closeModal }}
-        class="fixed z-50 bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-52 {addMenuOpen
+        class="fixed z-50 bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-52 {addMenuOpen
             ? ''
             : 'hidden'}"
         style="left: {addMenuX}px; top: {addMenuY}px;"
@@ -1967,10 +1967,10 @@
         <ModalDialog
             onClose={closeModal}
             label={t("spaceSidebar.folderColor")}
-            panelClass="relative w-[240px] bg-zam-backgroundSecondary rounded-xl shadow-2xl p-4 flex flex-col gap-3"
+            panelClass="relative w-[240px] bg-quark-backgroundSecondary rounded-xl shadow-2xl p-4 flex flex-col gap-3"
             backdropClass="bg-black/50"
         >
-            <p class="text-sm font-semibold text-zam-textPrimary">
+            <p class="text-sm font-semibold text-quark-textPrimary">
                 {t("spaceSidebar.folderColor")}
             </p>
 
@@ -2044,7 +2044,7 @@
                      visible focus at all. -->
                 <input
                     data-autofocus
-                    class="flex-1 bg-zam-backgroundTertiary text-zam-textPrimary text-sm font-mono px-2 py-1.5 rounded outline-none border border-zam-divider focus:border-zam-accent uppercase tracking-wider"
+                    class="flex-1 bg-quark-backgroundTertiary text-quark-textPrimary text-sm font-mono px-2 py-1.5 rounded outline-none border border-quark-divider focus:border-quark-accent uppercase tracking-wider"
                     value={cpHex}
                     maxlength={7}
                     oninput={(e) =>
@@ -2056,12 +2056,12 @@
             <div class="flex gap-2">
                 <button
                     onclick={commitColor}
-                    class="flex-1 py-1.5 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors"
+                    class="flex-1 py-1.5 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors"
                     >{t("common.save")}</button
                 >
                 <button
                     onclick={closeModal}
-                    class="flex-1 py-1.5 rounded text-sm font-semibold bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors"
+                    class="flex-1 py-1.5 rounded text-sm font-semibold bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors"
                     >{t("common.cancel")}</button
                 >
             </div>
@@ -2073,14 +2073,14 @@
         <ModalDialog
             onClose={closeModal}
             labelledBy="space-create-room-title"
-            panelClass="relative bg-zam-background rounded-lg shadow-xl w-full max-w-md mx-4 p-6 flex flex-col gap-4"
+            panelClass="relative bg-quark-background rounded-lg shadow-xl w-full max-w-md mx-4 p-6 flex flex-col gap-4"
             onKeydown={(e) => {
                 if (e.key === "Enter") submitCreateRoom();
             }}
         >
             <h2
                 id="space-create-room-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {t("spaceSidebar.createRoomInSpace")}
             </h2>
@@ -2088,7 +2088,7 @@
                 <div>
                     <label
                         for="create-room-name"
-                        class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
+                        class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
                         >{t("spaceSidebar.roomName")}</label
                     >
                     <input
@@ -2096,13 +2096,13 @@
                         data-autofocus
                         bind:value={modalInput1}
                         placeholder={t("spaceSidebar.myRoom")}
-                        class="w-full px-3 py-2 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none text-sm"
+                        class="w-full px-3 py-2 bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted rounded border border-quark-divider focus:border-quark-accent focus:outline-none text-sm"
                     />
                 </div>
                 <div>
                     <label
                         for="create-room-topic"
-                        class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
+                        class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
                         >{t("common.topic")}
                         <span class="normal-case font-normal"
                             >{t("spaceSidebar.optional")}</span
@@ -2112,18 +2112,18 @@
                         id="create-room-topic"
                         bind:value={modalInput2}
                         placeholder={t("spaceSidebar.whatSThisRoomAbout")}
-                        class="w-full px-3 py-2 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted rounded border border-zam-divider focus:border-zam-accent focus:outline-none text-sm"
+                        class="w-full px-3 py-2 bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted rounded border border-quark-divider focus:border-quark-accent focus:outline-none text-sm"
                     />
                 </div>
                 <label class="flex items-start gap-2.5 cursor-pointer">
                     <input
                         type="checkbox"
                         bind:checked={modalVideoRoom}
-                        class="mt-0.5 accent-zam-accent"
+                        class="mt-0.5 accent-quark-accent"
                     />
-                    <span class="text-sm text-zam-textPrimary"
+                    <span class="text-sm text-quark-textPrimary"
                         >{t("common.videoRoom")}
-                        <span class="block text-xs text-zam-textMuted"
+                        <span class="block text-xs text-quark-textMuted"
                             >{t(
                                 "spaceSidebar.opensStraightIntoACallMessages",
                             )}</span
@@ -2131,20 +2131,20 @@
                     >
                 </label>
             </div>
-            {#if modalError}<p class="text-sm text-zam-danger">
+            {#if modalError}<p class="text-sm text-quark-danger">
                     {modalError}
                 </p>{/if}
             <div class="flex justify-end gap-2 mt-1">
                 <button
                     onclick={closeModal}
                     disabled={modalLoading}
-                    class="px-4 py-2 rounded text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                    class="px-4 py-2 rounded text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                     >{t("common.cancel")}</button
                 >
                 <button
                     onclick={submitCreateRoom}
                     disabled={modalLoading || !modalInput1.trim()}
-                    class="px-4 py-2 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50 flex items-center gap-2"
+                    class="px-4 py-2 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                     {#if modalLoading}<div
                             class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
@@ -2161,16 +2161,16 @@
         <ModalDialog
             onClose={closeModal}
             labelledBy="space-add-room-title"
-            panelClass="relative bg-zam-background rounded-lg shadow-xl w-full max-w-md mx-4 p-6 flex flex-col gap-4"
+            panelClass="relative bg-quark-background rounded-lg shadow-xl w-full max-w-md mx-4 p-6 flex flex-col gap-4"
         >
             <h2
                 id="space-add-room-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {t("spaceSidebar.addExistingRoomToSpace")}
             </h2>
             {#if candidates.length === 0}
-                <p class="text-sm text-zam-textMuted">
+                <p class="text-sm text-quark-textMuted">
                     {t("spaceSidebar.noRoomsAvailableToAdd")}
                 </p>
             {:else}
@@ -2178,7 +2178,7 @@
                     {#each candidates as room}
                         <button
                             onclick={() => submitAddRoom(room.roomId)}
-                            class="w-full text-start px-3 py-2 rounded text-sm text-zam-textSecondary hover:bg-zam-messageHover hover:text-zam-textPrimary transition-colors flex items-center gap-2"
+                            class="w-full text-start px-3 py-2 rounded text-sm text-quark-textSecondary hover:bg-quark-messageHover hover:text-quark-textPrimary transition-colors flex items-center gap-2"
                         >
                             <Avatar
                                 src={getRoomAvatar(room)}
@@ -2197,7 +2197,7 @@
             <div class="flex justify-end">
                 <button
                     onclick={closeModal}
-                    class="px-4 py-2 rounded text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="px-4 py-2 rounded text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     >{t("common.cancel")}</button
                 >
             </div>
@@ -2215,31 +2215,31 @@
             {#if cm.kind === "space"}
                 <button
                     onclick={() => handleOpenSpaceSettings(cm.spaceId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >{t("spaceSidebar.spaceSettings")}</button
                 >
                 {#if (void roomsState.roomsTick, canInviteToRoom(cm.spaceId))}
                     <button
                         onclick={() => handleInviteToSpace(cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("common.invitePeople")}</button
                     >
                 {/if}
                 <button
                     onclick={() => handleCopySpaceLink(cm.spaceId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >{t("spaceSidebar.copySpaceLink")}</button
                 >
                 <button
                     onclick={() => handleMarkSpaceRead(cm.spaceId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >{t("spaceSidebar.markAsRead")}</button
                 >
-                <div class="w-full h-px bg-zam-divider my-1"></div>
+                <div class="w-full h-px bg-quark-divider my-1"></div>
                 {@const currentNotif = getRoomNotificationSetting(cm.spaceId)}
                 <!-- px-3 matches this menu's buttons; twin of RoomList's context menu. -->
                 <p
-                    class="px-3 py-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                    class="px-3 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                 >
                     {t("common.notifications")}
                 </p>
@@ -2251,7 +2251,7 @@
                                 val as RoomNotificationSetting,
                             )}
                         aria-pressed={currentNotif === val}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >
                         <span class="w-3 flex items-center justify-center">
                             {#if currentNotif === val}<Circle
@@ -2263,10 +2263,10 @@
                     </button>
                 {/each}
                 {#if canAddRoomToSpace(cm.spaceId)}
-                    <div class="w-full h-px bg-zam-divider my-1"></div>
+                    <div class="w-full h-px bg-quark-divider my-1"></div>
                     <button
                         onclick={() => openCreateRoom(cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("spaceSidebar.createRoom")}</button
                     >
                     <button
@@ -2275,36 +2275,36 @@
                                 "create-space",
                                 cm.spaceId,
                             )}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("spaceSidebar.createSubspace")}</button
                     >
                     <button
                         onclick={() => openAddRoom(cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("spaceSidebar.addExistingRoom")}</button
                     >
                 {/if}
-                <div class="w-full h-px bg-zam-divider my-1"></div>
+                <div class="w-full h-px bg-quark-divider my-1"></div>
                 {#if cm.folderId}
                     <button
                         onclick={() =>
                             handleRemoveFromFolder(cm.spaceId, cm.folderId!)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("spaceSidebar.removeFromFolder")}</button
                     >
-                    <div class="w-full h-px bg-zam-divider my-1"></div>
+                    <div class="w-full h-px bg-quark-divider my-1"></div>
                 {:else}
                     <button
                         onclick={() => handleNewFolder(cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                         >{t("spaceSidebar.newFolder")}</button
                     >
-                    <div class="w-full h-px bg-zam-divider my-1"></div>
+                    <div class="w-full h-px bg-quark-divider my-1"></div>
                 {/if}
                 {#if leaveConfirmId === cm.spaceId}
                     <button
                         onclick={() => handleLeaveSpace(cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm bg-zam-danger text-white font-medium text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm bg-quark-danger text-white font-medium text-start"
                         >{isLastJoinedMember(cm.spaceId)
                             ? t("spaceSidebar.clickAgainToLeaveLastMember")
                             : t("spaceSidebar.clickAgainToLeave")}</button
@@ -2312,26 +2312,26 @@
                 {:else}
                     <button
                         onclick={() => (leaveConfirmId = cm.spaceId)}
-                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-danger hover:bg-zam-danger hover:text-white text-start"
+                        class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-danger hover:bg-quark-danger hover:text-white text-start"
                         >{t("spaceSidebar.leaveSpace")}</button
                     >
                 {/if}
             {:else if cm.kind === "pinned"}
                 <button
                     onclick={() => handleUnpinRoom(cm.roomId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >{t("pinnedRooms.unpinFromSidebar")}</button
                 >
             {:else if cm.kind === "folder"}
                 <button
                     onclick={() => openColorPicker(cm.folderId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-textPrimary hover:bg-zam-accent hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-textPrimary hover:bg-quark-accent hover:text-white text-start"
                     >{t("spaceSidebar.setColor")}</button
                 >
-                <div class="w-full h-px bg-zam-divider my-1"></div>
+                <div class="w-full h-px bg-quark-divider my-1"></div>
                 <button
                     onclick={() => handleDissolveFolder(cm.folderId)}
-                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-zam-danger hover:bg-zam-danger hover:text-white text-start"
+                    class="w-full flex items-center gap-2 px-3 py-1.5 text-sm text-quark-danger hover:bg-quark-danger hover:text-white text-start"
                     >{t("spaceSidebar.dissolveFolder")}</button
                 >
             {/if}
@@ -2345,7 +2345,7 @@
                 use:positionMenu={{ x: cm.x, y: cm.y }}
                 use:focusTrap={{ onEscape: closeModal }}
                 use:dismissOnOutsidePointer={{ onDismiss: closeModal }}
-                class="fixed z-50 bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-40 overflow-y-auto"
+                class="fixed z-50 bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-40 overflow-y-auto"
             >
                 {@render menuContent()}
             </div>

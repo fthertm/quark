@@ -170,7 +170,7 @@ describe("names", () => {
     });
 
     it("names the LiveKit room by its secret alone", () => {
-        expect(transferRoomAlias("abc")).toBe("zam-transfer-abc");
+        expect(transferRoomAlias("abc")).toBe("quark-transfer-abc");
     });
 
     it.each([

@@ -43,7 +43,7 @@ rules and date formatting are all driven by the manifest.
 - `{count, plural, one {# file} other {# files}}`: ICU plural. Use the
   categories your language has (`zero`, `one`, `two`, `few`, `many`,
   `other`, or exact `=0`); `#` is the number. `other` is required.
-- Keep product names (Zam, Matrix), protocol tokens (`@room`, `/me`,
+- Keep product names (Quark, Matrix), protocol tokens (`@room`, `/me`,
   `m.room.message`) and date-fns patterns (`yyyy-MM-dd`) as they are.
 - No em dashes (the build rejects them in UI strings); use a hyphen.
 

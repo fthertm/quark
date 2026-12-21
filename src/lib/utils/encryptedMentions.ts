@@ -26,7 +26,7 @@
 /** Prefix of the per-room override rule ids. Never starts with "." (reserved
  *  for server-default rules). */
 export const ENCRYPTED_MENTIONS_RULE_PREFIX =
-    "moe.crafty.matrix.e2ee_mentions.";
+    "com.fatihertem.quark.e2ee_mentions.";
 
 export function encryptedMentionsRuleId(roomId: string): string {
     return ENCRYPTED_MENTIONS_RULE_PREFIX + roomId;

@@ -18,12 +18,12 @@
 
 import { coercePl } from "./powerLevels";
 
-export const THREAD_NAME_EVENT_TYPE = "moe.crafty.matrix.thread_name";
-export const THREAD_NAME_REL_TYPE = "moe.crafty.matrix.thread_name";
-export const THREAD_NAME_PUSH_RULE_ID = "moe.crafty.rule.thread_name";
+export const THREAD_NAME_EVENT_TYPE = "com.fatihertem.quark.thread_name";
+export const THREAD_NAME_REL_TYPE = "com.fatihertem.quark.thread_name";
+export const THREAD_NAME_PUSH_RULE_ID = "com.fatihertem.quark.rule.thread_name";
 
 /** The `m.room.power_levels` key for the level that may name any thread. */
-export const THREAD_NAME_POWER_LEVEL_KEY = "moe.crafty.matrix.thread_name";
+export const THREAD_NAME_POWER_LEVEL_KEY = "com.fatihertem.quark.thread_name";
 export const DEFAULT_THREAD_NAME_LEVEL = 50;
 
 /** Longest name kept; longer input is cut (names show in one-line headers). */

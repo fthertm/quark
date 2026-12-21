@@ -58,8 +58,8 @@ describe("parsePinnedRooms", () => {
         expect(parsePinnedRooms({ rooms: "!a:x" })).toEqual([]);
     });
 
-    it("uses the moe.crafty.pinned_rooms account data type", () => {
-        expect(PINNED_ROOMS_TYPE).toBe("moe.crafty.pinned_rooms");
+    it("uses the com.fatihertem.quark.pinned_rooms account data type", () => {
+        expect(PINNED_ROOMS_TYPE).toBe("com.fatihertem.quark.pinned_rooms");
     });
 });
 

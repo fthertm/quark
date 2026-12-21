@@ -691,7 +691,7 @@
 <div
     class="{interfaceState.isTouchscreen
         ? 'w-full rounded-t-xl'
-        : 'rounded-xl'} relative bg-zam-backgroundSecondary border border-zam-divider shadow-2xl flex flex-col"
+        : 'rounded-xl'} relative bg-quark-backgroundSecondary border border-quark-divider shadow-2xl flex flex-col"
     style={interfaceState.isTouchscreen
         ? "height: 50vh; height: 50dvh;"
         : undefined}
@@ -702,7 +702,7 @@
         <button
             type="button"
             use:resizeHandle={COMPOSER_PICKER_SIZE}
-            class="absolute top-0 start-0 z-20 w-4 h-4 cursor-nwse-resize mirror:cursor-nesw-resize text-zam-textMuted opacity-40 hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zam-accent"
+            class="absolute top-0 start-0 z-20 w-4 h-4 cursor-nwse-resize mirror:cursor-nesw-resize text-quark-textMuted opacity-40 hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quark-accent"
             title={t("common.dragOrUseArrowKeysTo")}
             aria-label={t("common.resizePicker")}
         >
@@ -716,19 +716,19 @@
         </button>
     {/if}
     {#if interfaceState.isTouchscreen && (onSwitchToSticker || onSwitchToGif)}
-        <div class="flex border-b border-zam-divider flex-shrink-0">
+        <div class="flex border-b border-quark-divider flex-shrink-0">
             <button
-                class="flex-1 py-2 text-sm font-semibold text-zam-textPrimary border-b-2 border-zam-accent"
+                class="flex-1 py-2 text-sm font-semibold text-quark-textPrimary border-b-2 border-quark-accent"
                 >{t("common.emoji")}</button
             >
             {#if onSwitchToSticker}<button
                     onclick={onSwitchToSticker}
-                    class="flex-1 py-2 text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                    class="flex-1 py-2 text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                     >{t("common.stickers")}</button
                 >{/if}
             {#if onSwitchToGif}<button
                     onclick={onSwitchToGif}
-                    class="flex-1 py-2 text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                    class="flex-1 py-2 text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                     >{t("common.gifs")}</button
                 >{/if}
         </div>
@@ -747,7 +747,7 @@
             aria-controls={hasOptions ? `${listId}-listbox` : undefined}
             aria-autocomplete="list"
             aria-activedescendant={activeOptionId}
-            class="search-input w-full bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded-lg px-3 py-1.5 outline-none border border-transparent"
+            class="search-input w-full bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded-lg px-3 py-1.5 outline-none border border-transparent"
         />
     </div>
 
@@ -764,13 +764,13 @@
                     onclick={() => scrollToSection(tab.id)}
                     title={tab.isCustom ? tab.label : tab.label}
                     class="flex-shrink-0 p-1.5 rounded transition-colors"
-                    class:bg-zam-messageHover={activeTab === tab.id}
+                    class:bg-quark-messageHover={activeTab === tab.id}
                     class:opacity-40={activeTab !== tab.id}
                 >
                     {#if tab.isCustom}
                         {#if tab.id === RECENT_SECTION_ID}
                             <svg
-                                class="w-5 h-5 text-zam-textPrimary"
+                                class="w-5 h-5 text-quark-textPrimary"
                                 fill="none"
                                 stroke="currentColor"
                                 stroke-width="2"
@@ -790,7 +790,7 @@
                             />
                         {:else if tab.id === "user"}
                             <svg
-                                class="w-5 h-5 text-zam-textPrimary"
+                                class="w-5 h-5 text-quark-textPrimary"
                                 fill="currentColor"
                                 viewBox="0 0 24 24"
                             >
@@ -806,7 +806,7 @@
                             />
                         {:else}
                             <span
-                                class="w-5 h-5 rounded-full bg-zam-accent flex items-center justify-center text-white text-xs font-bold"
+                                class="w-5 h-5 rounded-full bg-quark-accent flex items-center justify-center text-white text-xs font-bold"
                             >
                                 {tab.label[0]?.toUpperCase() ?? "?"}
                             </span>
@@ -836,7 +836,7 @@
         class="relative flex-1 overflow-y-auto min-h-0 px-2 pb-2"
     >
         {#if search && !hasOptions && emojiData}
-            <p class="text-center text-zam-textMuted text-sm py-8">
+            <p class="text-center text-quark-textMuted text-sm py-8">
                 {t("common.noResults")}
             </p>
         {/if}
@@ -845,7 +845,7 @@
                 {#if row.kind === "header"}
                     <p
                         data-section={row.sectionId}
-                        class="absolute inset-x-0 overflow-hidden whitespace-nowrap text-ellipsis text-xs font-semibold text-zam-textMuted uppercase tracking-wide px-1 pt-2 pb-1"
+                        class="absolute inset-x-0 overflow-hidden whitespace-nowrap text-ellipsis text-xs font-semibold text-quark-textMuted uppercase tracking-wide px-1 pt-2 pb-1"
                         style="top: {row.top}px; height: {HEADER_H}px"
                     >
                         {row.label}
@@ -875,10 +875,10 @@
                                 aria-setsize={flatItems.length}
                                 aria-posinset={idx + 1}
                                 tabindex="-1"
-                                class="p-1 rounded hover:bg-zam-messageHover transition-colors flex items-center justify-center"
+                                class="p-1 rounded hover:bg-quark-messageHover transition-colors flex items-center justify-center"
                                 style="height: {cellSize}px"
                                 class:ring-2={activeIndex === idx}
-                                class:ring-zam-accent={activeIndex === idx}
+                                class:ring-quark-accent={activeIndex === idx}
                             >
                                 {#if item.kind === "custom"}
                                     {@const thumb =
@@ -980,7 +980,7 @@
     }
     .search-input:focus {
         outline: none;
-        border-color: rgb(var(--zam-accent-rgb) / 0.3);
+        border-color: rgb(var(--quark-accent-rgb) / 0.3);
     }
     :global(.picker-twemoji-tab) {
         width: 1.25rem; /* = Tailwind w-5, matching the custom pack tabs */

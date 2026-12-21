@@ -29,7 +29,7 @@ const PUBLIC = keys.publicKey
 
 let tmp: string;
 beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "zam-bundle-test-"));
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), "quark-bundle-test-"));
 });
 afterEach(() => {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -110,7 +110,7 @@ describe("manifest signature", () => {
         version: "1.39.0",
         shellHash: "abc",
         androidShellHash: "def",
-        file: "zam-bundle-1.39.0.zbundle",
+        file: "quark-bundle-1.39.0.zbundle",
         sha512: "h",
         size: 10,
     };
@@ -160,7 +160,7 @@ describe("compareVersions", () => {
 });
 
 describe("bundle updater", () => {
-    const PREFIX = "https://github.com/az4521/Zam/releases/download/v1/";
+    const PREFIX = "https://github.com/fthertm/quark/releases/download/v1/";
     const SHELL = "a".repeat(64);
 
     type Release = Awaited<ReturnType<typeof release>>;
@@ -173,7 +173,7 @@ describe("bundle updater", () => {
             version,
             shellHash,
             androidShellHash: "d".repeat(64),
-            file: `zam-bundle-${version}.zbundle`,
+            file: `quark-bundle-${version}.zbundle`,
             sha512: sha512(archive),
             size: archive.length,
         };
@@ -186,8 +186,8 @@ describe("bundle updater", () => {
             assets: rel
                 ? [
                       {
-                          name: "zam-bundle.json",
-                          browser_download_url: PREFIX + "zam-bundle.json",
+                          name: "quark-bundle.json",
+                          browser_download_url: PREFIX + "quark-bundle.json",
                       },
                       {
                           name: rel.manifest.file,
@@ -315,7 +315,7 @@ describe("bundle updater", () => {
                     ? {
                           assets: [
                               {
-                                  name: "zam-bundle.json",
+                                  name: "quark-bundle.json",
                                   browser_download_url:
                                       "https://evil.example/m",
                               },

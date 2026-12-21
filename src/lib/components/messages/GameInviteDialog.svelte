@@ -50,25 +50,25 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-invite-title"
-        class="relative z-10 bg-zam-backgroundSecondary rounded-lg shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto flex flex-col gap-4 p-6"
+        class="relative z-10 bg-quark-backgroundSecondary rounded-lg shadow-xl w-full max-w-md max-h-[85vh] overflow-y-auto flex flex-col gap-4 p-6"
         use:focusTrap={{ onEscape: closeGameInviteDialog }}
     >
         <h2
             id="game-invite-title"
-            class="text-lg font-bold text-zam-textPrimary"
+            class="text-lg font-bold text-quark-textPrimary"
         >
             {t("gameInvite.title")}
         </h2>
 
         {#if games.length === 0}
-            <p class="text-sm text-zam-textMuted">
+            <p class="text-sm text-quark-textMuted">
                 {t("gameInvite.noGames")}
             </p>
         {:else}
             <div class="flex flex-col gap-1.5">
                 <label
                     for="game-invite-game"
-                    class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted"
+                    class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted"
                 >
                     {t("gameInvite.game")}
                 </label>
@@ -76,14 +76,14 @@
                     <select
                         id="game-invite-game"
                         bind:value={pickedKey}
-                        class="w-full rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                        class="w-full rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary focus:outline-none focus:ring-2 focus:ring-quark-accent"
                     >
                         {#each games as g (g.key)}
                             <option value={g.key}>{g.name}</option>
                         {/each}
                     </select>
                 {:else if selected}
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {selected.name}
                     </p>
                 {/if}
@@ -93,7 +93,7 @@
         <div class="flex flex-col gap-1.5">
             <label
                 for="game-invite-note"
-                class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted"
+                class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted"
             >
                 {t("gameInvite.note")}
             </label>
@@ -103,7 +103,7 @@
                 rows="2"
                 maxlength={GAME_INVITE_LIMITS.note}
                 placeholder={t("gameInvite.notePlaceholder")}
-                class="w-full resize-none rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary placeholder:text-zam-textMuted focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                class="w-full resize-none rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary placeholder:text-quark-textMuted focus:outline-none focus:ring-2 focus:ring-quark-accent"
             ></textarea>
         </div>
 
@@ -111,7 +111,7 @@
             <button
                 type="button"
                 onclick={closeGameInviteDialog}
-                class="px-4 py-2 rounded text-sm text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                class="px-4 py-2 rounded text-sm text-quark-textMuted hover:text-quark-textPrimary transition-colors"
             >
                 {t("common.cancel")}
             </button>
@@ -119,7 +119,7 @@
                 type="button"
                 onclick={send}
                 disabled={!selected || sending}
-                class="px-4 py-2 rounded bg-zam-accent hover:bg-zam-accentHover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                class="px-4 py-2 rounded bg-quark-accent hover:bg-quark-accentHover disabled:opacity-50 text-white text-sm font-semibold transition-colors"
             >
                 {sending ? t("common.saving") : t("gameInvite.send")}
             </button>

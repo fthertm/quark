@@ -601,7 +601,7 @@
 <div
     class="{interfaceState.isTouchscreen
         ? 'w-full rounded-t-xl'
-        : 'rounded-xl'} relative bg-zam-backgroundSecondary border border-zam-divider shadow-2xl flex flex-col"
+        : 'rounded-xl'} relative bg-quark-backgroundSecondary border border-quark-divider shadow-2xl flex flex-col"
     style={interfaceState.isTouchscreen
         ? "height: 50vh; height: 50dvh;"
         : undefined}
@@ -612,7 +612,7 @@
         <button
             type="button"
             use:resizeHandle={COMPOSER_PICKER_SIZE}
-            class="absolute top-0 start-0 z-20 w-4 h-4 cursor-nwse-resize mirror:cursor-nesw-resize text-zam-textMuted opacity-40 hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zam-accent"
+            class="absolute top-0 start-0 z-20 w-4 h-4 cursor-nwse-resize mirror:cursor-nesw-resize text-quark-textMuted opacity-40 hover:opacity-100 focus-visible:opacity-100 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-quark-accent"
             title={t("common.dragOrUseArrowKeysTo")}
             aria-label={t("common.resizePicker")}
         >
@@ -627,19 +627,19 @@
     {/if}
     {#if interfaceState.isTouchscreen}
         <!-- Outer picker tabs (Emoji / Stickers / GIFs) -->
-        <div class="flex border-b border-zam-divider flex-shrink-0">
+        <div class="flex border-b border-quark-divider flex-shrink-0">
             {#if onSwitchToEmoji}<button
                     onclick={onSwitchToEmoji}
-                    class="flex-1 py-2 text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                    class="flex-1 py-2 text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                     >{t("common.emoji")}</button
                 >{/if}
             {#if onSwitchToSticker}<button
                     onclick={onSwitchToSticker}
-                    class="flex-1 py-2 text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+                    class="flex-1 py-2 text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary transition-colors"
                     >{t("common.stickers")}</button
                 >{/if}
             <button
-                class="flex-1 py-2 text-sm font-semibold text-zam-textPrimary border-b-2 border-zam-accent"
+                class="flex-1 py-2 text-sm font-semibold text-quark-textPrimary border-b-2 border-quark-accent"
                 >{t("common.gifs")}</button
             >
         </div>
@@ -652,8 +652,8 @@
                 onclick={() => selectTab(value as Tab)}
                 class="flex-1 py-1.5 text-xs font-semibold rounded transition-colors {tab ===
                 value
-                    ? 'bg-zam-backgroundTertiary text-zam-textPrimary'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'bg-quark-backgroundTertiary text-quark-textPrimary'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
             >
                 <span class="flex items-center justify-center gap-1">
                     {#if value === "favourites"}<Star size={14} />{/if}
@@ -682,19 +682,19 @@
             aria-controls={hasOptions ? `${listId}-listbox` : undefined}
             aria-autocomplete="list"
             aria-activedescendant={activeOptionId}
-            class="search-input w-full bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded-lg px-3 py-1.5 outline-none border border-transparent"
+            class="search-input w-full bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded-lg px-3 py-1.5 outline-none border border-transparent"
         />
     </div>
 
     {#if tab === "favourites" && favouritesState.locked}
         <div
-            class="mx-3 mb-2 flex items-center gap-2 rounded-lg bg-zam-backgroundTertiary px-3 py-2 text-xs text-zam-textMuted flex-shrink-0"
+            class="mx-3 mb-2 flex items-center gap-2 rounded-lg bg-quark-backgroundTertiary px-3 py-2 text-xs text-quark-textMuted flex-shrink-0"
         >
             <span class="flex-1">{t("favourites.lockedHint")}</span>
             <button
                 type="button"
                 onclick={() => unlockFavourites()}
-                class="font-semibold text-zam-textPrimary hover:underline whitespace-nowrap"
+                class="font-semibold text-quark-textPrimary hover:underline whitespace-nowrap"
                 >{t("favourites.unlock")}</button
             >
         </div>
@@ -755,7 +755,7 @@
     >
         {#if tab === "favourites"}
             {#if visibleFavourites.length === 0}
-                <p class="text-center text-zam-textMuted text-sm py-8 px-4">
+                <p class="text-center text-quark-textMuted text-sm py-8 px-4">
                     {favourites.length === 0
                         ? t("gifPicker.noFavouriteGifsYetStarA")
                         : t("common.noResults")}
@@ -799,7 +799,7 @@
                                         tabindex="-1"
                                         class:ring-2={activeIndex === idx}
                                         class:ring-inset={activeIndex === idx}
-                                        class:ring-zam-accent={activeIndex ===
+                                        class:ring-quark-accent={activeIndex ===
                                             idx}
                                         class="relative block w-full rounded overflow-hidden hover:opacity-80 transition-opacity"
                                     >
@@ -809,7 +809,7 @@
                                                  or near view, or hovered: same
                                                  box, so nothing shifts. -->
                                                 <div
-                                                    class="w-full block rounded bg-zam-backgroundTertiary"
+                                                    class="w-full block rounded bg-quark-backgroundTertiary"
                                                     style={favouriteAspectStyle(
                                                         gif,
                                                     ) || "aspect-ratio: 1"}
@@ -820,7 +820,7 @@
                                                         gif.source,
                                                     )!}
                                                     video={!!gif.video}
-                                                    class="w-full h-auto block rounded bg-zam-backgroundTertiary pointer-events-none"
+                                                    class="w-full h-auto block rounded bg-quark-backgroundTertiary pointer-events-none"
                                                     style={favouriteAspectStyle(
                                                         gif,
                                                     )}
@@ -842,7 +842,7 @@
                                                 poster={favouriteTileUrl(
                                                     gif.previewUrl,
                                                 ) || undefined}
-                                                class="w-full h-auto block rounded bg-zam-backgroundTertiary pointer-events-none"
+                                                class="w-full h-auto block rounded bg-quark-backgroundTertiary pointer-events-none"
                                                 style={favouriteAspectStyle(
                                                     gif,
                                                 )}
@@ -866,7 +866,7 @@
                                                     : undefined}
                                                 onerror={() =>
                                                     directFailed(gif, tile)}
-                                                class="w-full h-auto block rounded bg-zam-backgroundTertiary pointer-events-none"
+                                                class="w-full h-auto block rounded bg-quark-backgroundTertiary pointer-events-none"
                                                 style={favouriteAspectStyle(
                                                     gif,
                                                 )}
@@ -885,7 +885,7 @@
                                                 onerror={() =>
                                                     directFailed(gif, tile)}
                                                 alt=""
-                                                class="w-full h-auto block rounded bg-zam-backgroundTertiary"
+                                                class="w-full h-auto block rounded bg-quark-backgroundTertiary"
                                                 loading="lazy"
                                                 decoding="async"
                                                 style={favouriteAspectStyle(
@@ -964,7 +964,7 @@
                                             title={t(
                                                 "common.removeFromFavourites",
                                             )}
-                                            class="text-zam-warning {favBtnClass}"
+                                            class="text-quark-warning {favBtnClass}"
                                         >
                                             <svg
                                                 class="w-3.5 h-3.5"
@@ -998,10 +998,10 @@
                                                 placeholder={t(
                                                     "gifPicker.catFunny",
                                                 )}
-                                                class="search-input w-full bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-xs rounded px-1.5 py-1 outline-none border border-transparent"
+                                                class="search-input w-full bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-xs rounded px-1.5 py-1 outline-none border border-transparent"
                                             />
                                             <p
-                                                class="text-[10px] text-zam-textMuted"
+                                                class="text-[10px] text-quark-textMuted"
                                             >
                                                 {t(
                                                     "gifPicker.commaSeparatedEnterToSave",
@@ -1020,12 +1020,12 @@
             {#if gifSearchState.error && gifSearchState.items.length === 0}
                 <button
                     onclick={() => loadGifs("gifs", search, gifSource)}
-                    class="w-full text-center text-zam-textMuted text-sm py-8 px-4 hover:text-zam-textPrimary transition-colors"
+                    class="w-full text-center text-quark-textMuted text-sm py-8 px-4 hover:text-quark-textPrimary transition-colors"
                 >
                     {gifSearchState.error}
                 </button>
             {:else if gifSearchState.items.length === 0 && !gifSearchState.loading}
-                <p class="text-center text-zam-textMuted text-sm py-8 px-4">
+                <p class="text-center text-quark-textMuted text-sm py-8 px-4">
                     {t("common.noResults")}
                 </p>
             {:else}
@@ -1063,7 +1063,7 @@
                                         tabindex="-1"
                                         class:ring-2={activeIndex === idx}
                                         class:ring-inset={activeIndex === idx}
-                                        class:ring-zam-accent={activeIndex ===
+                                        class:ring-quark-accent={activeIndex ===
                                             idx}
                                         class="block w-full rounded overflow-hidden hover:opacity-80 transition-opacity"
                                     >
@@ -1074,7 +1074,7 @@
                                             <video
                                                 use:gifTileVideo={r.previewVideoUrl}
                                                 poster={r.previewPosterUrl}
-                                                class="w-full h-auto block rounded bg-zam-backgroundTertiary pointer-events-none"
+                                                class="w-full h-auto block rounded bg-quark-backgroundTertiary pointer-events-none"
                                                 style={gifAspectRatioStyle(
                                                     r.width,
                                                     r.height,
@@ -1090,7 +1090,7 @@
                                             <img
                                                 src={r.previewUrl}
                                                 alt=""
-                                                class="w-full h-auto block rounded bg-zam-backgroundTertiary"
+                                                class="w-full h-auto block rounded bg-quark-backgroundTertiary"
                                                 loading="lazy"
                                                 decoding="async"
                                                 style={gifAspectRatioStyle(
@@ -1115,7 +1115,7 @@
                                         class="absolute top-1 end-1 transition-opacity {favBtnClass} {isFavouriteGif(
                                             gifSendUrl(r),
                                         )
-                                            ? 'text-zam-warning opacity-100'
+                                            ? 'text-quark-warning opacity-100'
                                             : activeIndex === idx
                                               ? 'text-white opacity-100'
                                               : 'text-white opacity-0 group-hover/gif:opacity-100 group-focus-within/gif:opacity-100'}"
@@ -1136,14 +1136,14 @@
                     {/each}
                 </div>
                 {#if gifSearchState.loading}
-                    <p class="text-center text-zam-textMuted text-xs py-3">
+                    <p class="text-center text-quark-textMuted text-xs py-3">
                         {t("common.loading")}
                     </p>
                 {/if}
                 {#if gifSearchState.error}
                     <button
                         onclick={() => loadMore()}
-                        class="w-full text-center text-zam-textMuted text-xs py-3 hover:text-zam-textPrimary transition-colors"
+                        class="w-full text-center text-quark-textMuted text-xs py-3 hover:text-quark-textPrimary transition-colors"
                     >
                         {gifSearchState.error}
                     </button>
@@ -1154,7 +1154,7 @@
 
     {#if tab !== "favourites"}
         <div
-            class="px-3 py-1.5 flex-shrink-0 border-t border-zam-divider text-[10px] text-zam-textMuted text-end"
+            class="px-3 py-1.5 flex-shrink-0 border-t border-quark-divider text-[10px] text-quark-textMuted text-end"
         >
             {t("gifPicker.poweredByKlipy")}
         </div>
@@ -1164,6 +1164,6 @@
 <style>
     .search-input:focus {
         outline: none;
-        border-color: rgb(var(--zam-accent-rgb) / 0.3);
+        border-color: rgb(var(--quark-accent-rgb) / 0.3);
     }
 </style>

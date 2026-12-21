@@ -146,11 +146,11 @@
             <div class="flex items-center justify-between gap-2">
                 <label
                     for="soundboard-own-volume"
-                    class="text-xs text-zam-textMuted uppercase font-semibold tracking-wide"
+                    class="text-xs text-quark-textMuted uppercase font-semibold tracking-wide"
                 >
                     {t("soundboard.yourVolume")}
                 </label>
-                <span class="text-xs text-zam-textMuted tabular-nums">
+                <span class="text-xs text-quark-textMuted tabular-nums">
                     {Math.round(myLevel * 100)}%
                 </span>
             </div>
@@ -166,28 +166,28 @@
                         myId,
                         e.currentTarget.valueAsNumber / 100,
                     )}
-                class="w-full mt-1.5 accent-zam-accent"
+                class="w-full mt-1.5 accent-quark-accent"
             />
         </div>
         {#if failed}
-            <p class="text-xs text-zam-danger">
+            <p class="text-xs text-quark-danger">
                 {t("soundboard.sendFailed")}
             </p>
         {/if}
         {#if notice}
-            <p class="text-xs text-zam-textMuted" role="status">{notice}</p>
+            <p class="text-xs text-quark-textMuted" role="status">{notice}</p>
         {/if}
         {#if heard.length > 0}
             <section class="space-y-1.5">
                 <h3
-                    class="text-xs text-zam-textMuted uppercase font-semibold tracking-wide truncate"
+                    class="text-xs text-quark-textMuted uppercase font-semibold tracking-wide truncate"
                 >
                     {t("soundboard.heardInCall")}
                 </h3>
                 <div class="flex flex-wrap gap-1.5">
                     {#each heard as sound (sound.mxcUrl)}
                         <div
-                            class="flex max-w-full items-center rounded bg-zam-backgroundSecondary text-sm text-zam-textPrimary"
+                            class="flex max-w-full items-center rounded bg-quark-backgroundSecondary text-sm text-quark-textPrimary"
                         >
                             <button
                                 type="button"
@@ -197,7 +197,7 @@
                                         mxcUrl: sound.mxcUrl,
                                     })}
                                 title={sound.name}
-                                class="max-w-[10rem] truncate pl-3 pr-2 py-1.5 rounded-l hover:bg-zam-accent hover:text-white transition-colors"
+                                class="max-w-[10rem] truncate pl-3 pr-2 py-1.5 rounded-l hover:bg-quark-accent hover:text-white transition-colors"
                             >
                                 {#if sound.emoji}<span
                                         class="me-1 inline-flex align-text-bottom"
@@ -215,7 +215,7 @@
                                 aria-label={t("soundboard.addToMineNamed", {
                                     name: sound.name,
                                 })}
-                                class="px-2 py-1.5 rounded-r border-l border-zam-divider hover:bg-zam-accent hover:text-white transition-colors disabled:opacity-50"
+                                class="px-2 py-1.5 rounded-r border-l border-quark-divider hover:bg-quark-accent hover:text-white transition-colors disabled:opacity-50"
                             >
                                 {@render plusIcon()}
                             </button>
@@ -227,7 +227,7 @@
         {#each packs as pack (pack.id)}
             <section class="space-y-1.5">
                 <h3
-                    class="text-xs text-zam-textMuted uppercase font-semibold tracking-wide truncate"
+                    class="text-xs text-quark-textMuted uppercase font-semibold tracking-wide truncate"
                 >
                     {pack.name}
                 </h3>
@@ -240,7 +240,7 @@
                                     onclick={() => play(sound)}
                                     title={sound.body ?? sound.name}
                                     aria-label={sound.name}
-                                    class="flex w-16 max-w-full flex-col items-center gap-0.5 px-1 py-1.5 rounded bg-zam-backgroundSecondary hover:bg-zam-accent hover:text-white text-zam-textPrimary transition-colors"
+                                    class="flex w-16 max-w-full flex-col items-center gap-0.5 px-1 py-1.5 rounded bg-quark-backgroundSecondary hover:bg-quark-accent hover:text-white text-quark-textPrimary transition-colors"
                                 >
                                     <span
                                         class="flex leading-none"
@@ -261,7 +261,7 @@
                                     type="button"
                                     onclick={() => play(sound)}
                                     title={sound.body ?? sound.name}
-                                    class="max-w-full truncate px-3 py-1.5 rounded bg-zam-backgroundSecondary hover:bg-zam-accent hover:text-white text-sm text-zam-textPrimary transition-colors"
+                                    class="max-w-full truncate px-3 py-1.5 rounded bg-quark-backgroundSecondary hover:bg-quark-accent hover:text-white text-sm text-quark-textPrimary transition-colors"
                                 >
                                     {sound.name}
                                 </button>
@@ -275,7 +275,7 @@
                                     aria-label={t("soundboard.addToMineNamed", {
                                         name: sound.name,
                                     })}
-                                    class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-zam-divider bg-zam-backgroundTertiary text-zam-textPrimary shadow hover:bg-zam-accent hover:text-white transition-opacity disabled:opacity-50 {touch
+                                    class="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-quark-divider bg-quark-backgroundTertiary text-quark-textPrimary shadow hover:bg-quark-accent hover:text-white transition-opacity disabled:opacity-50 {touch
                                         ? ''
                                         : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100'}"
                                 >
@@ -288,7 +288,7 @@
             </section>
         {/each}
         {#if packs.length === 0}
-            <p class="text-sm text-zam-textMuted">
+            <p class="text-sm text-quark-textMuted">
                 {t("soundboard.empty")}
             </p>
         {/if}
@@ -310,7 +310,7 @@
                 opacity: 0,
                 duration: motionOK() ? 120 : 0,
             }}
-            class="fixed z-50 w-80 rounded-lg bg-zam-backgroundTertiary border border-zam-divider shadow-xl p-3 overflow-y-auto"
+            class="fixed z-50 w-80 rounded-lg bg-quark-backgroundTertiary border border-quark-divider shadow-xl p-3 overflow-y-auto"
             role="dialog"
             aria-label={t("soundboard.title")}
         >

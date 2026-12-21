@@ -11,9 +11,9 @@
 ; wait up to ~5s for it to exit on its own, and only then fall back to force-
 ; killing the process tree and any native capture/audio helper executables.
 
-!ifndef ZAM_FIND_APP_DEFINED
-!define ZAM_FIND_APP_DEFINED
-!macro ZAM_FIND_APP _RETURN
+!ifndef QUARK_FIND_APP_DEFINED
+!define QUARK_FIND_APP_DEFINED
+!macro QUARK_FIND_APP _RETURN
   !ifdef INSTALL_MODE_PER_ALL_USERS
     nsExec::Exec `"$CmdPath" /C tasklist /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO CSV /NH | "$SYSDIR\findstr.exe" /B /I /C:"\"${APP_EXECUTABLE_FILENAME}\""`
     Pop ${_RETURN}
@@ -26,7 +26,7 @@
 
 !macro customCheckAppRunning
   System::Call 'kernel32::GetCurrentProcessId() i .r9'
-  !insertmacro ZAM_FIND_APP $R0
+  !insertmacro QUARK_FIND_APP $R0
   ${If} $R0 == 0
     DetailPrint "$(appClosing)"
     ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
@@ -38,7 +38,7 @@
     StrCpy $R1 0
     ${Do}
       Sleep 250
-      !insertmacro ZAM_FIND_APP $R0
+      !insertmacro QUARK_FIND_APP $R0
       ${If} $R0 != 0
         ${Break}
       ${EndIf}
@@ -59,18 +59,18 @@
 
   ; Ensure native capture/audio helper binaries are not holding file locks.
   !ifdef INSTALL_MODE_PER_ALL_USERS
-    nsExec::Exec 'taskkill /F /IM zam-share.exe'
+    nsExec::Exec 'taskkill /F /IM quark-share.exe'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM zam-app-audio.exe'
+    nsExec::Exec 'taskkill /F /IM quark-app-audio.exe'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM zam-media.exe'
+    nsExec::Exec 'taskkill /F /IM quark-media.exe'
     Pop $0
   !else
-    nsExec::Exec 'taskkill /F /IM zam-share.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec 'taskkill /F /IM quark-share.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM zam-app-audio.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec 'taskkill /F /IM quark-app-audio.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM zam-media.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec 'taskkill /F /IM quark-media.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
   !endIf
 !macroend

@@ -20,7 +20,7 @@ export type RoomSettingsTab =
     | "mentionGroups"
     | "audit"
     | "rooms"
-    // A plugin's tab (zam.room.addSettingsTab), by registry entry id.
+    // A plugin's tab (quark.room.addSettingsTab), by registry entry id.
     | `plugin:${number}`;
 
 export interface RoomSettingsTabEntry {

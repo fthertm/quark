@@ -117,30 +117,30 @@
     <button
         role="menuitem"
         {onclick}
-        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover {danger
-            ? 'text-zam-danger'
-            : 'text-zam-textSecondary hover:text-zam-textPrimary'}"
+        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover {danger
+            ? 'text-quark-danger'
+            : 'text-quark-textSecondary hover:text-quark-textPrimary'}"
     >
         {#if icon && typeof icon !== "string"}
             {@const Icon = icon}
             <Icon
                 size={16}
                 class="flex-shrink-0 {danger
-                    ? 'text-zam-danger'
-                    : 'text-zam-textMuted'}"
+                    ? 'text-quark-danger'
+                    : 'text-quark-textMuted'}"
             />
         {:else if icon}
             <!-- A plugin's icon: an SVG path in a 24x24 box. -->
             <svg
                 class="w-4 h-4 flex-shrink-0 {danger
-                    ? 'text-zam-danger'
-                    : 'text-zam-textMuted'}"
+                    ? 'text-quark-danger'
+                    : 'text-quark-textMuted'}"
                 fill="currentColor"
                 viewBox="0 0 24 24"><path d={icon} /></svg
             >
         {:else}
             <span
-                class="initials-glyph w-4 h-4 flex-shrink-0 grid place-items-center text-xs font-semibold text-zam-textMuted"
+                class="initials-glyph w-4 h-4 flex-shrink-0 grid place-items-center text-xs font-semibold text-quark-textMuted"
                 >{label.slice(0, 1)}</span
             >
         {/if}
@@ -164,7 +164,7 @@
         }}
         oncontextmenu={(e) => onContextMenu?.(e)}
         style:visibility="hidden"
-        class="fixed z-50 bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-48 max-w-64 overflow-y-auto"
+        class="fixed z-50 bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-48 max-w-64 overflow-y-auto"
     >
         {#if targetRows.length > 0}
             {#each targetRows as row (row.key)}
@@ -173,7 +173,7 @@
                     row.run();
                 })}
             {/each}
-            <div class="h-px bg-zam-divider my-1"></div>
+            <div class="h-px bg-quark-divider my-1"></div>
         {/if}
         {#each safeRows as row (row.key)}
             {@render item(row.label, MESSAGE_ACTION_ICONS[row.key], false, () =>
@@ -181,7 +181,7 @@
             )}
         {/each}
         {#if pluginRows.length > 0}
-            <div class="h-px bg-zam-divider my-1"></div>
+            <div class="h-px bg-quark-divider my-1"></div>
             {#each pluginRows as row (row.entryId)}
                 {@render item(row.label, row.icon, false, () =>
                     runPlugin(row.key),
@@ -189,7 +189,7 @@
             {/each}
         {/if}
         {#if dangerRows.length > 0}
-            <div class="h-px bg-zam-divider my-1"></div>
+            <div class="h-px bg-quark-divider my-1"></div>
             {#each dangerRows as row (row.key)}
                 {@render item(
                     row.label,

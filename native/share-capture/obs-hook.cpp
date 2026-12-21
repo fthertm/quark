@@ -1,4 +1,4 @@
-// Optional OBS-style game capture for zam-share.exe. See obs-hook.h.
+// Optional OBS-style game capture for quark-share.exe. See obs-hook.h.
 //
 // Ported from OBS Studio 33.0.3 (plugins/win-capture/game-capture.c: init_keepalive,
 // init_texture_mutexes, init_hook_info, init_events, init_capture_data, init_shtex_capture,
@@ -227,11 +227,11 @@ bool allowedTarget(DWORD pid, std::string& why) {
     const std::wstring tl = lowerW(target);
     const std::wstring base = lowerW(baseOfW(target));
     if (pid == parent) {
-        why = "target is Zam's parent process";
+        why = "target is Quark's parent process";
         return false;
     }
     if (!parentExe.empty() && (tl == lowerW(parentExe) || dirOfW(tl) == dirOfW(lowerW(parentExe)))) {
-        why = "target belongs to Zam/Electron";
+        why = "target belongs to Quark/Electron";
         return false;
     }
     if (!self.empty() && dirOfW(tl) == dirOfW(lowerW(self))) {
@@ -239,9 +239,9 @@ bool allowedTarget(DWORD pid, std::string& why) {
         return false;
     }
     // Zam's own executables (packaged and helper binaries) and the Electron runtime, by exact name.
-    for (const wchar_t* z : {L"zam.exe", L"electron.exe", L"zam-share.exe", L"zam-media.exe", L"zam-app-audio.exe"}) {
+    for (const wchar_t* z : {L"quark.exe", L"electron.exe", L"quark-share.exe", L"quark-media.exe", L"quark-app-audio.exe"}) {
         if (base == z) {
-            why = "target is Zam/Electron";
+            why = "target is Quark/Electron";
             return false;
         }
     }

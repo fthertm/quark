@@ -28,8 +28,8 @@ const steamWire = () => ({
 });
 
 describe("game invite key", () => {
-    it("is the custom content key Zam reads", () => {
-        expect(GAME_INVITE_KEY).toBe("moe.crafty.matrix.game_invite");
+    it("is the custom content key Quark reads", () => {
+        expect(GAME_INVITE_KEY).toBe("com.fatihertem.quark.game_invite");
     });
 });
 

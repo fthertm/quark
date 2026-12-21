@@ -23,7 +23,7 @@ installLogCapture();
 installStorageErrorHandlers();
 startStorageMonitor();
 
-const STALE_BUILD_RELOAD_KEY = "zam:stale-build-reload";
+const STALE_BUILD_RELOAD_KEY = "quark:stale-build-reload";
 
 // Chrome, Safari and Firefox wording for a failed `import()`, plus Vite's
 // own preload failure.

@@ -64,7 +64,7 @@ describe("normalizerMemory", () => {
     });
 
     it("survives garbage in storage", () => {
-        localStorage.setItem("zam.voiceLevels.v1", "{not json");
+        localStorage.setItem("quark.voiceLevels.v1", "{not json");
         expect(rememberedLevel("@a:s")).toBeNull();
     });
 });

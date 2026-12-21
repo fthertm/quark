@@ -1,5 +1,5 @@
 {
-  "note": "Test vectors for the direct file transfer v2 draft (Vommet issue 1474, with Zam).\n\nDeterministic inputs; run with Python 3 and the `cryptography` package:\n    python3 generate.py > vectors.json\nByte strings are lowercase hex. Blocks are 1 MiB, so files are described by a\ngenerator rule, not inlined: byte j of the file is (j * 7 + 3) % 251.",
+  "note": "Test vectors for the direct file transfer v2 draft (Vommet issue 1474, with Quark).\n\nDeterministic inputs; run with Python 3 and the `cryptography` package:\n    python3 generate.py > vectors.json\nByte strings are lowercase hex. Blocks are 1 MiB, so files are described by a\ngenerator rule, not inlined: byte j of the file is (j * 7 + 3) % 251.",
   "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "hash_key": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
   "transfer_id": "dGVzdC10cmFuc2Zlci1pZA",

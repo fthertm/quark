@@ -117,12 +117,12 @@
 {#snippet body()}
     <div class="space-y-1">
         <h3
-            class="px-2 py-1 text-xs text-zam-textMuted uppercase font-semibold tracking-wide"
+            class="px-2 py-1 text-xs text-quark-textMuted uppercase font-semibold tracking-wide"
         >
             {t("callView.widgets")}
         </h3>
         {#if widgets.length === 0}
-            <p class="px-2 py-1.5 text-sm text-zam-textMuted">
+            <p class="px-2 py-1.5 text-sm text-quark-textMuted">
                 {t("callView.noWidgets")}
             </p>
         {:else}
@@ -140,22 +140,22 @@
                                 : t("callView.openWidgetInCall", {
                                       widget: w.name,
                                   })}
-                            class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-start hover:bg-zam-messageHover transition-colors"
+                            class="w-full flex items-center gap-2 px-2 py-1.5 rounded text-start hover:bg-quark-messageHover transition-colors"
                         >
                             <span class="flex-1 min-w-0">
                                 <span
-                                    class="block text-sm font-semibold text-zam-textPrimary truncate"
+                                    class="block text-sm font-semibold text-quark-textPrimary truncate"
                                     >{w.name}</span
                                 >
                                 <span
-                                    class="block text-xs text-zam-textMuted truncate"
+                                    class="block text-xs text-quark-textMuted truncate"
                                     >{widgetOrigin(w.url) ?? w.url}</span
                                 >
                             </span>
                             {#if open}
                                 <Check
                                     size={16}
-                                    class="text-zam-accent flex-shrink-0"
+                                    class="text-quark-accent flex-shrink-0"
                                     aria-hidden="true"
                                 />
                             {/if}
@@ -171,7 +171,7 @@
     <button
         type="button"
         onclick={toggle}
-        class="{buttonClass} {anchor ? 'text-zam-accent' : idleClass}"
+        class="{buttonClass} {anchor ? 'text-quark-accent' : idleClass}"
         title={t("callView.widgets")}
         aria-label={t("callView.widgets")}
         aria-haspopup="dialog"
@@ -196,7 +196,7 @@
                     opacity: 0,
                     duration: motionOK() ? 120 : 0,
                 }}
-                class="fixed z-50 w-72 rounded-lg bg-zam-backgroundTertiary border border-zam-divider shadow-xl p-2 overflow-y-auto"
+                class="fixed z-50 w-72 rounded-lg bg-quark-backgroundTertiary border border-quark-divider shadow-xl p-2 overflow-y-auto"
                 role="dialog"
                 aria-label={t("callView.widgets")}
             >

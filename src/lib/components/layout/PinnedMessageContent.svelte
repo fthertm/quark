@@ -271,7 +271,7 @@
         {#if kind === "image"}
             <button
                 type="button"
-                class="block max-w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent cursor-zoom-in"
+                class="block max-w-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent cursor-zoom-in"
                 onclick={openViewer}
                 disabled={openingFull}
             >
@@ -299,17 +299,17 @@
         {/if}
     {:else}
         <div
-            class="w-40 h-24 max-w-full rounded-lg bg-zam-backgroundTertiary animate-pulse"
+            class="w-40 h-24 max-w-full rounded-lg bg-quark-backgroundTertiary animate-pulse"
             aria-hidden="true"
         ></div>
     {/if}
     {#if caption}
-        <p class="text-xs text-zam-textMuted line-clamp-3 break-words mt-1">
+        <p class="text-xs text-quark-textMuted line-clamp-3 break-words mt-1">
             {caption}
         </p>
     {/if}
 {:else}
-    <p class="text-xs text-zam-textMuted line-clamp-3 break-words">
+    <p class="text-xs text-quark-textMuted line-clamp-3 break-words">
         {fallbackText}
     </p>
 {/if}

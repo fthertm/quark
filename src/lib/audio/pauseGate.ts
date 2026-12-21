@@ -22,7 +22,7 @@ export async function createPauseGateNode(
         ready.catch(() => loaded.delete(ctx));
     }
     await ready;
-    return new AudioWorkletNode(ctx, "zam-pause-gate", {
+    return new AudioWorkletNode(ctx, "quark-pause-gate", {
         numberOfInputs: 2,
         numberOfOutputs: 1,
         channelCount: 1,

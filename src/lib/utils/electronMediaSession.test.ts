@@ -457,7 +457,7 @@ describe("cover art from URLs", () => {
     });
 
     it("reads a file:// art file, and refuses one that is not an image", async () => {
-        const dir = mkdtempSync(join(tmpdir(), "zam-art-"));
+        const dir = mkdtempSync(join(tmpdir(), "quark-art-"));
         try {
             const png = join(dir, "cover.png");
             const text = join(dir, "notes.png");
@@ -476,7 +476,7 @@ describe("cover art from URLs", () => {
 
     it("refuses a file:// image outside the cache and temp folders", async () => {
         // The working directory is the project, not a place players keep covers.
-        const outside = join(process.cwd(), "zam-art-outside.png");
+        const outside = join(process.cwd(), "quark-art-outside.png");
         writeFileSync(outside, PNG);
         try {
             expect(await readArt(pathToFileURL(outside).href)).toBeUndefined();

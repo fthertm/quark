@@ -10,7 +10,7 @@
 
     // Grey shields are advisory, red ones are a security warning.
     const toneClass = $derived(
-        shield.tone === "danger" ? "text-zam-danger" : "text-zam-textMuted",
+        shield.tone === "danger" ? "text-quark-danger" : "text-quark-textMuted",
     );
 </script>
 

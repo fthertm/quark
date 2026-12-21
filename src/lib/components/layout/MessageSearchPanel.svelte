@@ -371,7 +371,7 @@
             ts: e.getTs(),
             hasLink:
                 hasHtmlLink(content.formatted_body) ||
-                content["moe.crafty.zam.has_link"] === true,
+                content["com.fatihertem.quark.has_link"] === true,
         };
     }
 
@@ -553,18 +553,18 @@
 <div
     class="{interfaceState.isMobile
         ? ''
-        : 'w-72'} h-full flex flex-col bg-zam-backgroundSecondary border-l border-zam-divider"
+        : 'w-72'} h-full flex flex-col bg-quark-backgroundSecondary border-l border-quark-divider"
 >
     <div
-        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-zam-divider flex-shrink-0"
+        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-quark-divider flex-shrink-0"
     >
         <h3
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide flex-1 truncate"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide flex-1 truncate"
         >
             {t("messageSearchPanel.searchMessages")}
         </h3>
         <div
-            class="flex items-center rounded bg-zam-backgroundTertiary p-0.5 text-[11px]"
+            class="flex items-center rounded bg-quark-backgroundTertiary p-0.5 text-[11px]"
         >
             <button
                 type="button"
@@ -572,8 +572,8 @@
                     if (scope !== "room") scope = "room";
                 }}
                 class="px-1.5 py-0.5 rounded transition-colors {scope === 'room'
-                    ? 'bg-zam-backgroundSecondary text-zam-textPrimary font-medium'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'bg-quark-backgroundSecondary text-quark-textPrimary font-medium'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                 >{t("messageSearchPanel.thisRoom")}</button
             >
             <button
@@ -582,8 +582,8 @@
                     if (scope !== "all") scope = "all";
                 }}
                 class="px-1.5 py-0.5 rounded transition-colors {scope === 'all'
-                    ? 'bg-zam-backgroundSecondary text-zam-textPrimary font-medium'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'bg-quark-backgroundSecondary text-quark-textPrimary font-medium'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                 >{t("messageSearchPanel.allRooms")}</button
             >
         </div>
@@ -594,14 +594,14 @@
             e.preventDefault();
             runSearch();
         }}
-        class="p-2 border-b border-zam-divider flex-shrink-0"
+        class="p-2 border-b border-quark-divider flex-shrink-0"
     >
         <input
             bind:this={inputEl}
             bind:value={term}
             type="text"
             placeholder={t("messageSearchPanel.searchTryFromOrHasImage")}
-            class="w-full px-2 py-1.5 text-sm rounded bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted outline-none focus:ring-1 focus:ring-zam-accent"
+            class="w-full px-2 py-1.5 text-sm rounded bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted outline-none focus:ring-1 focus:ring-quark-accent"
             oninput={() => {
                 updateActiveToken();
             }}
@@ -630,13 +630,13 @@
         />
         {#if activeToken && suggestions.length > 0}
             <div
-                class="mt-1 max-h-64 overflow-y-auto bg-zam-backgroundSecondary border border-zam-divider rounded-lg"
+                class="mt-1 max-h-64 overflow-y-auto bg-quark-backgroundSecondary border border-quark-divider rounded-lg"
             >
                 {#each suggestions as s, i}
                     <button
                         type="button"
                         class="w-full text-start px-3 py-2 text-sm transition-colors"
-                        class:bg-zam-messageHover={i === selectedIdx}
+                        class:bg-quark-messageHover={i === selectedIdx}
                         onpointerdown={(e) => {
                             e.preventDefault();
                             commit(s);
@@ -645,9 +645,9 @@
                             selectedIdx = i;
                         }}
                     >
-                        <div class="text-zam-textPrimary">{s.label}</div>
+                        <div class="text-quark-textPrimary">{s.label}</div>
                         {#if s.sub}
-                            <div class="text-xs text-zam-textMuted">
+                            <div class="text-xs text-quark-textMuted">
                                 {s.sub}
                             </div>
                         {/if}
@@ -661,38 +661,38 @@
         {#if searching && rows.length === 0}
             <div class="flex flex-col items-center gap-2 mt-8 px-4">
                 <div
-                    class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                    class="w-5 h-5 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                 ></div>
                 {#if peerStatus === "searching"}
-                    <p class="text-xs text-zam-textMuted text-center">
+                    <p class="text-xs text-quark-textMuted text-center">
                         {t("messageSearchPanel.searchingOtherDevice")}
                     </p>
                 {/if}
             </div>
         {:else if error}
-            <p class="text-sm text-zam-danger text-center mt-8 px-4">
+            <p class="text-sm text-quark-danger text-center mt-8 px-4">
                 {error}
             </p>
         {:else if searched === null}
-            <p class="text-sm text-zam-textMuted text-center mt-8 px-4">
+            <p class="text-sm text-quark-textMuted text-center mt-8 px-4">
                 {scope === "all"
                     ? t("messageSearchPanel.searchForMessagesAllRooms")
                     : t("messageSearchPanel.searchForMessagesInThisRoom")}
             </p>
         {:else if rows.length === 0}
-            <p class="text-sm text-zam-textMuted text-center mt-8 px-4">
+            <p class="text-sm text-quark-textMuted text-center mt-8 px-4">
                 {hasMore
                     ? t("messageSearchPanel.noMatchesInTheResultsLoaded")
                     : t("messageSearchPanel.noResultsFor", { searched })}
             </p>
             {#if peerStatus === "responded"}
-                <p class="text-xs text-zam-textMuted text-center mt-2 px-4">
+                <p class="text-xs text-quark-textMuted text-center mt-2 px-4">
                     {usedLocal && isEventIndexActive()
                         ? t("messageSearchPanel.includesOtherDevice")
                         : t("messageSearchPanel.searchedOtherDevice")}
                 </p>
             {:else if peerStatus === "no-peer"}
-                <p class="text-xs text-zam-textMuted text-center mt-2 px-4">
+                <p class="text-xs text-quark-textMuted text-center mt-2 px-4">
                     {t("messageSearchPanel.noOtherDevice")}
                 </p>
             {/if}
@@ -701,7 +701,7 @@
                     <button
                         onclick={loadMore}
                         disabled={loadingMore}
-                        class="w-full py-1.5 text-xs text-zam-accent hover:underline disabled:opacity-50"
+                        class="w-full py-1.5 text-xs text-quark-accent hover:underline disabled:opacity-50"
                     >
                         {loadingMore
                             ? t("common.loading")
@@ -710,17 +710,17 @@
                 </div>
             {/if}
         {:else}
-            <p class="text-xs text-zam-textMuted px-4 mt-2">
+            <p class="text-xs text-quark-textMuted px-4 mt-2">
                 {t("messageSearchPanel.resultCount", { count: resultCount })}
             </p>
             {#if peerStatus === "responded"}
-                <p class="text-xs text-zam-textMuted px-4 mt-0.5">
+                <p class="text-xs text-quark-textMuted px-4 mt-0.5">
                     {usedLocal && isEventIndexActive()
                         ? t("messageSearchPanel.includesOtherDevice")
                         : t("messageSearchPanel.searchedOtherDevice")}
                 </p>
             {:else if peerStatus === "no-peer"}
-                <p class="text-xs text-zam-textMuted px-4 mt-0.5">
+                <p class="text-xs text-quark-textMuted px-4 mt-0.5">
                     {t("messageSearchPanel.noOtherDevice")}
                 </p>
             {/if}
@@ -737,7 +737,7 @@
                         eventRoomId !== room.roomId}
                     <button
                         onclick={() => void jumpTo(eventRoomId, event.getId()!)}
-                        class="w-full text-start p-2 rounded-lg hover:bg-zam-messageHover transition-colors"
+                        class="w-full text-start p-2 rounded-lg hover:bg-quark-messageHover transition-colors"
                     >
                         <div class="flex items-center gap-2 mb-1">
                             <Avatar
@@ -747,27 +747,27 @@
                                 size={18}
                             />
                             <span
-                                class="text-xs font-semibold text-zam-textPrimary truncate"
+                                class="text-xs font-semibold text-quark-textPrimary truncate"
                                 >{name}</span
                             >
                             <span
-                                class="text-xs text-zam-textMuted ms-auto flex-shrink-0"
+                                class="text-xs text-quark-textMuted ms-auto flex-shrink-0"
                                 >{compactDateTime(event.getTs())}</span
                             >
                         </div>
                         {#if showRoomTag}
                             <div
-                                class="text-[11px] text-zam-textMuted truncate mb-0.5"
+                                class="text-[11px] text-quark-textMuted truncate mb-0.5"
                             >
                                 #{getRoomDisplayName(eventRoom)}
                             </div>
                         {/if}
                         <p
-                            class="text-xs text-zam-textMuted line-clamp-3 break-words"
+                            class="text-xs text-quark-textMuted line-clamp-3 break-words"
                         >
                             {#each buildSnippetSegments(event.getContent().body, highlights) as segment, i (i)}
                                 {#if segment.highlight}<mark
-                                        class="bg-zam-accent/40 text-zam-textPrimary rounded-sm px-px"
+                                        class="bg-quark-accent/40 text-quark-textPrimary rounded-sm px-px"
                                         >{segment.text}</mark
                                     >{:else}{segment.text}{/if}
                             {/each}
@@ -778,7 +778,7 @@
                     <button
                         onclick={loadMore}
                         disabled={loadingMore}
-                        class="w-full py-1.5 text-xs text-zam-accent hover:underline disabled:opacity-50"
+                        class="w-full py-1.5 text-xs text-quark-accent hover:underline disabled:opacity-50"
                     >
                         {loadingMore
                             ? t("common.loading")

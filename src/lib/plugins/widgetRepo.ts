@@ -170,7 +170,7 @@ async function uploadRepoWidgetIcon(
         await verifyWidgetBytes(bytes, icon);
         return await uploadWidgetIcon(bytes);
     } catch (err) {
-        console.warn("[zam] widget icon skipped", err);
+        console.warn("[quark] widget icon skipped", err);
         return undefined;
     }
 }

@@ -9,8 +9,8 @@ import type { RoomWidget } from "./widgets";
 
 const NOW = 1_800_000_000_000;
 const MIN = 60_000;
-const BUNDLE = "com.zam.four-in-a-row";
-const OTHER = "com.zam.chess";
+const BUNDLE = "com.fatihertem.quark.four-in-a-row";
+const OTHER = "com.fatihertem.quark.chess";
 const A = "@a:example.org";
 const B = "@b:example.org";
 const C = "@c:example.org";
@@ -25,7 +25,10 @@ function genesis(
         eventId,
         sender,
         ts,
-        content: { kind: "new", "moe.crafty.game": { v: 2, bundle } },
+        content: {
+            kind: "new",
+            "com.fatihertem.quark.game": { v: 2, bundle },
+        },
     };
 }
 
@@ -44,8 +47,11 @@ function move(
         content: {
             kind: "move",
             game: gameId,
-            "m.relates_to": { rel_type: "moe.crafty.game", event_id: gameId },
-            "moe.crafty.game": { v: 2, bundle, ...extra },
+            "m.relates_to": {
+                rel_type: "com.fatihertem.quark.game",
+                event_id: gameId,
+            },
+            "com.fatihertem.quark.game": { v: 2, bundle, ...extra },
         },
     };
 }
@@ -163,13 +169,20 @@ describe("collectLiveGames", () => {
                     eventId: "$y",
                     sender: A,
                     ts: NOW,
-                    content: { "moe.crafty.game": { v: 1, bundle: BUNDLE } },
+                    content: {
+                        "com.fatihertem.quark.game": {
+                            v: 1,
+                            bundle: BUNDLE,
+                        },
+                    },
                 },
                 {
                     eventId: "$z",
                     sender: A,
                     ts: NOW,
-                    content: { "moe.crafty.game": { v: 2, bundle: "" } },
+                    content: {
+                        "com.fatihertem.quark.game": { v: 2, bundle: "" },
+                    },
                 },
                 { eventId: "$n", sender: A, ts: NOW, content: null },
             ],
@@ -186,7 +199,10 @@ describe("collectLiveGames", () => {
                     sender: A,
                     ts: NOW,
                     content: {
-                        "moe.crafty.game": { v: 2, bundle: BUNDLE },
+                        "com.fatihertem.quark.game": {
+                            v: 2,
+                            bundle: BUNDLE,
+                        },
                         "m.relates_to": {
                             rel_type: "m.thread",
                             event_id: "$root",

@@ -1,6 +1,6 @@
 # MSCXXXX: Bundle widgets
 
-Draft, written from Zam's implementation. Not submitted.
+Draft, written from Quark's implementation. Not submitted.
 
 A room widget today is a URL. Whoever adds it needs somewhere to host the page, every member's
 client loads it from that host, and the host can change what it serves at any time, for everyone,
@@ -48,9 +48,9 @@ Example:
 ```json
 {
   "type": "im.vector.modular.widgets",
-  "state_key": "zam_1764790000000_a1b2c3",
+  "state_key": "quark_1764790000000_a1b2c3",
   "content": {
-    "id": "zam_1764790000000_a1b2c3",
+    "id": "quark_1764790000000_a1b2c3",
     "type": "m.custom",
     "name": "Daily Word",
     "url": "https://example.org/widget.html?roomId=$matrix_room_id&userId=$matrix_user_id&theme=$org.matrix.msc2873.client_theme&lang=$org.matrix.msc2873.client_language",
@@ -141,7 +141,7 @@ the content it replaced.
 An opaque origin has no `localStorage`, `IndexedDB` or cookies. Most small widgets need somewhere
 to keep a little state (a streak, settings), so a client SHOULD give each bundle a
 `localStorage`-shaped store that it persists itself, scoped to the account, room and widget id. It
-SHOULD cap the size (Zam uses 2 MiB of key and value characters per widget). `sessionStorage` MAY
+SHOULD cap the size (Quark uses 2 MiB of key and value characters per widget). `sessionStorage` MAY
 be provided in memory only.
 
 This store is local to the client and device. It is not synced and is not part of this proposal's
@@ -225,8 +225,8 @@ about the file: the sender chose it. Clients MUST NOT treat a bundle as more tru
 
 | Stable | Unstable |
 |---|---|
-| `m.bundle` (in widget `data`) | `moe.crafty.bundle` |
-| manifest `id="m.widget"` | `id="zam-widget"` |
+| `m.bundle` (in widget `data`) | `com.fatihertem.quark.bundle` |
+| manifest `id="m.widget"` | `id="quark-widget"` |
 
 ## Dependencies
 

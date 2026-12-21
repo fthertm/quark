@@ -2,7 +2,7 @@
  * Pure protocol, validation, mirroring, and responsive layout math for
  * drag-and-drop sticker attachments on messages.
  *
- * Events use type & relation `moe.crafty.matrix.sticker_attachment` so they
+ * Events use type & relation `com.fatihertem.quark.sticker_attachment` so they
  * stay encrypted in E2EE rooms while `m.relates_to` stays in the clear on the
  * wire (same pattern as MSC4558 thread names in `threadName.ts`).
  */
@@ -10,11 +10,11 @@
 import { parseMxc } from "./mxcUri";
 
 export const STICKER_ATTACHMENT_EVENT_TYPE =
-    "moe.crafty.matrix.sticker_attachment";
+    "com.fatihertem.quark.sticker_attachment";
 export const STICKER_ATTACHMENT_REL_TYPE =
-    "moe.crafty.matrix.sticker_attachment";
+    "com.fatihertem.quark.sticker_attachment";
 export const STICKER_ATTACHMENT_PUSH_RULE_ID =
-    "moe.crafty.rule.sticker_attachment";
+    "com.fatihertem.quark.rule.sticker_attachment";
 
 export const BASE_STICKER_SIZE_PX = 64;
 export const COMPACT_STICKER_SIZE_PX = 56;

@@ -234,7 +234,7 @@ async function receivePendingToDevice(
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    conn_id: "zam-push-todevice",
+                    conn_id: "quark-push-todevice",
                     extensions: { to_device: { enabled: true } },
                 }),
                 signal: AbortSignal.timeout(TO_DEVICE_MSC4186_TIMEOUT_MS),

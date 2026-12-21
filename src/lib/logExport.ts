@@ -50,7 +50,7 @@ export async function buildLogExport(): Promise<string> {
     const deviceId = mx?.getDeviceId() ?? null;
     const keys = await getOwnDeviceKeyInfo();
     const header = [
-        "=== Zam client logs ===",
+        "=== Quark client logs ===",
         `exported: ${new Date().toISOString()}`,
         `version: ${APP_VERSION}`,
         `platform: ${platformName()}`,
@@ -92,7 +92,7 @@ export async function buildLogExport(): Promise<string> {
 
 export function logExportFilename(now = new Date()): string {
     const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, "-");
-    return `zam-logs-${stamp}.txt`;
+    return `quark-logs-${stamp}.txt`;
 }
 
 /** Save the export as a .txt (Downloads on Android, a download on web). */

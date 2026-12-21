@@ -9,7 +9,7 @@ function cmd(name: string) {
 
 describe("slash-fun manifest", () => {
     it("declares the built-in id + commands capability", () => {
-        expect(manifest.id).toBe("zam.slash-fun");
+        expect(manifest.id).toBe("quark.slash-fun");
         expect(manifest.entry).toBe("builtin");
         expect(manifest.capabilities).toContain("commands");
     });

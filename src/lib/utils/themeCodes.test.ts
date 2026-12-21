@@ -40,10 +40,12 @@ describe("findThemeCodeSpans", () => {
     });
 
     it("ignores text that is not a decodable theme", () => {
-        expect(findThemeCodeSpans("zam-theme:")).toEqual([]);
-        expect(findThemeCodeSpans("zam-theme:!!!")).toEqual([]);
-        expect(findThemeCodeSpans("zam-theme:" + btoa("not json"))).toEqual([]);
-        expect(findThemeCodeSpans("zam-theme:abc")).toEqual([]);
+        expect(findThemeCodeSpans("quark-theme:")).toEqual([]);
+        expect(findThemeCodeSpans("quark-theme:!!!")).toEqual([]);
+        expect(findThemeCodeSpans("quark-theme:" + btoa("not json"))).toEqual(
+            [],
+        );
+        expect(findThemeCodeSpans("quark-theme:abc")).toEqual([]);
     });
 
     it("returns nothing for text without the prefix", () => {
@@ -59,7 +61,7 @@ describe("themeCodeChipsHtml", () => {
 
     it("replaces a code in text with a chip carrying the raw code", () => {
         const out = themeCodeChipsHtml(`<p>try ${code}</p>`, label);
-        expect(out).toContain(`data-zam-theme-code="${code}"`);
+        expect(out).toContain(`data-quark-theme-code="${code}"`);
         expect(out).toContain(`title="${code}"`);
         expect(out).toContain("<span>Ocean</span>");
         expect(out.startsWith("<p>try <button")).toBe(true);
@@ -103,7 +105,7 @@ describe("themeCodeChipsHtml", () => {
         );
         expect(out).toContain('title="a');
         expect(out).toContain('<button type="button"');
-        expect(out).toContain('data-zam-theme-code="' + code + '"');
+        expect(out).toContain('data-quark-theme-code="' + code + '"');
         expect(out).not.toContain(`<span title="a>b">${code}`);
     });
 
@@ -117,7 +119,7 @@ describe("themeCodeChipsHtml", () => {
             `<pre><code>${code}</code></pre>`,
             label,
         );
-        expect(out).toContain('data-zam-theme-code="');
+        expect(out).toContain('data-quark-theme-code="');
         expect(out.startsWith("<pre><code><button")).toBe(true);
     });
 

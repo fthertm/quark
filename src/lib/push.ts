@@ -42,7 +42,7 @@ import {
 // below. The example placeholder counts as "not configured".
 //
 // Sygnal is the standard Matrix push gateway (https://github.com/matrix-org/sygnal);
-// configure an `apps` entry with type `gcm`/`fcm_v1`, app_id `moe.crafty.matrix`,
+// configure an `apps` entry with type `gcm`/`fcm_v1`, app_id `com.fatihertem.quark`,
 // and your Firebase credentials there.
 const PUSH_GATEWAY_URL =
     (import.meta.env as Record<string, string | undefined>)
@@ -51,7 +51,7 @@ const PUSH_GATEWAY_URL =
 
 // Must match the app_id configured for this app in Sygnal. UnifiedPush pushers
 // use it too: Matrix gateways for UnifiedPush ignore the app_id.
-const APP_ID = "moe.crafty.matrix";
+const APP_ID = "com.fatihertem.quark";
 
 // Prefix of the pusher's device_display_name; stale-pusher cleanup and the
 // debug check match on it.
@@ -310,7 +310,7 @@ async function registerPusherCustom(
         await (matrixClient as any).setPusher({
             kind: "http",
             app_id: appId,
-            app_display_name: "Zam",
+            app_display_name: "Quark",
             device_display_name: `${DEVICE_LABEL} (${deviceId})`,
             pushkey,
             lang: navigator.language || "en",
@@ -662,7 +662,7 @@ export async function verifyPushGateways(
             pushers.filter((p) => !isUnifiedPush(p)),
         );
         // The pushers list is account-wide and each device keeps its own
-        // zam_tag, so the tag is not compared here (it would flag every other
+        // quark_tag, so the tag is not compared here (it would flag every other
         // device). Our UnifiedPush pushers are only checkable once this device
         // knows the gateway paired with its endpoint.
         if (!ownUp.length || !pushDebug.upGateway) return sygnal;

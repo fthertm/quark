@@ -14,10 +14,10 @@ def pkgVersionCode = pkgSemver ?
         1
 
 android {
-    namespace = "moe.crafty.matrix"
+    namespace = "com.fatihertem.quark"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "moe.crafty.matrix"
+        applicationId "com.fatihertem.quark"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode pkgVersionCode

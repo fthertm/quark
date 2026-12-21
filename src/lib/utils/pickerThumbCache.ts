@@ -14,8 +14,8 @@
 // static/sw.js cannot import this file: it repeats both constants, and
 // pickerThumbCache.test.ts fails if they drift.
 
-export const PICKER_THUMB_PARAM = "zam_picker_thumb";
-export const PICKER_THUMB_CACHE_PREFIX = "zam-picker-thumbs:";
+export const PICKER_THUMB_PARAM = "quark_picker_thumb";
+export const PICKER_THUMB_CACHE_PREFIX = "quark-picker-thumbs:";
 
 /**
  * Edge, in px, of the server thumbnail requested for custom emoji and sticker

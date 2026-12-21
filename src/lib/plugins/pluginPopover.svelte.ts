@@ -1,5 +1,5 @@
 /**
- * The zam.ui.openPopover backing store (spec §6). A plugin popover is a
+ * The quark.ui.openPopover backing store (spec §6). A plugin popover is a
  * transient single popup, so it reuses the app's single-slot modal stack
  * (interface.svelte.ts): opening it claims the "plugin-popover" ModalId, which
  * closes any other open popup, and Escape/backdrop/supersede all dismiss it

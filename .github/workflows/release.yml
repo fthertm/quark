@@ -49,7 +49,7 @@ jobs:
 
     # The web UI as a signed bundle, so desktop apps update it without a
     # reinstall (electron/bundleUpdater.cjs). Repository secret
-    # ZAM_BUNDLE_SIGNING_KEY = the private key from scripts/gen-bundle-key.mjs
+    # QUARK_BUNDLE_SIGNING_KEY = the private key from scripts/gen-bundle-key.mjs
     # (its public half is electron/bundleKey.cjs). Without the secret no bundle
     # is made and the release is installers only, which every app still takes.
     bundle:
@@ -75,9 +75,14 @@ jobs:
                   include-hidden-files: true
                   retention-days: 1
             - name: Sign the web bundle
-              run: node scripts/build-bundle.mjs
               env:
-                  ZAM_BUNDLE_SIGNING_KEY: ${{ secrets.ZAM_BUNDLE_SIGNING_KEY }}
+                  QUARK_BUNDLE_SIGNING_KEY: ${{ secrets.QUARK_BUNDLE_SIGNING_KEY }}
+              run: |
+                  if [ -n "$QUARK_BUNDLE_SIGNING_KEY" ]; then
+                    node scripts/build-bundle.mjs
+                  else
+                    echo "QUARK_BUNDLE_SIGNING_KEY not set; skipping web bundle signing."
+                  fi
             - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                   name: web-bundle
@@ -209,7 +214,7 @@ jobs:
               run: |
                   mkdir -p release-files
                   APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -n1)
-                  cp "$APK" "release-files/zam-${{ needs.check.outputs.version }}.apk"
+                  cp "$APK" "release-files/quark-${{ needs.check.outputs.version }}.apk"
             - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
               with:
                   name: android
@@ -323,14 +328,14 @@ jobs:
                     printf '%s' "$out"
                   }
                   {
-                    echo "## Download Zam"
+                    echo "## Download Quark"
                     echo
                     echo "| Platform | Download |"
                     echo "| --- | --- |"
                     echo "| 🪟 **Windows** | $(join "$(link "**Installer**" '*Setup*.exe')" "$(link 'Portable' '*Portable*.exe')") |"
                     echo "| 🤖 **Android** | $(link "**APK**" '*.apk') |"
                     echo
-                    echo "The other files below (\`.yml\`, \`.blockmap\`, \`.zbundle\`) are used by Zam's built-in updater. You don't need them."
+                    echo "The other files below (\`.yml\`, \`.blockmap\`, \`.zbundle\`) are used by Quark's built-in updater. You don't need them."
                     echo
                   } > "$RUNNER_TEMP/download-table.md"
                   cat "$RUNNER_TEMP/release-body.md" >> "$RUNNER_TEMP/download-table.md"

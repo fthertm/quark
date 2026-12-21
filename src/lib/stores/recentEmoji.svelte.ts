@@ -60,7 +60,7 @@ export function initRecentEmoji(): () => void {
         if (writeTimer === null) recentEmojiState.items = loadFromAccount();
     });
     const unsubAccount = onAccountData((type) => {
-        if (type !== "moe.crafty.matrix.recent_emoji") return;
+        if (type !== "com.fatihertem.quark.recent_emoji") return;
         // A newer local list is about to be written; ignore the echo of the
         // older one. The write that follows will be the one that sticks.
         if (writeTimer === null) recentEmojiState.items = loadFromAccount();

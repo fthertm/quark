@@ -36,30 +36,32 @@
 </script>
 
 <details
-    class="mx-4 my-0.5 rounded bg-zam-backgroundTertiary/40 border border-zam-divider font-mono text-xs"
+    class="mx-4 my-0.5 rounded bg-quark-backgroundTertiary/40 border border-quark-divider font-mono text-xs"
 >
     <summary
-        class="px-2 py-1 cursor-pointer select-none flex flex-wrap items-center gap-2 text-zam-textMuted"
+        class="px-2 py-1 cursor-pointer select-none flex flex-wrap items-center gap-2 text-quark-textMuted"
     >
-        <span class="text-zam-warning/80">{time}</span>
-        <span class="text-zam-accent">{type}</span>
+        <span class="text-quark-warning/80">{time}</span>
+        <span class="text-quark-accent">{type}</span>
         {#if stateKey !== undefined && stateKey !== null}
-            <span class="text-zam-warning" title={t("debugEventItem.stateKey")}
+            <span
+                class="text-quark-warning"
+                title={t("debugEventItem.stateKey")}
                 >⊞ {stateKey || t("debugEventItem.empty")}</span
             >
         {/if}
-        <span class="text-zam-textSecondary break-all">{sender}</span>
-        {#if redacted}<span class="text-zam-danger"
+        <span class="text-quark-textSecondary break-all">{sender}</span>
+        {#if redacted}<span class="text-quark-danger"
                 >{t("debugEventItem.redacted")}</span
             >{/if}
-        {#if failureReason}<span class="text-zam-danger">{failureReason}</span
+        {#if failureReason}<span class="text-quark-danger">{failureReason}</span
             >{/if}
     </summary>
-    <div class="px-2 pb-2 pt-1 border-t border-zam-divider space-y-1">
-        <div class="text-zam-textMuted break-all">
+    <div class="px-2 pb-2 pt-1 border-t border-quark-divider space-y-1">
+        <div class="text-quark-textMuted break-all">
             {t("debugEventItem.id", { eventId })}
         </div>
         <pre
-            class="whitespace-pre-wrap break-all text-zam-textPrimary">{contentJson}</pre>
+            class="whitespace-pre-wrap break-all text-quark-textPrimary">{contentJson}</pre>
     </div>
 </details>

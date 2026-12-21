@@ -624,7 +624,7 @@
             ? ''
             : videoThumbnailUrl && !videoThumbFailed
               ? 'w-full'
-              : 'w-64 max-w-full bg-zam-backgroundSecondary'}"
+              : 'w-64 max-w-full bg-quark-backgroundSecondary'}"
         style={boxStyle}
         aria-busy="true"
     >
@@ -642,10 +642,10 @@
     </div>
 {:else if videoDecryptFailed}
     <div
-        class="flex items-center gap-3 px-4 py-3 mt-1 max-w-sm w-full bg-zam-backgroundTertiary rounded-lg"
+        class="flex items-center gap-3 px-4 py-3 mt-1 max-w-sm w-full bg-quark-backgroundTertiary rounded-lg"
     >
         <svg
-            class="w-4 h-4 text-zam-danger"
+            class="w-4 h-4 text-quark-danger"
             fill="currentColor"
             viewBox="0 0 24 24"
         >
@@ -654,12 +654,12 @@
             />
         </svg>
         <div class="flex-1 min-w-0">
-            <span class="text-xs text-zam-danger"
+            <span class="text-xs text-quark-danger"
                 >{t("messageItem.couldnTDecryptVideo")}</span
             >
         </div>
         <button
-            class="px-2 py-1 text-xs font-medium text-zam-textPrimary bg-zam-backgroundSecondary hover:bg-zam-messageHover rounded transition-colors"
+            class="px-2 py-1 text-xs font-medium text-quark-textPrimary bg-quark-backgroundSecondary hover:bg-quark-messageHover rounded transition-colors"
             onclick={retryVideoDecrypt}
         >
             {t("common.retry")}
@@ -671,22 +671,22 @@
      source is a dead click, which is exactly how this gets
      reported as "videos cannot be played at all". -->
     <div
-        class="flex items-center gap-3 px-4 py-3 mt-1 max-w-sm w-full bg-zam-backgroundTertiary rounded-lg"
+        class="flex items-center gap-3 px-4 py-3 mt-1 max-w-sm w-full bg-quark-backgroundTertiary rounded-lg"
     >
         <div
-            class="w-10 h-10 rounded-full bg-zam-backgroundSecondary flex items-center justify-center flex-shrink-0"
+            class="w-10 h-10 rounded-full bg-quark-backgroundSecondary flex items-center justify-center flex-shrink-0"
         >
             <svg
-                class="w-5 h-5 text-zam-textMuted"
+                class="w-5 h-5 text-quark-textMuted"
                 fill="currentColor"
                 viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg
             >
         </div>
         <div class="min-w-0">
-            <p class="text-sm font-medium text-zam-textPrimary truncate">
+            <p class="text-sm font-medium text-quark-textPrimary truncate">
                 {filename || t("messageItem.video")}
             </p>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("messageItem.canTBePlayedHere")}
             </p>
         </div>
@@ -805,12 +805,12 @@
              asking /media/thumbnail for the video itself would
              download the whole file (see videoThumbnailUrl). -->
             <div
-                class="flex items-center gap-3 px-4 py-3 bg-zam-backgroundTertiary group-hover:bg-zam-messageHover transition-colors rounded-lg"
+                class="flex items-center gap-3 px-4 py-3 bg-quark-backgroundTertiary group-hover:bg-quark-messageHover transition-colors rounded-lg"
             >
                 <div
                     class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 {videoFailed
-                        ? 'bg-zam-danger'
-                        : 'bg-zam-accent'}"
+                        ? 'bg-quark-danger'
+                        : 'bg-quark-accent'}"
                 >
                     <svg
                         class="w-5 h-5 text-white ms-0.5"
@@ -820,7 +820,7 @@
                 </div>
                 <div class="min-w-0">
                     <p
-                        class="text-sm font-medium text-zam-textPrimary truncate"
+                        class="text-sm font-medium text-quark-textPrimary truncate"
                     >
                         {filename || t("messageItem.video")}
                     </p>
@@ -830,8 +830,8 @@
                      done nothing at all. -->
                     <p
                         class="text-xs {videoFailed
-                            ? 'text-zam-danger'
-                            : 'text-zam-textMuted'}"
+                            ? 'text-quark-danger'
+                            : 'text-quark-textMuted'}"
                     >
                         {videoFailed
                             ? t("messageItem.playbackFailedClickToRetry")

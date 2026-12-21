@@ -67,7 +67,7 @@ export function shareAudioOptions(
             value: "system",
             label:
                 offer.system === "exclude-self"
-                    ? t("screenSharePicker.audioSystemExceptZam")
+                    ? t("screenSharePicker.audioSystemExceptQuark")
                     : t("screenSharePicker.audioSystem"),
             app: false,
         });

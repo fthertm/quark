@@ -1,7 +1,7 @@
 /**
  * A sound from a sound pack, sent into a room as an `m.audio` message. The
  * event is a plain audio file to other clients (the fallback); Zam reads the
- * `moe.crafty.sound` block to show it as a sound. Pure, so it is testable
+ * `com.fatihertem.quark.sound` block to show it as a sound. Pure, so it is testable
  * without the Matrix client.
  */
 import {
@@ -13,7 +13,7 @@ import {
 } from "$lib/utils/soundboard";
 
 /** The key of the Zam block on an `m.audio` event. */
-export const SOUND_MESSAGE_KEY = "moe.crafty.sound";
+export const SOUND_MESSAGE_KEY = "com.fatihertem.quark.sound";
 
 export interface SoundMessage {
     name: string;

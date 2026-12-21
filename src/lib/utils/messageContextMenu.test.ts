@@ -44,7 +44,7 @@ describe("shouldOpenWebMessageMenu on desktop", () => {
     it.each([
         ["link", { inLink: true }],
         ["media", { inMedia: true }],
-    ])("opens Zam's menu on a %s", (_name, override) => {
+    ])("opens Quark's menu on a %s", (_name, override) => {
         expect(shouldOpenWebMessageMenu({ ...desktop, ...override })).toBe(
             true,
         );

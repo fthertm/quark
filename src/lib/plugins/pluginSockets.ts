@@ -1,5 +1,5 @@
 /**
- * zam.network: raw TCP and UDP sockets for a plugin, through the desktop
+ * quark.network: raw TCP and UDP sockets for a plugin, through the desktop
  * app's main process (electron/pluginSockets.cjs) or the Android app's
  * PluginSockets plugin (PluginSocketsPlugin.java). Every endpoint is checked
  * against the manifest's `sockets` (socketRules.ts) before it is reached.

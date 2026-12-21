@@ -97,16 +97,16 @@
             }}
         >
             <div
-                class="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-zam-backgroundSecondary shadow-xl"
+                class="flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-quark-backgroundSecondary shadow-xl"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="screenshare-picker-title"
                 use:focusTrap={{ onEscape: cancel }}
             >
-                <div class="border-b border-zam-divider px-4 py-3">
+                <div class="border-b border-quark-divider px-4 py-3">
                     <h2
                         id="screenshare-picker-title"
-                        class="text-base font-semibold text-zam-textPrimary"
+                        class="text-base font-semibold text-quark-textPrimary"
                     >
                         {t("screenSharePicker.chooseWhatToShare")}
                     </h2>
@@ -116,7 +116,7 @@
                     {#each [{ label: t("screenSharePicker.screens"), items: groups.screens }, { label: t("screenSharePicker.windows"), items: groups.windows }] as group (group.label)}
                         {#if group.items.length}
                             <h3
-                                class="mb-2 mt-1 text-xs font-semibold uppercase tracking-wide text-zam-textMuted"
+                                class="mb-2 mt-1 text-xs font-semibold uppercase tracking-wide text-quark-textMuted"
                             >
                                 {group.label}
                             </h3>
@@ -126,7 +126,7 @@
                                 {#each group.items as source (source.id)}
                                     <button
                                         type="button"
-                                        class="group flex flex-col overflow-hidden rounded border border-transparent bg-zam-background text-start hover:border-zam-accent focus-visible:border-zam-accent"
+                                        class="group flex flex-col overflow-hidden rounded border border-transparent bg-quark-background text-start hover:border-quark-accent focus-visible:border-quark-accent"
                                         onclick={() => pick(source)}
                                     >
                                         <div
@@ -140,7 +140,7 @@
                                                 />
                                             {:else}
                                                 <span
-                                                    class="text-xs text-zam-textMuted"
+                                                    class="text-xs text-quark-textMuted"
                                                     >{t(
                                                         "screenSharePicker.noPreview",
                                                     )}</span
@@ -148,7 +148,7 @@
                                             {/if}
                                         </div>
                                         <span
-                                            class="truncate px-2 py-1.5 text-xs text-zam-textSecondary group-hover:text-zam-textPrimary"
+                                            class="truncate px-2 py-1.5 text-xs text-quark-textSecondary group-hover:text-quark-textPrimary"
                                             title={source.name}
                                         >
                                             {source.name}
@@ -163,20 +163,20 @@
                 {#if showQuality}
                     <div
                         id="screenshare-picker-quality"
-                        class="border-t border-zam-divider px-4 py-3 space-y-3 max-h-[40vh] overflow-y-auto"
+                        class="border-t border-quark-divider px-4 py-3 space-y-3 max-h-[40vh] overflow-y-auto"
                     >
                         <ScreenShareQualityChips />
                     </div>
                 {/if}
                 <div
-                    class="flex flex-wrap items-center justify-end gap-2 border-t border-zam-divider px-4 py-3"
+                    class="flex flex-wrap items-center justify-end gap-2 border-t border-quark-divider px-4 py-3"
                 >
                     <button
                         type="button"
                         onclick={() => (showQuality = !showQuality)}
                         aria-expanded={showQuality}
                         aria-controls="screenshare-picker-quality"
-                        class="me-auto rounded px-3 py-2 text-sm text-zam-textSecondary hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                        class="me-auto rounded px-3 py-2 text-sm text-quark-textSecondary hover:text-quark-textPrimary hover:bg-quark-messageHover"
                         >{#if showQuality}<ChevronDown
                                 size={12}
                                 class="inline-block align-[-2px]"
@@ -190,12 +190,12 @@
                     >
                     {#if audioOptions.length}
                         <label
-                            class="flex min-w-0 max-w-full items-center gap-2 text-sm text-zam-textSecondary"
+                            class="flex min-w-0 max-w-full items-center gap-2 text-sm text-quark-textSecondary"
                         >
                             {t("screenSharePicker.audio")}
                             <select
                                 bind:value={audioChoice}
-                                class="min-w-0 max-w-[20rem] rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                                class="min-w-0 max-w-[20rem] rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary focus:outline-none focus:ring-2 focus:ring-quark-accent"
                             >
                                 {#each generalAudio as option (option.value)}
                                     <option value={option.value}
@@ -218,7 +218,7 @@
                     {/if}
                     <button
                         type="button"
-                        class="rounded px-4 py-2 text-sm text-zam-textSecondary hover:text-zam-textPrimary"
+                        class="rounded px-4 py-2 text-sm text-quark-textSecondary hover:text-quark-textPrimary"
                         onclick={cancel}
                     >
                         {t("common.cancel")}

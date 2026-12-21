@@ -9,7 +9,7 @@
 // cannot be told apart that way (winget runs the very same installer as a
 // download does), so whatever installs the app marks it: an `install-source`
 // file holding the manager's name, in the resources folder or next to the
-// executable, or ZAM_INSTALL_SOURCE in the environment.
+// executable, or QUARK_INSTALL_SOURCE in the environment.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -57,7 +57,7 @@ function detectInstallSource({
     readFile = fs.readFileSync,
 } = {}) {
     if (env.FLATPAK_ID) return { id: "flatpak", managed: false };
-    const fromEnv = String(env.ZAM_INSTALL_SOURCE ?? "")
+    const fromEnv = String(env.QUARK_INSTALL_SOURCE ?? "")
         .trim()
         .toLowerCase();
     const id = MANAGERS[fromEnv]

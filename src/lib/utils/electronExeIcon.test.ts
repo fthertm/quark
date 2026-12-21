@@ -30,7 +30,7 @@ afterEach(() => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true });
 });
 const tmp = () => {
-    const d = mkdtempSync(join(tmpdir(), "zam-exeicon-"));
+    const d = mkdtempSync(join(tmpdir(), "quark-exeicon-"));
     dirs.push(d);
     return d;
 };
@@ -370,7 +370,7 @@ describe("linuxExeIconAsync", () => {
         let asked = 0;
         const icon = await linuxExeIconAsync(exe, {
             ...noLocal(),
-            env: { ...noLocal().env, FLATPAK_ID: "moe.crafty.matrix" },
+            env: { ...noLocal().env, FLATPAK_ID: "com.fatihertem.quark" },
             run: async () => {
                 asked++;
                 return `image/jpeg\n${b64("HOSTJPEG")}\n`;
@@ -413,7 +413,7 @@ describe("linuxExeIconAsync", () => {
             env: {
                 XDG_DATA_HOME: share,
                 XDG_DATA_DIRS: join(home, "none"),
-                FLATPAK_ID: "moe.crafty.matrix",
+                FLATPAK_ID: "com.fatihertem.quark",
             },
             home,
             run: async () => {

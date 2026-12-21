@@ -21,7 +21,7 @@ function content(launch: unknown, msgtype = "m.image") {
 const good = {
     v: 1,
     widget_id: "w1",
-    bundle: "com.zam.eight-ball",
+    bundle: "com.fatihertem.quark.eight-ball",
     data: { game: "g1" },
 };
 
@@ -29,7 +29,7 @@ describe("parseWidgetLaunch", () => {
     it("reads a valid image launch", () => {
         expect(parseWidgetLaunch(content(good))).toEqual({
             widgetId: "w1",
-            bundle: "com.zam.eight-ball",
+            bundle: "com.fatihertem.quark.eight-ball",
             data: { game: "g1" },
         });
     });
@@ -71,7 +71,7 @@ describe("parseWidgetLaunch", () => {
         ).toBeNull();
         expect(
             parseWidgetLaunch(content({ ...good, widget_id: "" }))?.bundle,
-        ).toBe("com.zam.eight-ball");
+        ).toBe("com.fatihertem.quark.eight-ball");
         expect(
             parseWidgetLaunch(content({ ...good, bundle: "" }))?.widgetId,
         ).toBe("w1");
@@ -142,29 +142,38 @@ function widget(
 }
 
 describe("findLaunchWidget", () => {
-    const launch = { widgetId: "w1", bundle: "com.zam.eight-ball" };
+    const launch = {
+        widgetId: "w1",
+        bundle: "com.fatihertem.quark.eight-ball",
+    };
 
     it("prefers the widget with the same id", () => {
         const ws = [
-            widget("w2", "com.zam.eight-ball"),
-            widget("w1", "com.zam.eight-ball"),
+            widget("w2", "com.fatihertem.quark.eight-ball"),
+            widget("w1", "com.fatihertem.quark.eight-ball"),
         ];
         expect(findLaunchWidget(ws, launch)?.id).toBe("w1");
     });
 
     it("falls back to a widget from the same bundle source", () => {
-        const ws = [widget("other"), widget("w9", "com.zam.eight-ball")];
+        const ws = [
+            widget("other"),
+            widget("w9", "com.fatihertem.quark.eight-ball"),
+        ];
         expect(findLaunchWidget(ws, launch)?.id).toBe("w9");
     });
 
     it("skips an id match installed from a different source", () => {
         const ws = [
-            widget("w1", "com.zam.other"),
-            widget("w9", "com.zam.eight-ball"),
+            widget("w1", "com.fatihertem.quark.other"),
+            widget("w9", "com.fatihertem.quark.eight-ball"),
         ];
         expect(findLaunchWidget(ws, launch)?.id).toBe("w9");
         expect(
-            findLaunchWidget([widget("w1", "com.zam.other")], launch),
+            findLaunchWidget(
+                [widget("w1", "com.fatihertem.quark.other")],
+                launch,
+            ),
         ).toBeNull();
     });
 
@@ -183,15 +192,23 @@ describe("findLaunchWidget", () => {
 
 describe("findLaunchRepoEntry", () => {
     const repos = [
-        { ref: "a/one", widgets: [{ id: "com.zam.other" }] },
-        { ref: "b/two", widgets: [{ id: "com.zam.eight-ball" }] },
-        { ref: "c/three", widgets: [{ id: "com.zam.eight-ball" }] },
+        { ref: "a/one", widgets: [{ id: "com.fatihertem.quark.other" }] },
+        {
+            ref: "b/two",
+            widgets: [{ id: "com.fatihertem.quark.eight-ball" }],
+        },
+        {
+            ref: "c/three",
+            widgets: [{ id: "com.fatihertem.quark.eight-ball" }],
+        },
     ];
 
     it("finds the first repo listing the bundle", () => {
-        expect(findLaunchRepoEntry(repos, "com.zam.eight-ball")).toEqual({
+        expect(
+            findLaunchRepoEntry(repos, "com.fatihertem.quark.eight-ball"),
+        ).toEqual({
             ref: "b/two",
-            entry: { id: "com.zam.eight-ball" },
+            entry: { id: "com.fatihertem.quark.eight-ball" },
         });
     });
 

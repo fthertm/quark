@@ -10,7 +10,7 @@ import { coerceValues, type SettingsSchema } from "./settingsSchema";
 
 /** Stable per-plugin settings key. hostApi.ts sources its key from here too. */
 export function settingsStorageKey(pluginId: string): string {
-    return `zam.plugin.${pluginId}.settings`;
+    return `quark.plugin.${pluginId}.settings`;
 }
 
 function readRaw(pluginId: string): unknown {

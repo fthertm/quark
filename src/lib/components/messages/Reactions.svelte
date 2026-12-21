@@ -225,13 +225,13 @@
                 onpointerleave={() => closeHover(group.key)}
                 use:longPress={{ onTrigger: () => openSheet(group.key) }}
                 class="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium border transition-colors"
-                class:bg-zam-accent={group.isMine}
-                class:border-zam-accent={group.isMine}
+                class:bg-quark-accent={group.isMine}
+                class:border-quark-accent={group.isMine}
                 class:text-white={group.isMine}
-                class:bg-zam-backgroundTertiary={!group.isMine}
-                class:border-zam-divider={!group.isMine}
-                class:text-zam-textSecondary={!group.isMine}
-                class:hover:border-zam-accent={!group.isMine && canAdd}
+                class:bg-quark-backgroundTertiary={!group.isMine}
+                class:border-quark-divider={!group.isMine}
+                class:text-quark-textSecondary={!group.isMine}
+                class:hover:border-quark-accent={!group.isMine && canAdd}
                 class:cursor-default={!canAdd && !group.isMine}
                 class:opacity-50={group.pending}
                 title={name}

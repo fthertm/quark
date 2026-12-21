@@ -25,7 +25,7 @@
         onclick={() => onSend(sound)}
         title={sound.body ?? sound.name}
         aria-label={t("soundPicker.send", { name: sound.name })}
-        class="flex w-full min-w-0 flex-col items-center gap-1 px-1 py-2 rounded bg-zam-backgroundSecondary hover:bg-zam-accent hover:text-white text-zam-textPrimary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent"
+        class="flex w-full min-w-0 flex-col items-center gap-1 px-1 py-2 rounded bg-quark-backgroundSecondary hover:bg-quark-accent hover:text-white text-quark-textPrimary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent"
     >
         <span
             class="flex h-7 items-center justify-center leading-none"
@@ -56,7 +56,7 @@
         title={t(player.playing ? "soundMessage.stop" : "soundPicker.preview", {
             name: sound.name,
         })}
-        class="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border border-zam-divider bg-zam-backgroundTertiary text-zam-textPrimary shadow transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent disabled:opacity-50 {player.playing ||
+        class="absolute -top-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border border-quark-divider bg-quark-backgroundTertiary text-quark-textPrimary shadow transition-opacity focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent disabled:opacity-50 {player.playing ||
         interfaceState.isTouchscreen
             ? 'opacity-100'
             : 'opacity-0 group-hover:opacity-100'}"

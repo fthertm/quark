@@ -161,7 +161,7 @@ export class PauseGateCore {
 
 if (typeof registerProcessor === "function") {
     registerProcessor(
-        "zam-pause-gate",
+        "quark-pause-gate",
         class extends AudioWorkletProcessor {
             constructor() {
                 super();

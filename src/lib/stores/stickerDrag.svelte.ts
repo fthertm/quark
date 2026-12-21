@@ -125,7 +125,7 @@ function findScrollContainer(x: number, y: number): HTMLElement | null {
     for (const el of stack) {
         if (!(el instanceof Element)) continue;
         const timeline = el.closest<HTMLElement>(
-            '[data-zam-region="timeline"], [data-thread-scroll="true"]',
+            '[data-quark-region="timeline"], [data-thread-scroll="true"]',
         );
         if (timeline) return timeline;
     }

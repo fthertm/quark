@@ -423,10 +423,10 @@
 
     const toneClass = (tone: TrustTone) =>
         tone === "verified"
-            ? "bg-zam-online/20 text-zam-online"
+            ? "bg-quark-online/20 text-quark-online"
             : tone === "warning"
-              ? "bg-zam-warning/20 text-zam-warning"
-              : "bg-zam-messageHover text-zam-textMuted";
+              ? "bg-quark-warning/20 text-quark-warning"
+              : "bg-quark-messageHover text-quark-textMuted";
 
     async function loadTrust() {
         userTrust = null;
@@ -509,8 +509,8 @@
     const bannerPull = $derived(asSheet ? "-mt-5" : "");
     const ringColor = $derived(
         asSheet
-            ? "border-zam-backgroundTertiary"
-            : "border-zam-backgroundSecondary",
+            ? "border-quark-backgroundTertiary"
+            : "border-quark-backgroundSecondary",
     );
 
     function editOwnProfile() {
@@ -518,15 +518,15 @@
         openAppSettingsTab("account");
     }
 
-    // Plugin action buttons (zam.members.addAction). The helper's try/catch
+    // Plugin action buttons (quark.members.addAction). The helper's try/catch
     // covers synchronous throws; a rejected promise is caught here.
     function runPluginAction(action: UserActionItem) {
         try {
             Promise.resolve(action.onSelect(pluginCtx)).catch((e) =>
-                console.error("[zam] members.addAction onSelect threw", e),
+                console.error("[quark] members.addAction onSelect threw", e),
             );
         } catch (e) {
-            console.error("[zam] members.addAction onSelect threw", e);
+            console.error("[quark] members.addAction onSelect threw", e);
         }
     }
 
@@ -684,10 +684,10 @@
         <img
             src={bannerSrc}
             alt=""
-            class="h-16 w-full object-cover bg-zam-accent {bannerPull}"
+            class="h-16 w-full object-cover bg-quark-accent {bannerPull}"
         />
     {:else}
-        <div class="h-16 bg-zam-accent {bannerPull}"></div>
+        <div class="h-16 bg-quark-accent {bannerPull}"></div>
     {/if}
 
     <div class="px-4 pb-4">
@@ -711,7 +711,7 @@
 
         <div class="flex items-center gap-1.5 min-w-0">
             <p
-                class="font-bold text-zam-textPrimary truncate"
+                class="font-bold text-quark-textPrimary truncate"
                 style:color={nameColour}
             >
                 {displayName}
@@ -720,23 +720,23 @@
                 <span
                     class="flex-shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase {trustBadge.tone ===
                     'verified'
-                        ? 'bg-zam-online/20 text-zam-online'
+                        ? 'bg-quark-online/20 text-quark-online'
                         : trustBadge.tone === 'warning'
-                          ? 'bg-zam-warning/20 text-zam-warning'
-                          : 'bg-zam-messageHover text-zam-textMuted'}"
+                          ? 'bg-quark-warning/20 text-quark-warning'
+                          : 'bg-quark-messageHover text-quark-textMuted'}"
                     >{trustBadge.label}</span
                 >
             {/if}
         </div>
         <div class="flex items-center gap-1 min-w-0">
-            <p class="text-xs text-zam-textMuted truncate">{userId}</p>
+            <p class="text-xs text-quark-textMuted truncate">{userId}</p>
             <button
                 onclick={copyUserId}
-                class="flex-shrink-0 p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="flex-shrink-0 p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 title={t("userProfileCard.copyUserId")}
             >
                 {#if copied}
-                    <span class="text-xs text-zam-online"
+                    <span class="text-xs text-quark-online"
                         >{t("userProfileCard.copied")}</span
                     >
                 {:else}
@@ -752,22 +752,22 @@
             </button>
         </div>
         {#if pronouns}
-            <p class="text-xs text-zam-textSecondary truncate">
+            <p class="text-xs text-quark-textSecondary truncate">
                 {@html renderPlainTextWithTwemoji(pronouns)}
             </p>
         {/if}
         {#if status}
-            <p class="mt-1 text-xs text-zam-textSecondary truncate">
+            <p class="mt-1 text-xs text-quark-textSecondary truncate">
                 {@html renderPlainTextWithTwemoji(formatStatusMessage(status))}
             </p>
         {/if}
         {#if !status && callText}
-            <p class="mt-1 text-xs text-zam-textSecondary truncate">
+            <p class="mt-1 text-xs text-quark-textSecondary truncate">
                 {callText}
             </p>
         {/if}
         {#if presence?.statusMsg && !isSameStatus(presence.statusMsg, status)}
-            <p class="mt-1 text-xs text-zam-textSecondary truncate">
+            <p class="mt-1 text-xs text-quark-textSecondary truncate">
                 {@html renderPlainTextWithTwemoji(presence.statusMsg)}
             </p>
         {/if}
@@ -776,24 +776,24 @@
         {/if}
         {#if bio}
             <p
-                class="mt-2 text-xs text-zam-textSecondary whitespace-pre-wrap break-words max-h-24 overflow-y-auto"
+                class="mt-2 text-xs text-quark-textSecondary whitespace-pre-wrap break-words max-h-24 overflow-y-auto"
             >
                 {@html renderPlainTextWithTwemoji(bio)}
             </p>
         {/if}
-        <!-- Plugin profile sections (zam.members.addProfileSection). Left
+        <!-- Plugin profile sections (quark.members.addProfileSection). Left
              out of the preview: they are handed a room id there is none of. -->
         {#each preview ? [] : profileSections as entry (entry.entryId)}
             {#key `${entry.entryId}:${userId}`}
                 <div
                     class="mt-2"
-                    data-zam-plugin={entry.pluginId}
+                    data-quark-plugin={entry.pluginId}
                     use:pluginMount={(el) => entry.value.render(el, pluginCtx)}
                 ></div>
             {/key}
         {/each}
         {#if localTime}
-            <p class="mt-2 text-xs text-zam-textMuted">
+            <p class="mt-2 text-xs text-quark-textMuted">
                 {t("userProfileCard.localTime", { localTime, timezone })}
             </p>
         {/if}
@@ -805,7 +805,7 @@
                             href={link.uri}
                             target="_blank"
                             rel="noopener noreferrer nofollow"
-                            style="color: var(--zam-link, var(--zam-accent-text))"
+                            style="color: var(--quark-link, var(--quark-accent-text))"
                             class="hover:underline"
                             >{link.description || link.uri}</a
                         >
@@ -815,7 +815,7 @@
         {/if}
         {#if member && room}
             <p
-                class="mt-1 text-xs text-zam-textMuted flex flex-wrap items-center gap-1"
+                class="mt-1 text-xs text-quark-textMuted flex flex-wrap items-center gap-1"
             >
                 <span>
                     {(void roomsState.roomsTick,
@@ -831,26 +831,26 @@
             </p>
         {/if}
         {#if !member && !isSelf}
-            <p class="mt-1 text-xs text-zam-textMuted">
+            <p class="mt-1 text-xs text-quark-textMuted">
                 {t("userProfileCard.notAMemberOfThisRoom")}
             </p>
         {/if}
 
         {#if userMentionGroups.length > 0}
-            <div class="mt-3 pt-3 border-t border-zam-divider">
+            <div class="mt-3 pt-3 border-t border-quark-divider">
                 <p
-                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1"
+                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1"
                 >
                     {t("userProfileCard.mentionGroups")}
                 </p>
                 <ul class="flex flex-wrap gap-1">
                     {#each userMentionGroups as group (group.handle)}
                         <li
-                            class="max-w-full inline-flex items-center gap-1 rounded-full bg-zam-backgroundTertiary px-2 py-0.5 text-[11px] text-zam-textSecondary"
+                            class="max-w-full inline-flex items-center gap-1 rounded-full bg-quark-backgroundTertiary px-2 py-0.5 text-[11px] text-quark-textSecondary"
                             title="@{group.handle}"
                         >
                             <span class="truncate">{group.name}</span>
-                            <span class="flex-shrink-0 text-zam-textMuted"
+                            <span class="flex-shrink-0 text-quark-textMuted"
                                 >@{group.handle}</span
                             >
                         </li>
@@ -860,21 +860,21 @@
         {/if}
 
         {#if !isSelf && mutual.total > 0}
-            <div class="mt-3 pt-3 border-t border-zam-divider">
+            <div class="mt-3 pt-3 border-t border-quark-divider">
                 <p
-                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1"
+                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1"
                 >
                     {t("userProfileCard.mutualRooms", {
                         total: mutual.total,
                     })}
                 </p>
                 {#each mutual.shown as name (name)}
-                    <p class="text-xs text-zam-textSecondary truncate">
+                    <p class="text-xs text-quark-textSecondary truncate">
                         #{name}
                     </p>
                 {/each}
                 {#if mutual.moreCount > 0}
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("userProfileCard.more", {
                             moreCount: mutual.moreCount,
                         })}
@@ -884,12 +884,12 @@
         {/if}
 
         {#if isCryptoAvailable()}
-            <div class="mt-3 pt-3 border-t border-zam-divider">
+            <div class="mt-3 pt-3 border-t border-quark-divider">
                 <div class="flex items-center gap-1">
                     <button
                         onclick={toggleSessions}
                         aria-expanded={sessionsOpen}
-                        class="flex-1 flex items-center gap-1 min-w-0 text-start text-xs font-semibold text-zam-textMuted uppercase tracking-wide hover:text-zam-textPrimary transition-colors"
+                        class="flex-1 flex items-center gap-1 min-w-0 text-start text-xs font-semibold text-quark-textMuted uppercase tracking-wide hover:text-quark-textPrimary transition-colors"
                     >
                         <svg
                             class="w-3 h-3 flex-shrink-0 transition-transform {sessionsOpen
@@ -919,7 +919,7 @@
                             disabled={devicesLoading}
                             title={t("userProfileCard.refreshSessions")}
                             aria-label={t("userProfileCard.refreshSessions")}
-                            class="flex-shrink-0 p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                            class="flex-shrink-0 p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                         >
                             <svg
                                 class="w-3.5 h-3.5 {devicesLoading
@@ -940,15 +940,15 @@
                 </div>
                 {#if sessionsOpen}
                     {#if devices === null && devicesLoading}
-                        <p class="mt-1 text-xs text-zam-textMuted">
+                        <p class="mt-1 text-xs text-quark-textMuted">
                             {t("common.loading")}
                         </p>
                     {:else if devicesError && devices === null}
-                        <p class="mt-1 text-xs text-zam-danger">
+                        <p class="mt-1 text-xs text-quark-danger">
                             {t("userProfileCard.couldNotLoadSessions")}
                         </p>
                     {:else if devices && devices.length === 0}
-                        <p class="mt-1 text-xs text-zam-warning">
+                        <p class="mt-1 text-xs text-quark-warning">
                             {t("userProfileCard.noKnownSessions")}
                         </p>
                     {:else if devices}
@@ -967,14 +967,14 @@
                                 <li class="flex items-center gap-2 min-w-0">
                                     <div class="flex-1 min-w-0">
                                         <p
-                                            class="text-xs text-zam-textSecondary truncate"
+                                            class="text-xs text-quark-textSecondary truncate"
                                         >
                                             {device.displayName ||
                                                 device.deviceId}
                                         </p>
                                         {#if device.displayName}
                                             <p
-                                                class="text-[10px] font-mono text-zam-textMuted truncate"
+                                                class="text-[10px] font-mono text-quark-textMuted truncate"
                                             >
                                                 {device.deviceId}
                                             </p>
@@ -989,12 +989,12 @@
                             {/each}
                         </ul>
                         {#if devices.some((d) => d.keysChanged)}
-                            <p class="mt-1 text-xs text-zam-warning">
+                            <p class="mt-1 text-xs text-quark-warning">
                                 {t("userProfileCard.keysChangedHint")}
                             </p>
                         {/if}
                         {#if devicesError}
-                            <p class="mt-1 text-xs text-zam-danger">
+                            <p class="mt-1 text-xs text-quark-danger">
                                 {t("userProfileCard.couldNotLoadSessions")}
                             </p>
                         {/if}
@@ -1004,11 +1004,11 @@
         {/if}
 
         {#if !isSelf}
-            <div class="mt-3 pt-3 border-t border-zam-divider space-y-1.5">
+            <div class="mt-3 pt-3 border-t border-quark-divider space-y-1.5">
                 <button
                     onclick={openDM}
                     disabled={pending !== null}
-                    class="w-full px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-sm font-semibold transition-colors disabled:opacity-50"
+                    class="w-full px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-sm font-semibold transition-colors disabled:opacity-50"
                 >
                     {pending === "message"
                         ? t("userProfileCard.opening")
@@ -1018,7 +1018,7 @@
                     <button
                         onclick={startVerifyUser}
                         disabled={pending !== null}
-                        class="w-full px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-semibold transition-colors disabled:opacity-50"
+                        class="w-full px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-semibold transition-colors disabled:opacity-50"
                     >
                         {pending === "verify"
                             ? t("common.starting")
@@ -1028,9 +1028,9 @@
                 <button
                     onclick={toggleBlock}
                     disabled={pending !== null}
-                    class="w-full px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-sm font-semibold transition-colors disabled:opacity-50 {blocked
-                        ? 'text-zam-textPrimary'
-                        : 'text-zam-danger'}"
+                    class="w-full px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-sm font-semibold transition-colors disabled:opacity-50 {blocked
+                        ? 'text-quark-textPrimary'
+                        : 'text-quark-danger'}"
                 >
                     {pending === "block"
                         ? t("common.saving")
@@ -1044,7 +1044,7 @@
                             <button
                                 onclick={() => doModeration("kick")}
                                 disabled={pending !== null}
-                                class="flex-1 px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-warning/20 text-zam-warning text-sm font-semibold transition-colors disabled:opacity-50"
+                                class="flex-1 px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-warning/20 text-quark-warning text-sm font-semibold transition-colors disabled:opacity-50"
                             >
                                 {pending === "kick"
                                     ? t("userProfileCard.kicking")
@@ -1057,7 +1057,7 @@
                             <button
                                 onclick={() => doModeration("ban")}
                                 disabled={pending !== null}
-                                class="flex-1 px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-danger/20 text-zam-danger text-sm font-semibold transition-colors disabled:opacity-50"
+                                class="flex-1 px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-danger/20 text-quark-danger text-sm font-semibold transition-colors disabled:opacity-50"
                             >
                                 {pending === "ban"
                                     ? t("userProfileCard.banning")
@@ -1073,10 +1073,10 @@
 
         {#if isSelf && !preview}
             <!-- Same card others see, plus what only the owner can do. -->
-            <div class="mt-3 pt-3 border-t border-zam-divider space-y-1.5">
+            <div class="mt-3 pt-3 border-t border-quark-divider space-y-1.5">
                 <button
                     onclick={editOwnProfile}
-                    class="w-full px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-sm font-semibold transition-colors"
+                    class="w-full px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-sm font-semibold transition-colors"
                 >
                     {t("userProfileCard.editProfile")}
                 </button>
@@ -1084,12 +1084,12 @@
         {/if}
 
         {#if pluginActions.length > 0 && !preview}
-            <div class="mt-3 pt-3 border-t border-zam-divider space-y-1.5">
+            <div class="mt-3 pt-3 border-t border-quark-divider space-y-1.5">
                 {#each pluginActions as entry (entry.entryId)}
                     <button
                         onclick={() => runPluginAction(entry.value)}
-                        data-zam-plugin={entry.pluginId}
-                        class="w-full px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-semibold transition-colors"
+                        data-quark-plugin={entry.pluginId}
+                        class="w-full px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-semibold transition-colors"
                     >
                         {String(entry.value.label)}
                     </button>
@@ -1098,17 +1098,17 @@
         {/if}
 
         {#if errorMsg}
-            <p class="mt-2 text-xs text-zam-danger">{errorMsg}</p>
+            <p class="mt-2 text-xs text-quark-danger">{errorMsg}</p>
         {/if}
     </div>
 {/snippet}
 
 {#if preview}
-    <!-- data-zam-profile-card: a stable hook for plugins that draw on the
+    <!-- data-quark-profile-card: a stable hook for plugins that draw on the
          card (plugin profile sections are left out of the preview). -->
     <div
-        data-zam-profile-card="preview"
-        class="bg-zam-backgroundSecondary border border-zam-divider shadow-xl overflow-hidden w-72 max-w-full rounded-lg"
+        data-quark-profile-card="preview"
+        class="bg-quark-backgroundSecondary border border-quark-divider shadow-xl overflow-hidden w-72 max-w-full rounded-lg"
     >
         {@render cardBody()}
     </div>
@@ -1125,7 +1125,7 @@
         <div
             bind:clientWidth={cardW}
             bind:clientHeight={cardH}
-            class="z-50 bg-zam-backgroundSecondary border border-zam-divider shadow-xl overflow-hidden fixed w-72 rounded-lg"
+            class="z-50 bg-quark-backgroundSecondary border border-quark-divider shadow-xl overflow-hidden fixed w-72 rounded-lg"
             style="left: {position.left}px; top: {position.top}px;"
         >
             {@render cardBody()}

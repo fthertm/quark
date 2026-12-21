@@ -188,7 +188,7 @@ import {
     shareHealthBetween,
     type InboundShareCounters,
 } from "$lib/utils/shareViewerFeedback";
-import { ZAM_REDUNDANCY } from "$lib/audio/redundancy/protocol";
+import { QUARK_REDUNDANCY } from "$lib/audio/redundancy/protocol";
 import {
     AUDIO_LOSS_TOPIC,
     ReportedLoss,
@@ -389,7 +389,7 @@ interface ActiveVoiceCall {
     meshAsked: Set<string>;
     /** Each LiveKit connection as a CallTransport. */
     lkTransports: Map<LivekitRoom, LivekitCallTransport>;
-    /** Plugin transports in use (zam.call.registerTransport), by
+    /** Plugin transports in use (quark.call.registerTransport), by
      *  registry key. */
     pluginTransports: Map<string, PluginTransportInstance>;
     /** The plugin transport we publish on, instead of an SFU or the mesh. */
@@ -773,7 +773,7 @@ export function setShareWatched(identity: string, watched: boolean): void {
     notifyCallWatchers(call);
 }
 
-// The last `zam.watching` value we set in each LiveKit room, so an unchanged
+// The last `quark.watching` value we set in each LiveKit room, so an unchanged
 // list is not re-sent. Keyed by the room object, so a room that reconnected
 // or was rebuilt (a new object) always gets its value again.
 const watchingSent = new WeakMap<LivekitRoom, string>();
@@ -1217,7 +1217,7 @@ async function onGpuProcessGone(): Promise<void> {
         gpuGivenUp = true;
         cancelGpuReconnect();
         showGpuNotice(t("voiceCall.gpuGivenUp"), {
-            label: t("voiceCall.restartZam"),
+            label: t("voiceCall.restartQuark"),
             run: () => window.desktop?.gpu?.relaunch(),
         });
         return;
@@ -2391,7 +2391,7 @@ async function publishCallData(
     if (plugin?.carriesData) await plugin.publishData(payload, opts);
 }
 
-// ── Disconnect from voice (com.zam.call.kick) ───────────────────────────────
+// ── Disconnect from voice (com.fatihertem.quark.call.kick) ───────────────────────────────
 
 /** Unsubscribes the kick listener of the call we are in. */
 let callKickUnsub: (() => void) | null = null;
@@ -2497,7 +2497,7 @@ function onOwnMemberStateEvent(
     );
 }
 
-/** A `com.zam.call.kick` in the call's room. Applied only when it is live, and
+/** A `com.fatihertem.quark.call.kick` in the call's room. Applied only when it is live, and
  *  only when its sender met the kick bar at the moment it arrived. */
 function onCallKickEvent(event: MatrixEvent, room: Room): void {
     if (event.getType() !== CALL_KICK_EVENT_TYPE) return;
@@ -3208,7 +3208,7 @@ export async function joinVoiceCall(roomId: string): Promise<void> {
     // homeserver without one publishes on full mesh instead (MSC4575):
     // another homeserver's SFU only gives us a listen-only token.
     const sfuTarget = pickOwnLivekitTransport(foci, roomId);
-    // A plugin transport (zam.call.registerTransport) the plugin wants us
+    // A plugin transport (quark.call.registerTransport) the plugin wants us
     // to publish on here, if the user agrees: then not on the SFU.
     const viaPlugin = await choosePluginPublish(roomId);
     if (seq !== voiceJoinSeq || viaPlugin === "cancel") return;
@@ -3563,7 +3563,7 @@ export async function joinVoiceCall(roomId: string): Promise<void> {
             "memberships_changed" as never,
             call.onMembershipsChanged as never,
         );
-        // Moderator "disconnect from voice" (com.zam.call.kick), live only.
+        // Moderator "disconnect from voice" (com.fatihertem.quark.call.kick), live only.
         // Kicks are sent plaintext (see disconnectFromVoice), so the plain
         // timeline carries them; the decrypted listener still takes an
         // encrypted kick from an older client. Both go through the same
@@ -5759,7 +5759,7 @@ async function applyMicProcessor(
     chain: MicProcessingPlan["chain"],
 ): Promise<void> {
     const current = track.getProcessor() as MicProcessor | undefined;
-    if (current?.name === "zam-mic-processor") {
+    if (current?.name === "quark-mic-processor") {
         await current.reconfigure(chain ?? PASSTHROUGH_CHAIN);
         return;
     }
@@ -6010,7 +6010,7 @@ function trackOwners(lkRoom: LivekitRoom): Record<string, StreamOwner> {
 }
 
 /** Desktop and Android, when calls are set to go direct (electron/proxy.cjs,
- *  ZamProxy.java): name a call server (token service or SFU) before
+ *  QuarkProxy.java): name a call server (token service or SFU) before
  *  connecting to it, so its host skips the proxy. Media needs nothing: every IP address goes direct
  *  in that mode. The homeserver's own host is never named, so a call
  *  server sharing it keeps the homeserver on the proxy. Widgets that open
@@ -6113,7 +6113,7 @@ async function setupCallE2EE(
         },
         setAudioRedundancy: (depth) => {
             for (const worker of workers)
-                worker.postMessage({ kind: ZAM_REDUNDANCY, data: { depth } });
+                worker.postMessage({ kind: QUARK_REDUNDANCY, data: { depth } });
         },
         stop: () => {
             session.off(MEDIA_KEY_EVENT as never, onKey as never);

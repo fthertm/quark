@@ -31,7 +31,9 @@ describe("sliding sync known-supported stamp", () => {
     it("expires after seven days", () => {
         markSlidingSyncSupported(USER, true);
         const stamped = Number(
-            localStorage.getItem("moe.crafty.matrix.sliding_sync_ok:" + USER),
+            localStorage.getItem(
+                "com.fatihertem.quark.sliding_sync_ok:" + USER,
+            ),
         );
         expect(isSlidingSyncKnownSupported(USER, stamped + 6 * DAY)).toBe(true);
         expect(isSlidingSyncKnownSupported(USER, stamped + 7 * DAY + 1)).toBe(
@@ -42,14 +44,16 @@ describe("sliding sync known-supported stamp", () => {
     it("ignores a stamp from the future (clock moved back)", () => {
         markSlidingSyncSupported(USER, true);
         const stamped = Number(
-            localStorage.getItem("moe.crafty.matrix.sliding_sync_ok:" + USER),
+            localStorage.getItem(
+                "com.fatihertem.quark.sliding_sync_ok:" + USER,
+            ),
         );
         expect(isSlidingSyncKnownSupported(USER, stamped - DAY)).toBe(false);
     });
 
     it("ignores a corrupt stamp", () => {
         localStorage.setItem(
-            "moe.crafty.matrix.sliding_sync_ok:" + USER,
+            "com.fatihertem.quark.sliding_sync_ok:" + USER,
             "not-a-number",
         );
         expect(isSlidingSyncKnownSupported(USER)).toBe(false);

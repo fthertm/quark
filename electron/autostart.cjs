@@ -11,8 +11,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const APP_ID = "moe.crafty.matrix";
-const LOGIN_ITEM_NAME = "Zam";
+const APP_ID = "com.fatihertem.quark";
+const LOGIN_ITEM_NAME = "Quark";
 
 /** A desktop entry's Exec argument: quoted for the Exec field, then escaped
  *  again as a desktop entry string, as the spec has it. */
@@ -25,7 +25,7 @@ function desktopEntry(exe) {
     return [
         "[Desktop Entry]",
         "Type=Application",
-        "Name=Zam",
+        "Name=Quark",
         "Comment=Chat on Matrix",
         `Exec=${quoteExecArg(exe)}`,
         "Terminal=false",

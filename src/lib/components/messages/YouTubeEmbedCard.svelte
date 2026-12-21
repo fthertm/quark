@@ -45,16 +45,16 @@
      stays a narrow column and a long title wraps inside the card. -->
 <div class="mt-1 w-full {short ? 'max-w-[min(100%,18rem)]' : 'max-w-lg'}">
     <div class="mb-1.5 min-w-0">
-        <p class="text-xs text-zam-textMuted truncate">YouTube</p>
+        <p class="text-xs text-quark-textMuted truncate">YouTube</p>
         {#if meta?.author}
-            <p class="text-xs text-zam-textMuted truncate">{meta.author}</p>
+            <p class="text-xs text-quark-textMuted truncate">{meta.author}</p>
         {/if}
         {#if meta}
             <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block mt-0.5 text-sm font-semibold text-zam-accent leading-snug line-clamp-2 break-words no-underline hover:underline"
+                class="block mt-0.5 text-sm font-semibold text-quark-accent leading-snug line-clamp-2 break-words no-underline hover:underline"
             >
                 {meta.title}
             </a>
@@ -74,7 +74,7 @@
             type="button"
             aria-label={t("linkPreview.playVideo")}
             title={label}
-            class="youtube-play group relative w-full {sizeClass} rounded-lg overflow-hidden cursor-pointer bg-black block p-0 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zam-accent"
+            class="youtube-play group relative w-full {sizeClass} rounded-lg overflow-hidden cursor-pointer bg-black block p-0 border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-quark-accent"
             onclick={onplay}
         >
             <img

@@ -1,6 +1,6 @@
 // Settings > General > Network: one interface over the desktop bridge
 // (electron/proxy.cjs via window.desktop.proxy) and the Android plugin
-// (ZamProxy.java via ProxyPlugin). Null on the web, where the browser owns
+// (QuarkProxy.java via ProxyPlugin). Null on the web, where the browser owns
 // the proxy.
 
 import { Capacitor, registerPlugin } from "@capacitor/core";

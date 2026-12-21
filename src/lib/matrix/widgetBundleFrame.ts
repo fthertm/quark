@@ -1,7 +1,7 @@
 /**
  * Bridge between a bundle widget's iframe and the app. The iframe loads
  * `widget-runner.html` (see static/widget-runner.html), an opaque-origin page
- * that announces itself with `zam-widget-runner-ready`. This module answers
+ * that announces itself with `quark-widget-runner-ready`. This module answers
  * each announcement with the decrypted widget HTML and the stored localStorage
  * map, and writes back the storage operations the widget posts. Nothing here
  * touches the SDK beyond the bundle loader in widgetHost.
@@ -16,9 +16,9 @@ import type { RoomWidget } from "$lib/utils/widgets";
 import { framePoster } from "$lib/utils/widgetFrameRelay";
 
 /** Runner handshake: the runner asks for its document. */
-const RUNNER_READY = "zam-widget-runner-ready";
+const RUNNER_READY = "quark-widget-runner-ready";
 /** Runner handshake: the app sends the document to render. */
-const RUNNER_LOAD = "zam-widget-runner-load";
+const RUNNER_LOAD = "quark-widget-runner-load";
 
 export interface BundleFrameOptions {
     iframe: HTMLIFrameElement;

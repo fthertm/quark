@@ -44,7 +44,11 @@ describe("plugins store", () => {
     it("createPluginHost registers into the shared reactive registry + bumps tick", () => {
         const before = pluginRegistry.tick;
         const host = createPluginHost("a", manifest("a"));
-        host.zam.commands.register({ name: "hi", description: "d", run() {} });
+        host.quark.commands.register({
+            name: "hi",
+            description: "d",
+            run() {},
+        });
         expect(pluginRegistry.commands.some((e) => e.pluginId === "a")).toBe(
             true,
         );
@@ -55,8 +59,8 @@ describe("plugins store", () => {
     it("disposePluginHost removes a plugin's entries but not another's", () => {
         const a = createPluginHost("a", manifest("a"));
         const b = createPluginHost("b", manifest("b"));
-        a.zam.commands.register({ name: "a", description: "d", run() {} });
-        b.zam.commands.register({ name: "b", description: "d", run() {} });
+        a.quark.commands.register({ name: "a", description: "d", run() {} });
+        b.quark.commands.register({ name: "b", description: "d", run() {} });
         disposePluginHost("a");
         expect(countEntries(pluginRegistry, "a")).toBe(0);
         expect(countEntries(pluginRegistry, "b")).toBe(1);
@@ -65,7 +69,11 @@ describe("plugins store", () => {
 
     it("re-creating a host for the same id supersedes (disposes) the old one", () => {
         const first = createPluginHost("a", manifest("a"));
-        first.zam.commands.register({ name: "x", description: "d", run() {} });
+        first.quark.commands.register({
+            name: "x",
+            description: "d",
+            run() {},
+        });
         createPluginHost("a", manifest("a")); // supersede
         expect(countEntries(pluginRegistry, "a")).toBe(0);
     });
@@ -104,7 +112,7 @@ describe("plugins store", () => {
         expect(countEntries(pluginRegistry, id)).toBe(0);
         for (let i = 0; i < 3; i++) {
             const host = createPluginHost(id, manifest(id));
-            host.zam.commands.register({
+            host.quark.commands.register({
                 name: "cmd",
                 description: "d",
                 run() {},
@@ -119,12 +127,12 @@ describe("plugins store", () => {
     it("createPluginHost self-supersede purges old entries and returns new host object", () => {
         const id = "supersede-test";
         const first = createPluginHost(id, manifest(id));
-        first.zam.commands.register({
+        first.quark.commands.register({
             name: "cmd1",
             description: "d",
             run() {},
         });
-        first.zam.commands.register({
+        first.quark.commands.register({
             name: "cmd2",
             description: "d",
             run() {},

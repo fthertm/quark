@@ -17,7 +17,7 @@
  */
 
 /** Global (not per-account) localStorage key: the record names its account. */
-export const UPDATE_REJOIN_KEY = "zam.updateRejoin";
+export const UPDATE_REJOIN_KEY = "quark.updateRejoin";
 
 /** How long after the update started a rejoin is still taken. Long enough for
  *  a reload or an installer restart, short enough that a later launch never

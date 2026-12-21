@@ -529,21 +529,21 @@
 <div class="space-y-6">
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.clientLogs")}
         </p>
         <div
-            class="flex flex-wrap items-center gap-3 py-2 border-b border-zam-divider"
+            class="flex flex-wrap items-center gap-3 py-2 border-b border-quark-divider"
         >
-            <p class="flex-1 min-w-48 text-xs text-zam-textMuted">
+            <p class="flex-1 min-w-48 text-xs text-quark-textMuted">
                 {t("debugSettings.clientLogsHint")}
             </p>
             <div class="flex gap-2">
                 <button
                     onclick={copyLogs}
                     disabled={logsBusy}
-                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary disabled:opacity-50"
+                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary disabled:opacity-50"
                     >{logsCopied
                         ? t("debugSettings.copied")
                         : t("debugSettings.copyLogs")}</button
@@ -551,20 +551,20 @@
                 <button
                     onclick={saveLogs}
                     disabled={logsBusy}
-                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary disabled:opacity-50"
+                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary disabled:opacity-50"
                     >{t("debugSettings.saveLogs")}</button
                 >
             </div>
         </div>
         {#if webViewDebugAvailable}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("debugSettings.webViewDebugging")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("debugSettings.webViewDebuggingHint")}
                     </p>
                 </div>
@@ -579,34 +579,34 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.startupTiming")}
         </p>
         <div
-            class="flex flex-wrap items-center gap-3 py-2 border-b border-zam-divider"
+            class="flex flex-wrap items-center gap-3 py-2 border-b border-quark-divider"
         >
-            <p class="flex-1 min-w-48 text-xs text-zam-textMuted">
+            <p class="flex-1 min-w-48 text-xs text-quark-textMuted">
                 {t("debugSettings.startupTimingHint")}
             </p>
             <button
                 onclick={copyBootTiming}
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary"
+                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary"
                 >{bootCopied
                     ? t("debugSettings.copied")
                     : t("debugSettings.copyTiming")}</button
             >
         </div>
         {#if bootSteps.length === 0}
-            <p class="py-2 text-xs text-zam-textMuted">
+            <p class="py-2 text-xs text-quark-textMuted">
                 {t("debugSettings.startupTimingEmpty")}
             </p>
         {:else}
-            <ul class="py-1 font-mono text-xs text-zam-textPrimary">
+            <ul class="py-1 font-mono text-xs text-quark-textPrimary">
                 {#each bootSteps as step, i (i)}
                     <li class="flex items-baseline gap-3 py-0.5">
                         <span class="flex-1 min-w-0 truncate">{step.name}</span>
-                        <span class="text-zam-textMuted tabular-nums">
+                        <span class="text-quark-textMuted tabular-nums">
                             {t("debugSettings.startupTimingRow", {
                                 dt: step.dt.toFixed(1),
                                 at: step.t.toFixed(1),
@@ -620,16 +620,16 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.developer")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.showAllEvents")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.displayEveryMatrixTimelineEventIn")}
                 </p>
             </div>
@@ -639,12 +639,12 @@
                 label={t("debugSettings.showAllEvents")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.orderHints")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.orderHintsHint")}
                 </p>
             </div>
@@ -654,12 +654,12 @@
                 label={t("debugSettings.orderHints")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.disableGallerySend")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.disableGallerySendHint")}
                 </p>
             </div>
@@ -669,12 +669,12 @@
                 label={t("debugSettings.disableGallerySend")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.preUploadAttachments")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.preUploadAttachmentsHint")}
                 </p>
             </div>
@@ -684,12 +684,12 @@
                 label={t("debugSettings.preUploadAttachments")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.matrixUriRoomLinks")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.matrixUriRoomLinksHint")}
                 </p>
             </div>
@@ -701,13 +701,13 @@
         </div>
         {#if window.desktop?.contextMenu}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("debugSettings.nativeMessageMenuOnDesktop")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("debugSettings.nativeMessageMenuOnDesktopHint")}
                     </p>
                 </div>
@@ -720,13 +720,16 @@
         {/if}
         {#each [{ id: "image-max-mb", label: t("debugSettings.imageMaxMegabytes"), hint: t("debugSettings.imageMaxMegabytesHint"), value: settingsState.imageMaxMegabytes, set: setImageMaxMegabytes }, { id: "image-max-mp", label: t("debugSettings.imageMaxMegapixels"), hint: t("debugSettings.imageMaxMegapixelsHint"), value: settingsState.imageMaxMegapixels, set: setImageMaxMegapixels }] as limit (limit.id)}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <label for={limit.id} class="text-sm text-zam-textPrimary">
+                    <label
+                        for={limit.id}
+                        class="text-sm text-quark-textPrimary"
+                    >
                         {limit.label}
                     </label>
-                    <p class="text-xs text-zam-textMuted">{limit.hint}</p>
+                    <p class="text-xs text-quark-textMuted">{limit.hint}</p>
                 </div>
                 <input
                     id={limit.id}
@@ -734,7 +737,7 @@
                     min="0"
                     step="1"
                     inputmode="numeric"
-                    class="w-24 flex-shrink-0 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                    class="w-24 flex-shrink-0 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                     value={limit.value}
                     onchange={(e) => {
                         const n = Number(e.currentTarget.value);
@@ -746,16 +749,16 @@
                 />
             </div>
         {/each}
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.stickyCallMembership")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.stickyCallMembershipHint")}
                 </p>
                 {#if stickyDisabled}
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("debugSettings.stickyCallMembershipUnsupported")}
                     </p>
                 {/if}
@@ -767,12 +770,12 @@
                 disabled={stickyDisabled}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.ignoreCodecSupport")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.ignoreCodecSupportHint")}
                 </p>
             </div>
@@ -785,12 +788,12 @@
                 label={t("debugSettings.ignoreCodecSupport")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.h264ProfileFix")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.h264ProfileFixHint")}
                 </p>
             </div>
@@ -807,16 +810,16 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.voiceProcessing")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.pauseGate")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.pauseGateHint")}
                 </p>
             </div>
@@ -829,17 +832,17 @@
                 label={t("debugSettings.pauseGate")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
                 <label
                     for="df-attenuation"
-                    class="text-sm text-zam-textPrimary"
+                    class="text-sm text-quark-textPrimary"
                 >
                     {t("debugSettings.noiseAttenuationLimit", {
                         value: settingsState.dfAttenuationDb,
                     })}
                 </label>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.noiseAttenuationLimitHint", {
                         value: DEFAULT_ATTENUATION_DB,
                     })}
@@ -851,24 +854,24 @@
                 min={MIN_ATTENUATION_DB}
                 max={MAX_ATTENUATION_DB}
                 step="1"
-                class="w-40 flex-shrink-0 accent-zam-accent"
+                class="w-40 flex-shrink-0 accent-quark-accent"
                 value={settingsState.dfAttenuationDb}
                 oninput={(e) =>
                     setDfAttenuationDb(Number(e.currentTarget.value))}
                 onchange={applyMicTuning}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
                 <label
                     for="sound-interval"
-                    class="text-sm text-zam-textPrimary"
+                    class="text-sm text-quark-textPrimary"
                 >
                     {t("debugSettings.soundboardInterval", {
                         value: settingsState.soundIntervalMs,
                     })}
                 </label>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.soundboardIntervalHint")}
                 </p>
             </div>
@@ -878,7 +881,7 @@
                 min="0"
                 max="5000"
                 step="100"
-                class="w-40 flex-shrink-0 accent-zam-accent"
+                class="w-40 flex-shrink-0 accent-quark-accent"
                 value={settingsState.soundIntervalMs}
                 oninput={(e) =>
                     setSoundIntervalMs(Number(e.currentTarget.value))}
@@ -888,16 +891,16 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.syncStatus")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.useSlidingSync")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.experimentalLoadsRoomsInAGrowing")}
                 </p>
             </div>
@@ -911,42 +914,42 @@
         </div>
         {#each syncRows as [label, value]}
             <div
-                class="flex items-start gap-3 text-sm py-1 border-b border-zam-divider"
+                class="flex items-start gap-3 text-sm py-1 border-b border-quark-divider"
             >
-                <span class="text-zam-textMuted flex-shrink-0 w-44"
+                <span class="text-quark-textMuted flex-shrink-0 w-44"
                     >{label}</span
                 >
-                <span class="text-zam-textPrimary break-all font-mono text-xs"
+                <span class="text-quark-textPrimary break-all font-mono text-xs"
                     >{value}</span
                 >
             </div>
         {/each}
         <div class="mt-3 flex items-center gap-2">
             <p
-                class="flex-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="flex-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("debugSettings.syncLog")}
             </p>
             <button
                 onclick={() => (syncLog = getSyncLog())}
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary"
+                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary"
                 >{t("debugSettings.refresh")}</button
             >
             <button
                 onclick={copySyncLog}
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary"
+                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary"
                 >{syncLogCopied
                     ? t("debugSettings.copied")
                     : t("common.copy")}</button
             >
         </div>
         {#if syncLog.length === 0}
-            <p class="mt-1 text-xs text-zam-textMuted">
+            <p class="mt-1 text-xs text-quark-textMuted">
                 {t("debugSettings.syncLogEmpty")}
             </p>
         {:else}
             <pre
-                class="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-zam-backgroundTertiary p-2 text-xs font-mono text-zam-textPrimary select-text">{syncLog.join(
+                class="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded bg-quark-backgroundTertiary p-2 text-xs font-mono text-quark-textPrimary select-text">{syncLog.join(
                     "\n",
                 )}</pre>
         {/if}
@@ -955,7 +958,7 @@
     <section>
         <div class="mb-2 flex items-center gap-2">
             <p
-                class="flex-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="flex-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("debugSettings.indexSync")}
             </p>
@@ -965,30 +968,30 @@
                     indexSync = getIndexSyncStatus();
                 }}
                 disabled={!indexSync.attached}
-                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary disabled:opacity-50"
+                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary disabled:opacity-50"
                 >{t("debugSettings.indexSyncNow")}</button
             >
         </div>
-        <p class="mb-2 text-xs text-zam-textMuted">
+        <p class="mb-2 text-xs text-quark-textMuted">
             {indexSync.attached
                 ? t("debugSettings.indexSyncHint")
                 : t("debugSettings.indexSyncOff")}
         </p>
         {#each indexSyncRows as [label, value]}
             <div
-                class="flex items-start gap-3 text-sm py-1 border-b border-zam-divider"
+                class="flex items-start gap-3 text-sm py-1 border-b border-quark-divider"
             >
-                <span class="text-zam-textMuted flex-shrink-0 w-44"
+                <span class="text-quark-textMuted flex-shrink-0 w-44"
                     >{label}</span
                 >
-                <span class="text-zam-textPrimary break-all font-mono text-xs"
+                <span class="text-quark-textPrimary break-all font-mono text-xs"
                     >{value}</span
                 >
             </div>
         {/each}
         {#if indexSync.log.length > 0}
             <pre
-                class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-zam-backgroundTertiary p-2 text-xs font-mono text-zam-textPrimary select-text">{indexSync.log.join(
+                class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-quark-backgroundTertiary p-2 text-xs font-mono text-quark-textPrimary select-text">{indexSync.log.join(
                     "\n",
                 )}</pre>
         {/if}
@@ -997,26 +1000,26 @@
     <section>
         <div class="mb-2 flex items-center gap-2">
             <p
-                class="flex-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="flex-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("debugSettings.searchIndex")}
             </p>
             {#if buildState.status === "running"}
                 <button
                     onclick={cancelFullIndexBuild}
-                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary"
+                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary"
                     >{t("debugSettings.searchIndexCancel")}</button
                 >
             {:else}
                 <button
                     onclick={startFullIndexBuild}
                     disabled={!buildAllowed}
-                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary disabled:opacity-50"
+                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary disabled:opacity-50"
                     >{t("debugSettings.searchIndexBuild")}</button
                 >
             {/if}
         </div>
-        <p class="mb-2 text-xs text-zam-textMuted">{buildHint}</p>
+        <p class="mb-2 text-xs text-quark-textMuted">{buildHint}</p>
         {#if buildState.status === "running"}
             <div
                 role="progressbar"
@@ -1024,14 +1027,14 @@
                 aria-valuemin="0"
                 aria-valuemax="100"
                 aria-valuenow={buildPercent}
-                class="h-2 w-full overflow-hidden rounded bg-zam-backgroundTertiary"
+                class="h-2 w-full overflow-hidden rounded bg-quark-backgroundTertiary"
             >
                 <div
-                    class="h-full bg-zam-accent transition-[width] duration-300"
+                    class="h-full bg-quark-accent transition-[width] duration-300"
                     style:width="{buildPercent}%"
                 ></div>
             </div>
-            <p class="mt-1 text-xs font-mono text-zam-textPrimary">
+            <p class="mt-1 text-xs font-mono text-quark-textPrimary">
                 {t("debugSettings.searchIndexProgress", {
                     done: buildState.progress.roomsDone,
                     total: buildState.progress.roomsTotal,
@@ -1040,13 +1043,13 @@
                     ),
                 })}
             </p>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("debugSettings.searchIndexPages", {
                     pages: buildState.progress.pages,
                 })}
             </p>
             {#if roomLine.kind !== "none"}
-                <p class="text-xs text-zam-textMuted break-all">
+                <p class="text-xs text-quark-textMuted break-all">
                     {#if roomLine.kind === "recent"}
                         {t("debugSettings.searchIndexRecentRoom", {
                             room: roomLine.room,
@@ -1074,57 +1077,58 @@
                 </p>
             {/if}
             {#if buildState.progress.roomsRetrying}
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.searchIndexRetrying", {
                         count: buildState.progress.roomsRetrying,
                     })}
                 </p>
             {/if}
             {#if buildState.progress.waitingForSync}
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.searchIndexWaitingSync")}
                 </p>
             {/if}
         {/if}
         {#if buildResult}
-            <p class="text-sm text-zam-textPrimary" aria-live="polite">
+            <p class="text-sm text-quark-textPrimary" aria-live="polite">
                 {buildResult}
             </p>
         {/if}
         {#if prefetchOn}
-            <div class="mt-4 border-t border-zam-divider pt-3">
+            <div class="mt-4 border-t border-quark-divider pt-3">
                 <div class="mb-1 flex items-center gap-2">
                     <p
-                        class="flex-1 text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                        class="flex-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                     >
                         {t("debugSettings.prefetchTitle")}
                     </p>
                     <button
                         onclick={refreshPrefetch}
                         disabled={prefetchBusy}
-                        class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary disabled:opacity-50"
+                        class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary disabled:opacity-50"
                         >{t("debugSettings.prefetchRefresh")}</button
                     >
                 </div>
-                <p class="mb-2 text-xs text-zam-textMuted">
+                <p class="mb-2 text-xs text-quark-textMuted">
                     {t("debugSettings.prefetchHint")}
                 </p>
                 {#if prefetch}
                     {#each prefetchRows as [label, value]}
                         <div
-                            class="flex items-start gap-3 text-sm py-1 border-b border-zam-divider"
+                            class="flex items-start gap-3 text-sm py-1 border-b border-quark-divider"
                         >
-                            <span class="text-zam-textMuted flex-shrink-0 w-44"
+                            <span
+                                class="text-quark-textMuted flex-shrink-0 w-44"
                                 >{label}</span
                             >
                             <span
-                                class="text-zam-textPrimary break-all font-mono text-xs"
+                                class="text-quark-textPrimary break-all font-mono text-xs"
                                 >{value}</span
                             >
                         </div>
                     {/each}
                 {:else}
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("debugSettings.searchIndexNotRunning")}
                     </p>
                 {/if}
@@ -1136,16 +1140,16 @@
 
     <ExtendedProfileDebug />
 
-    <!-- Plugin debug tools (zam.ui.addDebugSection). -->
+    <!-- Plugin debug tools (quark.ui.addDebugSection). -->
     {#each (void pluginRegistry.tick, pluginRegistry.debugSections) as entry (entry.entryId)}
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
             >
                 {String(entry.value.title)}
             </p>
             <div
-                data-zam-plugin={entry.pluginId}
+                data-quark-plugin={entry.pluginId}
                 use:pluginMount={(el) => entry.value.render(el)}
             ></div>
         </section>
@@ -1153,24 +1157,24 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("debugSettings.pushStatus")}
         </p>
         {#each rows as [label, value]}
             <div
-                class="flex items-start gap-3 text-sm py-1 border-b border-zam-divider"
+                class="flex items-start gap-3 text-sm py-1 border-b border-quark-divider"
             >
-                <span class="text-zam-textMuted flex-shrink-0 w-44"
+                <span class="text-quark-textMuted flex-shrink-0 w-44"
                     >{label}</span
                 >
-                <span class="text-zam-textPrimary break-all font-mono text-xs"
+                <span class="text-quark-textPrimary break-all font-mono text-xs"
                     >{value}</span
                 >
             </div>
         {/each}
         {#if pushDebug.lastError}
-            <p class="mt-3 text-xs text-zam-danger break-all font-mono">
+            <p class="mt-3 text-xs text-quark-danger break-all font-mono">
                 {t("debugSettings.lastError", {
                     lastError: pushDebug.lastError,
                 })}
@@ -1181,7 +1185,7 @@
     <button
         onclick={diagnose}
         disabled={loading}
-        class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white disabled:opacity-50"
+        class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white disabled:opacity-50"
     >
         {loading ? t("common.checking") : t("debugSettings.runDiagnostics")}
     </button>
@@ -1189,23 +1193,23 @@
     {#if pushers !== null || pushersError}
         <section class="space-y-2">
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("debugSettings.homeserverPushers")}
             </p>
             {#if pushersError}
-                <p class="text-xs text-zam-danger break-all">
+                <p class="text-xs text-quark-danger break-all">
                     {pushersError}
                 </p>
             {:else if pushers?.length === 0}
-                <p class="text-sm text-zam-textMuted">
+                <p class="text-sm text-quark-textMuted">
                     {t("debugSettings.theHomeserverHasNoPushersRegistered")}
                 </p>
             {:else}
                 <p
                     class="text-sm {matchingPusher
-                        ? 'text-zam-textPositive'
-                        : 'text-zam-warning'}"
+                        ? 'text-quark-textPositive'
+                        : 'text-quark-warning'}"
                 >
                     {matchingPusher
                         ? t("debugSettings.aPusherMatchesTheConfiguredGateway")
@@ -1215,7 +1219,7 @@
                 </p>
                 {#each pushers ?? [] as pusher}
                     <div
-                        class="text-xs font-mono bg-zam-backgroundTertiary rounded p-2 break-all"
+                        class="text-xs font-mono bg-quark-backgroundTertiary rounded p-2 break-all"
                     >
                         <div>
                             {t("debugSettings.appId", {
@@ -1239,8 +1243,10 @@
     {/if}
 
     {#if webPush?.supported}
-        <section class="space-y-1 text-xs font-mono text-zam-textMuted">
-            <p class="font-semibold uppercase tracking-wide text-zam-textMuted">
+        <section class="space-y-1 text-xs font-mono text-quark-textMuted">
+            <p
+                class="font-semibold uppercase tracking-wide text-quark-textMuted"
+            >
                 {t("debugSettings.webPushPwa")}
             </p>
             <div>
@@ -1271,7 +1277,7 @@
                         : t("debugSettings.notFound"),
                 })}
             </div>
-            {#if webPush.error}<div class="text-zam-danger">
+            {#if webPush.error}<div class="text-quark-danger">
                     {t("debugSettings.error", { error: webPush.error })}
                 </div>{/if}
         </section>
@@ -1280,32 +1286,32 @@
     {#if gateway}
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
             >
                 {t("debugSettings.gatewaySygnalFirebase")}
             </p>
             <p
                 class="text-sm {gateway.reachable
-                    ? 'text-zam-textPositive'
-                    : 'text-zam-danger'}"
+                    ? 'text-quark-textPositive'
+                    : 'text-quark-danger'}"
             >
                 {gateway.reachable
                     ? t("debugSettings.gatewayReachable")
                     : t("debugSettings.gatewayNotReachable")}
             </p>
-            <p class="text-xs text-zam-textMuted break-all font-mono mt-1">
+            <p class="text-xs text-quark-textMuted break-all font-mono mt-1">
                 {gateway.detail}
             </p>
         </section>
     {/if}
 
     {#if nativeSession}
-        <section class="text-xs text-zam-textMuted space-y-1">
+        <section class="text-xs text-quark-textMuted space-y-1">
             <p class="font-semibold uppercase tracking-wide">
                 {t("debugSettings.nativeSessionPushEnrichment")}
             </p>
             {#if nativeSession.error}
-                <p class="text-zam-danger">{nativeSession.error}</p>
+                <p class="text-quark-danger">{nativeSession.error}</p>
             {:else}
                 <div>
                     {t("debugSettings.homeserver", {
@@ -1346,13 +1352,14 @@
     {#if rules}
         <section>
             <p
-                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
             >
                 {t("debugSettings.notificationRulesServer")}
             </p>
             <div class="flex justify-between gap-3 text-xs font-mono">
                 <span>{t("debugSettings.allNotificationsMasterRule")}</span
-                ><span class={accountNotificationsOff ? "text-zam-warning" : ""}
+                ><span
+                    class={accountNotificationsOff ? "text-quark-warning" : ""}
                     >{accountNotificationsOff === null
                         ? "?"
                         : accountNotificationsOff
@@ -1371,10 +1378,10 @@
     <section>
         <div class="flex items-center gap-3 py-2">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("debugSettings.hideUpdatePrompts")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("debugSettings.hideUpdatePromptsHint")}
                 </p>
             </div>

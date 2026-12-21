@@ -1,13 +1,13 @@
 /**
  * Who is watching whose screen share, as the call publishes it. Each client
- * sets the participant attribute `zam.watching` to the JSON array of the
+ * sets the participant attribute `quark.watching` to the JSON array of the
  * sharer identities it is watching; this module encodes and reads that value
  * and answers "who watches this share". No LiveKit import, so it is testable.
  */
 import { identityToUserId } from "$lib/utils/voiceCall";
 
 /** The participant attribute holding the sharers a client is watching. */
-export const WATCHING_ATTRIBUTE = "zam.watching";
+export const WATCHING_ATTRIBUTE = "quark.watching";
 
 /** Watcher identity ("@user:server:DEVICE") to the sharer identities it
  *  watches. Our own entry is included, keyed by our identity. */
@@ -33,7 +33,7 @@ export function parseWatchingAttribute(value: string | undefined): string[] {
 }
 
 /** One remote participant as a LiveKit room reports it: identity and its
- *  `zam.watching` attribute, if set. */
+ *  `quark.watching` attribute, if set. */
 export interface WatchingSnapshot {
     identity: string;
     attribute?: string;

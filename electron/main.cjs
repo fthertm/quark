@@ -90,7 +90,7 @@ const mainLog = createFileLog(path.join(app.getPath("userData"), "main.log"));
 // under, so show the error box ourselves. Exit behaviour is unchanged.
 process.on("uncaughtException", (err) => {
     mainLog.error("uncaught exception", err);
-    if (!app.isReady()) dialog.showErrorBox("Zam", String(err?.stack ?? err));
+    if (!app.isReady()) dialog.showErrorBox("Quark", String(err?.stack ?? err));
 });
 process.on("unhandledRejection", (reason) => {
     mainLog.error("unhandled rejection", reason);
@@ -106,20 +106,20 @@ let webRoot = BUILD_DIR;
 // bar, and the tray glyphs are white-with-black-outline silhouettes.
 // nativeImage reads through Chromium, not Node's fs, so it cannot see inside
 // app.asar: packaged builds load the icons from the asarUnpack'd copy.
-const APP_USER_MODEL_ID = "moe.crafty.matrix";
+const APP_USER_MODEL_ID = "com.fatihertem.quark";
 const ICONS_DIR = path
     .join(__dirname, "icons")
     .replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
 // window.open name of the call's floating video; see setWindowOpenHandler.
-const CALL_PIP_FRAME = "zam-call-pip";
+const CALL_PIP_FRAME = "quark-call-pip";
 const callPipWindows = new Set();
 // window.open name of the call's pop-out window (src/lib/stores/callPopout.svelte.ts).
-const CALL_POPOUT_FRAME = "zam-call-popout";
+const CALL_POPOUT_FRAME = "quark-call-popout";
 const callPopoutWindows = new Set();
-// window.open names of a room widget's own window: "zam-widget-popout-N" or
-// "zam-widget-pip-N" (src/lib/stores/widgetWindows.svelte.ts). The page adds
+// window.open names of a room widget's own window: "quark-widget-popout-N" or
+// "quark-widget-pip-N" (src/lib/stores/widgetWindows.svelte.ts). The page adds
 // the counter, so every window has its own name.
-const WIDGET_FRAME_RE = /^zam-widget-(popout|pip)-\d+$/;
+const WIDGET_FRAME_RE = /^quark-widget-(popout|pip)-\d+$/;
 const widgetWindows = new Set();
 // The same windows by frame name, for placing widget surfaces in them.
 const widgetWindowsByName = new Map();
@@ -206,10 +206,10 @@ const MIME = {
     ".txt": "text/plain",
 };
 
-const SSO_DONE_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Zam</title>
+const SSO_DONE_PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Quark</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{font-family:system-ui,sans-serif;background:#313338;color:#f2f3f5;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center}p{color:#b5bac1}</style>
-</head><body><div><h1>Signed in</h1><p>You can close this tab and return to Zam.</p></div></body></html>`;
+</head><body><div><h1>Signed in</h1><p>You can close this tab and return to Quark.</p></div></body></html>`;
 
 // Forward an SSO redirect (path + query from the local server) to the renderer
 // and bring the window forward so the user lands back in the app.
@@ -451,13 +451,13 @@ function scheduleCallPipDockCheck(win) {
     }, CALL_PIP_DOCK_SETTLE_MS);
 }
 
-// Plugins' native code (zam.native), after the user agrees.
+// Plugins' native code (quark.native), after the user agrees.
 registerPluginNative(ipcMain, () => mainWindow);
 
-// Plugins' scripts for the pages embedded in the window (zam.frames).
+// Plugins' scripts for the pages embedded in the window (quark.frames).
 registerPluginFrames(app, ipcMain, () => mainWindow);
 
-// Plugins' raw TCP/UDP sockets (zam.network).
+// Plugins' raw TCP/UDP sockets (quark.network).
 registerPluginSockets(ipcMain);
 
 // --- Auto-updater (packaged desktop app only) -----------------------------
@@ -608,8 +608,9 @@ function setupBundleUpdater() {
             shellHash: hash,
             publicKey: BUNDLE_PUBLIC_KEY,
             releaseUrl:
-                "https://api.github.com/repos/az4521/Zam/releases/latest",
-            assetUrlPrefix: "https://github.com/az4521/Zam/releases/download/",
+                "https://api.github.com/repos/fthertm/quark/releases/latest",
+            assetUrlPrefix:
+                "https://github.com/fthertm/quark/releases/download/",
             fetchJson: async (url) => {
                 const res = await net.fetch(url, {
                     headers: { Accept: "application/json" },
@@ -1051,7 +1052,7 @@ ipcMain.on("notify:show", (_e, payload) => {
         // replaces a toast with the same Tag + Group itself. Hashed, since a
         // Tag is capped at 64 characters and a room id can be longer.
         ...(tagStr && NATIVE_TAG_PLATFORMS.has(process.platform)
-            ? { id: nativeTagId(tagStr), groupId: "zam" }
+            ? { id: nativeTagId(tagStr), groupId: "quark" }
             : {}),
         title: clampText(title, 256),
         body: clampText(body, 1024),
@@ -1226,7 +1227,7 @@ let vault = null;
 const getVault = () => {
     if (!vault) {
         vault = createVault(
-            path.join(app.getPath("userData"), "zam-vault.sqlite"),
+            path.join(app.getPath("userData"), "quark-vault.sqlite"),
         );
     }
     return vault;
@@ -1251,7 +1252,7 @@ const richPresence = createRichPresence({
     inFlatpak: IN_FLATPAK,
     // Discord's game list and app names, over net.fetch so the proxy applies.
     fetch: (url, init) => net.fetch(url, init),
-    // The now-playing helper: zam-media.exe on Windows
+    // The now-playing helper: quark-media.exe on Windows
     // (scripts/build-media-session.mjs), the MediaRemote adapter on macOS
     // (scripts/build-mediaremote-adapter.mjs). See mediaSession.cjs.
     mediaDir:
@@ -1574,10 +1575,10 @@ ipcMain.handle("gpu:info", async () => {
         "LIBVA_DRIVERS_PATH",
         "NVD_BACKEND",
         "NVD_LINEAR",
-        "ZAM_NVIDIA_VULKAN_VIDEO",
-        "ZAM_VK_LAYER",
-        "ZAM_VK_FIXUP",
-        "ZAM_NVENC",
+        "QUARK_NVIDIA_VULKAN_VIDEO",
+        "QUARK_VK_LAYER",
+        "QUARK_VK_FIXUP",
+        "QUARK_NVENC",
         "FLATPAK_ID",
     ]) {
         if (process.env[name]) env[name] = process.env[name];
@@ -1624,7 +1625,7 @@ ipcMain.handle("gpu:info", async () => {
     };
 });
 
-// zam.sh reads gpu-prefs.json with a shell pattern match, so it stays compact
+// quark.sh reads gpu-prefs.json with a shell pattern match, so it stays compact
 // JSON.stringify output (no spaces).
 function writeGpuPrefs(patch) {
     const prefs = { ...readGpuPrefs(), ...patch };
@@ -1781,7 +1782,7 @@ ipcMain.handle("gpu:set-hardware-acceleration", (_e, enabled) => {
     });
 });
 
-// Read by zam.sh, which only takes "true".
+// Read by quark.sh, which only takes "true".
 ipcMain.handle("gpu:set-nvidia-encode", (_e, enabled) => {
     writeGpuPrefs({ nvidiaEncode: enabled ? true : undefined });
 });
@@ -1811,7 +1812,7 @@ ipcMain.handle("gpu:set-skia-graphite", (_e, enabled) => {
     });
 });
 
-// "auto" | "vulkan" | "off" (see zam.sh). Choosing again forgets a fallback
+// "auto" | "vulkan" | "off" (see quark.sh). Choosing again forgets a fallback
 // recorded after GPU crashes.
 ipcMain.handle("gpu:set-nvidia-video", (_e, mode) => {
     writeGpuPrefs({
@@ -1820,10 +1821,10 @@ ipcMain.handle("gpu:set-nvidia-video", (_e, mode) => {
     });
 });
 
-// zam.sh's sysfs check can miss NVIDIA (no connected outputs listed, odd
+// quark.sh's sysfs check can miss NVIDIA (no connected outputs listed, odd
 // driver names), so also ask Chromium which GPU it renders on. Recording it
-// takes effect through zam.sh, so restart once to pick it up; the record
-// stops that from repeating even if zam.sh still doesn't act on it.
+// takes effect through quark.sh, so restart once to pick it up; the record
+// stops that from repeating even if quark.sh still doesn't act on it.
 async function detectNvidiaVideo() {
     const prefs = readGpuPrefs();
     if (
@@ -1834,7 +1835,7 @@ async function detectNvidiaVideo() {
         prefs.nvidiaDetected ||
         prefs.nvidiaVideo === "off" ||
         prefs.nvidiaVulkanFailed ||
-        process.env.ZAM_NVIDIA_VULKAN_VIDEO === "0"
+        process.env.QUARK_NVIDIA_VULKAN_VIDEO === "0"
     ) {
         return;
     }
@@ -1849,7 +1850,7 @@ async function detectNvidiaVideo() {
     if (active?.vendorId !== 0x10de) return;
     writeGpuPrefs({ nvidiaDetected: true });
     console.log("NVIDIA GPU detected; restarting for hardware video decode");
-    app.relaunch({ execPath: "/app/bin/zam", args: process.argv.slice(1) });
+    app.relaunch({ execPath: "/app/bin/quark", args: process.argv.slice(1) });
     isQuitting = true;
     app.quit();
 }
@@ -2014,7 +2015,7 @@ async function reapVideoCaptureIfIdle(dbg) {
             (w) => w !== mainWindow && !w.isDestroyed(),
         );
         if (others.length) return;
-        const group = "zam-reaper";
+        const group = "quark-reaper";
         let live;
         try {
             const proto = await dbg.sendCommand("Runtime.evaluate", {
@@ -2301,10 +2302,10 @@ app.on("child-process-gone", (_e, details) => {
 
 function relaunchApp() {
     // In Flatpak, start over through the launcher so zypak and the libva
-    // setup in zam.sh apply again; process.execPath is the bare Electron.
+    // setup in quark.sh apply again; process.execPath is the bare Electron.
     app.relaunch(
         IN_FLATPAK
-            ? { execPath: "/app/bin/zam", args: process.argv.slice(1) }
+            ? { execPath: "/app/bin/quark", args: process.argv.slice(1) }
             : undefined,
     );
     isQuitting = true;
@@ -2773,7 +2774,7 @@ async function createWindow() {
                 relaunchCommand: app.isPackaged
                     ? `"${process.execPath}"`
                     : `"${process.execPath}" "${app.getAppPath()}"`,
-                relaunchDisplayName: "Zam",
+                relaunchDisplayName: "Quark",
             });
         } catch (err) {
             console.error("setAppDetails failed:", err);
@@ -2873,7 +2874,7 @@ async function createWindow() {
                         height: size.height,
                         minWidth: 160,
                         minHeight: 90,
-                        title: "Zam",
+                        title: "Quark",
                         icon: ICON_PATH,
                         backgroundColor: "#000000",
                         // The page draws Chromium-style controls and drags itself.
@@ -2903,7 +2904,7 @@ async function createWindow() {
                         height: 600,
                         minWidth: 480,
                         minHeight: 320,
-                        title: "Zam",
+                        title: "Quark",
                         icon: ICON_PATH,
                         backgroundColor: "#313338",
                         autoHideMenuBar: true,
@@ -2937,7 +2938,7 @@ async function createWindow() {
                         height: pip ? 360 : 640,
                         minWidth: pip ? 240 : 320,
                         minHeight: pip ? 180 : 240,
-                        title: "Zam",
+                        title: "Quark",
                         icon: ICON_PATH,
                         backgroundColor: "#313338",
                         autoHideMenuBar: true,
@@ -2972,7 +2973,7 @@ async function createWindow() {
             // panel, or is closed by the page.
             win.on("close", () => widgetSurfaces.detachFrom(win));
             win.removeMenu();
-            if (/^zam-widget-pip-/.test(frameName)) {
+            if (/^quark-widget-pip-/.test(frameName)) {
                 // Above full-screen games and players too, like the call's PiP.
                 win.setAlwaysOnTop(true, "screen-saver");
                 win.setVisibleOnAllWorkspaces(true, {
@@ -3012,7 +3013,7 @@ async function createWindow() {
             win.unmaximize();
             win.webContents
                 .executeJavaScript(
-                    `window.dispatchEvent(new Event("zam-pip-toggle-fullscreen"))`,
+                    `window.dispatchEvent(new Event("quark-pip-toggle-fullscreen"))`,
                     true,
                 )
                 .catch(() => {});
@@ -3050,7 +3051,7 @@ async function createWindow() {
             lastActivityAt = now;
             win.webContents
                 .executeJavaScript(
-                    `window.dispatchEvent(new Event("zam-pip-activity"))`,
+                    `window.dispatchEvent(new Event("quark-pip-activity"))`,
                 )
                 .catch(() => {});
         }, 100);
@@ -3289,7 +3290,7 @@ function createTray() {
     tray = new Tray(
         img.isEmpty() ? nativeImage.createFromPath(ICON_PATH) : img,
     );
-    tray.setToolTip("Zam");
+    tray.setToolTip("Quark");
     tray.setContextMenu(
         Menu.buildFromTemplate([
             { label: "Show", click: showWindow },
@@ -3320,7 +3321,7 @@ const features = [
 ];
 // Chromium skips NVIDIA render nodes for VA-API video decode unless this is on,
 // because nvidia-vaapi-driver releases before 0.0.18 handed it surfaces it
-// couldn't import. The Flatpak bundles 0.0.18 (flatpak/moe.crafty.matrix.yml),
+// couldn't import. The Flatpak bundles 0.0.18 (flatpak/com.fatihertem.quark.yml),
 // so turn it on there, but only for the X11 Vulkan path below: NVIDIA hardware
 // decode on Wayland doesn't work yet, so Wayland decodes in software. Outside
 // Flatpak the host's driver may be older, so leave it off. Electron runs on
@@ -3337,8 +3338,8 @@ const onWayland =
 // them to the X server (GLX has no dma-buf import) and they come out black
 // (github.com/elFarto/nvidia-vaapi-driver/issues/463); under Wayland it wants
 // VA-API post-processing, which nvidia-vaapi-driver lacks, and decodes in
-// software. Its Vulkan path imports them itself. zam.sh sets
-// ZAM_NVIDIA_VULKAN_VIDEO when NVIDIA drives the screens (or Settings > Debug
+// software. Its Vulkan path imports them itself. quark.sh sets
+// QUARK_NVIDIA_VULKAN_VIDEO when NVIDIA drives the screens (or Settings > Debug
 // asks for it), along with what NVIDIA's Vulkan driver needs for that import
 // (pitch-linear frames, our Vulkan layer's usage fixup).
 // VaapiIgnoreDriverChecks: Chromium only allows VA-API with Vulkan on Intel.
@@ -3346,7 +3347,7 @@ const onWayland =
 // ("--ozone-platform=wayland is not compatible with Vulkan"), GBM then fails to
 // allocate buffers and the window shows no video or a stale copy of the screen.
 const nvidiaVulkanVideo =
-    IN_FLATPAK && !onWayland && process.env.ZAM_NVIDIA_VULKAN_VIDEO === "1";
+    IN_FLATPAK && !onWayland && process.env.QUARK_NVIDIA_VULKAN_VIDEO === "1";
 // Wayland: Chromium's GL path can import NV12 dma-bufs there (EGL), so the
 // Vulkan setup isn't needed, only the VA-API-on-NVIDIA switch. Untested on
 // hardware, so only when Settings > Debug asks for it.
@@ -3405,13 +3406,13 @@ const h264Cbp =
     !videoEncodeOffAtLaunch &&
     readGpuPrefs().h264ProfileFix !== false;
 if (h264Cbp) features.push("PlatformH264CbpEncoding");
-// NVIDIA in Flatpak: zam.sh put our NVENC encoding driver in front of
-// nvidia-vaapi-driver (flatpak/va-nvenc) and set ZAM_NVENC. Chromium only opens
+// NVIDIA in Flatpak: quark.sh put our NVENC encoding driver in front of
+// nvidia-vaapi-driver (flatpak/va-nvenc) and set QUARK_NVENC. Chromium only opens
 // NVIDIA render nodes with VaapiOnNvidiaGPUs; without the Vulkan path its
 // decoded frames would then render black (see above), so decode stays in
 // software and VA-API only encodes.
 const nvidiaEncode =
-    IN_FLATPAK && hardwareVideoEncode && process.env.ZAM_NVENC === "1";
+    IN_FLATPAK && hardwareVideoEncode && process.env.QUARK_NVENC === "1";
 if (nvidiaEncode) {
     if (!features.includes("VaapiOnNvidiaGPUs")) {
         features.push("VaapiOnNvidiaGPUs");
@@ -3424,10 +3425,10 @@ if (nvidiaEncode) {
 // for debugging rendering. Needs hardware acceleration; off by default.
 // If it breaks the window the settings can't be reached to turn it off, so a
 // launch that never got confirmed (see below) or a GPU crash switches it off
-// for good, and --no-skia-graphite / ZAM_NO_SKIA_GRAPHITE=1 force it off.
+// for good, and --no-skia-graphite / QUARK_NO_SKIA_GRAPHITE=1 force it off.
 const skiaGraphiteForcedOff =
     process.argv.includes("--no-skia-graphite") ||
-    process.env.ZAM_NO_SKIA_GRAPHITE === "1";
+    process.env.QUARK_NO_SKIA_GRAPHITE === "1";
 {
     const prefs = readGpuPrefs();
     if (prefs.skiaGraphite === true && prefs.skiaGraphitePending) {

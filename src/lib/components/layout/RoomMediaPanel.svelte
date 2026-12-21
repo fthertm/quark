@@ -650,19 +650,19 @@
 <div
     class="{interfaceState.isMobile
         ? ''
-        : 'w-72'} h-full flex flex-col bg-zam-backgroundSecondary border-l border-zam-divider"
+        : 'w-72'} h-full flex flex-col bg-quark-backgroundSecondary border-l border-quark-divider"
 >
     <div
-        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-zam-divider flex-shrink-0"
+        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-quark-divider flex-shrink-0"
     >
         <h3
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide flex-1"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide flex-1"
         >
             {t("roomMediaPanel.media")}
         </h3>
         <button
             onclick={onClose}
-            class="text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+            class="text-quark-textMuted hover:text-quark-textPrimary transition-colors"
             title={t("common.close")}
             aria-label={t("roomMediaPanel.closeMediaPanel")}
         >
@@ -675,7 +675,7 @@
     </div>
 
     <div
-        class="flex items-center gap-1 px-2 py-2 border-b border-zam-divider flex-shrink-0"
+        class="flex items-center gap-1 px-2 py-2 border-b border-quark-divider flex-shrink-0"
     >
         <div class="flex flex-1 items-center gap-1" role="tablist">
             <button
@@ -686,8 +686,8 @@
                 onclick={() => (tab = "media")}
                 class="flex-1 py-1 text-xs rounded transition-colors {tab ===
                 'media'
-                    ? 'bg-zam-messageHover text-zam-textPrimary'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'bg-quark-messageHover text-quark-textPrimary'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
             >
                 {t("roomMediaPanel.media2", {
                     length: split.visual.length,
@@ -702,8 +702,8 @@
                 onclick={() => (tab = "files")}
                 class="flex-1 py-1 text-xs rounded transition-colors {tab ===
                 'files'
-                    ? 'bg-zam-messageHover text-zam-textPrimary'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                    ? 'bg-quark-messageHover text-quark-textPrimary'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary'}"
             >
                 {t("roomMediaPanel.files", {
                     length: split.files.length,
@@ -725,8 +725,8 @@
                 ? t("roomMediaPanel.showWidgetInvites")
                 : t("roomMediaPanel.hideWidgetInvites")}
             class="flex-shrink-0 p-1 rounded transition-colors {settingsState.hideWidgetLaunchesInMedia
-                ? 'bg-zam-messageHover text-zam-textPrimary'
-                : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                ? 'bg-quark-messageHover text-quark-textPrimary'
+                : 'text-quark-textMuted hover:text-quark-textPrimary'}"
         >
             <Puzzle class="w-4 h-4" />
         </button>
@@ -743,23 +743,23 @@
         {#if loading}
             <div class="flex justify-center mt-8">
                 <div
-                    class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                    class="w-5 h-5 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                 ></div>
             </div>
         {:else if error}
-            <p class="text-sm text-zam-danger text-center mt-8 px-4">
+            <p class="text-sm text-quark-danger text-center mt-8 px-4">
                 {error}
             </p>
             <div class="px-2 pt-2">
                 <button
                     onclick={() => pull(true)}
-                    class="w-full py-1.5 text-xs text-zam-accent hover:underline disabled:opacity-50"
+                    class="w-full py-1.5 text-xs text-quark-accent hover:underline disabled:opacity-50"
                 >
                     {t("roomMediaPanel.tryAgain")}
                 </button>
             </div>
         {:else if visible.length === 0}
-            <p class="text-sm text-zam-textMuted text-center mt-8 px-4">
+            <p class="text-sm text-quark-textMuted text-center mt-8 px-4">
                 {emptyMessage}
             </p>
         {:else if tab === "media"}
@@ -771,7 +771,7 @@
                         <button
                             onclick={() => openViewer(media)}
                             use:nearViewport={mediaItemKey(media)}
-                            class="relative block w-full aspect-square rounded overflow-hidden bg-zam-background hover:opacity-80 transition-opacity"
+                            class="relative block w-full aspect-square rounded overflow-hidden bg-quark-background hover:opacity-80 transition-opacity"
                             title={media.kind === "video"
                                 ? t("roomMediaPanel.play", { name: media.name })
                                 : media.name}
@@ -835,13 +835,13 @@
                                 <!-- Nothing to show: a flat tile that lets the play
                                  badge below carry the meaning on its own. -->
                                 <div
-                                    class="w-full h-full bg-zam-backgroundTertiary"
+                                    class="w-full h-full bg-quark-backgroundTertiary"
                                 ></div>
                             {:else if media.kind === "image" && imageTooLargeForTile(media, currentImageLimits())}
                                 <!-- Too big to preview (utils/oversizedImage); the
                                  viewer loads it. -->
                                 <span
-                                    class="w-full h-full flex items-center justify-center bg-zam-backgroundTertiary text-zam-textMuted"
+                                    class="w-full h-full flex items-center justify-center bg-quark-backgroundTertiary text-quark-textMuted"
                                 >
                                     <ImageIcon class="w-6 h-6" />
                                 </span>
@@ -889,18 +889,18 @@
             <div class="p-2 space-y-1">
                 {#each split.files as file (mediaItemKey(file))}
                     <div
-                        class="flex items-center rounded-lg hover:bg-zam-messageHover transition-colors group"
+                        class="flex items-center rounded-lg hover:bg-quark-messageHover transition-colors group"
                     >
                         <button
                             onclick={(e) => download(file, e.shiftKey)}
                             class="flex-1 min-w-0 text-start p-2"
                         >
                             <p
-                                class="text-xs font-semibold text-zam-textPrimary truncate"
+                                class="text-xs font-semibold text-quark-textPrimary truncate"
                             >
                                 {file.name}
                             </p>
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {formatMediaSize(file.size) ||
                                     (file.kind === "audio"
                                         ? t("roomMediaPanel.audio")
@@ -911,7 +911,7 @@
                             onclick={() => jumpTo(file)}
                             title={t("roomMediaPanel.jumpToMessage")}
                             aria-label={t("roomMediaPanel.jumpToMessage")}
-                            class="p-2 me-1 rounded text-zam-textMuted hover:text-zam-textPrimary transition-opacity {interfaceState.isMobile
+                            class="p-2 me-1 rounded text-quark-textMuted hover:text-quark-textPrimary transition-opacity {interfaceState.isMobile
                                 ? ''
                                 : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}"
                         >
@@ -925,7 +925,7 @@
         {#if loadMoreError}
             <!-- Inline, not the full-panel error branch: whatever already
                  loaded stays on screen and "Load more" can simply be retried. -->
-            <p class="text-xs text-zam-danger text-center px-2 pb-1">
+            <p class="text-xs text-quark-danger text-center px-2 pb-1">
                 {loadMoreError}
             </p>
         {/if}
@@ -935,7 +935,7 @@
                 <button
                     onclick={() => pull(false)}
                     disabled={loadingMore}
-                    class="w-full py-1.5 text-xs text-zam-accent hover:underline disabled:opacity-50"
+                    class="w-full py-1.5 text-xs text-quark-accent hover:underline disabled:opacity-50"
                 >
                     {loadingMore ? t("common.loading") : t("common.loadMore")}
                 </button>
@@ -1012,14 +1012,14 @@
                 aria-label={t("roomMediaPanel.mediaCouldNotBeLoaded")}
             >
                 <div
-                    class="bg-zam-backgroundSecondary rounded-lg p-6 max-w-sm text-center shadow-lg"
+                    class="bg-quark-backgroundSecondary rounded-lg p-6 max-w-sm text-center shadow-lg"
                 >
-                    <p class="text-sm text-zam-textPrimary mb-4">
+                    <p class="text-sm text-quark-textPrimary mb-4">
                         {t("roomMediaPanel.couldNotLoadThisMedia")}
                     </p>
                     <button
                         onclick={() => (viewerIndex = null)}
-                        class="px-4 py-1.5 text-sm rounded bg-zam-accent text-white hover:opacity-90 transition-opacity"
+                        class="px-4 py-1.5 text-sm rounded bg-quark-accent text-white hover:opacity-90 transition-opacity"
                     >
                         {t("common.close")}
                     </button>

@@ -1,6 +1,6 @@
 // Pinned rooms: rooms the user pins to the space rail (GitHub issue #78).
 //
-// Synced as account data under `moe.crafty.pinned_rooms`, content
+// Synced as account data under `com.fatihertem.quark.pinned_rooms`, content
 // `{ rooms: string[] }`, oldest pin first. Other clients ignore the type, so the
 // list is only ever read and written by Zam. Account data is untrusted, so the
 // parser keeps only well-formed, unique room ids and drops everything else.
@@ -8,7 +8,7 @@
 // Ids that no longer name a joined room are kept in storage (a room can be
 // rejoined later) and are only skipped when the rail is drawn.
 
-export const PINNED_ROOMS_TYPE = "moe.crafty.pinned_rooms";
+export const PINNED_ROOMS_TYPE = "com.fatihertem.quark.pinned_rooms";
 
 /** Upper bound on a room id's length, per the Matrix spec (255 bytes). */
 const MAX_ROOM_ID_LENGTH = 255;

@@ -17,7 +17,7 @@
 import { t } from "$lib/i18n";
 import { isPollStartEventType } from "./pollContent";
 import { isFileOfferEventType } from "./fileTransfer";
-import { isSilentZamEvent } from "./silentZamEvents";
+import { isSilentQuarkEvent } from "./silentQuarkEvents";
 
 /** Event types that notify as messages (the push rules' `notify` decides). */
 export function isMessageNotifyType(type: string): boolean {
@@ -44,7 +44,7 @@ const RESERVED_PREFIXES = ["m.", "org.matrix.", "io.element.", "im.vector."];
 export function isCustomNotifyType(type: string): boolean {
     if (!type || !type.includes(".")) return false;
     if (isMessageNotifyType(type)) return false;
-    if (isSilentZamEvent(type)) return false;
+    if (isSilentQuarkEvent(type)) return false;
     return !RESERVED_PREFIXES.some((p) => type.startsWith(p));
 }
 

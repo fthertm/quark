@@ -478,9 +478,9 @@
     );
 
     const TONE_CLASS: Record<StatTone, string> = {
-        ok: "text-zam-textPrimary",
-        warn: "text-zam-warning",
-        bad: "text-zam-danger",
+        ok: "text-quark-textPrimary",
+        warn: "text-quark-warning",
+        bad: "text-quark-danger",
     };
 
     const anyTcp = $derived(
@@ -547,7 +547,7 @@
     secret = false,
 )}
     <div class="flex justify-between gap-3 py-0.5">
-        <dt class="text-zam-textMuted">{label}</dt>
+        <dt class="text-quark-textMuted">{label}</dt>
         <dd
             class="font-mono text-end {TONE_CLASS[tone]} {secret
                 ? 'streamer-hide'
@@ -561,12 +561,12 @@
 {#snippet transport(title: string, s: TransportSummary | null)}
     <div class="min-w-0">
         <h4
-            class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted mb-1"
+            class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted mb-1"
         >
             {title}
         </h4>
         {#if !s}
-            <p class="text-zam-textMuted">{t("callStats.noTransport")}</p>
+            <p class="text-quark-textMuted">{t("callStats.noTransport")}</p>
         {:else}
             <dl>
                 {@render row(
@@ -628,12 +628,12 @@
 {/snippet}
 
 {#snippet stream(s: RtpStreamSummary)}
-    <div class="min-w-0 rounded bg-zam-backgroundSecondary px-3 py-2">
+    <div class="min-w-0 rounded bg-quark-backgroundSecondary px-3 py-2">
         <h4 class="flex flex-wrap items-baseline gap-x-2 mb-1">
-            <span class="font-medium text-zam-textPrimary"
+            <span class="font-medium text-quark-textPrimary"
                 >{streamTitle(s)}</span
             >
-            <span class="text-xs text-zam-textMuted">
+            <span class="text-xs text-quark-textMuted">
                 {s.direction === "send"
                     ? t("callStats.sent")
                     : t("callStats.received")}
@@ -713,8 +713,8 @@
 {#snippet video(v: VideoView)}
     {@const tr = v.track}
     {@const s = v.stream}
-    <div class="min-w-0 rounded bg-zam-backgroundSecondary px-3 py-2">
-        <h4 class="font-medium text-zam-textPrimary mb-1">
+    <div class="min-w-0 rounded bg-quark-backgroundSecondary px-3 py-2">
+        <h4 class="font-medium text-quark-textPrimary mb-1">
             {videoTitle(v)}
         </h4>
         <p class="text-xs mb-1 {TONE_CLASS[v.tone]}">
@@ -791,27 +791,27 @@
     <ModalDialog
         {onClose}
         labelledBy="call-stats-title"
-        panelClass="relative bg-zam-background rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[90dvh] flex flex-col"
+        panelClass="relative bg-quark-background rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-[90dvh] flex flex-col"
     >
         <div
-            class="flex items-center gap-2 px-5 py-3 border-b border-zam-divider flex-shrink-0"
+            class="flex items-center gap-2 px-5 py-3 border-b border-quark-divider flex-shrink-0"
         >
             <h2
                 id="call-stats-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {t("callStats.title")}
             </h2>
             <button
                 onclick={() => void copyJson()}
                 disabled={!connections?.length}
-                class="ms-auto px-2.5 py-1 rounded text-sm bg-zam-backgroundSecondary text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                class="ms-auto px-2.5 py-1 rounded text-sm bg-quark-backgroundSecondary text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
             >
                 {t("callStats.copyJson")}
             </button>
             <button
                 onclick={onClose}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                 title={t("common.closeDialog")}
                 aria-label={t("common.closeDialog")}
             >
@@ -824,11 +824,11 @@
                 <div class="flex items-center justify-between gap-3">
                     <label
                         for="share-smoothing-slider"
-                        class="text-zam-textPrimary"
+                        class="text-quark-textPrimary"
                     >
                         {t("voiceAudioSettings.shareSmoothing")}
                     </label>
-                    <span class="text-zam-textMuted tabular-nums">
+                    <span class="text-quark-textMuted tabular-nums">
                         {settingsState.shareSmoothingMs === 0
                             ? t("voiceAudioSettings.shareSmoothingOff")
                             : `${settingsState.shareSmoothingMs} ms`}
@@ -840,18 +840,18 @@
                     min="0"
                     max="500"
                     step="10"
-                    class="w-full accent-zam-accent"
+                    class="w-full accent-quark-accent"
                     value={settingsState.shareSmoothingMs}
                     oninput={(e) => {
                         setShareSmoothingMs(Number(e.currentTarget.value));
                         refreshShareSmoothing();
                     }}
                 />
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.shareSmoothingHint")}
                 </p>
                 {#if shareHeldAt !== null}
-                    <p class="mt-1 text-xs text-zam-warning">
+                    <p class="mt-1 text-xs text-quark-warning">
                         {t("callStats.shareHeldByViewers", {
                             rate: (shareHeldAt / 1_000_000).toFixed(1),
                         })}
@@ -859,21 +859,21 @@
                 {/if}
             </div>
             {#if connections === null}
-                <p class="text-zam-textMuted">{t("callStats.loading")}</p>
+                <p class="text-quark-textMuted">{t("callStats.loading")}</p>
             {:else if connections.length === 0}
-                <p class="text-zam-textMuted">{t("callStats.notInCall")}</p>
+                <p class="text-quark-textMuted">{t("callStats.notInCall")}</p>
             {:else}
                 {#if serverSwitchedTcp}
                     <p
                         role="status"
-                        class="rounded px-3 py-2 bg-zam-danger/15 text-zam-textPrimary"
+                        class="rounded px-3 py-2 bg-quark-danger/15 text-quark-textPrimary"
                     >
                         {t("callStats.serverSwitchedTcp")}
                     </p>
                 {:else if anyTcp}
                     <p
                         role="status"
-                        class="rounded px-3 py-2 bg-zam-danger/15 text-zam-textPrimary"
+                        class="rounded px-3 py-2 bg-quark-danger/15 text-quark-textPrimary"
                     >
                         {t("callStats.tcpWarning")}
                     </p>
@@ -881,7 +881,7 @@
                 {#if cpuLimited}
                     <p
                         role="status"
-                        class="rounded px-3 py-2 bg-zam-danger/15 text-zam-textPrimary"
+                        class="rounded px-3 py-2 bg-quark-danger/15 text-quark-textPrimary"
                     >
                         {t("callStats.cpuLimitHint")}
                     </p>
@@ -889,20 +889,20 @@
                 {#if softwareEncode}
                     <p
                         role="status"
-                        class="rounded px-3 py-2 bg-zam-warning/15 text-zam-textPrimary"
+                        class="rounded px-3 py-2 bg-quark-warning/15 text-quark-textPrimary"
                     >
                         {t("callStats.softwareEncodeHint")}
                     </p>
                 {/if}
                 {#each connections as c (c.raw.key)}
                     <section
-                        class="rounded-lg border border-zam-divider p-3 space-y-3"
+                        class="rounded-lg border border-quark-divider p-3 space-y-3"
                     >
                         <div class="flex flex-wrap items-baseline gap-x-2">
-                            <h3 class="font-semibold text-zam-textPrimary">
+                            <h3 class="font-semibold text-quark-textPrimary">
                                 {c.raw.server}
                             </h3>
-                            <span class="text-xs text-zam-textMuted">
+                            <span class="text-xs text-quark-textMuted">
                                 {c.raw.publishing
                                     ? t("callStats.publishing")
                                     : t("callStats.listening")}
@@ -937,7 +937,7 @@
                         {#if c.routes}
                             <div>
                                 <h4
-                                    class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted mb-1"
+                                    class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted mb-1"
                                 >
                                     {t("callStats.proxyRoute")}
                                 </h4>
@@ -963,7 +963,7 @@
                         {#if c.videos.length > 0}
                             <div>
                                 <h4
-                                    class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted mb-1"
+                                    class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted mb-1"
                                 >
                                     {t("callStats.video")}
                                 </h4>
@@ -979,7 +979,7 @@
                                 <table class="w-full text-xs">
                                     <thead>
                                         <tr
-                                            class="text-start text-zam-textMuted"
+                                            class="text-start text-quark-textMuted"
                                         >
                                             <th
                                                 class="text-start font-medium py-1 pe-2"
@@ -1010,10 +1010,10 @@
                                     <tbody class="font-mono">
                                         {#each c.participants as p (p.identity)}
                                             <tr
-                                                class="border-t border-zam-divider"
+                                                class="border-t border-quark-divider"
                                             >
                                                 <td
-                                                    class="py-1 pe-2 font-sans text-zam-textPrimary truncate max-w-[12rem]"
+                                                    class="py-1 pe-2 font-sans text-quark-textPrimary truncate max-w-[12rem]"
                                                     title={p.identity}
                                                     >{p.name}</td
                                                 >
@@ -1053,7 +1053,7 @@
                                                     )}</td
                                                 >
                                                 <td
-                                                    class="py-1 text-end text-zam-textPrimary"
+                                                    class="py-1 text-end text-quark-textPrimary"
                                                     >{ms(
                                                         p.audio?.audioIn
                                                             .jitterBufferMs ??
@@ -1069,7 +1069,7 @@
                         {#if c.streams.length > 0}
                             <div>
                                 <h4
-                                    class="text-xs font-semibold uppercase tracking-wide text-zam-textMuted mb-1"
+                                    class="text-xs font-semibold uppercase tracking-wide text-quark-textMuted mb-1"
                                 >
                                     {t("callStats.streams")}
                                 </h4>
@@ -1082,7 +1082,7 @@
                         {/if}
                     </section>
                 {/each}
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("callStats.legend")}
                 </p>
             {/if}

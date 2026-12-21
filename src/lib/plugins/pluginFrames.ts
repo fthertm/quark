@@ -1,5 +1,5 @@
 /**
- * zam.frames: a plugin's rules for the pages embedded in Zam's window (a
+ * quark.frames: a plugin's rules for the pages embedded in Zam's window (a
  * YouTube player, say). Main does the work (electron/pluginFrames.cjs): for
  * each iframe whose URL a rule matches, it sends the rule's referrer and
  * runs its script as the frame loads. Desktop only; there is no way in from
@@ -41,7 +41,7 @@ export function injectFrameScript(
         .then((ok) => {
             if (!ok)
                 console.error(
-                    `[zam] plugin ${pluginId}: frame rule refused (each URL prefix and the referrer must name a whole origin, e.g. "https://example.com/")`,
+                    `[quark] plugin ${pluginId}: frame rule refused (each URL prefix and the referrer must name a whole origin, e.g. "https://example.com/")`,
                 );
         });
     return {

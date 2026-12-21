@@ -31,7 +31,8 @@
         style:height="{size}px"
     />
 {:else if item.kind === "custom"}
-    <span class="text-xs text-zam-textMuted truncate">:{item.shortcode}:</span>
+    <span class="text-xs text-quark-textMuted truncate">:{item.shortcode}:</span
+    >
 {:else if isEmojiOnly(item.emoji)}
     <!-- Recent entries are validated (parseRecentEmoji rejects markup
          characters) and isEmojiOnly holds, so this is twemoji output only. -->

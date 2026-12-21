@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { checkPusherGateway, mergeGatewayStatus } from "./pusherVerification";
 
 const EXPECTED = "https://sygnal.example.com/_matrix/push/v1/notify";
-const OURS = "moe.crafty.matrix";
-const OURS_WEB = "moe.crafty.matrix.webpush";
+const OURS = "com.fatihertem.quark";
+const OURS_WEB = "com.fatihertem.quark.webpush";
 
 describe("checkPusherGateway — verify the homeserver routes pushes to our gateway", () => {
     it("reports 'none' when the account has no pushers", () => {
@@ -149,7 +149,7 @@ describe("checkPusherGateway — format and payload are checked, not just the UR
         app_id: OURS,
         url: EXPECTED,
         format: "event_id_only",
-        default_payload: { zam_tag: TAG },
+        default_payload: { quark_tag: TAG },
     };
 
     it("verifies when URL, format and tag all match", () => {
@@ -185,7 +185,7 @@ describe("checkPusherGateway — format and payload are checked, not just the UR
             [
                 {
                     ...good,
-                    default_payload: { zam_tag: "someoneelsestagvalue1" },
+                    default_payload: { quark_tag: "someoneelsestagvalue1" },
                 },
             ],
             TAG,

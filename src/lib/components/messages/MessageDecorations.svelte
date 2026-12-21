@@ -1,5 +1,5 @@
 <script lang="ts">
-    // Additive per-message badges from plugins (zam.messages.decorate).
+    // Additive per-message badges from plugins (quark.messages.decorate).
     // INTEROP (spec §2): overlay only — never replaces body rendering. Badge
     // and tooltip are plugin strings rendered as ESCAPED TEXT ({...}), never
     // {@html}.
@@ -11,12 +11,12 @@
 {#each decorations as d (d.key)}
     {#if d.badge}
         <span
-            class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none bg-zam-backgroundSecondary text-zam-textMuted border border-zam-divider"
+            class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none bg-quark-backgroundSecondary text-quark-textMuted border border-quark-divider"
             title={d.tooltip}>{d.badge}</span
         >
     {:else if d.tooltip}
         <span
-            class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-[9px] font-semibold bg-zam-backgroundSecondary text-zam-textMuted border border-zam-divider"
+            class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full text-[9px] font-semibold bg-quark-backgroundSecondary text-quark-textMuted border border-quark-divider"
             title={d.tooltip}
             aria-label={d.tooltip}>i</span
         >

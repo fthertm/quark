@@ -191,7 +191,7 @@ describe("applyMessageFont (jsdom)", () => {
         applyMessageFont("inter");
         expect(
             document.documentElement.style.getPropertyValue(
-                "--zam-font-family",
+                "--quark-font-family",
             ),
         ).toContain("Inter");
     });
@@ -200,7 +200,7 @@ describe("applyMessageFont (jsdom)", () => {
         applyMessageFont("system");
         expect(
             document.documentElement.style.getPropertyValue(
-                "--zam-font-family",
+                "--quark-font-family",
             ),
         ).toBe("");
     });
@@ -225,25 +225,25 @@ describe("custom font key", () => {
 
 describe("theme font layered over the message font", () => {
     const fontVar = () =>
-        document.documentElement.style.getPropertyValue("--zam-font-family");
+        document.documentElement.style.getPropertyValue("--quark-font-family");
 
     it("puts the theme font first and keeps the message font as fallback", () => {
         applyMessageFont("inter");
-        setThemeFontFamily("ZamThemeFontTest");
+        setThemeFontFamily("QuarkThemeFontTest");
         expect(fontVar()).toBe(
-            `"ZamThemeFontTest", ${messageFontFamily("inter")}`,
+            `"QuarkThemeFontTest", ${messageFontFamily("inter")}`,
         );
     });
 
     it("falls back to the UI stack when the message font is system", () => {
         applyMessageFont("system");
-        setThemeFontFamily("ZamThemeFontTest");
-        expect(fontVar()).toBe(`"ZamThemeFontTest", ${UI_FALLBACK_STACK}`);
+        setThemeFontFamily("QuarkThemeFontTest");
+        expect(fontVar()).toBe(`"QuarkThemeFontTest", ${UI_FALLBACK_STACK}`);
     });
 
     it("restores the message font when the theme font is removed", () => {
         applyMessageFont("atkinson");
-        setThemeFontFamily("ZamThemeFontTest");
+        setThemeFontFamily("QuarkThemeFontTest");
         setThemeFontFamily(null);
         expect(fontVar()).toBe(messageFontFamily("atkinson"));
         applyMessageFont("system");

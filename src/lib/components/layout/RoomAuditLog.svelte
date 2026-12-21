@@ -160,7 +160,7 @@
 </script>
 
 <div class="space-y-4">
-    <p class="text-xs text-zam-textMuted">
+    <p class="text-xs text-quark-textMuted">
         {t(isSpace ? "auditLog.introSpace" : "auditLog.intro")}
     </p>
 
@@ -174,32 +174,32 @@
                 type="button"
                 aria-pressed={filter === f}
                 onclick={() => (filter = f)}
-                class="px-3 py-1 rounded-full text-xs border border-zam-border transition-colors"
-                class:bg-zam-messageHover={filter === f}
-                class:text-zam-textPrimary={filter === f}
-                class:text-zam-textMuted={filter !== f}
+                class="px-3 py-1 rounded-full text-xs border border-quark-border transition-colors"
+                class:bg-quark-messageHover={filter === f}
+                class:text-quark-textPrimary={filter === f}
+                class:text-quark-textMuted={filter !== f}
                 >{t(`auditLog.filter.${f}` as MessageKey)}</button
             >
         {/each}
     </div>
 
     {#if status === "loading"}
-        <p class="text-sm text-zam-textMuted">{t("auditLog.loading")}</p>
+        <p class="text-sm text-quark-textMuted">{t("auditLog.loading")}</p>
     {:else if status === "error"}
         <div class="space-y-2">
-            <p class="text-sm text-zam-textPrimary" role="alert">
+            <p class="text-sm text-quark-textPrimary" role="alert">
                 {t("auditLog.loadFailed")}
             </p>
             <button
                 type="button"
                 onclick={reset}
-                class="px-3 py-1 rounded text-sm bg-zam-messageHover text-zam-textPrimary"
+                class="px-3 py-1 rounded text-sm bg-quark-messageHover text-quark-textPrimary"
                 >{t("auditLog.retry")}</button
             >
         </div>
     {:else}
         {#if visible.length > 0}
-            <ul class="divide-y divide-zam-border">
+            <ul class="divide-y divide-quark-border">
                 {#each visible as e (`${e.id}|${e.key}|${e.targetId ?? ""}`)}
                     <li class="flex items-start gap-3 py-3">
                         <Avatar
@@ -214,12 +214,14 @@
                             size={28}
                         />
                         <div class="min-w-0 flex-1 space-y-0.5">
-                            <p class="text-sm text-zam-textPrimary break-words">
+                            <p
+                                class="text-sm text-quark-textPrimary break-words"
+                            >
                                 {sentence(e)}
                             </p>
                             {#if e.reason}
                                 <p
-                                    class="text-xs text-zam-textMuted break-words"
+                                    class="text-xs text-quark-textMuted break-words"
                                 >
                                     {t("auditLog.reason", { reason: e.reason })}
                                 </p>
@@ -227,7 +229,7 @@
                             <time
                                 datetime={new Date(e.ts).toISOString()}
                                 title={absolute(e.ts)}
-                                class="text-xs text-zam-textMuted"
+                                class="text-xs text-quark-textMuted"
                                 >{ago(e.ts)}</time
                             >
                         </div>
@@ -241,13 +243,13 @@
                 type="button"
                 onclick={loadMore}
                 disabled={loadingMore}
-                class="px-3 py-1.5 rounded text-sm bg-zam-messageHover text-zam-textPrimary disabled:opacity-60"
+                class="px-3 py-1.5 rounded text-sm bg-quark-messageHover text-quark-textPrimary disabled:opacity-60"
                 >{loadingMore
                     ? t("auditLog.loadingMore")
                     : t("auditLog.loadMore")}</button
             >
         {:else if visible.length === 0}
-            <p class="text-sm text-zam-textMuted">{t("auditLog.empty")}</p>
+            <p class="text-sm text-quark-textMuted">{t("auditLog.empty")}</p>
         {/if}
     {/if}
 </div>

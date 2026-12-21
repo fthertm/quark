@@ -119,13 +119,13 @@
 
 {#if target && text}
     <div
-        class="mt-2 flex w-full max-w-lg rounded overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
+        class="mt-2 flex w-full max-w-lg rounded overflow-hidden border border-quark-divider bg-quark-backgroundSecondary"
     >
-        <div class="w-1 flex-shrink-0 bg-zam-accent"></div>
+        <div class="w-1 flex-shrink-0 bg-quark-accent"></div>
         <div class="flex flex-1 min-w-0 flex-col">
             <button
                 type="button"
-                class="flex w-full min-w-0 flex-col p-2.5 gap-1 text-start hover:bg-zam-messageHover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent"
+                class="flex w-full min-w-0 flex-col p-2.5 gap-1 text-start hover:bg-quark-messageHover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent"
                 onclick={(e) => {
                     e.preventDefault();
                     onOpen();
@@ -140,25 +140,25 @@
                         size={18}
                     />
                     <span
-                        class="text-xs font-semibold text-zam-textPrimary truncate"
+                        class="text-xs font-semibold text-quark-textPrimary truncate"
                         >{senderName}</span
                     >
                     {#if roomLabel}
-                        <span class="text-xs text-zam-textMuted truncate"
+                        <span class="text-xs text-quark-textMuted truncate"
                             >{t("messageEmbed.inRoom", {
                                 room: roomLabel,
                             })}</span
                         >
                     {/if}
                     <span
-                        class="text-xs text-zam-textMuted flex-shrink-0 ms-auto"
+                        class="text-xs text-quark-textMuted flex-shrink-0 ms-auto"
                         title={fullTimestamp(target.getTs())}
                         >{messageTimestamp(target.getTs())}</span
                     >
                 </div>
                 <p
                     dir="auto"
-                    class="text-sm text-zam-textSecondary leading-snug line-clamp-4 whitespace-pre-wrap break-words"
+                    class="text-sm text-quark-textSecondary leading-snug line-clamp-4 whitespace-pre-wrap break-words"
                     class:italic={target.isRedacted()}
                 >
                     {text}

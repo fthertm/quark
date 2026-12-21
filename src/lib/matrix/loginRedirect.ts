@@ -4,7 +4,7 @@
 //   - Electron: the system browser hits the app's local server at
 //               `/sso-callback`, which forwards it over IPC (electron/main.cjs)
 //   - Android:  an in-app browser (Custom Tab) over the app, which the
-//               `moe.crafty.matrix:` deep link (AndroidManifest.xml) closes
+//               `com.fatihertem.quark:` deep link (AndroidManifest.xml) closes
 //               by bringing the singleTask activity back to the front
 
 import { Capacitor } from "@capacitor/core";
@@ -13,7 +13,7 @@ import { Browser } from "@capacitor/browser";
 import { isIos } from "$lib/utils/mobileNative";
 
 /** Custom URL scheme the Android app owns (AndroidManifest.xml). */
-export const NATIVE_SCHEME = "moe.crafty.matrix";
+export const NATIVE_SCHEME = "com.fatihertem.quark";
 
 export function isElectronWithSso(): boolean {
     return typeof window !== "undefined" && !!window.desktop?.sso;

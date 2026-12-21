@@ -187,14 +187,14 @@
 {#if nudge}
     {@const toneClass =
         nudge.tone === "verified"
-            ? "text-zam-online"
+            ? "text-quark-online"
             : nudge.tone === "warning"
-              ? "text-zam-warning"
+              ? "text-quark-warning"
               : nudge.tone === "unverified"
-                ? "text-zam-danger"
-                : "text-zam-textMuted"}
+                ? "text-quark-danger"
+                : "text-quark-textMuted"}
     <div
-        class="w-full px-2 py-1.5 flex items-center gap-2 bg-zam-backgroundTertiary border-t border-zam-divider flex-shrink-0"
+        class="w-full px-2 py-1.5 flex items-center gap-2 bg-quark-backgroundTertiary border-t border-quark-divider flex-shrink-0"
     >
         <div class="w-2 h-2 rounded-full {toneClass} bg-current"></div>
         <p
@@ -207,7 +207,7 @@
             {#if nudge.actionLabel}
                 <button
                     onclick={() => openEncryptionSetup()}
-                    class="px-1 py-0.5 text-xs font-medium text-zam-accent underline underline-offset-2 hover:opacity-80"
+                    class="px-1 py-0.5 text-xs font-medium text-quark-accent underline underline-offset-2 hover:opacity-80"
                 >
                     {nudge.actionLabel}
                 </button>
@@ -215,7 +215,7 @@
             {#if nudge.kind === "unverified"}
                 <button
                     onclick={startVerifyWithAnotherDevice}
-                    class="px-1 py-0.5 text-xs font-medium text-zam-accent underline underline-offset-2 hover:opacity-80"
+                    class="px-1 py-0.5 text-xs font-medium text-quark-accent underline underline-offset-2 hover:opacity-80"
                 >
                     {t("verification.useAnotherDevice")}
                 </button>
@@ -224,7 +224,7 @@
         <button
             onclick={dismissVerificationNudge}
             aria-label={t("profileFooter.dismiss")}
-            class="text-zam-textMuted hover:text-zam-textPrimary text-sm"
+            class="text-quark-textMuted hover:text-quark-textPrimary text-sm"
         >
             <X size={14} />
         </button>
@@ -236,7 +236,7 @@
         entry.kind === "activity" ? entry.largeIconUrl : entry.coverUrl}
     {@const detail = entryDetail(entry)}
     <div
-        class="w-full px-2 py-1.5 flex items-center gap-2 bg-zam-backgroundSecondary border-t border-zam-divider flex-shrink-0"
+        class="w-full px-2 py-1.5 flex items-center gap-2 bg-quark-backgroundSecondary border-t border-quark-divider flex-shrink-0"
         title={t("richPresence.sharingTitle")}
     >
         {#if art}
@@ -247,10 +247,10 @@
             />
         {/if}
         <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-zam-textPrimary truncate">
+            <p class="text-sm font-semibold text-quark-textPrimary truncate">
                 {entryName(entry)}
             </p>
-            <p class="text-xs text-zam-textMuted truncate">
+            <p class="text-xs text-quark-textMuted truncate">
                 {detail || t("richPresence.sharingTitle")}
             </p>
         </div>
@@ -258,7 +258,7 @@
 {/each}
 
 <div
-    class="isolate w-full h-14 px-2 flex items-center gap-2 bg-zam-backgroundTertiary flex-shrink-0"
+    class="isolate w-full h-14 px-2 flex items-center gap-2 bg-quark-backgroundTertiary flex-shrink-0"
 >
     <div class="flex-1 flex items-center gap-2 min-w-0">
         <!-- The profile card needs a room for power levels, and is mounted
@@ -285,17 +285,17 @@
             {#if presenceControlsShown(settingsState.presenceUnsupported, settingsState.shareProfilePresence) || dndOn}
                 <div
                     title={ownPresence.label}
-                    class="absolute bottom-0 end-0 w-3 h-3 {ownPresence.dotClass} rounded-full border-2 border-zam-backgroundTertiary"
+                    class="absolute bottom-0 end-0 w-3 h-3 {ownPresence.dotClass} rounded-full border-2 border-quark-backgroundTertiary"
                 ></div>
             {/if}
         </button>
         <button
             onclick={openAccountSwitcher}
-            class="relative flex-1 min-w-0 rounded p-1 -m-1 hover:bg-zam-messageHover transition-colors text-start"
+            class="relative flex-1 min-w-0 rounded p-1 -m-1 hover:bg-quark-messageHover transition-colors text-start"
             title={t("profileFooter.switchAccounts")}
         >
             <p
-                class="text-sm font-semibold text-zam-textPrimary truncate streamer-hide"
+                class="text-sm font-semibold text-quark-textPrimary truncate streamer-hide"
             >
                 {auth.userId
                     ? settingsState.streamerMode
@@ -303,7 +303,7 @@
                         : auth.userId.split(":")[0].replace("@", "")
                     : t("profileFooter.unknown")}
             </p>
-            <p class="text-xs text-zam-textSecondary truncate streamer-hide">
+            <p class="text-xs text-quark-textSecondary truncate streamer-hide">
                 {auth.userId
                     ? shownUserId(auth.userId, settingsState.streamerMode)
                     : ""}
@@ -312,7 +312,7 @@
     </div>
     <button
         onclick={onSettings}
-        class="relative p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+        class="relative p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
         title={t("common.settings")}
         aria-label={t("common.settings")}
     >

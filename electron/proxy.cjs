@@ -106,19 +106,19 @@ function flagProxy(commandLine) {
 function wrapPac(original, direct) {
     const hosts = direct.filter((d) => d !== ANY_IPV4 && d !== ANY_IPV6);
     return [
-        "var __zamDirect = " + JSON.stringify(hosts) + ";",
-        "var __zamAnyV4 = " + JSON.stringify(direct.includes(ANY_IPV4)) + ";",
-        "var __zamAnyV6 = " + JSON.stringify(direct.includes(ANY_IPV6)) + ";",
-        "var __zamOriginal = (function () {",
+        "var __quarkDirect = " + JSON.stringify(hosts) + ";",
+        "var __quarkAnyV4 = " + JSON.stringify(direct.includes(ANY_IPV4)) + ";",
+        "var __quarkAnyV6 = " + JSON.stringify(direct.includes(ANY_IPV6)) + ";",
+        "var __quarkOriginal = (function () {",
         original,
         "\nreturn FindProxyForURL;",
         "})();",
         "function FindProxyForURL(url, host) {",
         '    var h = host.replace(/^\\[|\\]$/g, "").toLowerCase();',
-        '    if (__zamDirect.indexOf(h) >= 0) return "DIRECT";',
-        '    if (__zamAnyV4 && /^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(h)) return "DIRECT";',
-        '    if (__zamAnyV6 && h.indexOf(":") >= 0) return "DIRECT";',
-        "    return __zamOriginal(url, host);",
+        '    if (__quarkDirect.indexOf(h) >= 0) return "DIRECT";',
+        '    if (__quarkAnyV4 && /^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(h)) return "DIRECT";',
+        '    if (__quarkAnyV6 && h.indexOf(":") >= 0) return "DIRECT";',
+        "    return __quarkOriginal(url, host);",
         "}",
     ].join("\n");
 }

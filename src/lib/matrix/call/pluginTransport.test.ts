@@ -314,9 +314,9 @@ describe("call data frames", () => {
 
     it("round-trips a topic and payload", () => {
         const payload = bytes(1, 2, 3, 255, 0);
-        const frame = encodePluginTransportData("zam.soundboard", payload);
+        const frame = encodePluginTransportData("quark.soundboard", payload);
         expect(decodePluginTransportData(frame)).toEqual({
-            topic: "zam.soundboard",
+            topic: "quark.soundboard",
             payload,
         });
     });
@@ -749,7 +749,7 @@ describe("PluginTransportInstance call data", () => {
         const payload = new Uint8Array([4, 5]);
         await inst.publishData(payload, {
             reliable: true,
-            topic: "zam.soundboard",
+            topic: "quark.soundboard",
             destinationIdentities: ["alice"],
         });
         expect(plugin.sendData).toHaveBeenCalledTimes(1);
@@ -757,7 +757,7 @@ describe("PluginTransportInstance call data", () => {
         expect(to).toEqual(["alice"]);
         expect(opts).toEqual({ reliable: true });
         expect(decodePluginTransportData(frame)).toEqual({
-            topic: "zam.soundboard",
+            topic: "quark.soundboard",
             payload,
         });
     });
@@ -817,13 +817,13 @@ describe("PluginTransportInstance call data", () => {
         void plugin;
         ctx().remote.deliverData(
             "alice",
-            encodePluginTransportData("zam.soundboard", new Uint8Array([8])),
+            encodePluginTransportData("quark.soundboard", new Uint8Array([8])),
         );
         expect(listener.data).toHaveBeenCalledTimes(1);
         const [payload, identity, topic] = listener.data.mock.calls[0];
         expect(payload).toEqual(new Uint8Array([8]));
         expect(identity).toBe("alice");
-        expect(topic).toBe("zam.soundboard");
+        expect(topic).toBe("quark.soundboard");
     });
 
     it("deliverData with an empty topic passes undefined", () => {

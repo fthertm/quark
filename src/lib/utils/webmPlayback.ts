@@ -19,7 +19,7 @@ export interface CanvasWebmInput {
     /** `canPlayType('video/webm; codecs="vp9"')`: "" when the engine refuses it. */
     canPlayVp9: string;
     hasVideoDecoder: boolean;
-    /** The debug override (localStorage zam.forceCanvasWebm = "1"). */
+    /** The debug override (localStorage quark.forceCanvasWebm = "1"). */
     forced: boolean;
 }
 
@@ -44,7 +44,7 @@ export function needsCanvasWebmPlayer(
     let forced = false;
     try {
         forced =
-            globalThis.localStorage?.getItem("zam.forceCanvasWebm") === "1";
+            globalThis.localStorage?.getItem("quark.forceCanvasWebm") === "1";
     } catch {
         // Storage can be blocked; the default decision stands.
     }

@@ -1,5 +1,5 @@
 /**
- * Plugin call transports (zam.call.registerTransport): a plugin carries call
+ * Plugin call transports (quark.call.registerTransport): a plugin carries call
  * media over its own network (I2P, Tor, ...) beside the SFU and the full
  * mesh. Zam keeps capture, playback, the call screen, mutes and speaking
  * indicators; the plugin moves the media.
@@ -8,7 +8,7 @@
  * transport, the first of its membership's `transports`. A member who
  * publishes on a plugin transport names it there with this descriptor:
  *
- *   { type: "moe.crafty.zam.plugin_transport", plugin: "<plugin id>",
+ *   { type: "com.fatihertem.quark.plugin_transport", plugin: "<plugin id>",
  *     transport: "<factory id>", device_id: "<device>", data: {...} }
  *
  * and is received through the same plugin by every member whose client has
@@ -41,8 +41,9 @@ import type {
 import type { MeshLocalMedia } from "./fullMesh/connection";
 import { MeshRemoteTrack } from "./fullMesh/remoteTrack";
 
-export const PLUGIN_TRANSPORT_TYPE = "moe.crafty.zam.plugin_transport";
-export const PLUGIN_SIGNAL_TYPE = "moe.crafty.zam.plugin_transport.signal";
+export const PLUGIN_TRANSPORT_TYPE = "com.fatihertem.quark.plugin_transport";
+export const PLUGIN_SIGNAL_TYPE =
+    "com.fatihertem.quark.plugin_transport.signal";
 /** Largest `data` a membership carries, as JSON. */
 export const MAX_DESCRIPTOR_DATA_BYTES = 2048;
 /** Largest signalling message content, as JSON. */

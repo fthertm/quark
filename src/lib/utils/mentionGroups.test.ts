@@ -26,7 +26,9 @@ function group(
 
 describe("constants", () => {
     it("uses the moe.crafty state event type", () => {
-        expect(MENTION_GROUP_EVENT_TYPE).toBe("moe.crafty.mention_group");
+        expect(MENTION_GROUP_EVENT_TYPE).toBe(
+            "com.fatihertem.quark.mention_group",
+        );
     });
 });
 

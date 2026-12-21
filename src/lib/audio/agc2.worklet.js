@@ -4,7 +4,7 @@
 //
 // Auto gain control for the user's own mic: WebRTC's AGC2, the adaptive
 // digital controller and limiter from Chromium's WebRTC audio processing
-// (scripts/agc2/zam_agc2.cc, built to agc2.wasm). It replaced Zam's own
+// (scripts/agc2/quark_agc2.cc, built to agc2.wasm). It replaced Zam's own
 // leveller, which cut the gain on every loud syllable within ~150 ms and
 // crept back up over seconds, so voices pumped. AGC2 instead:
 //  - only learns the speech level from frames its RNN voice detector is sure
@@ -111,7 +111,7 @@ export function createAgc2(wasm, sampleRate, config = AGC2_DEFAULTS) {
 
 if (typeof registerProcessor === "function") {
     registerProcessor(
-        "zam-agc2",
+        "quark-agc2",
         class extends AudioWorkletProcessor {
             constructor(options) {
                 super();

@@ -210,7 +210,7 @@
                 if (!cancelled) jitsiJwt = { identity: id, jwt };
             } catch (err) {
                 if (cancelled) return;
-                console.warn("[zam] jitsi login token failed", err);
+                console.warn("[quark] jitsi login token failed", err);
                 jitsiJwtFailed = true;
             }
         })();
@@ -386,32 +386,32 @@
 
 <div bind:this={frameEl} class="h-full w-full min-h-0 flex flex-col">
     {#if unsafe}
-        <p class="p-4 text-sm text-zam-danger" role="alert">
+        <p class="p-4 text-sm text-quark-danger" role="alert">
             {t("widgets.unsafeUrl")}
         </p>
     {:else if !url}
-        <p class="p-4 text-sm text-zam-textMuted">
+        <p class="p-4 text-sm text-quark-textMuted">
             {t("widgets.unavailable")}
         </p>
     {:else if bundleFailed}
-        <p class="p-4 text-sm text-zam-danger" role="alert">
+        <p class="p-4 text-sm text-quark-danger" role="alert">
             {t("widgets.bundle.loadFailed")}
         </p>
     {:else if jitsiJwtFailed}
-        <p class="p-4 text-sm text-zam-danger" role="alert">
+        <p class="p-4 text-sm text-quark-danger" role="alert">
             {t("widgets.jitsi.loginFailed")}
         </p>
     {:else if originPending}
         {#if originDeclined}
             <div class="flex-1 grid place-items-center p-6">
                 <div class="flex flex-col items-center gap-3 text-center">
-                    <p class="text-sm text-zam-textMuted">
+                    <p class="text-sm text-quark-textMuted">
                         {t("widgets.origin.declined")}
                     </p>
                     <button
                         type="button"
                         onclick={() => (originDeclined = false)}
-                        class="rounded px-4 py-2 text-sm font-medium text-zam-accent hover:underline"
+                        class="rounded px-4 py-2 text-sm font-medium text-quark-accent hover:underline"
                     >
                         {t("widgets.origin.review")}
                     </button>
@@ -432,30 +432,32 @@
         <div class="flex-1 grid place-items-center p-6">
             <div class="max-w-sm flex flex-col gap-3 text-center">
                 <div
-                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-zam-backgroundTertiary text-zam-textSecondary"
+                    class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-quark-backgroundTertiary text-quark-textSecondary"
                 >
                     <LayoutGrid size={24} aria-hidden="true" />
                 </div>
-                <h3 class="text-lg font-bold text-zam-textPrimary break-words">
+                <h3
+                    class="text-lg font-bold text-quark-textPrimary break-words"
+                >
                     {t("widgets.consent.title", { widget: widget.name })}
                 </h3>
-                <p class="text-sm text-zam-textMuted">
+                <p class="text-sm text-quark-textMuted">
                     {t("widgets.consent.addedBy", { user: creatorName })}
                 </p>
                 {#if widget.bundle}
-                    <p class="text-sm text-zam-textSecondary">
+                    <p class="text-sm text-quark-textSecondary">
                         {t("widgets.bundle.storedInRoom")}
                     </p>
                 {:else}
-                    <p class="font-mono text-xs text-zam-textMuted break-all">
+                    <p class="font-mono text-xs text-quark-textMuted break-all">
                         {host}
                     </p>
-                    <p class="text-sm text-zam-textSecondary">
+                    <p class="text-sm text-quark-textSecondary">
                         {t("widgets.consent.shares", { host })}
                     </p>
                 {/if}
                 <label
-                    class="flex items-start gap-2 text-start text-sm text-zam-textSecondary"
+                    class="flex items-start gap-2 text-start text-sm text-quark-textSecondary"
                 >
                     <input
                         type="checkbox"
@@ -468,14 +470,14 @@
                 <button
                     type="button"
                     onclick={() => allowLoad(true)}
-                    class="w-full rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover"
+                    class="w-full rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover"
                 >
                     {t("widgets.consent.open")}
                 </button>
                 <button
                     type="button"
                     onclick={() => allowLoad(false)}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-accent hover:underline"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-accent hover:underline"
                 >
                     {t("widgets.consent.once")}
                 </button>
@@ -492,7 +494,7 @@
                 referrerpolicy="no-referrer"
                 class="flex-1 w-full min-h-0 border-0 {frameLoaded
                     ? 'bg-white'
-                    : 'bg-zam-background'}"
+                    : 'bg-quark-background'}"
             ></iframe>
         {/key}
     {/if}

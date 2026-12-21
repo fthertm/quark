@@ -8,7 +8,7 @@
  */
 import type * as LivekitClient from "livekit-client";
 
-export const SHARE_CROP_PROCESSOR = "zam-share-crop";
+export const SHARE_CROP_PROCESSOR = "quark-share-crop";
 
 interface FrameStreams {
     MediaStreamTrackProcessor: new (init: { track: MediaStreamTrack }) => {

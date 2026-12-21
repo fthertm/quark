@@ -12,7 +12,7 @@ export interface SurfaceRect {
 }
 
 /** Frame-name prefix of a surface; the page appends a counter. */
-export const WIDGET_SURFACE_FRAME = "zam-widget-surface";
+export const WIDGET_SURFACE_FRAME = "quark-widget-surface";
 
 /** How long a surface nobody shows stays alive, for the slot it moves to. */
 export const SURFACE_RELEASE_GRACE_MS = 4000;

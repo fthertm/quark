@@ -9,7 +9,7 @@ const ctx = {
     baseUrl: "https://hs.example",
     theme: "dark" as const,
     language: "en",
-    clientId: "moe.crafty.zam",
+    clientId: "com.fatihertem.quark",
 };
 
 const mocks = vi.hoisted(() => ({

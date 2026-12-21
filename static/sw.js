@@ -14,11 +14,11 @@ const APP_ORIGIN = self.location.origin;
 //     only when the network throws.
 //   Updates — every deploy injects a different manifest + version below, so
 //     this file's BYTES differ, so the browser installs the new worker,
-//     precaches the new shell and deletes older `zam-shell-*` caches on
+//     precaches the new shell and deletes older `quark-shell-*` caches on
 //     activate. `reloadToLatest()` in src/lib/update.ts keeps working: its
 //     `fetch(location.href, {cache:"reload"})` is not a navigation request and
 //     is classified `bypass`.
-//   Cost — the runtime asset cache is version-scoped (`zam-shell-<version>`),
+//   Cost — the runtime asset cache is version-scoped (`quark-shell-<version>`),
 //     so a warmed one holds roughly 6 MB PER BUILD (the 5.5 MB crypto WASM is
 //     served from `/_app/immutable/assets/` and is cached on demand like any
 //     other asset), and every deploy discards it: a frequent deployer gets a
@@ -39,7 +39,7 @@ const SW_SHELL_VERSION = "__SW_SHELL_VERSION__";
 // bundled and cannot import it. Change one, change both;
 // swOfflineShell.mirrors.test.ts executes this region against that module's
 // own case table.
-const SW_SHELL_CACHE_PREFIX = "zam-shell-";
+const SW_SHELL_CACHE_PREFIX = "quark-shell-";
 const SW_MODEL_ASSET_PATTERN = /\/df_bg\.[^/]*\.wasm$/;
 const SW_BUILD_ASSET_PREFIX = "/_app/immutable/";
 const SW_NAVIGATION_FALLBACK_URL = "/index.html";
@@ -784,8 +784,8 @@ let receiptPrivacyByUser = {};
 let receiptRoomPrivacyByUser = {};
 // Every account signed in on this origin, user id → session, mirrored from the
 // page (SET_ACCOUNTS) and kept in IndexedDB. A push names its account (the
-// pusher's default_payload: `zam_tag`, a random per-account tag, or on pushers
-// from before tags the user id as `zam_account`) and is handled with THAT
+// pusher's default_payload: `quark_tag`, a random per-account tag, or on pushers
+// from before tags the user id as `quark_account`) and is handled with THAT
 // account's session, so pushes for accounts other than the active one still
 // notify. The field names mirror src/lib/utils/pushTag.ts.
 // Same IndexedDB-held credentials as SESSION_KEY, one per account.
@@ -826,15 +826,15 @@ function activeSessionRecord() {
 // that predates naming accounts). A tag no account here holds yields the tag
 // itself, which matches no session: generic text, never another account's.
 function accountOfPush(data) {
-	const tag = typeof data.zam_tag === "string" ? data.zam_tag : "";
+	const tag = typeof data.quark_tag === "string" ? data.quark_tag : "";
 	if (tag) {
 		for (const uid of Object.keys(accountSessions)) {
 			if (accountSessions[uid].pushTag === tag) return uid;
 		}
 		return tag;
 	}
-	return typeof data.zam_account === "string" && data.zam_account
-		? data.zam_account
+	return typeof data.quark_account === "string" && data.quark_account
+		? data.quark_account
 		: null;
 }
 
@@ -1057,7 +1057,7 @@ function broadcastMediaAuthReady() {
 // Direct file transfers (src/lib/matrix/fileTransferStream.ts). The page feeds
 // a received file down a MessagePort and this turns it into the response to a
 // download request, so the browser saves it as one long ordinary download.
-const FILE_STREAM_PATH = "/__zam_file_stream/";
+const FILE_STREAM_PATH = "/__quark_file_stream/";
 const fileStreams = new Map();
 
 function openFileStream(id, name, size, port) {
@@ -1671,8 +1671,8 @@ self.addEventListener("fetch", (event) => {
 // account, and that cache is deleted once the account is not signed in here
 // (prunePickerThumbCaches, run on SET_AUTH / SET_ACCOUNTS / CLEAR_AUTH).
 // An mxc:// image never changes, so an entry never goes stale.
-const PICKER_THUMB_PARAM = "zam_picker_thumb";
-const PICKER_THUMB_CACHE_PREFIX = "zam-picker-thumbs:";
+const PICKER_THUMB_PARAM = "quark_picker_thumb";
+const PICKER_THUMB_CACHE_PREFIX = "quark-picker-thumbs:";
 // Bound the cache: thumbnails are small, but packs come and go.
 const PICKER_THUMB_MAX_ENTRIES = 5000;
 let pickerThumbPutsSinceTrim = 0;
@@ -1867,7 +1867,7 @@ async function mxGet(path, session) {
 // cases. In an encrypted "mentions only" room the server cannot see mentions,
 // so a per-room override rule has it push every encrypted message, and only
 // the ones this check passes after decryption are shown.
-const ENCRYPTED_MENTIONS_RULE_PREFIX = "moe.crafty.matrix.e2ee_mentions.";
+const ENCRYPTED_MENTIONS_RULE_PREFIX = "com.fatihertem.quark.e2ee_mentions.";
 
 function mentionWordRegExp(word) {
 	return new RegExp(
@@ -1905,11 +1905,11 @@ const CUSTOM_NOTIFY_MESSAGE_TYPES = [
 	"m.sticker",
 	"org.matrix.msc3381.poll.start",
 	"m.poll.start",
-	"moe.crafty.matrix.file_offer",
+	"com.fatihertem.quark.file_offer",
 ];
 const CUSTOM_NOTIFY_SILENT_TYPES = [
-	"com.zam.call.kick",
-	"moe.crafty.matrix.sticker_attachment",
+	"com.fatihertem.quark.call.kick",
+	"com.fatihertem.quark.sticker_attachment",
 ];
 const CUSTOM_NOTIFY_RESERVED_PREFIXES = [
 	"m.",
@@ -1987,7 +1987,7 @@ async function mxPost(path, body, session) {
 
 // conn_id of the read check. The page's SDK sends none, so this one-shot
 // connection cannot disturb the app's own sliding sync on this device.
-const PUSH_CHECK_CONN_ID = "zam-push-check";
+const PUSH_CHECK_CONN_ID = "quark-push-check";
 
 // #region mirrored:pushReadCheck
 const SLIDING_TIMELINE_LIMIT = 30;
@@ -2805,7 +2805,7 @@ async function buildNotification(data, session) {
 			// identical to HIDDEN_HISTORY_PLACEHOLDER_KEY in
 			// src/lib/utils/hiddenHistory.ts.
 			const hiddenPlaceholder =
-				!!event.content && event.content["moe.crafty.hidden_history"] === true;
+				!!event.content && event.content["com.fatihertem.quark.hidden_history"] === true;
 			const rawMsg = event.content && event.content.body;
 			const msg =
 				typeof rawMsg === "string" && !hiddenPlaceholder ? rawMsg : "";
@@ -2913,7 +2913,7 @@ async function buildNotification(data, session) {
 // parse in parseActiveSession()) from src/lib/utils/activeSession.ts — the SW
 // cannot import TypeScript, so keep the two in step. Fails open in every
 // ambiguous case: a suppression bug must never eat a notification.
-const ACTIVE_SESSION_KEY = "moe.crafty.matrix.active_session";
+const ACTIVE_SESSION_KEY = "com.fatihertem.quark.active_session";
 const MAX_FUTURE_SKEW_MS = 300000;
 // Mirrors MAX_GRACE_MS in activeSession.ts: a blob past this is a bug, and
 // honouring it would mute this device indefinitely. Must stay above the
@@ -3127,29 +3127,29 @@ function unwrapPushPayload(json) {
 		json.notification && typeof json.notification === "object"
 			? { ...json.notification }
 			: { ...json };
-	if (typeof n.zam_tag !== "string" && typeof json.zam_tag === "string") {
-		n.zam_tag = json.zam_tag;
+	if (typeof n.quark_tag !== "string" && typeof json.quark_tag === "string") {
+		n.quark_tag = json.quark_tag;
 	}
 	if (
-		typeof n.zam_account !== "string" &&
-		typeof json.zam_account === "string"
+		typeof n.quark_account !== "string" &&
+		typeof json.quark_account === "string"
 	) {
-		n.zam_account = json.zam_account;
+		n.quark_account = json.quark_account;
 	}
 	if (
-		typeof n.zam_tag !== "string" &&
-		typeof n.zam_account !== "string" &&
+		typeof n.quark_tag !== "string" &&
+		typeof n.quark_account !== "string" &&
 		Array.isArray(n.devices)
 	) {
 		for (const dev of n.devices) {
 			const dp = dev && dev.data && dev.data.default_payload;
 			if (!dp || typeof dp !== "object") continue;
-			if (typeof dp.zam_tag === "string" && dp.zam_tag) {
-				n.zam_tag = dp.zam_tag;
+			if (typeof dp.quark_tag === "string" && dp.quark_tag) {
+				n.quark_tag = dp.quark_tag;
 				break;
 			}
-			if (typeof dp.zam_account === "string" && dp.zam_account) {
-				n.zam_account = dp.zam_account;
+			if (typeof dp.quark_account === "string" && dp.quark_account) {
+				n.quark_account = dp.quark_account;
 				break;
 			}
 		}
@@ -3267,10 +3267,10 @@ self.addEventListener("push", (event) => {
 	// arrives meanwhile sees the claim (see claimShownEvent). Scoped by the
 	// push's account hint so two accounts in the same room both notify.
 	const accountHint =
-		typeof data.zam_tag === "string"
-			? data.zam_tag
-			: typeof data.zam_account === "string"
-				? data.zam_account
+		typeof data.quark_tag === "string"
+			? data.quark_tag
+			: typeof data.quark_account === "string"
+				? data.quark_account
 				: "";
 	const duplicatePush =
 		typeof data.room_id === "string" &&

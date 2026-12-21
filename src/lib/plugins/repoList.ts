@@ -7,7 +7,7 @@ import { t } from "$lib/i18n";
 import { normalizeRepoRef } from "./repo";
 
 /** The built-in official plugin source (spec §4). Non-removable in the UI. */
-export const OFFICIAL_REPO = "az4521/zam-plugins";
+export const OFFICIAL_REPO = "fthertm/quark-plugins";
 
 export interface RepoRecord {
     /** The repo ref as entered (or the official constant). */

@@ -20,12 +20,13 @@ import { GALLERY_SEND_MSGTYPE } from "$lib/utils/gallery";
  */
 
 /** Set to `true` on the placeholder event's top-level content. */
-export const HIDDEN_HISTORY_PLACEHOLDER_KEY = "moe.crafty.hidden_history";
+export const HIDDEN_HISTORY_PLACEHOLDER_KEY =
+    "com.fatihertem.quark.hidden_history";
 
 /** Set to `true` on the top-level content of the edit that delivers the
  *  message's first real content, so it is not shown as "(edited)". */
 export const HIDDEN_HISTORY_INITIAL_EDIT_KEY =
-    "moe.crafty.hidden_history.initial";
+    "com.fatihertem.quark.hidden_history.initial";
 
 /** Body of a text placeholder. */
 export const HIDDEN_HISTORY_PLACEHOLDER_BODY = "_";

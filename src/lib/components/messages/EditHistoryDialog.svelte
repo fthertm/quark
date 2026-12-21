@@ -60,21 +60,21 @@
         onClose={closeModal}
         labelledBy="edit-history-title"
         layerClass="z-[90] flex items-center justify-center p-3"
-        panelClass="relative flex max-h-[min(720px,90dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-zam-divider bg-zam-backgroundSecondary shadow-2xl"
+        panelClass="relative flex max-h-[min(720px,90dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-quark-divider bg-quark-backgroundSecondary shadow-2xl"
     >
         <div
-            class="flex items-center justify-between border-b border-zam-divider px-4 py-3"
+            class="flex items-center justify-between border-b border-quark-divider px-4 py-3"
         >
             <h2
                 id="edit-history-title"
-                class="text-base font-semibold text-zam-textPrimary"
+                class="text-base font-semibold text-quark-textPrimary"
             >
                 {t("editHistory.title")}
             </h2>
             <button
                 type="button"
                 onclick={closeModal}
-                class="p-1.5 rounded text-zam-textMuted hover:bg-zam-messageHover hover:text-zam-textPrimary"
+                class="p-1.5 rounded text-quark-textMuted hover:bg-quark-messageHover hover:text-quark-textPrimary"
                 aria-label={t("common.close")}
                 title={t("common.close")}><X size={20} /></button
             >
@@ -82,51 +82,51 @@
 
         <div class="min-h-0 flex-1 overflow-y-auto p-4">
             {#if load.status === "loading"}
-                <p role="status" class="text-sm text-zam-textMuted">
+                <p role="status" class="text-sm text-quark-textMuted">
                     {t("editHistory.loading")}
                 </p>
             {:else if load.status === "error"}
-                <p role="alert" class="text-sm text-zam-textMuted">
+                <p role="alert" class="text-sm text-quark-textMuted">
                     {t("editHistory.loadFailed")}
                 </p>
             {:else if newestFirst.length === 0}
-                <p class="text-sm text-zam-textMuted">
+                <p class="text-sm text-quark-textMuted">
                     {t("editHistory.empty")}
                 </p>
             {:else}
                 <ol class="space-y-3">
                     {#each newestFirst as version, i (version.eventId)}
                         <li
-                            class="rounded-md border border-zam-divider bg-zam-backgroundTertiary p-3"
+                            class="rounded-md border border-quark-divider bg-quark-backgroundTertiary p-3"
                         >
                             <div class="mb-2 flex flex-wrap items-center gap-2">
                                 <time
                                     datetime={new Date(
                                         version.ts,
                                     ).toISOString()}
-                                    class="text-xs text-zam-textSecondary"
+                                    class="text-xs text-quark-textSecondary"
                                     >{fullTimestamp(version.ts)}</time
                                 >
                                 {#if i === 0}
                                     <span
-                                        class="rounded border border-zam-divider px-1.5 py-0.5 text-xs font-semibold text-zam-textPrimary"
+                                        class="rounded border border-quark-divider px-1.5 py-0.5 text-xs font-semibold text-quark-textPrimary"
                                         >{t("editHistory.current")}</span
                                     >
                                 {/if}
                                 {#if i === newestFirst.length - 1}
                                     <span
-                                        class="rounded border border-zam-divider px-1.5 py-0.5 text-xs font-semibold text-zam-textSecondary"
+                                        class="rounded border border-quark-divider px-1.5 py-0.5 text-xs font-semibold text-quark-textSecondary"
                                         >{t("editHistory.original")}</span
                                     >
                                 {/if}
                             </div>
                             {#if version.undecryptable}
-                                <p class="text-sm italic text-zam-textMuted">
+                                <p class="text-sm italic text-quark-textMuted">
                                     {t("editHistory.undecryptable")}
                                 </p>
                             {:else if version.content?.formatted_body}
                                 <div
-                                    class="text-sm leading-relaxed break-words text-zam-textPrimary"
+                                    class="text-sm leading-relaxed break-words text-quark-textPrimary"
                                 >
                                     {@html sanitizeMatrixHtml(
                                         version.content.formatted_body,
@@ -138,12 +138,12 @@
                                 </div>
                             {:else if version.content?.body}
                                 <p
-                                    class="whitespace-pre-wrap break-words text-sm leading-relaxed text-zam-textPrimary"
+                                    class="whitespace-pre-wrap break-words text-sm leading-relaxed text-quark-textPrimary"
                                 >
                                     {version.content.body}
                                 </p>
                             {:else}
-                                <p class="text-sm italic text-zam-textMuted">
+                                <p class="text-sm italic text-quark-textMuted">
                                     {t("editHistory.noText")}
                                 </p>
                             {/if}

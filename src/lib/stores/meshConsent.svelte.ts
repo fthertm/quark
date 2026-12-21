@@ -29,7 +29,7 @@ export interface MeshConsentRequest {
      *  nobody sees our IP address unless the relay fails and we fall back
      *  to connecting directly. */
     relayed?: boolean;
-    /** A plugin's call transport (zam.call.registerTransport), not the
+    /** A plugin's call transport (quark.call.registerTransport), not the
      *  mesh: allow uses it, deny joins (or stays) without it. */
     plugin?: { label: string; exposesIp: boolean; thirdParty: string | null };
 }

@@ -12,7 +12,7 @@ const {
 } = require("../../../electron/fakeDiscord.cjs");
 
 function rig(over: Record<string, unknown> = {}) {
-    const dir = mkdtempSync(join(tmpdir(), "fake-zam-"));
+    const dir = mkdtempSync(join(tmpdir(), "fake-quark-"));
     const spawned: string[][] = [];
     const fake = createFakeDiscord({
         userDataDir: dir,

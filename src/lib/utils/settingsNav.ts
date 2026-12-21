@@ -24,7 +24,7 @@ export type SettingsTab =
     | "server"
     | "about"
     | "debug"
-    // A plugin's page (zam.ui.addSettingsPage), by registry entry id.
+    // A plugin's page (quark.ui.addSettingsPage), by registry entry id.
     | `plugin:${number}`;
 
 export interface SettingsTabEntry {

@@ -29,7 +29,7 @@ export function resolveEmbed(
             ok = !!e.value.match(url);
         } catch (err) {
             console.error(
-                `[zam] plugin ${e.pluginId} embed match() threw`,
+                `[quark] plugin ${e.pluginId} embed match() threw`,
                 err,
             );
             ok = false;

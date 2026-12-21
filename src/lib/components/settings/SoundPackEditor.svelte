@@ -470,11 +470,11 @@
     {#if canAdd}
         <section class="space-y-2">
             <h3
-                class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
             >
                 {t("soundboard.add")}
             </h3>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("soundboard.limits", {
                     seconds: MAX_SOUND_SECONDS,
                     kb: Math.round(MAX_SOUND_BYTES / 1024),
@@ -498,7 +498,7 @@
                                 bind:value={selectedKey}
                                 disabled={uploading}
                                 aria-label={t("soundboard.pack")}
-                                class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                                class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                             >
                                 {#each editablePacks as pack (pack.id)}
                                     <option value={pack.stateKey}
@@ -516,7 +516,7 @@
                                     bind:value={newPackName}
                                     disabled={uploading}
                                     placeholder={t("soundboard.packName")}
-                                    class="min-w-0 bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                                    class="min-w-0 bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                                 />
                             {/if}
                         </div>
@@ -525,7 +525,7 @@
                 {#snippet extra()}
                     <div class="flex items-center gap-2">
                         <span
-                            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                         >
                             {t("soundboard.emoji")}
                         </span>
@@ -535,7 +535,7 @@
                             disabled={uploading}
                             aria-expanded={stagedPicker}
                             aria-label={t("soundboard.emoji")}
-                            class="min-w-[2.5rem] px-2 py-1 rounded bg-zam-backgroundSecondary hover:bg-zam-messageHover disabled:opacity-50"
+                            class="min-w-[2.5rem] px-2 py-1 rounded bg-quark-backgroundSecondary hover:bg-quark-messageHover disabled:opacity-50"
                         >
                             {#if stagedEmoji}
                                 <span class="inline-flex align-middle"
@@ -545,7 +545,7 @@
                                     /></span
                                 >
                             {:else}
-                                <span class="text-xs text-zam-textMuted"
+                                <span class="text-xs text-quark-textMuted"
                                     >{t("soundboard.noEmoji")}</span
                                 >
                             {/if}
@@ -555,7 +555,7 @@
                                 type="button"
                                 onclick={() => (stagedEmoji = "")}
                                 disabled={uploading}
-                                class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                             >
                                 {t("soundboard.clearEmoji")}
                             </button>
@@ -574,23 +574,23 @@
         </section>
     {/if}
 
-    {#if error}<p class="text-sm text-zam-danger">{error}</p>{/if}
-    {#if notice}<p class="text-sm text-zam-textMuted">{notice}</p>{/if}
+    {#if error}<p class="text-sm text-quark-danger">{error}</p>{/if}
+    {#if notice}<p class="text-sm text-quark-textMuted">{notice}</p>{/if}
 
     <div class="space-y-3">
         {#each packs as pack (pack.id)}
-            <div class="rounded bg-zam-backgroundTertiary overflow-hidden">
+            <div class="rounded bg-quark-backgroundTertiary overflow-hidden">
                 <div
-                    class="flex items-center gap-2 px-3 py-2 border-b border-zam-divider"
+                    class="flex items-center gap-2 px-3 py-2 border-b border-quark-divider"
                 >
                     <div class="min-w-0 flex-1">
                         <p
-                            class="text-sm font-semibold text-zam-textPrimary truncate"
+                            class="text-sm font-semibold text-quark-textPrimary truncate"
                         >
                             {pack.name}
                         </p>
                         {#if pack.sourceName}
-                            <p class="text-xs text-zam-textMuted truncate">
+                            <p class="text-xs text-quark-textMuted truncate">
                                 {pack.inherited
                                     ? t("soundboard.inheritedFrom", {
                                           sourceName: pack.sourceName,
@@ -605,9 +605,9 @@
                             disabled={pending === `${pack.id}:global`}
                             aria-pressed={!!pack.global}
                             title={t("soundboard.useEverywhereHint")}
-                            class="px-2 py-1 rounded text-xs hover:bg-zam-messageHover disabled:opacity-50 {pack.global
-                                ? 'text-zam-accent font-semibold'
-                                : 'text-zam-textPrimary'}"
+                            class="px-2 py-1 rounded text-xs hover:bg-quark-messageHover disabled:opacity-50 {pack.global
+                                ? 'text-quark-accent font-semibold'
+                                : 'text-quark-textPrimary'}"
                         >
                             {pack.global
                                 ? t("soundboard.usedEverywhere")
@@ -615,7 +615,7 @@
                         </button>
                         <button
                             onclick={() => addToMine(pack.sounds)}
-                            class="px-2 py-1 rounded text-xs text-zam-textPrimary hover:bg-zam-messageHover"
+                            class="px-2 py-1 rounded text-xs text-quark-textPrimary hover:bg-quark-messageHover"
                         >
                             {t("soundboard.addToMine")}
                         </button>
@@ -623,7 +623,7 @@
                             <button
                                 onclick={() => deletePack(pack)}
                                 disabled={pending === `${pack.id}:pack`}
-                                class="px-2 py-1 rounded text-xs text-zam-danger hover:bg-zam-messageHover disabled:opacity-50"
+                                class="px-2 py-1 rounded text-xs text-quark-danger hover:bg-quark-messageHover disabled:opacity-50"
                             >
                                 {t("soundboard.deletePack")}
                             </button>
@@ -631,7 +631,7 @@
                     {/if}
                     {#if pack.editable && pack.sounds.length > 0}
                         {#if normalizing?.packId === pack.id}
-                            <span class="text-xs text-zam-textMuted">
+                            <span class="text-xs text-quark-textMuted">
                                 {t("soundboard.normalizeProgress", {
                                     done: normalizing.done,
                                     total: normalizing.total,
@@ -639,7 +639,7 @@
                             </span>
                             <button
                                 onclick={stopNormalizing}
-                                class="px-2 py-1 rounded text-xs text-zam-textPrimary hover:bg-zam-messageHover"
+                                class="px-2 py-1 rounded text-xs text-quark-textPrimary hover:bg-quark-messageHover"
                             >
                                 {t("soundboard.normalizeStop")}
                             </button>
@@ -647,7 +647,7 @@
                             <button
                                 onclick={() => normalizePack(pack)}
                                 disabled={normalizing !== null || uploading}
-                                class="px-2 py-1 rounded text-xs text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                class="px-2 py-1 rounded text-xs text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                             >
                                 {t("soundboard.normalize")}
                             </button>
@@ -657,11 +657,11 @@
                 <div class="space-y-1 p-2">
                     {#each pack.sounds as sound (sound.name)}
                         <div
-                            class="flex items-center gap-3 p-2 rounded bg-zam-backgroundSecondary"
+                            class="flex items-center gap-3 p-2 rounded bg-quark-backgroundSecondary"
                         >
                             <button
                                 onclick={() => previewSound(sound)}
-                                class="p-2 rounded-full text-zam-textPrimary hover:bg-zam-messageHover"
+                                class="p-2 rounded-full text-quark-textPrimary hover:bg-quark-messageHover"
                                 title={t("soundboard.preview")}
                                 aria-label={t("soundboard.preview")}
                             >
@@ -679,7 +679,7 @@
                             {:else}
                                 <div class="flex-1 min-w-0">
                                     <p
-                                        class="text-sm font-medium text-zam-textPrimary truncate"
+                                        class="text-sm font-medium text-quark-textPrimary truncate"
                                         title={sound.body}
                                     >
                                         {#if sound.emoji}<span
@@ -691,7 +691,7 @@
                                             >{/if}{sound.name}
                                     </p>
                                     {#if sound.info?.duration !== undefined}
-                                        <p class="text-xs text-zam-textMuted">
+                                        <p class="text-xs text-quark-textMuted">
                                             {formatDuration(
                                                 sound.info.duration,
                                             )}
@@ -702,7 +702,7 @@
                             {#if room}
                                 <button
                                     onclick={() => addToMine([sound])}
-                                    class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                                    class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                                 >
                                     {t("soundboard.addToMine")}
                                 </button>
@@ -712,7 +712,7 @@
                                     onclick={() =>
                                         (renamingKey = soundKey(pack, sound))}
                                     disabled={pending !== null}
-                                    class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                    class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                                 >
                                     {t("common.rename")}
                                 </button>
@@ -721,7 +721,7 @@
                                     disabled={pending === soundKey(pack, sound)}
                                     aria-expanded={emojiEditKey ===
                                         soundKey(pack, sound)}
-                                    class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                                    class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                                 >
                                     {t("soundboard.editEmoji")}
                                 </button>
@@ -729,7 +729,7 @@
                                     onclick={() => remove(pack, sound)}
                                     disabled={pending ===
                                         `${pack.id}:${sound.name}`}
-                                    class="p-1 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover disabled:opacity-50"
+                                    class="p-1 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover disabled:opacity-50"
                                     title={t("soundboard.remove")}
                                     aria-label={t("soundboard.remove")}
                                 >
@@ -750,7 +750,7 @@
                                             )}
                                         disabled={pending ===
                                             soundKey(pack, sound)}
-                                        class="px-2 py-1 rounded text-xs text-zam-danger hover:bg-zam-messageHover disabled:opacity-50"
+                                        class="px-2 py-1 rounded text-xs text-quark-danger hover:bg-quark-messageHover disabled:opacity-50"
                                     >
                                         {t("soundboard.clearEmoji")}
                                     </button>
@@ -770,7 +770,9 @@
                         {/if}
                     {/each}
                     {#if pack.sounds.length === 0}
-                        <p class="text-sm text-zam-textMuted text-center py-2">
+                        <p
+                            class="text-sm text-quark-textMuted text-center py-2"
+                        >
                             {t("soundboard.noSounds")}
                         </p>
                     {/if}

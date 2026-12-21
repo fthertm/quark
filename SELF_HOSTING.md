@@ -1,6 +1,6 @@
-# Self-hosting Zam
+# Self-hosting Quark
 
-Zam's web client is a folder of static files. Serve it from your own domain (for
+Quark's web client is a folder of static files. Serve it from your own domain (for
 example `chat.example.org`, next to your homeserver) and point it at your own
 homeserver and push gateway with a `config.json`, without rebuilding. The
 desktop and Android apps are not affected by any of this: they ship their own
@@ -51,7 +51,7 @@ stricter than the meta tag (or leave the header off).
     "disable_custom_homeserver": false,
     "push_gateway_url": "https://push.example.org/_matrix/push/v1/notify",
     "webpush_vapid_public_key": "BPx...your-public-key",
-    "webpush_app_id": "org.example.zam.webpush",
+    "webpush_app_id": "org.example.quark.webpush",
     "update_check": false,
     "klipy_api_key": "your-klipy-key"
 }
@@ -63,7 +63,7 @@ stricter than the meta tag (or leave the header off).
 | `disable_custom_homeserver` | boolean | `false`                                            | Makes the homeserver field read-only, fixed to `default_homeserver`. A convenience for your users, not a security control: anyone can still use any Matrix client.                                         |
 | `push_gateway_url`          | URL     | `https://sygnal.crafty.moe/_matrix/push/v1/notify` | Notify endpoint of the Sygnal gateway that browser (web push) pushers are registered against. See [Push](#push-notifications).                                                                             |
 | `webpush_vapid_public_key`  | string  | the official deployment's key                      | VAPID public key matching your Sygnal `webpush` app. `""` or `null` turns web push off. Changing it makes browsers resubscribe on their next start.                                                        |
-| `webpush_app_id`            | string  | `moe.crafty.matrix.webpush`                        | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
+| `webpush_app_id`            | string  | `com.fatihertem.quark.webpush`                     | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
 | `update_check`              | boolean | `true`                                             | Whether the web client compares itself with the latest GitHub release and offers a reload. Set `false` if you update on your own schedule, or users are told about releases your server does not have yet. |
 | `klipy_api_key`             | string  | KLIPY's public `web` key                           | Your own [KLIPY](https://partner.klipy.com) key for the GIF picker (memes and clips need one).                                                                                                             |
 
@@ -97,7 +97,7 @@ party (it sees event and room ids, not message content). To run your own:
 
     ```yaml
     apps:
-        org.example.zam.webpush:
+        org.example.quark.webpush:
             type: webpush
             vapid_private_key: /etc/sygnal/vapid_private_key.pem
             vapid_contact_email: admin@example.org
@@ -121,7 +121,7 @@ uses the official gateway; it is not affected by `config.json`.
 None of these are needed to chat:
 
 - **Calls** use the LiveKit SFU your homeserver advertises in its
-  `.well-known` (`org.matrix.msc4143.rtc_foci`). Nothing to set in Zam.
+  `.well-known` (`org.matrix.msc4143.rtc_foci`). Nothing to set in Quark.
 - **GIF search** calls KLIPY directly from the browser (`klipy_api_key`).
 - **Update checks and What's New** read this repository's GitHub releases
   (`update_check`).

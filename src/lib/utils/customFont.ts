@@ -68,7 +68,7 @@ export interface StoredCustomFont {
     storedAt: number;
 }
 
-const DB_NAME = "zam-fonts";
+const DB_NAME = "quark-fonts";
 const STORE = "fonts";
 const RECORD_ID = "custom";
 

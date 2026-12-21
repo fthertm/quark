@@ -1,12 +1,12 @@
 /**
- * zam.native: a repo plugin's own native code, in the desktop and Android
+ * quark.native: a repo plugin's own native code, in the desktop and Android
  * apps. The native side does the work that has to be trusted (electron/
  * pluginNative.cjs, android PluginNativePlugin.java): it fetches the
  * plugin's manifest itself from the pinned commit, asks the user in a system
  * dialog, downloads and checks every file, and starts the plugin's host (a
  * utility process on desktop; a class loaded into the app on Android). Each
  * connect() gets a fresh MessagePort to that host; it arrives as the window
- * message "zam:plugin-native-port:<id>". Messages over it are strings or
+ * message "quark:plugin-native-port:<id>". Messages over it are strings or
  * ArrayBuffers (Android's WebMessagePort carries nothing else).
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
@@ -96,7 +96,7 @@ function randomId(): string {
     return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-/** The port posted to the window as `zam:plugin-native-port:<id>`. */
+/** The port posted to the window as `quark:plugin-native-port:<id>`. */
 export function waitForWindowPort(
     tag: string,
     timeoutMs = PORT_TIMEOUT_MS,
@@ -131,7 +131,7 @@ export async function connectNative(
         throw new Error("this plugin has no native code for this device");
     const ref = normalizeRepoRef(source.repoRef);
     const id = randomId();
-    const port = waitForWindowPort(`zam:plugin-native-port:${id}`);
+    const port = waitForWindowPort(`quark:plugin-native-port:${id}`);
     const r = await b.open({
         id,
         pluginId,

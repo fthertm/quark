@@ -20,25 +20,25 @@
 
 <div class="flex-1 grid place-items-center p-6">
     <div class="max-w-md flex flex-col gap-3">
-        <div class="flex items-center gap-2 text-zam-warning">
+        <div class="flex items-center gap-2 text-quark-warning">
             <TriangleAlert size={20} aria-hidden="true" />
-            <h3 class="text-lg font-bold text-zam-textPrimary break-words">
+            <h3 class="text-lg font-bold text-quark-textPrimary break-words">
                 {t("widgets.origin.title", { widget: widgetName })}
             </h3>
         </div>
-        <p class="text-sm text-zam-textMuted">
+        <p class="text-sm text-quark-textMuted">
             {t("widgets.origin.from")}
         </p>
         <p
-            class="rounded bg-zam-backgroundTertiary px-3 py-2 font-mono text-base font-semibold text-zam-textPrimary break-all"
+            class="rounded bg-quark-backgroundTertiary px-3 py-2 font-mono text-base font-semibold text-quark-textPrimary break-all"
         >
             {origin}
         </p>
-        <p class="text-sm text-zam-textSecondary">
+        <p class="text-sm text-quark-textSecondary">
             {t("widgets.origin.warning", { host: origin })}
         </p>
         {#if sendsUserId}
-            <p class="text-sm text-zam-danger" role="note">
+            <p class="text-sm text-quark-danger" role="note">
                 {t("widgets.origin.sendsUserId", { host: origin })}
             </p>
         {/if}
@@ -46,14 +46,14 @@
             <button
                 type="button"
                 onclick={onLoad}
-                class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover"
+                class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover"
             >
                 {t("widgets.origin.load")}
             </button>
             <button
                 type="button"
                 onclick={onCancel}
-                class="rounded bg-zam-backgroundTertiary px-4 py-2 text-sm font-medium text-zam-textPrimary hover:opacity-90"
+                class="rounded bg-quark-backgroundTertiary px-4 py-2 text-sm font-medium text-quark-textPrimary hover:opacity-90"
             >
                 {t("widgets.origin.cancel")}
             </button>

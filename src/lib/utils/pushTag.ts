@@ -3,7 +3,7 @@
  *
  * Several accounts on one device share a push subscription, so every push has
  * to say which account it is for. It used to carry the Matrix user id
- * (`zam_account`), but the homeserver forwards the pusher's whole `data`
+ * (`quark_account`), but the homeserver forwards the pusher's whole `data`
  * object to the push gateway (and Sygnal copies `default_payload` into the
  * FCM message), so that put the user id in front of the gateway and Google
  * on every message.
@@ -19,14 +19,14 @@
  */
 
 /** The `default_payload` field carrying the tag. */
-export const PUSH_TAG_FIELD = "zam_tag";
+export const PUSH_TAG_FIELD = "quark_tag";
 
 /**
  * The field older pushers used, carrying the plain user id. Still read, so a
  * pusher registered before this change keeps working until it re-registers
  * (every app start does).
  */
-export const LEGACY_PUSH_ACCOUNT_FIELD = "zam_account";
+export const LEGACY_PUSH_ACCOUNT_FIELD = "quark_account";
 
 const TAG_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 

@@ -123,7 +123,7 @@ describe("inactive account notifier", () => {
             ...note(id, ts),
             event: {
                 event_id: id,
-                type: "moe.crafty.eightball",
+                type: "com.fatihertem.quark.eightball",
                 sender: "@carol:hs",
                 content: { body: `move ${id}`, "m.mentions": mentions },
             },

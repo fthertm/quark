@@ -2524,7 +2524,7 @@ function entryEvent(roomId: string, entry: CompactEntry): MatrixEvent {
         body: entry.b,
     };
     if (entry.v) content["org.matrix.msc3245.voice"] = {};
-    if (entry.l) content["moe.crafty.zam.has_link"] = true;
+    if (entry.l) content["com.fatihertem.quark.has_link"] = true;
     return new MatrixEvent({
         event_id: indexPlaceholderId(entry.h, entry.t),
         room_id: roomId,

@@ -8,8 +8,8 @@
 import type { ManifestFile } from "./manifest";
 import { normalizeRepoRef, pinnedFileUrl } from "./repo";
 
-export const PLUGIN_FILES_CACHE = "zam-plugin-files-v1";
-const OWNER_HEADER = "x-zam-plugin";
+export const PLUGIN_FILES_CACHE = "quark-plugin-files-v1";
+const OWNER_HEADER = "x-quark-plugin";
 
 /** Where a repo plugin's files come from. */
 export interface RepoFileSource {
@@ -181,7 +181,7 @@ export async function deletePluginFiles(pluginId: string): Promise<void> {
     }
 }
 
-/** zam.assets for one plugin. `source` is null for built-ins (no files). */
+/** quark.assets for one plugin. `source` is null for built-ins (no files). */
 export function createAssetAccess(
     pluginId: string,
     files: ManifestFile[] | undefined,

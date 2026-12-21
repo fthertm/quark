@@ -1,7 +1,7 @@
 /**
  * Per-participant key/value state shared over LiveKit data messages, for
- * what LiveKit participant attributes would carry (`zam.watching`,
- * `zam.decode`). Attributes need the token's `canUpdateOwnMetadata` grant,
+ * what LiveKit participant attributes would carry (`quark.watching`,
+ * `quark.decode`). Attributes need the token's `canUpdateOwnMetadata` grant,
  * which lk-jwt-service leaves off by default (our own SFU issues
  * `canUpdateOwnMetadata: false`), so `setAttributes` fails there. Data
  * messages only need `canPublishData`, which every caller has.
@@ -11,7 +11,7 @@
  * import, so it is testable.
  */
 
-export const PEER_ATTRIBUTES_TOPIC = "moe.crafty.attributes";
+export const PEER_ATTRIBUTES_TOPIC = "com.fatihertem.quark.attributes";
 
 /** Larger records are dropped: the values are short lists. */
 const MAX_RECORD_BYTES = 16 * 1024;

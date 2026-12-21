@@ -26,7 +26,7 @@ describe("keybinds store", () => {
         expect(cleared).toEqual(["toggleMute"]);
         expect(bindingFor("pushToTalk")).toEqual(parseBinding("Ctrl+Shift+M"));
         expect(bindingFor("toggleMute")).toBeNull();
-        const saved = JSON.parse(localStorage.getItem("zam.keybinds.v1")!);
+        const saved = JSON.parse(localStorage.getItem("quark.keybinds.v1")!);
         expect(saved).toEqual({ pushToTalk: "Ctrl+Shift+m", toggleMute: null });
     });
 

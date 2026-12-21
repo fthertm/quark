@@ -11,7 +11,7 @@ describe("web bundle public key", () => {
         const java = fs.readFileSync(
             path.resolve(
                 __dirname,
-                "../../../android/app/src/main/java/moe/crafty/matrix/WebBundleKey.java",
+                "../../../android/app/src/main/java/com/fatihertem/quark/WebBundleKey.java",
             ),
             "utf8",
         );

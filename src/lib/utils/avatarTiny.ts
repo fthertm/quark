@@ -4,7 +4,7 @@
 // it. Read synchronously (one parse at first use) because the point is to have
 // something to draw before any async work finishes.
 
-const KEY = "moe.crafty.matrix.avatar_tiny";
+const KEY = "com.fatihertem.quark.avatar_tiny";
 const SIZE = 16;
 // Oldest dropped first. ~300 bytes each, so this stays well under 200 KB.
 export const AVATAR_TINY_MAX = 500;

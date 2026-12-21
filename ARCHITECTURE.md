@@ -2,7 +2,7 @@
 
 ## What this is
 
-**Zam**, a Discord-like Matrix chat client. It's **SvelteKit + Svelte 5**, builds to static
+**Quark**, a Discord-like Matrix chat client. It's **SvelteKit + Svelte 5**, builds to static
 files, and ships from that one build to four targets: the web, an installable PWA, an **Electron**
 desktop app (Windows), and an **Android** app via Capacitor.
 
@@ -65,14 +65,14 @@ src/
     actions/                         -- focusTrap, longPress, resizeHandle, videoTrack
     audio/                           -- device enumeration, mic/output meters, speaker test
     data/emojis.ts                   -- unicode emoji catalog
-    plugins/                         -- the plugin subsystem: zam host API, loader, registry,
+    plugins/                         -- the plugin subsystem: quark host API, loader, registry,
                                         built-in plugins (see "Plugin system")
 static/                              -- sw.js, manifest.webmanifest, icons, sounds/, twemoji/
 electron/                            -- main.cjs, preload.cjs, pluginSockets.cjs
 android/                             -- Capacitor shell + 3 custom Java classes
 scripts/                             -- gen-vapid.mjs (VAPID private key -> PKCS#8 PEM for Sygnal)
 svelte.config.js                     -- adapter-static, fallback index.html, prod-only CSP
-capacitor.config.ts                  -- appId moe.crafty.matrix, appName Zam, webDir build
+capacitor.config.ts                  -- appId com.fatihertem.quark, appName Quark, webDir build
 ```
 
 ## Routing
@@ -158,7 +158,7 @@ Sanctioned exceptions, all deliberate:
   `im.vector.modular.widgets` / `m.widget` room state. See "Widgets" below.
 - **`src/lib/matrix/pluginHost.ts`** — the plugin host bridge. Exports `sendEventContent`
   (also the core composer's send path), `getPlugin*`, `uploadPluginMedia`, `sendPluginMedia` and `sendPluginSticker`, `redactOwnEvent`,
-  plugin sync persistence, and the upload-to-send owner guard. Plugins never touch these modules themselves; they call the `zam` host API,
+  plugin sync persistence, and the upload-to-send owner guard. Plugins never touch these modules themselves; they call the `quark` host API,
   and only `plugins/hostApi.ts` (per plugin) and `plugins/pluginBoot.ts` (host-level account-data
   sync) translate it into `pluginHost.ts` and `client.ts` wrappers. `client.ts` imports nothing
   from `plugins/`, so the dependency runs one way. See "Plugin system".
@@ -306,7 +306,7 @@ account registry (`kvSet("registry")`) and a mirror of each account's rust-crypt
 (`idbMirror.ts` captures IndexedDB writes and copies the records into the vault). Why: on a full
 disk Chromium can delete localStorage or IndexedDB after write errors, which took an account's
 encryption store and signed the device out. The vault is native SQLite on Android (Capacitor
-`NativeVault` plugin, or `window.ZamVault` in the hidden push page) and Electron
+`NativeVault` plugin, or `window.QuarkVault` in the hidden push page) and Electron
 (`window.desktop.vaultCall`, `electron/vault.cjs`). On plain web `vaultAvailable()` is false and
 every vault path is a no-op.
 
@@ -333,7 +333,7 @@ UI: `CallView`, `VoiceCallPanel`, `VideoTile`, `ActiveCallBanner`, `IncomingCall
 
 **Call pop-out.** `stores/callPopout.svelte.ts` opens the whole call view (`CallPopoutView`, which
 renders `CallView` with a `popout` prop) in its own window. The window comes from the desktop app's
-`zam-call-popout` popup (`electron/main.cjs`), Document Picture-in-Picture where available, or a
+`quark-call-popout` popup (`electron/main.cjs`), Document Picture-in-Picture where available, or a
 plain popup, in that order. The call keeps running in the main client: the pop-out mounts the same
 components into its own document, so it is the same JS realm, mirrors the main call and drives its
 controls. The pop-out copies the app's styles and root attributes, forwards its key events to the
@@ -381,14 +381,14 @@ Android prefetch worker run on metered networks.
   backing off to 6 h); until then it matches nothing by hash. An edit whose original lookup failed
   is listed in the room's pending origins (META `origins:<room>`) and retried the same way.
   A server answer of not-found clears either entry for good (full-id checks still apply).
-- **Search hits** carry placeholder ids `$zamidx_<hash>_<ts>`. `jumpTo` in
+- **Search hits** carry placeholder ids `$quarkidx_<hash>_<ts>`. `jumpTo` in
   `MessageSearchPanel` calls `resolveIndexedEventId`: the server's `timestamp_to_event`,
   then `/context` around it, picking the event whose hash and timestamp match.
 - **Peer sync** (`utils/eventIndexSync.ts`): when multiple verified devices are eligible, a
   `probe` / `info` round elects the single best non-busy peer (falling back to broadcast for older
   devices). Requests carry `fmt: [2, 3]` plus per-room redaction digests (`redacted`); peers answer
   in the highest mutually supported format (`fmt: 2` or `fmt: 3`), send missing redaction tombstones
-  (`moe.crafty.zam.index_sync.redactions`) so receivers scrub offline-missed redactions, and stream
+  (`com.fatihertem.quark.index_sync.redactions`) so receivers scrub offline-missed redactions, and stream
   missing/audited time windows.
 
 ### Threads
@@ -400,9 +400,9 @@ latter silently ignores it and threads then look completely dead. The rules live
 `threads` sidebar slot (`ThreadsListPanel.svelte`).
 
 Thread names are MSC4558 under its unstable identifier (`utils/threadName.ts`): type
-`moe.crafty.matrix.thread_name`, content `{ name }` with an `m.relates_to` of the same rel_type
+`com.fatihertem.quark.thread_name`, content `{ name }` with an `m.relates_to` of the same rel_type
 pointing at the root. The most recent one in event-graph order wins, but only from the root's sender
-or a user at the room's `moe.crafty.matrix.thread_name` power level (50 if absent); an empty name
+or a user at the room's `com.fatihertem.quark.thread_name` power level (50 if absent); an empty name
 clears it. Validity reads only the sender and the
 relation, which stays in the clear on the wire. `client.ts` caches the current naming event and name
 per root, filled from the bundle on the root or `/relations` on first read and kept current from
@@ -479,7 +479,7 @@ when any of them drifts. `activeSession.test.ts` pins the TypeScript constants.
 Three ways in, chosen by what the typed homeserver offers (`getLoginOptions` in `client.ts`):
 
 - **Native OAuth 2.0 / OIDC** (MSC3861, the spec's OAuth API), when `/_matrix/client/v1/auth_metadata`
-  validates. `oauth.ts` discovers the provider, registers Zam once per (homeserver, redirect URI)
+  validates. `oauth.ts` discovers the provider, registers Quark once per (homeserver, redirect URI)
   and caches the client id, then runs authorization-code + PKCE through the SDK's `OAuth2` class.
   `loginWithOAuthCode` exchanges the code, asks `/whoami` who it is, and builds the client with
   `oauthClientId` + `refreshToken` + `onTokenRefresh`, so **the SDK refreshes on M_UNKNOWN_TOKEN
@@ -490,7 +490,7 @@ Three ways in, chosen by what the typed homeserver offers (`getLoginOptions` in 
 - **Password** (`m.login.password`).
 
 Both browser flows share the callback channels in `loginRedirect.ts` (web: same origin; Electron:
-local server `/sso-callback` over IPC; Android: the `moe.crafty.matrix:` deep link) and the same
+local server `/sso-callback` over IPC; Android: the `com.fatihertem.quark:` deep link) and the same
 guard: a random `state` nonce must match the pending attempt (kept in localStorage) before anything
 is redeemed; a mismatch leaves the attempt pending, a read URL is never processed twice, and attempts
 expire after 30 minutes. OAuth adds the response's `iss` check. There is no OIDC `nonce` because
@@ -531,7 +531,7 @@ web — there is no background poll), desktop streams `electron-updater` events 
 drives the custom APK plugin. `UpdateBanner.svelte` renders only the actionable phases.
 
 **Desktop web bundles (no reinstall).** The desktop shell serves `build/` from a folder, so a release
-that only changes the web UI ships it as a signed bundle (`scripts/build-bundle.mjs` → `zam-bundle.json`
+that only changes the web UI ships it as a signed bundle (`scripts/build-bundle.mjs` → `quark-bundle.json`
 
 - `.zbundle` on the release). `electron/bundleUpdater.cjs` verifies the ECDSA P-256 manifest
   (`bundleKey.cjs`), checks the SHA-512, unpacks into `userData/web-bundles/<version>`, and the server
@@ -588,7 +588,7 @@ pure `utils/pollContent.ts`, which accepts both stable and unstable poll event n
 
 Room widgets are iframes an app attaches to a room (custom apps, Jitsi, etherpad). The state is
 `im.vector.modular.widgets` or `m.widget`, keyed by widget id; `utils/widgets.ts` parses it, drops
-the Element Call types (`m.call`, `io.element.call`, `org.matrix.msc3401.call`) because Zam has
+the Element Call types (`m.call`, `io.element.call`, `org.matrix.msc3401.call`) because Quark has
 native MatrixRTC calls, and de-duplicates the two state types (`m.widget` wins). Both types are in
 `SLIDING_ROOM_STATE` for the open room only.
 
@@ -600,7 +600,7 @@ capabilities, and the driver in `matrix/widgetHost.ts` offers only those it supp
 capabilities, if any, are filtered out before the prompt; delayed and sticky events, RTC
 transports, LiveKit tokens and delegated delayed leave under MSC4533, and room account data are
 all supported). OpenID identity is a separate yes or no. Approvals are kept per room, widget id and raw
-URL in scoped storage (`stores/widgets.svelte.ts`, key `zam_widget_approvals`), so a changed URL
+URL in scoped storage (`stores/widgets.svelte.ts`, key `quark_widget_approvals`), so a changed URL
 asks again. The driver defaults to the viewed room. Other rooms are reached only through MSC2762
 timeline capabilities (`timeline:<roomId>` or `timeline:*`): events from every joined room are fed
 to the widget API, which filters them per capability, and `*` in a request expands to the joined
@@ -617,7 +617,7 @@ out, or float in picture-in-picture (`stores/widgetWindows.svelte.ts`). On the w
 a new `WidgetFrame`, so the widget reloads: a browser always reloads an iframe moved into another
 document. The desktop app keeps it running instead. There each panel or window widget is a
 _surface_ (`stores/widgetSurfaces.svelte.ts`, `electron/widgetSurfaces.cjs`): the page opens a blank
-child window named `zam-widget-surface-N`, which main creates as a `WebContentsView`, and mounts the
+child window named `quark-widget-surface-N`, which main creates as a `WebContentsView`, and mounts the
 whole `WidgetFrame` (consent cards, iframe, dialogs) into its document. `WidgetSurfaceSlot` lays the
 view over itself, in the panel or in the widget window, and moving the view between windows keeps
 its document. The widget API still runs in the main window: the surface forwards the frame's
@@ -633,20 +633,20 @@ lives while a slot claims it, plus a short grace for the move between slots.
 
 A first-party plugin subsystem (`src/lib/plugins/`). Plugins are **full-trust JavaScript** — they
 run with the same privileges as app code, an Obsidian-style trust model where the safety story is
-**consent before code**, not a sandbox. A plugin is a module exporting `onload(zam)` and an optional
-`onunload()`; it is written against the **`zam` host API** and never imports `client.ts`,
+**consent before code**, not a sandbox. A plugin is a module exporting `onload(quark)` and an optional
+`onunload()`; it is written against the **`quark` host API** and never imports `client.ts`,
 `localStorage`, or `matrix-js-sdk` directly.
 
-**The interop rule is absolute.** Zam must render everything any Matrix client can send with **zero
+**The interop rule is absolute.** Quark must render everything any Matrix client can send with **zero
 plugins installed**. Nothing that _displays_ an inbound event or msgtype (`m.room.message` of any
 kind, `m.sticker`, `m.poll`, `m.location`, voice, reactions) may be gated behind a plugin. Only
 sender-side / compose UI, local enhancements that degrade gracefully, and non-message tools are
 pluginable. The emoji, GIF, and sticker pickers are **core composer UI** that mount app-internal
-Svelte components, not plugins. The plugin system's extension points — `zam.composer.addButton`,
-`zam.ui.openPopover`, `zam.composer.insertText`, `zam.matrix.sendImage` and `sendSticker` — remain
+Svelte components, not plugins. The plugin system's extension points — `quark.composer.addButton`,
+`quark.ui.openPopover`, `quark.composer.insertText`, `quark.matrix.sendImage` and `sendSticker` — remain
 available for third-party plugins to use; the app's own pickers just don't route through them.
 
-**The `zam` host API.** `types.ts` is the full contract; `hostApi.ts` builds a per-plugin instance.
+**The `quark` host API.** `types.ts` is the full contract; `hostApi.ts` builds a per-plugin instance.
 It is grouped into namespaces: `commands` (slash commands), `composer` (buttons, "+" actions,
 `startReply` / `startEdit` / `insertText`), `messages` (outgoing text and content transforms,
 double-tap handlers, action-menu items, decorators, custom embeds, `registerRenderer` for custom
@@ -658,7 +658,7 @@ full-window overlays, app settings pages, `notify`), `events` (a read-only bus w
 `PluginEventMap`; encrypted events are handed over once they decrypt), `matrix` (a curated,
 boundary-preserving slice of `client.ts` — `sendMessage` [2-arg], `sendEvent` (custom non-state
 types), `sendMedia` (encrypts in encrypted rooms), `sendImage` (plaintext only), `sendSticker`,
-`react`, state and account data reads and writes (minus the types Zam's own settings, moderation and
+`react`, state and account data reads and writes (minus the types Quark's own settings, moderation and
 crypto own), profiles, presence, and plain room/member/event summaries, never live SDK objects),
 `ringtones` (incoming-call ringtones: a looping audio `src` or `start`/`stop` callbacks, shown in
 the Ringing picker and falling back to the built-in tone on failure; `audio/ringtoneChoice.ts`),
@@ -666,9 +666,9 @@ the Ringing picker and falling back to the built-in tone on failure; `audio/ring
 `network` (raw sockets, desktop and Android, see "Raw sockets"), `storage` (per-plugin namespaced key/value), `settings` (schema-driven, see
 below), and `unsafe` (`getClient()` — the escape hatch). The curated `matrix` API is a
 stability/ergonomics layer and a seam for a future sandbox, not a security cage.
-**`zam.unsafe.getClient()`** hands a plugin the live matrix-js-sdk client instance for anything the
+**`quark.unsafe.getClient()`** hands a plugin the live matrix-js-sdk client instance for anything the
 curated API doesn't cover, with the plugin owning the stability and safety risk.
-**`zam.frames.inject({ urlPrefixes, script, referrer })`** (desktop, "frames" capability) is for
+**`quark.frames.inject({ urlPrefixes, script, referrer })`** (desktop, "frames" capability) is for
 the window's iframes whose URL matches, such as the YouTube player: the renderer hands the rule
 to main (`electron/pluginFrames.cjs`), which sends `referrer` as the frame's Referer
 (`webRequest.onBeforeSendHeaders`, subframe loads of the main window only) and runs `script` on
@@ -678,13 +678,13 @@ because YouTube refuses label videos embedded on a bare address like `http://127
 `add` / `on` returns a **`Disposable`**, and the host tracks all of a plugin's disposables so
 disabling it removes exactly its contributions.
 
-**Zam's DOM for plugins** (`pluginDom.ts`). Plugins run in the page, so they could always reach
-the DOM; `zam.dom` gives them hooks that don't change with styling: `data-zam-region` on the app's
+**Quark's DOM for plugins** (`pluginDom.ts`). Plugins run in the page, so they could always reach
+the DOM; `quark.dom` gives them hooks that don't change with styling: `data-quark-region` on the app's
 named parts (app, space-sidebar, room-list, room-header, timeline, composer, member-list),
 `data-event-id` / `data-sender` on message rows, `data-user-id` on member rows, `data-room-id` on
 room rows. `observe(selector, {added})` runs one shared MutationObserver, scanned once per frame;
 `style(el, props)` remembers what it overwrote and restores it on dispose or unload. Plugins must
-not remove or move Svelte-owned nodes. A custom-type renderer may only take types Zam has no view
+not remove or move Svelte-owned nodes. A custom-type renderer may only take types Quark has no view
 of its own for (`pluginRenderers.ts`); `client.ts` lets those types into the timeline through
 `setPluginTimelineTypes`, set by `pluginBoot.ts`, so the dependency still runs one way.
 
@@ -721,11 +721,11 @@ refused (`checkInstallId`). Every load, `onload` and `onunload` is
 wrapped in try/catch: a throwing plugin is auto-disabled and flagged, never fatal to boot. Boot runs
 after login/sync (`initPlugins`), built-ins first, loading only the enabled set.
 
-**State and sync.** Per-device state lives in `localStorage["zam_plugins"]` (`pluginPersist.ts` —
+**State and sync.** Per-device state lives in `localStorage["quark_plugins"]` (`pluginPersist.ts` —
 which plugins are installed and enabled, their source and repo ref, cached manifest, auto-update
 flag); per-plugin settings live under their own namespaced key (`pluginSettingsStore.ts`). There is
 **no background sync**. A manual "Sync plugins" button pushes and pulls the enabled list and settings
-through Matrix account data (`moe.crafty.matrix.plugins`, `pluginSync.ts`). A pull is **two-step
+through Matrix account data (`com.fatihertem.quark.plugins`, `pluginSync.ts`). A pull is **two-step
 consent**: it shows a summary of what would be enabled, disabled or changed, and never fetches or runs
 a repo plugin that isn't already installed on this device.
 
@@ -734,22 +734,22 @@ a repo plugin that isn't already installed on this device.
 consistent form (`PluginSettingsForm.svelte`, reached from the gear button). Labels and values render
 as escaped text.
 
-**Call transports** (`call/pluginTransport.ts`, `zam.call.registerTransport`, capability
+**Call transports** (`call/pluginTransport.ts`, `quark.call.registerTransport`, capability
 `call:transport`). A plugin carries call media over its own network (I2P, Tor, an overlay) beside the
-SFU and the mesh. Zam keeps capture, playback, the call screen, mutes and speaking indicators; the
+SFU and the mesh. Quark keeps capture, playback, the call screen, mutes and speaking indicators; the
 plugin moves the media. A factory (`PluginCallTransportFactory`: `id`, `label`,
 `privacy: { exposesIp, thirdParty }`, optional `use(ctx)` and `describe(ctx)`, and `create(ctx)`) is
 registered once. Registering throws on a duplicate or invalid id, and applies from the next call
 joined (or the current call's next membership change).
 
-- **Publishing.** When joining, Zam asks `use({ roomId })` of each registered factory in order. The
+- **Publishing.** When joining, Quark asks `use({ roomId })` of each registered factory in order. The
   first that answers `true` gets the consent dialog, which shows its label and `privacy`. Allow: we
   publish on it and not on the SFU, and our membership names it with
-  `type: "moe.crafty.zam.plugin_transport"`, `plugin`, `transport`, `device_id`, and `data` (what
+  `type: "com.fatihertem.quark.plugin_transport"`, `plugin`, `transport`, `device_id`, and `data` (what
   `describe()` returned, at most 2 KiB as JSON). Our microphone, camera and screen share are passed
   in through `ctx.local.publications()`. Deny: we join on the SFU as usual. Cancel: we don't join.
 - **Receiving.** Members whose membership picks the transport are passed to the instance with
-  `setMembers`. The first time a call needs one of them over a plugin transport, Zam asks once per
+  `setMembers`. The first time a call needs one of them over a plugin transport, Quark asks once per
   call. Allow: the plugin's instance is made with `create(ctx)`, lazily, after that answer. Deny: no
   instance, and that member is not heard.
 - **Media in.** `ctx.remote.addTrack(identity, { source, track })` takes any live `MediaStreamTrack`,
@@ -757,22 +757,22 @@ joined (or the current call's next membership change).
   other participant's track: tiles, volume, mute and speaking indicators. The returned handle's
   `enabled` says whether the user wants that video, so the plugin can stop asking for it.
 - **Signalling.** `ctx.signalling.send(peer, content)` and `onMessage` carry JSON content as
-  Olm-encrypted to-device messages of type `moe.crafty.zam.plugin_transport.signal`, capped at 32 KiB.
+  Olm-encrypted to-device messages of type `com.fatihertem.quark.plugin_transport.signal`, capped at 32 KiB.
   The envelope carries the room, call slot, plugin and transport, and the receiver drops anything
   whose sender device is not the member's claimed device.
 - **Call data.** Call data goes where our media goes: when we publish on a plugin transport that
   implements `sendData`, our data packets (the soundboard and other core topics, and
-  `zam.call.sendData`) go over it as opaque frames (`encodePluginTransportData`: version, topic,
+  `quark.call.sendData`) go over it as opaque frames (`encodePluginTransportData`: version, topic,
   payload), and frames a peer's plugin hands to `ctx.remote.deliverData` reach the call like LiveKit or
   mesh data. Data tracks (`publishDataTrack`) do not travel over plugin transports.
 - **Lifetime.** An instance lives for one call. It closes when the call ends, when its factory is
   unregistered (`onPluginTransportsChange` re-syncs the call), or when the plugin unloads. A `create`
   that throws shows a notice, and the call goes on without it.
 
-**Raw sockets** (`pluginSockets.ts`, `socketRules.ts`, `electron/pluginSockets.cjs`, `zam.network`,
+**Raw sockets** (`pluginSockets.ts`, `socketRules.ts`, `electron/pluginSockets.cjs`, `quark.network`,
 capability `sockets`). Desktop and Android only (Android: `PluginSocketsPlugin.java`, bytes as base64,
 events as `socketEvent`, sockets closed when a page starts or the activity is destroyed): on the web
-`zam.network.available()` is false, and `connectTcp` and `openUdp` throw. The manifest's `sockets` lists the endpoints a plugin may reach, as `tcp:HOST:PORT` or
+`quark.network.available()` is false, and `connectTcp` and `openUdp` throw. The manifest's `sockets` lists the endpoints a plugin may reach, as `tcp:HOST:PORT` or
 `udp:HOST:PORT`, with `*` for any host or port (for example `tcp:127.0.0.1:7656`, `udp:*:*`,
 `tcp:[::1]:443`). The manifest parser rejects malformed entries. The page checks every connect, send
 and inbound datagram against those rules (`socketAllowed`) before it reaches the bridge, and datagrams
@@ -785,7 +785,7 @@ without the check.
 
 **Host-rendered plugin HTML is sanitized.** A plugin builds its own DOM inside `ui`, panel and
 popover mounts — that is the plugin's own responsibility under the full-trust model — but anywhere
-Zam renders HTML _on a plugin's behalf_ it passes through `sanitizeMatrixHtml`: custom-embed markup
+Quark renders HTML _on a plugin's behalf_ it passes through `sanitizeMatrixHtml`: custom-embed markup
 via `embeds.ts` `mountEmbed` (`el.innerHTML = sanitizeMatrixHtml(markup)`), and message decorators
 render as escaped text, never `{@html}`. Plugin popovers claim a `plugin-popover` modal slot and
 plugin room-panels a `plugin` sidebar slot, sharing the UI slot system like core UI.
@@ -795,10 +795,10 @@ toggle, gear, update badge, remove), Browse (per-repo `index.json` listings plus
 official repo, non-removable, plus user-added repos behind a third-party consent warning), and
 Actions (Sync, a Disable-all kill switch, and the auto-update toggle).
 
-**Built-in plugins** (`builtins/`, all default-enabled): `zam.slash-fun` (the novelty text-transform
-commands `/me`, `/shrug`, `/spoiler`, …), `zam.double-tap-reply` (double-tap a message to reply, edit
+**Built-in plugins** (`builtins/`, all default-enabled): `quark.slash-fun` (the novelty text-transform
+commands `/me`, `/shrug`, `/spoiler`, …), `quark.double-tap-reply` (double-tap a message to reply, edit
 or react per its settings; it registers its gesture handler only while an action is configured, so
-default word-selection is preserved), and `zam.text-replacer` (user-configured outgoing text
+default word-selection is preserved), and `quark.text-replacer` (user-configured outgoing text
 substitutions).
 
 ## Security
@@ -870,7 +870,7 @@ file can leave every test green.
 12. **The timeline is a plain chronological flex column** — DOM order is visual order. Do not
     reintroduce `flex-col-reverse`; it breaks cross-message text selection.
 13. **Plugins extend, never gate.** New optional or compose-side behaviour can be a plugin, but
-    never gate the _rendering_ of any inbound event or msgtype behind one — Zam displays everything
-    with zero plugins installed. Plugins call the `zam` host API only; only `hostApi.ts` and
+    never gate the _rendering_ of any inbound event or msgtype behind one — Quark displays everything
+    with zero plugins installed. Plugins call the `quark` host API only; only `hostApi.ts` and
     `pluginBoot.ts` reach `client.ts`, and any plugin HTML the host renders goes through
     `sanitizeMatrixHtml`. See "Plugin system".

@@ -230,7 +230,7 @@ describe("buildWidgetUrl", () => {
         baseUrl: "https://matrix.example.org",
         theme: "dark",
         language: "en-GB",
-        clientId: "moe.crafty.zam",
+        clientId: "com.fatihertem.quark",
     };
 
     it("replaces every built-in template variable", () => {
@@ -245,7 +245,7 @@ describe("buildWidgetUrl", () => {
                     "&d=$org.matrix.msc3819.matrix_device_id&b=$org.matrix.msc4039.matrix_base_url",
             },
             ctx,
-            "https://zam.example/",
+            "https://quark.example/",
         );
         const u = new URL(url);
         expect(u.searchParams.get("u")).toBe("@alice:example.org");
@@ -253,7 +253,7 @@ describe("buildWidgetUrl", () => {
         expect(u.searchParams.get("n")).toBe("Alice & Bob");
         expect(u.searchParams.get("a")).toBe("mxc://example.org/av");
         expect(u.searchParams.get("w")).toBe("w1");
-        expect(u.searchParams.get("c")).toBe("moe.crafty.zam");
+        expect(u.searchParams.get("c")).toBe("com.fatihertem.quark");
         expect(u.searchParams.get("t")).toBe("dark");
         expect(u.searchParams.get("l")).toBe("en-GB");
         expect(u.searchParams.get("d")).toBe("DEV1");
@@ -273,7 +273,7 @@ describe("buildWidgetUrl", () => {
                 url: "https://app.example/?t=$title&c=$count&f=$flag&n=$nested",
             },
             ctx,
-            "https://zam.example/",
+            "https://quark.example/",
         );
         const u = new URL(url);
         expect(u.searchParams.get("t")).toBe("a b&c");
@@ -290,7 +290,7 @@ describe("buildWidgetUrl", () => {
                 url: "https://app.example/?n=$matrix_display_name",
             },
             ctx,
-            "https://zam.example/",
+            "https://quark.example/",
         );
         // URLSearchParams form-encodes the space as "+"; the decoded value is intact.
         expect(url).toContain("n=Alice+%26+Bob");
@@ -305,7 +305,7 @@ describe("buildWidgetUrl", () => {
                 url: "https://app.example/?a=$matrix_user_id&b=$matrix_user",
             },
             ctx,
-            "https://zam.example/",
+            "https://quark.example/",
         );
         const u = new URL(url);
         expect(u.searchParams.get("a")).toBe("@alice:example.org");
@@ -320,7 +320,7 @@ describe("buildWidgetUrl", () => {
                 url: "https://app.example/path?existing=yes#frag",
             },
             ctx,
-            "https://zam.example/",
+            "https://quark.example/",
         );
         const u = new URL(url);
         expect(u.searchParams.get("existing")).toBe("yes");
@@ -331,12 +331,12 @@ describe("buildWidgetUrl", () => {
         const url = buildWidgetUrl(
             { id: "abc", data: {}, url: "https://app.example/" },
             ctx,
-            "https://zam.example/#/room",
+            "https://quark.example/#/room",
         );
         const u = new URL(url);
         expect(u.searchParams.get("widgetId")).toBe("abc");
         expect(u.searchParams.get("parentUrl")).toBe(
-            "https://zam.example/#/room",
+            "https://quark.example/#/room",
         );
     });
 });

@@ -147,16 +147,16 @@
 <div class="space-y-6">
     <section data-setting-anchor="notif-privacy">
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("privacySafetySettings.privacy")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("privacySafetySettings.streamerMode")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.streamerModeHint")}
                 </p>
             </div>
@@ -168,13 +168,13 @@
         </div>
         {#if captureProtectionSupported()}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("privacySafetySettings.hideFromCapture")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("privacySafetySettings.hideFromCaptureHint")}
                     </p>
                 </div>
@@ -185,12 +185,12 @@
                 />
             </div>
         {/if}
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("privacySafetySettings.privateReadReceipts")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.hideYourReadReceiptsFromOther")}
                     {t("privacySafetySettings.receiptsOverrideHint")}
                 </p>
@@ -201,12 +201,12 @@
                 label={t("privacySafetySettings.privateReadReceipts")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("privacySafetySettings.sendTypingIndicators")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.letOthersInARoomSee")}
                 </p>
             </div>
@@ -216,10 +216,10 @@
                 label={t("privacySafetySettings.sendTypingIndicators")}
             />
         </div>
-        <div class="py-2 border-b border-zam-divider">
+        <div class="py-2 border-b border-quark-divider">
             <span
                 id="edit-history-label"
-                class="block text-sm text-zam-textPrimary"
+                class="block text-sm text-quark-textPrimary"
                 >{t("privacySafetySettings.editHistory")}</span
             >
             <div
@@ -232,16 +232,16 @@
                         <input
                             type="radio"
                             name="edit-history-mode"
-                            class="mt-1 accent-zam-accent"
+                            class="mt-1 accent-quark-accent"
                             checked={settingsState.editHistoryMode ===
                                 option.value}
                             onchange={() => setEditHistoryMode(option.value)}
                         />
                         <span class="flex-1 min-w-0">
-                            <span class="block text-sm text-zam-textPrimary"
+                            <span class="block text-sm text-quark-textPrimary"
                                 >{option.label}</span
                             >
-                            <span class="block text-xs text-zam-textMuted"
+                            <span class="block text-xs text-quark-textMuted"
                                 >{option.title}</span
                             >
                         </span>
@@ -249,12 +249,12 @@
                 {/each}
             </div>
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("privacySafetySettings.indexEncryptedRooms")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.indexEncryptedRoomsHint")}
                 </p>
             </div>
@@ -266,13 +266,13 @@
         </div>
         {#if settingsState.indexEncryptedRooms}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("privacySafetySettings.pauseIndexOnMetered")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("privacySafetySettings.pauseIndexOnMeteredHint")}
                     </p>
                 </div>
@@ -284,15 +284,15 @@
             </div>
             {#if historyPrefetchAvailable()}
                 <div
-                    class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                    class="flex items-center gap-3 py-2 border-b border-quark-divider"
                 >
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary">
+                        <p class="text-sm text-quark-textPrimary">
                             {t(
                                 "privacySafetySettings.backgroundHistoryPrefetch",
                             )}
                         </p>
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t(
                                 "privacySafetySettings.backgroundHistoryPrefetchHint",
                             )}
@@ -308,12 +308,12 @@
                 </div>
             {/if}
         {/if}
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("privacySafetySettings.hideMessageTextInNotifications")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.notificationsOnThisDeviceSayWho")}
                 </p>
             </div>
@@ -329,10 +329,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("privacySafetySettings.linkPreviewMedia")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t(
                         "privacySafetySettings.previewImagesAndVideosUsuallyCome",
                     )}
@@ -349,10 +349,10 @@
             class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
         >
             <div class="flex-1 min-w-0">
-                <span class="text-sm text-zam-textPrimary"
+                <span class="text-sm text-quark-textPrimary"
                     >{t("privacySafetySettings.gifPickerMedia")}</span
                 >
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("privacySafetySettings.gifPickerMediaHint")}
                 </p>
             </div>
@@ -366,12 +366,12 @@
     </section>
 
     <section data-setting-anchor="block-invites">
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("inviteBlocking.blockAllInvites")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {inviteBlockingState.support === "none"
                         ? t("inviteBlocking.blockAllInvitesHintClient")
                         : t("inviteBlocking.blockAllInvitesHintServer")}
@@ -386,14 +386,14 @@
     </section>
 
     <h3
-        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
     >
         {t("privacySafetySettings.blockedUsers")}
     </h3>
     <BlockedUsersSettings />
 
     <h3
-        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
     >
         {t("privacySafetySettings.hiddenStickerSenders")}
     </h3>

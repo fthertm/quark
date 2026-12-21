@@ -1,6 +1,6 @@
 # Push Notifications (Sygnal)
 
-Zam has **three** notification paths. Only two of them involve a push gateway;
+Quark has **three** notification paths. Only two of them involve a push gateway;
 mixing them up is the usual source of confusion, so they are listed separately
 here.
 
@@ -24,9 +24,9 @@ The two background paths register a Matrix pusher with the homeserver pointing a
 **Sygnal** (<https://github.com/matrix-org/sygnal>), which fans out to the right
 transport. They use two different `app_id`s and can be served by the same Sygnal:
 
-- **Android app** (`moe.crafty.matrix`) → Sygnal **`gcm`/`fcm_v1`** app → FCM.
+- **Android app** (`com.fatihertem.quark`) → Sygnal **`gcm`/`fcm_v1`** app → FCM.
   Needs a Firebase project + `google-services.json`.
-- **PWA / browser** (`moe.crafty.matrix.webpush`) → Sygnal **`webpush`** app →
+- **PWA / browser** (`com.fatihertem.quark.webpush`) → Sygnal **`webpush`** app →
   the browser's own Web Push service. **No Firebase / FCM** — uses a VAPID
   keypair and the standard Web Push API. See "PWA / Web Push" below.
 
@@ -52,7 +52,7 @@ disables it.
 ## 1. Firebase project
 
 1. Create a project at <https://console.firebase.google.com/>.
-2. Add an **Android app** with package name `moe.crafty.matrix`.
+2. Add an **Android app** with package name `com.fatihertem.quark`.
 3. Download **`google-services.json`** → place at `android/app/google-services.json`.
    (The Gradle build only enables FCM when this file is present; without it the
    app still runs, just without push.)
@@ -65,7 +65,7 @@ Follow the Sygnal docs. A minimal `sygnal.yaml` app entry for this client:
 
 ```yaml
 apps:
-    moe.crafty.matrix:
+    com.fatihertem.quark:
         type: gcm
         # FCM v1 with a service account (recommended):
         api_version: v1
@@ -156,7 +156,7 @@ without a dev console. It surfaces:
 ## Notes
 
 - **Background/killed Android notifications** are displayed by a native service,
-  `MatrixMessagingService` (`android/app/src/main/java/moe/crafty/matrix/`).
+  `MatrixMessagingService` (`android/app/src/main/java/com/fatihertem/quark/`).
   Sygnal sends _data-only_ FCM messages, and the Capacitor push plugin only
   shows a notification when the message contains a `notification` block — so
   without this service, backgrounded pushes arrive but are never displayed.
@@ -169,7 +169,7 @@ without a dev console. It surfaces:
   IndexedDB store. If the session is missing or a request fails, both fall back
   to a generic "New message" notification.
 - **Active-session suppression:** both background paths check a shared
-  account-data heartbeat (`moe.crafty.matrix.active_session`, mirrored from
+  account-data heartbeat (`com.fatihertem.quark.active_session`, mirrored from
   `src/lib/utils/activeSession.ts` into `static/sw.js` and the Java service) and
   stay quiet when another device is actively in use. It fails open — when in
   doubt, it notifies.
@@ -215,7 +215,7 @@ App (UP endpoint) ─registers pusher─▶ Homeserver ─▶ Matrix gateway (e.
 
 Switching removes this device's old pusher and registers a new one.
 
-**Pusher shape.** Same `app_id` (`moe.crafty.matrix`) and `event_id_only`
+**Pusher shape.** Same `app_id` (`com.fatihertem.quark`) and `event_id_only`
 format as FCM, but `pushkey` is the **endpoint URL** and `data.url` is the
 Matrix gateway paired with it. `UnifiedPushService.discoverGateway` finds that
 gateway as the UnifiedPush Matrix spec describes: it uses
@@ -265,13 +265,13 @@ that conversion, writing `vapid_private_key.pem` into the current directory.
 
 ```yaml
 apps:
-    moe.crafty.matrix.webpush:
+    com.fatihertem.quark.webpush:
         type: webpush
         vapid_private_key: "<private key>"
         vapid_contact_email: you@example.com
 ```
 
-(Add this alongside the `moe.crafty.matrix` gcm app — both can coexist.)
+(Add this alongside the `com.fatihertem.quark` gcm app — both can coexist.)
 
 ## 3. Give the app the public key
 
@@ -308,7 +308,7 @@ See "Turning push off" above.
   `endpoint` and `auth` secret out of `data`. So the registered pusher is:
 
     ```
-    app_id  : moe.crafty.matrix.webpush
+    app_id  : com.fatihertem.quark.webpush
     pushkey : <subscription p256dh key>          ← not the endpoint
     data    : { url, format: "event_id_only", endpoint, auth, default_payload }
     ```

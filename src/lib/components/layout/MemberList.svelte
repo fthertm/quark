@@ -290,7 +290,7 @@
         };
     }
 
-    // Plugin badges / second lines (zam.members.decorate), computed lazily for
+    // Plugin badges / second lines (quark.members.decorate), computed lazily for
     // visible rows only. The cache is dropped whenever the registry tick, the
     // member tick or the room changes, so scrolling back does not recompute.
     type Decoration = ReturnType<typeof collectMemberDecorations>;
@@ -490,7 +490,7 @@
         data-user-id={member.userId}
         title={deco?.tooltip ?? undefined}
         style="height: {MEMBER_H}px"
-        class="w-[calc(100%-1rem)] text-start flex items-center gap-2 px-2 mx-2 rounded overflow-hidden hover:bg-zam-messageHover transition-colors cursor-pointer group"
+        class="w-[calc(100%-1rem)] text-start flex items-center gap-2 px-2 mx-2 rounded overflow-hidden hover:bg-quark-messageHover transition-colors cursor-pointer group"
     >
         <div class="relative flex-shrink-0">
             <Avatar
@@ -501,16 +501,16 @@
             />
             <div
                 title={presence.label}
-                class="absolute bottom-0 end-0 w-2.5 h-2.5 {presence.dotClass} rounded-full border-2 border-zam-backgroundSecondary"
+                class="absolute bottom-0 end-0 w-2.5 h-2.5 {presence.dotClass} rounded-full border-2 border-quark-backgroundSecondary"
             ></div>
         </div>
         <div class="min-w-0 flex-1">
             <p class="flex items-center gap-1 min-w-0 text-sm leading-5">
                 <span
                     style:color={nameColour}
-                    class="font-medium truncate group-hover:text-zam-textPrimary transition-colors {muted
-                        ? 'text-zam-textMuted'
-                        : 'text-zam-textPrimary'} {muted && nameColour
+                    class="font-medium truncate group-hover:text-quark-textPrimary transition-colors {muted
+                        ? 'text-quark-textMuted'
+                        : 'text-quark-textPrimary'} {muted && nameColour
                         ? 'opacity-60 group-hover:opacity-100'
                         : ''} {member.userId === auth.userId
                         ? ''
@@ -520,23 +520,24 @@
                 </span>
                 {#each deco?.badges ?? [] as badge, i (i)}
                     <span
-                        class="flex-shrink-0 px-1 rounded bg-zam-backgroundTertiary text-[10px] font-semibold uppercase text-zam-textMuted"
+                        class="flex-shrink-0 px-1 rounded bg-quark-backgroundTertiary text-[10px] font-semibold uppercase text-quark-textMuted"
                         >{badge}</span
                     >
                 {/each}
             </p>
             {#if roleTag}
                 <p
-                    class="text-xs leading-4 text-zam-textMuted truncate flex items-center gap-1 min-w-0"
+                    class="text-xs leading-4 text-quark-textMuted truncate flex items-center gap-1 min-w-0"
                 >
                     <PowerLevelTagBadge tag={roleTag} />
                     {#if deco?.subtitle}
-                        <span class="text-zam-textMuted">· {deco.subtitle}</span
+                        <span class="text-quark-textMuted"
+                            >· {deco.subtitle}</span
                         >
                     {/if}
                 </p>
             {:else if secondLine}
-                <p class="text-xs leading-4 text-zam-textMuted truncate">
+                <p class="text-xs leading-4 text-quark-textMuted truncate">
                     {secondLine}
                 </p>
             {/if}
@@ -545,21 +546,21 @@
 {/snippet}
 
 <div
-    data-zam-region="member-list"
+    data-quark-region="member-list"
     class="{interfaceState.isMobile
         ? ''
-        : 'w-72'} h-full bg-zam-backgroundSecondary flex flex-col flex-shrink-0 overflow-hidden border-l border-zam-divider"
+        : 'w-72'} h-full bg-quark-backgroundSecondary flex flex-col flex-shrink-0 overflow-hidden border-l border-quark-divider"
 >
     <div
-        class="min-h-[3rem] py-2 px-4 flex flex-col justify-center border-b border-zam-divider flex-shrink-0"
+        class="min-h-[3rem] py-2 px-4 flex flex-col justify-center border-b border-quark-divider flex-shrink-0"
     >
         <h3
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {#if rosterLoading}
                 <span
                     aria-hidden="true"
-                    class="block h-3 w-20 rounded bg-zam-textMuted/20 animate-pulse"
+                    class="block h-3 w-20 rounded bg-quark-textMuted/20 animate-pulse"
                 ></span>
             {:else}
                 {t("memberList.members", {
@@ -570,7 +571,7 @@
             {/if}
         </h3>
         {#if roster.large}
-            <p class="text-xs leading-4 text-zam-textMuted">
+            <p class="text-xs leading-4 text-quark-textMuted">
                 {t("memberList.activeOnly")}
             </p>
         {/if}
@@ -592,7 +593,7 @@
                 >
                     {#if row.kind === "header"}
                         <div
-                            class="h-full px-4 flex items-center text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                            class="h-full px-4 flex items-center text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                         >
                             <span class="truncate">{row.label}</span>
                         </div>

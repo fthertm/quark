@@ -156,7 +156,7 @@
             label: t("voiceAudioSettings.ringtonePluginOption", {
                 name: o.name,
                 plugin:
-                    getPluginHost(o.pluginId)?.zam.plugin.manifest.name ??
+                    getPluginHost(o.pluginId)?.quark.plugin.manifest.name ??
                     o.pluginId,
             }),
         }));
@@ -224,7 +224,7 @@
     const rnnSupported = rnnoiseSupported();
     const gpuSupported = fastEnhancerGpuSupported();
     const feSupported = fastEnhancerSupported();
-    // Noise filters plugins have registered (zam.audio.registerMicFilter).
+    // Noise filters plugins have registered (quark.audio.registerMicFilter).
     const pluginFilters = $derived(
         (void pluginRegistry.tick, listMicFilters()),
     );
@@ -483,7 +483,7 @@
     });
 
     const selectClass =
-        "w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50";
+        "w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50";
 
     // The user's own join sound (soundboard.ts): one of their sounds, kept in
     // their pack's account data.
@@ -514,7 +514,7 @@
 <div class="space-y-6">
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.inputDevice")}
         </p>
@@ -529,27 +529,27 @@
             {/each}
         </select>
         {#if inputFallback}
-            <p class="text-xs text-zam-warning mt-1">
+            <p class="text-xs text-quark-warning mt-1">
                 {t("voiceAudioSettings.savedMicrophoneNotFoundUsingThe")}
             </p>
         {/if}
         {#if micError}
-            <p class="text-xs text-zam-danger mt-2">{micError}</p>
+            <p class="text-xs text-quark-danger mt-2">{micError}</p>
         {:else}
             <div
-                class="mt-3 h-2 rounded bg-zam-backgroundTertiary overflow-hidden"
+                class="mt-3 h-2 rounded bg-quark-backgroundTertiary overflow-hidden"
                 title={t("voiceAudioSettings.microphoneLevel")}
             >
                 <div
-                    class="h-full bg-zam-accent"
+                    class="h-full bg-quark-accent"
                     style="width: {Math.round(micLevel * 100)}%"
                 ></div>
             </div>
             <button
                 onclick={() => void toggleLoopback()}
                 class="mt-2 px-3 py-1 rounded text-xs font-medium {loopbackOn
-                    ? 'bg-zam-accent text-white'
-                    : 'bg-zam-backgroundTertiary text-zam-textMuted hover:bg-zam-messageHover'}"
+                    ? 'bg-quark-accent text-white'
+                    : 'bg-quark-backgroundTertiary text-quark-textMuted hover:bg-quark-messageHover'}"
             >
                 {loopbackOn
                     ? t("voiceAudioSettings.stopTest")
@@ -558,18 +558,18 @@
         {/if}
         <div class="mt-3 flex items-center gap-3">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.pushToTalk")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.pushToTalkHint")}
                 </p>
                 {#if pttNeedsKey}
-                    <p class="text-xs text-zam-warning mt-1">
+                    <p class="text-xs text-quark-warning mt-1">
                         {t("voiceAudioSettings.pushToTalkNoKey")}
                         <button
                             type="button"
-                            class="underline text-zam-accent hover:no-underline"
+                            class="underline text-quark-accent hover:no-underline"
                             onclick={() => openAppSettingsTab("keybinds")}
                         >
                             {t("voiceAudioSettings.pushToTalkSetKey")}
@@ -587,7 +587,7 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.outputDevice")}
         </p>
@@ -605,12 +605,12 @@
         {:else if outputMode === "browser-prompt"}
             <button
                 onclick={() => void chooseOutputViaBrowser()}
-                class="px-3 py-1.5 rounded bg-zam-backgroundTertiary text-sm text-zam-textPrimary hover:bg-zam-messageHover"
+                class="px-3 py-1.5 rounded bg-quark-backgroundTertiary text-sm text-quark-textPrimary hover:bg-quark-messageHover"
             >
                 {t("voiceAudioSettings.chooseOutputDevice")}
             </button>
         {:else}
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("voiceAudioSettings.audioOutputIsRoutedByThe")}
             </p>
         {/if}
@@ -618,13 +618,13 @@
             <button
                 onclick={() =>
                     void playSpeakerTestTone(settingsState.audioOutputDeviceId)}
-                class="mt-2 px-3 py-1 rounded text-xs font-medium bg-zam-backgroundTertiary text-zam-textMuted hover:bg-zam-messageHover"
+                class="mt-2 px-3 py-1 rounded text-xs font-medium bg-quark-backgroundTertiary text-quark-textMuted hover:bg-quark-messageHover"
             >
                 {t("voiceAudioSettings.testSpeaker")}
             </button>
         {/if}
         <div class="mt-3 flex items-center gap-3">
-            <p class="text-sm text-zam-textPrimary flex-shrink-0">
+            <p class="text-sm text-quark-textPrimary flex-shrink-0">
                 {t("voiceAudioSettings.callVolume")}
             </p>
             <input
@@ -632,7 +632,7 @@
                 min="0"
                 max="1"
                 step="0.01"
-                class="w-full accent-zam-accent"
+                class="w-full accent-quark-accent"
                 value={settingsState.callOutputVolume}
                 oninput={(e) => {
                     const v = Number(e.currentTarget.value);
@@ -643,10 +643,10 @@
         </div>
         <div class="mt-3 flex items-center gap-3">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.normalizeVoices")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.normalizeVoicesHint")}
                 </p>
             </div>
@@ -661,10 +661,10 @@
         </div>
         <div class="mt-3 flex items-center gap-3">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.normalizeSoundboard")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.normalizeSoundboardHint")}
                 </p>
             </div>
@@ -679,10 +679,10 @@
         </div>
         <div class="mt-3 flex items-center gap-3">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.shareVocalCut")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.shareVocalCutHint")}
                 </p>
             </div>
@@ -700,10 +700,10 @@
         {#if settingsState.shareVocalCut}
             <div class="mt-3 ms-4 flex items-center gap-3">
                 <div class="flex-1">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("voiceAudioSettings.shareVocalCutOnlyTalking")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("voiceAudioSettings.shareVocalCutOnlyTalkingHint")}
                     </p>
                 </div>
@@ -721,15 +721,15 @@
         {/if}
         {#if voiceCallState.connState === "connected"}
             <div
-                class="mt-3 h-2 rounded bg-zam-backgroundTertiary overflow-hidden"
+                class="mt-3 h-2 rounded bg-quark-backgroundTertiary overflow-hidden"
                 title={t("voiceAudioSettings.incomingCallAudio")}
             >
                 <div
-                    class="h-full bg-zam-accent transition-[width] duration-75"
+                    class="h-full bg-quark-accent transition-[width] duration-75"
                     style="width: {Math.round(outLevel * 100)}%"
                 ></div>
             </div>
-            <p class="text-xs text-zam-textMuted mt-1">
+            <p class="text-xs text-quark-textMuted mt-1">
                 {t("voiceAudioSettings.incomingCallAudioIfThisMoves")}
             </p>
         {/if}
@@ -737,19 +737,19 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.voiceProcessing")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1">
                 <label
                     for="noise-suppression-mode"
-                    class="text-sm text-zam-textPrimary"
+                    class="text-sm text-quark-textPrimary"
                 >
                     {t("voiceAudioSettings.noiseSuppression")}
                 </label>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {isPluginFilterKey(nsMode)
                         ? !dfSupported
                             ? t("voiceAudioSettings.nsPluginUnsupported")
@@ -789,7 +789,7 @@
             </div>
             <select
                 id="noise-suppression-mode"
-                class="flex-shrink-0 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                class="flex-shrink-0 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                 value={settingsState.noiseSuppressionMode}
                 onchange={(e) => {
                     setNoiseSuppressionMode(
@@ -829,13 +829,13 @@
         </div>
         {#if gpuSupported && noiseSuppressionHasGpu(settingsState.noiseSuppressionMode)}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("voiceAudioSettings.noiseSuppressionGpu")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("voiceAudioSettings.noiseSuppressionGpuHint")}
                     </p>
                 </div>
@@ -855,8 +855,8 @@
                 />
             </div>
         {/if}
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
-            <p class="flex-1 text-sm text-zam-textPrimary">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
+            <p class="flex-1 text-sm text-quark-textPrimary">
                 {t("voiceAudioSettings.echoCancellation")}
             </p>
             <ToggleSwitch
@@ -868,12 +868,12 @@
                 label={t("voiceAudioSettings.echoCancellation")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.meshRelayOnly")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.meshRelayOnlyHint")}
                 </p>
             </div>
@@ -883,12 +883,12 @@
                 label={t("voiceAudioSettings.meshRelayOnly")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.meshPublicStun")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.meshPublicStunHint")}
                 </p>
             </div>
@@ -898,16 +898,19 @@
                 label={t("voiceAudioSettings.meshPublicStun")}
             />
         </div>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1">
-                <label for="mic-gain-mode" class="text-sm text-zam-textPrimary">
+                <label
+                    for="mic-gain-mode"
+                    class="text-sm text-quark-textPrimary"
+                >
                     {t("voiceAudioSettings.autoGainControl")}
                 </label>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {settingsState.micGainMode === "normalize"
                         ? t("voiceAudioSettings.agcNormalizeHint")
-                        : settingsState.micGainMode === "zam"
-                          ? t("voiceAudioSettings.agcZamHint")
+                        : settingsState.micGainMode === "quark"
+                          ? t("voiceAudioSettings.agcQuarkHint")
                           : settingsState.micGainMode === "browser"
                             ? t("voiceAudioSettings.agcBrowserHint")
                             : t("voiceAudioSettings.agcOffHint")}
@@ -915,7 +918,7 @@
             </div>
             <select
                 id="mic-gain-mode"
-                class="flex-shrink-0 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                class="flex-shrink-0 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                 value={settingsState.micGainMode}
                 onchange={(e) => {
                     setMicGainMode(
@@ -927,7 +930,8 @@
                 <option value="normalize"
                     >{t("voiceAudioSettings.agcNormalize")}</option
                 >
-                <option value="zam">{t("voiceAudioSettings.agcZam")}</option>
+                <option value="quark">{t("voiceAudioSettings.agcQuark")}</option
+                >
                 <option value="browser"
                     >{t("voiceAudioSettings.agcBrowser")}</option
                 >
@@ -938,7 +942,7 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.camera")}
         </p>
@@ -959,10 +963,10 @@
         </select>
         <div class="flex items-center justify-between py-2">
             <div>
-                <div class="text-sm font-medium text-zam-textPrimary">
+                <div class="text-sm font-medium text-quark-textPrimary">
                     {t("voiceAudioSettings.mirrorMyCamera")}
                 </div>
-                <div class="text-xs text-zam-textMuted">
+                <div class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.flipYourOwnPreviewOthersAlways")}
                 </div>
             </div>
@@ -974,15 +978,15 @@
         </div>
         <div class="flex items-center justify-between gap-3 py-2">
             <div>
-                <div class="text-sm font-medium text-zam-textPrimary">
+                <div class="text-sm font-medium text-quark-textPrimary">
                     {t("voiceAudioSettings.videoCodec")}
                 </div>
-                <div class="text-xs text-zam-textMuted">
+                <div class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.videoCodecHint")}
                 </div>
             </div>
             <select
-                class="bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-2 py-1.5 border border-zam-divider focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                class="bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-2 py-1.5 border border-quark-divider focus:outline-none focus:ring-2 focus:ring-quark-accent"
                 value={settingsState.callVideoCodec}
                 onchange={(e) => setCallVideoCodec(e.currentTarget.value)}
                 aria-label={t("voiceAudioSettings.videoCodec")}
@@ -996,10 +1000,10 @@
             </select>
         </div>
         <div class="py-2">
-            <div class="text-sm font-medium text-zam-textPrimary">
+            <div class="text-sm font-medium text-quark-textPrimary">
                 {t("voiceAudioSettings.cannotWatch")}
             </div>
-            <div class="text-xs text-zam-textMuted mb-1.5">
+            <div class="text-xs text-quark-textMuted mb-1.5">
                 {t("voiceAudioSettings.cannotWatchHint")}
             </div>
             <div class="flex flex-wrap gap-1.5">
@@ -1010,8 +1014,8 @@
                         type="button"
                         aria-pressed={blocked}
                         class="px-2.5 py-1 rounded text-xs font-medium border transition-colors {blocked
-                            ? 'bg-zam-accent text-white border-zam-accent'
-                            : 'bg-zam-backgroundTertiary text-zam-textMuted border-transparent hover:bg-zam-messageHover'}"
+                            ? 'bg-quark-accent text-white border-quark-accent'
+                            : 'bg-quark-backgroundTertiary text-quark-textMuted border-transparent hover:bg-quark-messageHover'}"
                         onclick={() => {
                             setBlockedDecodeCodecs(
                                 blocked
@@ -1033,10 +1037,10 @@
         </div>
         <div class="flex items-center justify-between gap-3 py-2">
             <div>
-                <div class="text-sm font-medium text-zam-textPrimary">
+                <div class="text-sm font-medium text-quark-textPrimary">
                     {t("voiceAudioSettings.adaptiveStream")}
                 </div>
-                <div class="text-xs text-zam-textMuted">
+                <div class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.adaptiveStreamHint")}
                 </div>
             </div>
@@ -1047,10 +1051,10 @@
             />
         </div>
         <div class="mt-3">
-            <div class="text-sm text-zam-textPrimary">
+            <div class="text-sm text-quark-textPrimary">
                 {t("voiceAudioSettings.shareSmoothing")}
             </div>
-            <div class="text-xs text-zam-textMuted mb-1">
+            <div class="text-xs text-quark-textMuted mb-1">
                 {t("voiceAudioSettings.shareSmoothingHint")}
             </div>
             <select
@@ -1074,8 +1078,8 @@
             <button
                 onclick={() => void toggleCamera()}
                 class="mt-2 px-3 py-1 rounded text-xs font-medium {cameraOn
-                    ? 'bg-zam-accent text-white'
-                    : 'bg-zam-backgroundTertiary text-zam-textMuted hover:bg-zam-messageHover'}"
+                    ? 'bg-quark-accent text-white'
+                    : 'bg-quark-backgroundTertiary text-quark-textMuted hover:bg-quark-messageHover'}"
             >
                 {cameraOn
                     ? t("voiceAudioSettings.stopPreview")
@@ -1083,7 +1087,7 @@
             </button>
         {/if}
         {#if cameraError}
-            <p class="text-xs text-zam-danger mt-2">{cameraError}</p>
+            <p class="text-xs text-quark-danger mt-2">{cameraError}</p>
         {/if}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video
@@ -1099,12 +1103,12 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.callSounds")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
-            <p class="flex-1 text-sm text-zam-textPrimary">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
+            <p class="flex-1 text-sm text-quark-textPrimary">
                 {t("voiceAudioSettings.playCallSounds")}
             </p>
             <ToggleSwitch
@@ -1118,7 +1122,7 @@
             />
         </div>
         <div class="mt-3 flex items-center gap-3">
-            <p class="text-sm text-zam-textPrimary flex-shrink-0">
+            <p class="text-sm text-quark-textPrimary flex-shrink-0">
                 {t("voiceAudioSettings.soundVolume")}
             </p>
             <input
@@ -1126,7 +1130,7 @@
                 min="0"
                 max="1"
                 step="0.01"
-                class="w-full accent-zam-accent"
+                class="w-full accent-quark-accent"
                 value={settingsState.callSoundsVolume}
                 oninput={(e) => {
                     const v = Number(e.currentTarget.value);
@@ -1137,13 +1141,13 @@
             />
         </div>
         <div
-            class="mt-3 flex items-center gap-3 py-2 border-t border-zam-divider"
+            class="mt-3 flex items-center gap-3 py-2 border-t border-quark-divider"
         >
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.customJoinSounds")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("voiceAudioSettings.customJoinSoundsHint")}
                 </p>
             </div>
@@ -1157,11 +1161,11 @@
             <div class="flex-1 min-w-0">
                 <label
                     for="own-join-sound"
-                    class="block text-sm text-zam-textPrimary"
+                    class="block text-sm text-quark-textPrimary"
                 >
                     {t("voiceAudioSettings.yourJoinSound")}
                 </label>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {ownSounds.length > 0
                         ? t("voiceAudioSettings.yourJoinSoundHint")
                         : t("voiceAudioSettings.yourJoinSoundEmpty")}
@@ -1169,7 +1173,7 @@
             </div>
             <select
                 id="own-join-sound"
-                class="flex-shrink-0 max-w-[45%] bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                class="flex-shrink-0 max-w-[45%] bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                 value={joinSoundName}
                 disabled={joinSoundSaving ||
                     (ownSounds.length === 0 && joinSoundName === "")}
@@ -1189,16 +1193,16 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-3"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
         >
             {t("voiceAudioSettings.ringing")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("voiceAudioSettings.ringForIncomingDmCalls")}
                 </p>
-                <p class="text-xs text-zam-textMuted mt-0.5">
+                <p class="text-xs text-quark-textMuted mt-0.5">
                     {t("voiceAudioSettings.directMessagesRingRoomsNeverDo")}
                 </p>
             </div>
@@ -1227,30 +1231,30 @@
             />
         </div>
         {#if ringNotifyHint}
-            <p class="text-xs text-zam-danger mt-2">{ringNotifyHint}</p>
+            <p class="text-xs text-quark-danger mt-2">{ringNotifyHint}</p>
         {/if}
         {#if settingsState.ringEnabled && !fullScreenCallsGranted}
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("voiceAudioSettings.fullScreenCalls")}
                     </p>
-                    <p class="text-xs text-zam-textMuted mt-0.5">
+                    <p class="text-xs text-quark-textMuted mt-0.5">
                         {t("voiceAudioSettings.fullScreenCallsHint")}
                     </p>
                 </div>
                 <button
                     onclick={() => void openFullScreenCallSettings()}
-                    class="px-3 py-1.5 rounded bg-zam-backgroundTertiary text-sm text-zam-textPrimary hover:bg-zam-messageHover flex-shrink-0"
+                    class="px-3 py-1.5 rounded bg-quark-backgroundTertiary text-sm text-quark-textPrimary hover:bg-quark-messageHover flex-shrink-0"
                 >
                     {t("voiceAudioSettings.fullScreenCallsAllow")}
                 </button>
             </div>
         {/if}
         <div class="mt-3 flex items-center gap-3">
-            <p class="text-sm text-zam-textPrimary flex-shrink-0">
+            <p class="text-sm text-quark-textPrimary flex-shrink-0">
                 {t("voiceAudioSettings.ringtoneVolume")}
             </p>
             <input
@@ -1258,7 +1262,7 @@
                 min="0"
                 max="1"
                 step="0.01"
-                class="w-full accent-zam-accent"
+                class="w-full accent-quark-accent"
                 value={settingsState.ringVolume}
                 oninput={(e) => {
                     const v = Number(e.currentTarget.value);
@@ -1269,14 +1273,14 @@
             />
         </div>
         <div
-            class="flex items-center gap-3 py-2 mt-3 border-t border-zam-divider"
+            class="flex items-center gap-3 py-2 mt-3 border-t border-quark-divider"
         >
-            <p class="flex-1 text-sm text-zam-textPrimary">
+            <p class="flex-1 text-sm text-quark-textPrimary">
                 {t("voiceAudioSettings.ringtone")}
             </p>
             <select
                 aria-label={t("voiceAudioSettings.ringtone")}
-                class="max-w-[60%] bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-2 py-1.5 border border-zam-divider focus:outline-none focus:ring-2 focus:ring-zam-accent"
+                class="max-w-[60%] bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-2 py-1.5 border border-quark-divider focus:outline-none focus:ring-2 focus:ring-quark-accent"
                 value={settingsState.ringtone}
                 onchange={(e) => {
                     const key = e.currentTarget.value;

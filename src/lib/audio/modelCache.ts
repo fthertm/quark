@@ -15,7 +15,7 @@
 
 /** Survives deploys: holds only the current version of each model file,
  *  keyed by its content-hashed URL. */
-export const MODEL_CACHE_NAME = "zam-models-v1";
+export const MODEL_CACHE_NAME = "quark-models-v1";
 
 /** "df_bg" for ".../df_bg.Ab12Cd.wasm": versions of one file share it. */
 function stem(url: string): string {

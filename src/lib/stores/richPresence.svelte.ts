@@ -625,7 +625,7 @@ export async function disableSteam(): Promise<SteamDebugOutcome> {
 }
 
 // ── Plugins and widgets ────────────────────────────────────────────────────
-// A plugin (zam.presence) and an open Matrix widget are each one more app:
+// A plugin (quark.presence) and an open Matrix widget are each one more app:
 // listed in Settings, allowed when first seen, and switchable. They need no
 // desktop listener, so they work on every build and do not wait for "share
 // from this computer".

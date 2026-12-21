@@ -13,7 +13,7 @@ import {
     type AudioFrameLike,
     type RedundancyConfig,
 } from "./stages";
-import { ZAM_NATIVE_SHARE, ZAM_REDUNDANCY } from "./protocol";
+import { QUARK_NATIVE_SHARE, QUARK_REDUNDANCY } from "./protocol";
 import {
     isNativePlaceholder,
     LayeredSubstitute,
@@ -156,7 +156,7 @@ interface StreamMessage {
         codec?: string;
         readableStream?: ReadableStream<AudioFrameLike>;
         writableStream?: WritableStream<AudioFrameLike>;
-        /** Set with ZAM_NATIVE_SHARE (null detaches an ended share). */
+        /** Set with QUARK_NATIVE_SHARE (null detaches an ended share). */
         port?: MessagePort | null;
     };
 }
@@ -165,10 +165,10 @@ self.addEventListener("message", (ev) => {
     const msg = (ev as MessageEvent<StreamMessage | null>).data;
     const data = msg?.data;
     if (!msg || !data) return;
-    if (msg.kind === ZAM_REDUNDANCY) {
+    if (msg.kind === QUARK_REDUNDANCY) {
         const depth = Number(data.depth);
         config.depth = Number.isFinite(depth) ? Math.max(0, depth | 0) : 0;
-    } else if (msg.kind === ZAM_NATIVE_SHARE) {
+    } else if (msg.kind === QUARK_NATIVE_SHARE) {
         if (data.port) attachNativeShare(data.port);
         else detachNativeShare();
     } else if (msg.kind === "encode" && data.readableStream) {

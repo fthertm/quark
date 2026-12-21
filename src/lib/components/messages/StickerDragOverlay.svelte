@@ -39,11 +39,11 @@
         <!-- Top hint pill -->
         <div class="fixed top-4 left-1/2 -translate-x-1/2 px-3">
             <div
-                class="flex items-center gap-2 rounded-full bg-zam-backgroundSecondary/95 border border-zam-divider px-3.5 py-1.5 text-xs font-medium text-zam-textPrimary shadow-xl backdrop-blur-sm whitespace-nowrap max-w-[92vw] truncate"
+                class="flex items-center gap-2 rounded-full bg-quark-backgroundSecondary/95 border border-quark-divider px-3.5 py-1.5 text-xs font-medium text-quark-textPrimary shadow-xl backdrop-blur-sm whitespace-nowrap max-w-[92vw] truncate"
             >
                 <span class="truncate">{hintText}</span>
                 {#if active.rotation !== 0 || active.scale !== 1}
-                    <span class="text-zam-textMuted flex-shrink-0">
+                    <span class="text-quark-textMuted flex-shrink-0">
                         {active.rotation !== 0
                             ? `${active.rotation}°`
                             : ""}{active.rotation !== 0 && active.scale !== 1
@@ -60,7 +60,7 @@
                         aria-label={t("common.cancel")}
                         title={t("common.cancel")}
                         onclick={cancelStickerDrag}
-                        class="pointer-events-auto -me-1 p-0.5 rounded-full text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="pointer-events-auto -me-1 p-0.5 rounded-full text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     >
                         <X size={14} />
                     </button>

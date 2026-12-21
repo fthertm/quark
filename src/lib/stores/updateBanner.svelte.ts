@@ -37,7 +37,7 @@ import { pickApkAsset, versionCodeFromSemver } from "$lib/utils/androidUpdate";
 import { checkForUpdate, openReleasePage } from "$lib/update";
 import { settingsState } from "$lib/stores/settings.svelte";
 
-const RELEASES_URL = "https://github.com/az4521/Zam/releases/latest";
+const RELEASES_URL = "https://github.com/fthertm/quark/releases/latest";
 
 interface UpdateBannerState {
     status: UpdateStatusInput;

@@ -199,7 +199,7 @@ export function planCodecs(
 
 /** The participant attribute holding what a Zam client decodes, as codec
  *  names separated by commas ("h265,h264,vp8"). */
-export const DECODE_ATTRIBUTE = "zam.decode";
+export const DECODE_ATTRIBUTE = "quark.decode";
 
 export function encodeDecodeAttribute(decode: readonly VideoCodec[]): string {
     return decode.join(",");

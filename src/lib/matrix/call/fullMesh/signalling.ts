@@ -41,7 +41,7 @@ export interface Signalling {
 const OUR_TYPES = new Set(Object.values(SIGNALLING_TYPES));
 
 /** Where the outgoing counts are kept across reloads. */
-const SEQ_STORE_KEY = "moe.crafty.full_mesh.seq";
+const SEQ_STORE_KEY = "com.fatihertem.quark.full_mesh.seq";
 /** A count unused this long is forgotten. */
 const SEQ_STORE_TTL_MS = 2 * 24 * 60 * 60 * 1000;
 

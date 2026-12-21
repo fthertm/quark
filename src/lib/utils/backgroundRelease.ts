@@ -72,7 +72,7 @@ export function releaseBlocker(input: ReleaseInput): string | null {
 }
 
 /** sessionStorage key for drafts carried across the release reload. */
-export const DRAFT_SNAPSHOT_KEY = "zam_release_drafts";
+export const DRAFT_SNAPSHOT_KEY = "quark_release_drafts";
 
 /** A snapshot older than this is from some other session; ignore it. */
 export const DRAFT_SNAPSHOT_MAX_AGE_MS = 24 * 60 * 60 * 1000;

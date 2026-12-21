@@ -17,9 +17,9 @@
     import { saveObjectUrl, revokeLater } from "$lib/utils/saveFile";
 
     const inputClass =
-        "w-full rounded bg-zam-backgroundSecondary px-3 py-2 text-sm text-zam-textPrimary outline-none focus:ring-2 focus:ring-zam-accent";
+        "w-full rounded bg-quark-backgroundSecondary px-3 py-2 text-sm text-quark-textPrimary outline-none focus:ring-2 focus:ring-quark-accent";
     const buttonClass =
-        "px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50";
+        "px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50";
 
     // ── Export ──
     let exportPass = $state("");
@@ -42,7 +42,7 @@
                 new Blob([file], { type: "text/plain" }),
             );
             const day = new Date().toISOString().slice(0, 10);
-            await saveObjectUrl(url, `zam-keys-${day}.txt`);
+            await saveObjectUrl(url, `quark-keys-${day}.txt`);
             revokeLater(url);
             exportDone = t("keyExportSettings.exported", { count });
             exportPass = "";
@@ -107,12 +107,12 @@
     }
 </script>
 
-<section class="rounded bg-zam-backgroundTertiary px-4 py-4 space-y-4">
+<section class="rounded bg-quark-backgroundTertiary px-4 py-4 space-y-4">
     <div>
-        <p class="text-sm font-medium text-zam-textPrimary">
+        <p class="text-sm font-medium text-quark-textPrimary">
             {t("keyExportSettings.exportOrImportRoomKeys")}
         </p>
-        <p class="text-xs text-zam-textMuted mt-1">
+        <p class="text-xs text-quark-textMuted mt-1">
             {t("keyExportSettings.aKeyFileLetsAnotherApp")}
         </p>
     </div>
@@ -125,7 +125,7 @@
         }}
     >
         <p
-            class="text-xs font-bold uppercase text-zam-textSecondary tracking-wide"
+            class="text-xs font-bold uppercase text-quark-textSecondary tracking-wide"
         >
             {t("keyExportSettings.export")}
         </p>
@@ -146,7 +146,7 @@
             class={inputClass}
         />
         {#if mismatch}
-            <p class="text-xs text-zam-danger">
+            <p class="text-xs text-quark-danger">
                 {t("keyExportSettings.passphrasesDontMatch")}
             </p>
         {/if}
@@ -160,12 +160,12 @@
                 : t("keyExportSettings.exportKeys")}
         </button>
         {#if exportDone}
-            <p class="text-sm text-zam-online" role="status">
+            <p class="text-sm text-quark-online" role="status">
                 {exportDone}
             </p>
         {/if}
         {#if exportError}
-            <p class="text-sm text-zam-danger" role="alert">
+            <p class="text-sm text-quark-danger" role="alert">
                 {exportError}
             </p>
         {/if}
@@ -179,7 +179,7 @@
         }}
     >
         <p
-            class="text-xs font-bold uppercase text-zam-textSecondary tracking-wide"
+            class="text-xs font-bold uppercase text-quark-textSecondary tracking-wide"
         >
             {t("keyExportSettings.import")}
         </p>
@@ -192,7 +192,7 @@
                 importError = "";
                 importDone = "";
             }}
-            class="block w-full text-sm text-zam-textMuted file:me-3 file:rounded file:border-0 file:bg-zam-messageHover file:px-3 file:py-1.5 file:text-sm file:text-zam-textPrimary"
+            class="block w-full text-sm text-quark-textMuted file:me-3 file:rounded file:border-0 file:bg-quark-messageHover file:px-3 file:py-1.5 file:text-sm file:text-quark-textPrimary"
         />
         <input
             type="password"
@@ -211,21 +211,21 @@
         </button>
         {#if importing && progressView.percent !== null}
             <div
-                class="h-1.5 w-full rounded bg-zam-backgroundSecondary overflow-hidden"
+                class="h-1.5 w-full rounded bg-quark-backgroundSecondary overflow-hidden"
             >
                 <div
-                    class="h-full bg-zam-accent transition-[width]"
+                    class="h-full bg-quark-accent transition-[width]"
                     style="width: {progressView.percent}%"
                 ></div>
             </div>
         {/if}
         {#if importDone}
-            <p class="text-sm text-zam-online" role="status">
+            <p class="text-sm text-quark-online" role="status">
                 {importDone}
             </p>
         {/if}
         {#if importError}
-            <p class="text-sm text-zam-danger" role="alert">
+            <p class="text-sm text-quark-danger" role="alert">
                 {importError}
             </p>
         {/if}

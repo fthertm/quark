@@ -23,7 +23,7 @@ export function applyTextTransforms(
             const next = fn(out, ctx);
             if (typeof next === "string") out = next;
         } catch (e) {
-            console.error("[zam] outgoing text transform threw", e);
+            console.error("[quark] outgoing text transform threw", e);
         }
     }
     return out;
@@ -42,7 +42,7 @@ export function applyContentTransforms(
                 out = next as Record<string, unknown>;
             }
         } catch (e) {
-            console.error("[zam] outgoing content transform threw", e);
+            console.error("[quark] outgoing content transform threw", e);
         }
     }
     return out;
@@ -63,7 +63,7 @@ export function applyPreviewUrlTransforms(
             if (typeof next === "string" && /^https?:\/\/[^/\s]/i.test(next))
                 out = next;
         } catch (e) {
-            console.error("[zam] preview URL transform threw", e);
+            console.error("[quark] preview URL transform threw", e);
         }
     }
     return out;

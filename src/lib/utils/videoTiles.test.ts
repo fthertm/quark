@@ -130,15 +130,15 @@ describe("nextFocus", () => {
     });
 
     it("keeps a focused call widget while it is open", () => {
-        expect(nextFocus([], tiles([]), "widget:zam_1", ["widget:zam_1"])).toBe(
-            "widget:zam_1",
-        );
+        expect(
+            nextFocus([], tiles([]), "widget:quark_1", ["widget:quark_1"]),
+        ).toBe("widget:quark_1");
     });
 
     it("drops a focused call widget once it is no longer open", () => {
-        expect(nextFocus([], tiles([]), "widget:zam_1", [])).toBeNull();
+        expect(nextFocus([], tiles([]), "widget:quark_1", [])).toBeNull();
         expect(
-            nextFocus([], tiles([]), "widget:zam_1", ["widget:zam_2"]),
+            nextFocus([], tiles([]), "widget:quark_1", ["widget:quark_2"]),
         ).toBeNull();
     });
 

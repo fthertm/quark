@@ -530,7 +530,7 @@ export function attachIndexSync(client: MatrixClient): () => void {
                     later(() => void ask(manual).catch(warn), BUSY_RETRY_MS);
                 } else {
                     holdBackfill(0);
-                    log("no online Zam peer holds index entries");
+                    log("no online Quark peer holds index entries");
                 }
                 return;
             }

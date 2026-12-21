@@ -28,10 +28,10 @@
 
 {#if message || !quiet}
     <div
-        class="flex flex-col items-center justify-center gap-4 bg-zam-backgroundTertiary p-4"
+        class="flex flex-col items-center justify-center gap-4 bg-quark-backgroundTertiary p-4"
         style="min-height: 100vh; min-height: 100dvh;"
     >
-        <div class="flex items-center gap-3 text-zam-textMuted">
+        <div class="flex items-center gap-3 text-quark-textMuted">
             <div
                 class="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"
                 aria-hidden="true"
@@ -53,7 +53,7 @@
         <span class="sr-only" role="status">{t("splash.restoringSession")}</span
         >
         <div
-            class="hidden md:block w-[72px] flex-shrink-0 bg-zam-backgroundTertiary pt-3"
+            class="hidden md:block w-[72px] flex-shrink-0 bg-quark-backgroundTertiary pt-3"
             aria-hidden="true"
         >
             <div
@@ -61,7 +61,7 @@
             >
                 {#each Array.from({ length: railCount }, (_, k) => k) as n (n)}
                     <div
-                        class="w-12 h-12 flex-shrink-0 rounded-full zam-sk {n ===
+                        class="w-12 h-12 flex-shrink-0 rounded-full quark-sk {n ===
                         1
                             ? 'mb-2'
                             : ''}"
@@ -70,7 +70,7 @@
             </div>
         </div>
         <div
-            class="hidden md:block flex-shrink-0 bg-zam-backgroundSecondary pt-14"
+            class="hidden md:block flex-shrink-0 bg-quark-backgroundSecondary pt-14"
             style="width: {roomListWidth}px;"
             aria-hidden="true"
         >
@@ -79,7 +79,7 @@
             </div>
         </div>
         <div
-            class="flex-1 min-w-0 flex flex-col bg-zam-backgroundPrimary pb-6"
+            class="flex-1 min-w-0 flex flex-col bg-quark-backgroundPrimary pb-6"
             aria-hidden="true"
         >
             <div
@@ -88,7 +88,7 @@
                 <SkeletonRows variant="message" count={24} />
             </div>
             <div
-                class="mx-4 mt-3 h-11 flex-shrink-0 rounded-lg bg-zam-backgroundSecondary"
+                class="mx-4 mt-3 h-11 flex-shrink-0 rounded-lg bg-quark-backgroundSecondary"
             ></div>
         </div>
     </div>

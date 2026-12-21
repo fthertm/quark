@@ -1,7 +1,7 @@
 /**
  * Minimal Ogg Opus muxer (RFC 7845 over the Ogg container of RFC 3533).
  *
- * Writes an OpusHead page (BOS), an OpusTags page (vendor "zam") and audio pages.
+ * Writes an OpusHead page (BOS), an OpusTags page (vendor "quark") and audio pages.
  * Granule positions are preSkip plus the cumulative 48 kHz sample count of the
  * packets completed on each page; pages with no completed packet use -1.
  */
@@ -123,7 +123,7 @@ function opusHead(opts: OggOpusOptions): Uint8Array {
 }
 
 function opusTags(): Uint8Array {
-    const vendor = new TextEncoder().encode("zam");
+    const vendor = new TextEncoder().encode("quark");
     const out = new Uint8Array(8 + 4 + vendor.length + 4);
     const view = new DataView(out.buffer);
     out.set([0x4f, 0x70, 0x75, 0x73, 0x54, 0x61, 0x67, 0x73]); // "OpusTags"

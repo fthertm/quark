@@ -130,20 +130,20 @@
         });
     }
 
-    // The threads pill keeps `bg-zam-danger` because it counts unread
+    // The threads pill keeps `bg-quark-danger` because it counts unread
     // *mentions* — the same thing the desktop threads badge paints red. Every
     // other row's badge is a neutral total (pinned messages are not urgent), so
     // it gets a plain chip: `divider` reads as a raised surface against the
     // sheet's `backgroundTertiary` in both themes, and `textPrimary` on it
     // clears WCAG AA in both without depending on how bright `textMuted` is.
     const BADGE_CLASSES: Record<RoomHeaderMenuKey, string> = {
-        threads: "bg-zam-danger text-white",
-        pinned: "bg-zam-divider text-zam-textPrimary",
-        notifications: "bg-zam-divider text-zam-textPrimary",
-        media: "bg-zam-divider text-zam-textPrimary",
-        members: "bg-zam-divider text-zam-textPrimary",
+        threads: "bg-quark-danger text-white",
+        pinned: "bg-quark-divider text-quark-textPrimary",
+        notifications: "bg-quark-divider text-quark-textPrimary",
+        media: "bg-quark-divider text-quark-textPrimary",
+        members: "bg-quark-divider text-quark-textPrimary",
         // Live games: the accent marks them as something happening now.
-        widgets: "bg-zam-accent text-white",
+        widgets: "bg-quark-accent text-white",
     };
 
     function choose(key: RoomHeaderMenuKey) {
@@ -181,15 +181,15 @@
                 onclick={() => choose(row.key)}
                 class="w-full flex items-center gap-3 px-4 {anchor
                     ? 'py-2'
-                    : 'py-3'} text-start text-sm transition-colors hover:bg-zam-messageHover {row.active
-                    ? 'text-zam-accent'
-                    : 'text-zam-textPrimary'}"
+                    : 'py-3'} text-start text-sm transition-colors hover:bg-quark-messageHover {row.active
+                    ? 'text-quark-accent'
+                    : 'text-quark-textPrimary'}"
             >
                 <Icon
                     size={20}
                     class="flex-shrink-0 {row.active
-                        ? 'text-zam-accent'
-                        : 'text-zam-textMuted'}"
+                        ? 'text-quark-accent'
+                        : 'text-quark-textMuted'}"
                 />
                 <span class="flex-1 truncate">{row.label}</span>
                 <!--
@@ -213,7 +213,7 @@
                 {:else if row.dot}
                     <span
                         aria-hidden="true"
-                        class="flex-shrink-0 w-2 h-2 rounded-full bg-zam-accent"
+                        class="flex-shrink-0 w-2 h-2 rounded-full bg-quark-accent"
                     ></span>
                     <span class="sr-only"
                         >{t("roomHeaderOverflowMenu.unread")}</span
@@ -228,15 +228,15 @@
                 onclick={() => choosePlugin(row.key)}
                 class="w-full flex items-center gap-3 px-4 {anchor
                     ? 'py-2'
-                    : 'py-3'} text-start text-sm transition-colors hover:bg-zam-messageHover {row.active
-                    ? 'text-zam-accent'
-                    : 'text-zam-textPrimary'}"
+                    : 'py-3'} text-start text-sm transition-colors hover:bg-quark-messageHover {row.active
+                    ? 'text-quark-accent'
+                    : 'text-quark-textPrimary'}"
             >
                 <AppWindow
                     size={20}
                     class="flex-shrink-0 {row.active
-                        ? 'text-zam-accent'
-                        : 'text-zam-textMuted'}"
+                        ? 'text-quark-accent'
+                        : 'text-quark-textMuted'}"
                 />
                 <span class="flex-1 truncate">{row.label}</span>
             </button>
@@ -250,7 +250,7 @@
             use:placeBelow={anchor}
             use:focusTrap={{ onEscape: onClose }}
             use:dismissOnOutsidePointer={{ onDismiss: onClose, ignore: anchor }}
-            class="fixed z-50 min-w-56 max-w-80 overflow-y-auto rounded-lg border border-zam-divider bg-zam-backgroundTertiary py-1 shadow-xl"
+            class="fixed z-50 min-w-56 max-w-80 overflow-y-auto rounded-lg border border-quark-divider bg-quark-backgroundTertiary py-1 shadow-xl"
         >
             {@render items("")}
         </div>

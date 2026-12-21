@@ -1,5 +1,5 @@
 /**
- * Rules for `zam.messages.registerRenderer`. A plugin may only render what
+ * Rules for `quark.messages.registerRenderer`. A plugin may only render what
  * Zam has no view of its own for (ARCHITECTURE: nothing that displays a
  * standard event may sit behind a plugin), so `m.`-namespaced types and
  * msgtypes, and the unstable types Zam renders (polls, file offers, calls),
@@ -21,14 +21,14 @@ export function rendererProblem(r: MessageRenderer): string | null {
     if (typeof name !== "string" || name === "")
         return "eventType/msgtype must be a non-empty string";
     if (name.startsWith("m."))
-        return `${name} is a standard Matrix type, which Zam renders itself`;
+        return `${name} is a standard Matrix type, which Quark renders itself`;
     if (
         eventType !== undefined &&
         (isPollStartEventType(eventType) ||
             isFileOfferEventType(eventType) ||
             isCallEventType(eventType))
     )
-        return `${eventType} is rendered by Zam`;
+        return `${eventType} is rendered by Quark`;
     return null;
 }
 

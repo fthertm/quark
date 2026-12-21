@@ -8,7 +8,7 @@ import {
 
 describe("widgetSurfaceFrameName", () => {
     it("matches the name electron/widgetSurfaces.cjs accepts", () => {
-        expect(widgetSurfaceFrameName(7)).toMatch(/^zam-widget-surface-\d+$/);
+        expect(widgetSurfaceFrameName(7)).toMatch(/^quark-widget-surface-\d+$/);
     });
 });
 

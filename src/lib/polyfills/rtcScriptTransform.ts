@@ -19,7 +19,7 @@
 // real class is missing. Desktop and newer WebViews never see it.
 
 /** Message tag the worker shim listens for. */
-export const SCRIPT_TRANSFORM_TAG = "zam:rtc-script-transform";
+export const SCRIPT_TRANSFORM_TAG = "quark:rtc-script-transform";
 
 export interface ScriptTransformGlobal {
     RTCRtpScriptTransform?: unknown;

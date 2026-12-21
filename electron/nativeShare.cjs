@@ -1,4 +1,4 @@
-// Native Windows screen share: runs native/share-capture's zam-share.exe for
+// Native Windows screen share: runs native/share-capture's quark-share.exe for
 // a granted window and hands its H.264 access units to the page over a
 // MessagePort. The page's placeholder track carries these frames, so the
 // capture no longer depends on Chromium's window capture under game load.
@@ -115,13 +115,13 @@ function helperArgs(sourceId, cfg, obsDir = null, win10 = isWindows10()) {
 
 function helperPath(app) {
     return app.isPackaged
-        ? path.join(process.resourcesPath, "zam-share.exe")
+        ? path.join(process.resourcesPath, "quark-share.exe")
         : path.join(
               app.getAppPath(),
               "native",
               "share-capture",
               "build",
-              "zam-share.exe",
+              "quark-share.exe",
           );
 }
 

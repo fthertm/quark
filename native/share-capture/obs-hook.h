@@ -1,4 +1,4 @@
-// Optional OBS-style game capture for zam-share.exe, ported from OBS Studio 33.0.3.
+// Optional OBS-style game capture for quark-share.exe, ported from OBS Studio 33.0.3.
 //
 // Ported from OBS Studio 33.0.3: plugins/win-capture/game-capture.c,
 // shared/obs-hook-config/graphics-hook-info.h, plugins/win-capture/load-graphics-offsets.c.

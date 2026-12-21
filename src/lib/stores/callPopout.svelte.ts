@@ -12,7 +12,7 @@ import { adoptAppStyles } from "$lib/stores/callPip.svelte";
 // and drives the one call. Closes with the call. See ARCHITECTURE.md.
 
 /** window.open name of the call pop-out; electron/main.cjs lets this one popup through. */
-const CALL_POPOUT_FRAME = "zam-call-popout";
+const CALL_POPOUT_FRAME = "quark-call-popout";
 const POPOUT_SIZE = { width: 960, height: 600 };
 
 /** Extra rules for the pop-out's document, after the app's own style sheets. */

@@ -338,7 +338,7 @@ export function materializeSnapshot(
 
 // ---- IndexedDB (one record per account + device) ----
 
-const DB_NAME = "zam-roomlist-cache";
+const DB_NAME = "quark-roomlist-cache";
 const STORE = "snapshots";
 
 function openDb(): Promise<IDBDatabase> {

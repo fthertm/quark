@@ -71,26 +71,26 @@ function fakeRoom(tracks: ReturnType<typeof fakeRemote>[] = []) {
 
 describe("wire names", () => {
     it("namespaces a plugin's name under the plugin prefix", () => {
-        expect(api.pluginWireName("com.zam.whisper", "level")).toBe(
-            "zam.plugin/com.zam.whisper/level",
-        );
+        expect(
+            api.pluginWireName("com.fatihertem.quark.whisper", "level"),
+        ).toBe("quark.plugin/com.fatihertem.quark.whisper/level");
     });
 
     it("parses back what it builds, keeping slashes in the name", () => {
-        const wire = api.pluginWireName("com.zam.x", "a/b/c");
+        const wire = api.pluginWireName("com.fatihertem.quark.x", "a/b/c");
         expect(api.parsePluginWireName(wire)).toEqual({
-            pluginId: "com.zam.x",
+            pluginId: "com.fatihertem.quark.x",
             name: "a/b/c",
         });
     });
 
     it("rejects anything outside a plugin namespace", () => {
         expect(api.parsePluginWireName("soundboard")).toBeNull();
-        expect(api.parsePluginWireName("zam.audioloss")).toBeNull();
-        expect(api.parsePluginWireName("zam.plugin/")).toBeNull();
-        expect(api.parsePluginWireName("zam.plugin/pid")).toBeNull();
-        expect(api.parsePluginWireName("zam.plugin/pid/")).toBeNull();
-        expect(api.parsePluginWireName("zam.plugin//name")).toBeNull();
+        expect(api.parsePluginWireName("quark.audioloss")).toBeNull();
+        expect(api.parsePluginWireName("quark.plugin/")).toBeNull();
+        expect(api.parsePluginWireName("quark.plugin/pid")).toBeNull();
+        expect(api.parsePluginWireName("quark.plugin/pid/")).toBeNull();
+        expect(api.parsePluginWireName("quark.plugin//name")).toBeNull();
     });
 
     it("refuses to build a name for an invalid plugin id", () => {
@@ -113,7 +113,7 @@ describe("sending", () => {
         await api.sendPluginCallData("p", "ping", payload);
         expect(host.publishData).toHaveBeenCalledWith(payload, {
             reliable: true,
-            topic: "zam.plugin/p/ping",
+            topic: "quark.plugin/p/ping",
             destinationIdentities: undefined,
         });
     });
@@ -179,7 +179,7 @@ describe("receiving packets", () => {
         const handler = vi.fn();
         api.onPluginCallData("p", "ping", handler);
         const handled = api.handlePluginCallData(
-            "zam.plugin/p/ping",
+            "quark.plugin/p/ping",
             new Uint8Array([7]),
             "@bob:server:BOBDEV",
         );
@@ -200,7 +200,7 @@ describe("receiving packets", () => {
         ).toBe(false);
         expect(
             api.handlePluginCallData(
-                "zam.audioloss",
+                "quark.audioloss",
                 new Uint8Array(),
                 "@a:s:D",
             ),
@@ -212,7 +212,7 @@ describe("receiving packets", () => {
         const handler = vi.fn();
         api.onPluginCallData("other", "ping", handler);
         api.handlePluginCallData(
-            "zam.plugin/p/ping",
+            "quark.plugin/p/ping",
             new Uint8Array(),
             "@a:s:D",
         );
@@ -227,7 +227,11 @@ describe("receiving packets", () => {
         const good = vi.fn();
         api.onPluginCallData("p", "t", bad);
         api.onPluginCallData("p", "t", good);
-        api.handlePluginCallData("zam.plugin/p/t", new Uint8Array(), "@a:s:D");
+        api.handlePluginCallData(
+            "quark.plugin/p/t",
+            new Uint8Array(),
+            "@a:s:D",
+        );
         expect(good).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalled();
         spy.mockRestore();
@@ -237,7 +241,11 @@ describe("receiving packets", () => {
         const handler = vi.fn();
         const off = api.onPluginCallData("p", "t", handler);
         off();
-        api.handlePluginCallData("zam.plugin/p/t", new Uint8Array(), "@a:s:D");
+        api.handlePluginCallData(
+            "quark.plugin/p/t",
+            new Uint8Array(),
+            "@a:s:D",
+        );
         expect(handler).not.toHaveBeenCalled();
     });
 });
@@ -285,7 +293,7 @@ describe("local data tracks", () => {
         api.bindPluginCallHost(host);
         const handle = await api.publishPluginDataTrack("p", "level");
         expect(host.publishDataTrack).toHaveBeenCalledWith(
-            "zam.plugin/p/level",
+            "quark.plugin/p/level",
         );
         expect(handle.name).toBe("level");
 
@@ -347,7 +355,7 @@ describe("remote data tracks", () => {
         api.onPluginDataTrack("p", early);
 
         const remote = fakeRemote(
-            "zam.plugin/p/level",
+            "quark.plugin/p/level",
             "TR_1",
             "@bob:server:BOBDEV",
         );
@@ -372,7 +380,7 @@ describe("remote data tracks", () => {
         const room = fakeRoom();
         api.pluginDataTrackPublished(
             room,
-            fakeRemote("zam.plugin/q/level", "TR_1"),
+            fakeRemote("quark.plugin/q/level", "TR_1"),
         );
         api.pluginDataTrackPublished(room, fakeRemote("soundboard", "TR_2"));
         expect(handler).not.toHaveBeenCalled();
@@ -383,7 +391,7 @@ describe("remote data tracks", () => {
         api.onPluginDataTrack("p", handler);
         api.pluginDataTrackPublished(
             fakeRoom(),
-            fakeRemote("zam.plugin/p/level", "TR_1"),
+            fakeRemote("quark.plugin/p/level", "TR_1"),
         );
         expect(handler).not.toHaveBeenCalled();
     });
@@ -392,7 +400,7 @@ describe("remote data tracks", () => {
         api.bindPluginCallHost(fakeHost().host);
         const handler = vi.fn();
         api.onPluginDataTrack("p", handler);
-        const remote = fakeRemote("zam.plugin/p/level", "TR_1");
+        const remote = fakeRemote("quark.plugin/p/level", "TR_1");
         const room = fakeRoom([remote]);
         api.pluginDataTrackPublished(room, remote);
         api.scanPluginDataTracks(room);
@@ -404,7 +412,7 @@ describe("remote data tracks", () => {
         const handler = vi.fn();
         api.onPluginDataTrack("p", handler);
         const remote = fakeRemote(
-            "zam.plugin/p/level",
+            "quark.plugin/p/level",
             "TR_1",
             "@bob:server:BOBDEV",
             [
@@ -431,7 +439,7 @@ describe("remote data tracks", () => {
         api.onPluginDataTrack("p", handler);
         api.pluginDataTrackPublished(
             fakeRoom(),
-            fakeRemote("zam.plugin/p/level", "TR_1"),
+            fakeRemote("quark.plugin/p/level", "TR_1"),
         );
         const ended = vi.fn();
         handler.mock.calls[0][0].onEnded(ended);
@@ -448,11 +456,11 @@ describe("remote data tracks", () => {
         const roomB = fakeRoom();
         api.pluginDataTrackPublished(
             roomA,
-            fakeRemote("zam.plugin/p/a", "TR_A"),
+            fakeRemote("quark.plugin/p/a", "TR_A"),
         );
         api.pluginDataTrackPublished(
             roomB,
-            fakeRemote("zam.plugin/p/b", "TR_B"),
+            fakeRemote("quark.plugin/p/b", "TR_B"),
         );
         const endedA = vi.fn();
         const endedB = vi.fn();
@@ -469,7 +477,7 @@ describe("remote data tracks", () => {
         api.onPluginDataTrack("p", handler);
         api.pluginDataTrackPublished(
             fakeRoom(),
-            fakeRemote("zam.plugin/p/level", "TR_1"),
+            fakeRemote("quark.plugin/p/level", "TR_1"),
         );
         const ended = vi.fn();
         handler.mock.calls[0][0].onEnded(ended);
@@ -482,7 +490,7 @@ describe("remote data tracks", () => {
         const handler = vi.fn();
         api.onPluginDataTrack("p", handler);
         api.scanPluginDataTracks(
-            fakeRoom([fakeRemote("zam.plugin/p/level", "TR_9")]),
+            fakeRoom([fakeRemote("quark.plugin/p/level", "TR_9")]),
         );
         expect(handler).toHaveBeenCalledTimes(1);
     });
@@ -505,7 +513,11 @@ describe("clearPluginCallData", () => {
         expect(local.unpublish).toHaveBeenCalledTimes(1);
 
         callChange.mockClear();
-        api.handlePluginCallData("zam.plugin/p/t", new Uint8Array(), "@a:s:D");
+        api.handlePluginCallData(
+            "quark.plugin/p/t",
+            new Uint8Array(),
+            "@a:s:D",
+        );
         api.bindPluginCallHost(null);
         expect(packet).not.toHaveBeenCalled();
         expect(callChange).not.toHaveBeenCalled();
@@ -517,7 +529,7 @@ describe("clearPluginCallData", () => {
         api.onPluginDataTrack("p", handler);
         api.pluginDataTrackPublished(
             fakeRoom(),
-            fakeRemote("zam.plugin/p/level", "TR_1"),
+            fakeRemote("quark.plugin/p/level", "TR_1"),
         );
         const ended = vi.fn();
         handler.mock.calls[0][0].onEnded(ended);
@@ -531,7 +543,7 @@ describe("clearPluginCallData", () => {
         api.onPluginCallData("other", "t", handler);
         api.clearPluginCallData("p");
         api.handlePluginCallData(
-            "zam.plugin/other/t",
+            "quark.plugin/other/t",
             new Uint8Array(),
             "@a:s:D",
         );

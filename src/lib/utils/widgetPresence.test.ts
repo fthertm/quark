@@ -70,7 +70,7 @@ describe("widgetIconSources", () => {
         ).toEqual(["origin", "generic"]);
     });
 
-    it("skips the site icon for a bundle widget, whose url is Zam's shared page", () => {
+    it("skips the site icon for a bundle widget, whose url is Quark's shared page", () => {
         const bundleUrl = "https://zam.crafty.moe/widget.html";
         expect(widgetIconSources(null, bundleUrl, true)).toEqual(["generic"]);
         expect(widgetIconSources("mxc://srv/abc", bundleUrl, true)).toEqual([]);

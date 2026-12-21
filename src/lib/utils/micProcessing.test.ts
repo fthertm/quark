@@ -77,8 +77,8 @@ describe("effectiveNoiseSuppression", () => {
 });
 
 describe("planMicProcessing", () => {
-    it("runs both stages in Zam's chain and nothing in the browser", () => {
-        expect(planMicProcessing("deepfilter", "zam", true)).toEqual({
+    it("runs both stages in Quark's chain and nothing in the browser", () => {
+        expect(planMicProcessing("deepfilter", "quark", true)).toEqual({
             noiseSuppression: false,
             autoGainControl: false,
             chain: {
@@ -89,7 +89,7 @@ describe("planMicProcessing", () => {
             },
         });
         expect(
-            planMicProcessing("plugin:dpdfnet/dpdfnet", "zam", true),
+            planMicProcessing("plugin:dpdfnet/dpdfnet", "quark", true),
         ).toEqual({
             noiseSuppression: false,
             autoGainControl: false,

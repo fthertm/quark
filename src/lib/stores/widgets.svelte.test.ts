@@ -102,7 +102,7 @@ describe("widget approvals", () => {
     });
 
     it("treats a corrupt stored value as empty", () => {
-        localStorage.setItem(`zam_widget_approvals:${USER}`, "{not json");
+        localStorage.setItem(`quark_widget_approvals:${USER}`, "{not json");
         expect(getWidgetApproval(USER, ROOM, widget())).toBeNull();
         // A later write still works after the corrupt value.
         setWidgetApproval(USER, ROOM, widget(), {
@@ -125,7 +125,7 @@ describe("widget approvals", () => {
             media: false,
         };
         localStorage.setItem(
-            `zam_widget_approvals:${USER}`,
+            `quark_widget_approvals:${USER}`,
             JSON.stringify({
                 [`${ROOM}|${w.id}|${w.url}`]: "nope",
                 "other|key|here": good,
@@ -146,7 +146,7 @@ describe("widget approvals", () => {
             openId: null,
             media: false,
         });
-        expect(localStorage.getItem("zam_widget_approvals")).not.toBeNull();
+        expect(localStorage.getItem("quark_widget_approvals")).not.toBeNull();
         expect(getWidgetApproval(null, ROOM, widget())).not.toBeNull();
     });
 });
@@ -159,7 +159,7 @@ describe("widget approval storage shape", () => {
     it("reads a legacy record without denied as having no refusals", () => {
         const w = widget();
         localStorage.setItem(
-            `zam_widget_approvals:${USER}`,
+            `quark_widget_approvals:${USER}`,
             JSON.stringify({
                 [`${ROOM}|${w.id}|${w.url}`]: {
                     load: true,
@@ -193,7 +193,7 @@ describe("widget approval storage shape", () => {
     it("drops a refusal that is also an approval on read", () => {
         const w = widget();
         localStorage.setItem(
-            `zam_widget_approvals:${USER}`,
+            `quark_widget_approvals:${USER}`,
             JSON.stringify({
                 [`${ROOM}|${w.id}|${w.url}`]: {
                     load: true,
@@ -227,7 +227,7 @@ describe("widget media and own-widget approvals", () => {
     it("reads a record written before media existed as media off", () => {
         const w = widget();
         localStorage.setItem(
-            `zam_widget_approvals:${USER}`,
+            `quark_widget_approvals:${USER}`,
             JSON.stringify({
                 [`${ROOM}|${w.id}|${w.url}`]: {
                     load: true,

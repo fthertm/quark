@@ -411,7 +411,7 @@
                         name: sticker.body,
                     })}
                     title={sticker.body}
-                    class="pointer-events-auto absolute p-0 border-0 bg-transparent cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zam-accent rounded transition-transform duration-150 hover:z-[18] hover:scale-105"
+                    class="pointer-events-auto absolute p-0 border-0 bg-transparent cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quark-accent rounded transition-transform duration-150 hover:z-[18] hover:scale-105"
                     class:opacity-60={sticker.isPending}
                     style="left: {layout.left}px; top: {layout.top}px; width: {layout.size}px; height: {layout.size}px; transform: translate(-50%, -50%) rotate({layout.rotation}deg); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));"
                 >
@@ -441,12 +441,12 @@
                     mimetype={typeof sticker.info?.mimetype === "string"
                         ? sticker.info.mimetype
                         : undefined}
-                    class="w-12 h-12 object-contain flex-shrink-0 rounded bg-zam-backgroundTertiary p-1"
+                    class="w-12 h-12 object-contain flex-shrink-0 rounded bg-quark-backgroundTertiary p-1"
                 />
             {/if}
             <div class="min-w-0 flex-1">
                 <p
-                    class="text-sm font-semibold text-zam-textPrimary truncate"
+                    class="text-sm font-semibold text-quark-textPrimary truncate"
                     title={sticker.body}
                 >
                     {sticker.body}
@@ -458,28 +458,28 @@
                         id={sticker.sender}
                         size={16}
                     />
-                    <span class="text-xs text-zam-textSecondary truncate">
+                    <span class="text-xs text-quark-textSecondary truncate">
                         {t("stickerAttachment.stuckBy", {
                             name: activeSenderName,
                         })}
                     </span>
                 </div>
                 {#if sticker.ts > 0}
-                    <p class="text-[11px] text-zam-textMuted mt-0.5">
+                    <p class="text-[11px] text-quark-textMuted mt-0.5">
                         {fullTimestamp(sticker.ts)}
                     </p>
                 {/if}
             </div>
         </div>
         <div
-            class="flex flex-wrap items-center gap-2 pt-1 border-t border-zam-divider"
+            class="flex flex-wrap items-center gap-2 pt-1 border-t border-quark-divider"
         >
             {#if canMoveActive}
                 <button
                     type="button"
                     disabled={sticker.isPending}
                     onclick={(e) => handleMove(e, sticker)}
-                    class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-zam-accent/15 text-zam-accent hover:bg-zam-accent/25 transition-colors disabled:opacity-50"
+                    class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-quark-accent/15 text-quark-accent hover:bg-quark-accent/25 transition-colors disabled:opacity-50"
                 >
                     {t("stickerAttachment.move")}
                 </button>
@@ -489,7 +489,7 @@
                     type="button"
                     disabled={sticker.isPending}
                     onclick={() => void handleRemove(sticker)}
-                    class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-zam-danger/15 text-zam-danger hover:bg-zam-danger/25 transition-colors disabled:opacity-50"
+                    class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-quark-danger/15 text-quark-danger hover:bg-quark-danger/25 transition-colors disabled:opacity-50"
                 >
                     {t("stickerAttachment.remove")}
                 </button>
@@ -497,7 +497,7 @@
             <button
                 type="button"
                 onclick={handleHide}
-                class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-zam-backgroundTertiary text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-quark-backgroundTertiary text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
             >
                 {t("stickerAttachment.hideOnMessage")}
             </button>
@@ -505,7 +505,7 @@
                 <button
                     type="button"
                     onclick={() => handleHideSender(sticker)}
-                    class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zam-backgroundTertiary text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                    class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-quark-backgroundTertiary text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                 >
                     {t("stickerAttachment.hideSender", {
                         name: activeSenderName,
@@ -540,7 +540,7 @@
                 }}
                 role="dialog"
                 aria-label={activeSticker.body}
-                class="fixed z-50 w-64 rounded-xl bg-zam-backgroundSecondary border border-zam-divider shadow-2xl overflow-hidden"
+                class="fixed z-50 w-64 rounded-xl bg-quark-backgroundSecondary border border-quark-divider shadow-2xl overflow-hidden"
             >
                 {@render infoBody(activeSticker)}
             </div>

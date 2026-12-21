@@ -56,7 +56,7 @@ describe("rendererProblem", () => {
     it("refuses the unstable poll start type", () => {
         expect(
             rendererProblem(byType("org.matrix.msc3381.poll.start")),
-        ).toMatch(/rendered by Zam/);
+        ).toMatch(/rendered by Quark/);
     });
 
     it("refuses the stable poll start type as an m. type", () => {
@@ -67,16 +67,16 @@ describe("rendererProblem", () => {
     });
 
     it("refuses the file offer type", () => {
-        expect(rendererProblem(byType("moe.crafty.matrix.file_offer"))).toMatch(
-            /rendered by Zam/,
-        );
+        expect(
+            rendererProblem(byType("com.fatihertem.quark.file_offer")),
+        ).toMatch(/rendered by Quark/);
     });
 
     it.each([
         "org.matrix.msc3401.call.member",
         "org.matrix.msc4075.call.notify",
     ])("refuses the call type %s", (type) => {
-        expect(rendererProblem(byType(type))).toMatch(/rendered by Zam/);
+        expect(rendererProblem(byType(type))).toMatch(/rendered by Quark/);
     });
 
     it("refuses the m.call.notify type as an m. type", () => {

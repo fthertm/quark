@@ -1,7 +1,7 @@
 /**
  * Pure rules for the cross-device "active session" heartbeat.
  *
- * One account-data event, `moe.crafty.matrix.active_session`, content
+ * One account-data event, `com.fatihertem.quark.active_session`, content
  * `{ deviceId, ts, graceMs }`. The focused client writes it; every
  * notification surface reads it and stays quiet while a DIFFERENT device is
  * demonstrably in use. `graceMs` (the user's setting) travels inside the blob
@@ -17,7 +17,7 @@
  */
 
 import { t } from "$lib/i18n";
-export const ACTIVE_SESSION_KEY = "moe.crafty.matrix.active_session";
+export const ACTIVE_SESSION_KEY = "com.fatihertem.quark.active_session";
 
 /** Default grace: 60s of "the other device is in use" before we go quiet. */
 export const DEFAULT_GRACE_MS = 60_000;

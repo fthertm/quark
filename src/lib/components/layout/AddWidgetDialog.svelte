@@ -169,7 +169,7 @@
     <ModalDialog
         onClose={closeModal}
         labelledBy="add-widget-title"
-        panelClass="relative bg-zam-backgroundSecondary rounded-lg shadow-xl w-full max-w-md"
+        panelClass="relative bg-quark-backgroundSecondary rounded-lg shadow-xl w-full max-w-md"
     >
         <form
             class="flex flex-col gap-4 p-6"
@@ -180,12 +180,13 @@
         >
             <h2
                 id="add-widget-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {t("widgets.addDialog.title")}
             </h2>
             <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-bold uppercase text-zam-textSecondary"
+                <span
+                    class="text-xs font-bold uppercase text-quark-textSecondary"
                     >{t("widgets.addDialog.url")}</span
                 >
                 <input
@@ -195,18 +196,19 @@
                     inputmode="url"
                     autocomplete="off"
                     placeholder="https://"
-                    class="rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary outline-none focus:ring-2 focus:ring-zam-accent"
+                    class="rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary outline-none focus:ring-2 focus:ring-quark-accent"
                 />
             </label>
             <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-bold uppercase text-zam-textSecondary"
+                <span
+                    class="text-xs font-bold uppercase text-quark-textSecondary"
                     >{t("widgets.addDialog.name")}</span
                 >
                 <input
                     bind:value={name}
                     type="text"
                     autocomplete="off"
-                    class="rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary outline-none focus:ring-2 focus:ring-zam-accent"
+                    class="rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary outline-none focus:ring-2 focus:ring-quark-accent"
                 />
             </label>
             <div class="flex flex-col gap-1.5">
@@ -214,7 +216,7 @@
                     type="button"
                     disabled={saving}
                     onclick={() => fileEl?.click()}
-                    class="rounded bg-zam-backgroundTertiary px-4 py-2 text-sm font-medium text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                    class="rounded bg-quark-backgroundTertiary px-4 py-2 text-sm font-medium text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                 >
                     {t("widgets.bundle.upload")}
                 </button>
@@ -225,28 +227,30 @@
                     class="hidden"
                     onchange={onFilePicked}
                 />
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("widgets.bundle.helper")}
                 </p>
             </div>
             <section class="flex flex-col gap-2">
-                <h3 class="text-xs font-bold uppercase text-zam-textSecondary">
+                <h3
+                    class="text-xs font-bold uppercase text-quark-textSecondary"
+                >
                     {t("widgets.repos.title")}
                 </h3>
                 {#if repoLoading}
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {t("widgets.repos.loading")}
                     </p>
                 {:else}
                     {#each repoGroups as group (group.ref)}
                         {#if group.error}
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {group.ref}: {group.error}
                             </p>
                         {/if}
                     {/each}
                     {#if !repoGroups.some((g) => g.widgets.length)}
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t("widgets.repos.empty")}
                         </p>
                     {:else}
@@ -256,16 +260,16 @@
                             {#each repoGroups as group (group.ref)}
                                 {#each group.widgets as widget (widget.id)}
                                     <li
-                                        class="flex items-center gap-3 rounded bg-zam-backgroundTertiary px-3 py-2"
+                                        class="flex items-center gap-3 rounded bg-quark-backgroundTertiary px-3 py-2"
                                     >
                                         <div class="flex-1 min-w-0">
                                             <p
-                                                class="text-sm font-medium text-zam-textPrimary truncate"
+                                                class="text-sm font-medium text-quark-textPrimary truncate"
                                             >
                                                 {widget.name}
                                             </p>
                                             <p
-                                                class="text-xs text-zam-textMuted truncate"
+                                                class="text-xs text-quark-textMuted truncate"
                                             >
                                                 v{widget.version} · {widget.author}
                                             </p>
@@ -276,7 +280,7 @@
                                                 repoAdding !== null}
                                             onclick={() =>
                                                 addFromRepo(group.ref, widget)}
-                                            class="rounded bg-zam-accent px-3 py-1 text-xs font-medium text-white hover:bg-zam-accentHover disabled:opacity-50"
+                                            class="rounded bg-quark-accent px-3 py-1 text-xs font-medium text-white hover:bg-quark-accentHover disabled:opacity-50"
                                         >
                                             {repoAdding ===
                                             `${group.ref}|${widget.id}`
@@ -291,21 +295,21 @@
                 {/if}
             </section>
             {#if error}
-                <p class="text-sm text-zam-danger" role="alert">{error}</p>
+                <p class="text-sm text-quark-danger" role="alert">{error}</p>
             {/if}
             <div class="flex items-center gap-2">
                 <div class="flex-1"></div>
                 <button
                     type="button"
                     onclick={closeModal}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textPrimary hover:underline"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textPrimary hover:underline"
                 >
                     {t("common.cancel")}
                 </button>
                 <button
                     type="submit"
                     disabled={saving}
-                    class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover disabled:opacity-50"
+                    class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover disabled:opacity-50"
                 >
                     {saving ? t("common.saving") : t("widgets.addDialog.add")}
                 </button>

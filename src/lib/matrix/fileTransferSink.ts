@@ -82,7 +82,7 @@ interface BlockChannel {
 
 const BLOCK_HEADER_BYTES = 4 + 8 + 36;
 
-const SCRATCH_PREFIX = "zam-transfer-";
+const SCRATCH_PREFIX = "quark-transfer-";
 /** A scratch copy older than this is from a finished or abandoned transfer.
  *  The browser needs it until its download has taken the bytes. */
 const SCRATCH_MAX_AGE_MS = 6 * 60 * 60_000;
@@ -104,8 +104,8 @@ const blocksWaiting = new Map<
 function blockWriter(
     id: string,
 ): ((position: number, data: Uint8Array) => Promise<void>) | null {
-    const channel = (window as unknown as { zamFileBlocks?: BlockChannel })
-        .zamFileBlocks;
+    const channel = (window as unknown as { quarkFileBlocks?: BlockChannel })
+        .quarkFileBlocks;
     if (!channel) return null;
     channel.onmessage ??= (e) => {
         const [sequence, outcome] = e.data.split(":");

@@ -21,7 +21,7 @@ describe("parseBundleStorageOp", () => {
     it("accepts well-formed ops", () => {
         expect(
             parseBundleStorageOp({
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "set",
                 key: "a",
                 value: "b",
@@ -29,13 +29,13 @@ describe("parseBundleStorageOp", () => {
         ).toEqual({ op: "set", key: "a", value: "b" });
         expect(
             parseBundleStorageOp({
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "remove",
                 key: "a",
             }),
         ).toEqual({ op: "remove", key: "a" });
         expect(
-            parseBundleStorageOp({ type: "zam-widget-storage", op: "clear" }),
+            parseBundleStorageOp({ type: "quark-widget-storage", op: "clear" }),
         ).toEqual({ op: "clear" });
     });
 
@@ -45,7 +45,7 @@ describe("parseBundleStorageOp", () => {
         expect(parseBundleStorageOp({ type: "other", op: "clear" })).toBeNull();
         expect(
             parseBundleStorageOp({
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "set",
                 key: "a",
                 value: 3,
@@ -53,20 +53,20 @@ describe("parseBundleStorageOp", () => {
         ).toBeNull();
         expect(
             parseBundleStorageOp({
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "set",
                 key: "a",
             }),
         ).toBeNull();
         expect(
             parseBundleStorageOp({
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "remove",
                 key: 1,
             }),
         ).toBeNull();
         expect(
-            parseBundleStorageOp({ type: "zam-widget-storage", op: "drop" }),
+            parseBundleStorageOp({ type: "quark-widget-storage", op: "drop" }),
         ).toBeNull();
     });
 });
@@ -183,7 +183,7 @@ describe("applyBundleStorageOp", () => {
     it("tolerates corrupt stored JSON and drops non-string values", () => {
         const { room, widget } = fresh();
         localStorage.setItem(
-            `zam_widget_storage:${room}|${widget}:@me:x`,
+            `quark_widget_storage:${room}|${widget}:@me:x`,
             JSON.stringify({ good: "1", bad: 2, nested: { a: "b" } }),
         );
         expect(readBundleStorage("@me:x", room, widget)).toEqual({
@@ -191,7 +191,7 @@ describe("applyBundleStorageOp", () => {
         });
         const other = fresh();
         localStorage.setItem(
-            `zam_widget_storage:${other.room}|${other.widget}:@me:x`,
+            `quark_widget_storage:${other.room}|${other.widget}:@me:x`,
             "{not json",
         );
         expect(readBundleStorage("@me:x", other.room, other.widget)).toEqual(

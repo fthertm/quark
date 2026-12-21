@@ -218,7 +218,7 @@
 <div class="space-y-4">
     <section class="space-y-2">
         <h3
-            class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {t("customPackSettings.add", { singular })}
         </h3>
@@ -234,10 +234,10 @@
             {#snippet extra()}
                 {#if kind === "emotes"}
                     <div
-                        class="flex items-center gap-3 px-3 py-2 rounded bg-zam-backgroundTertiary"
+                        class="flex items-center gap-3 px-3 py-2 rounded bg-quark-backgroundTertiary"
                     >
                         <label
-                            class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                            class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                             ><input
                                 type="checkbox"
                                 bind:checked={asEmoji}
@@ -246,7 +246,7 @@
                             {t("common.emoji")}</label
                         >
                         <label
-                            class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                            class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                             ><input
                                 type="checkbox"
                                 bind:checked={asSticker}
@@ -260,14 +260,14 @@
         </PackUploadForm>
     </section>
 
-    {#if error}<p class="text-sm text-zam-danger">{error}</p>{/if}
+    {#if error}<p class="text-sm text-quark-danger">{error}</p>{/if}
     <div class="space-y-1.5">
         {#each items as item (item.shortcode)}
             <div
-                class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
             >
                 <div
-                    class="w-12 h-12 rounded bg-zam-backgroundSecondary flex-shrink-0 overflow-hidden flex items-center justify-center"
+                    class="w-12 h-12 rounded bg-quark-backgroundSecondary flex-shrink-0 overflow-hidden flex items-center justify-center"
                 >
                     <img
                         src={item.url}
@@ -286,18 +286,18 @@
                 {:else}
                     <div class="flex-1 min-w-0">
                         <p
-                            class="text-sm font-medium text-zam-textPrimary truncate"
+                            class="text-sm font-medium text-quark-textPrimary truncate"
                         >
                             :{item.shortcode}:
                         </p>
-                        <p class="text-xs text-zam-textMuted truncate">
+                        <p class="text-xs text-quark-textMuted truncate">
                             {item.mxcUrl}
                         </p>
                     </div>
                 {/if}
                 {#if kind === "emotes"}
                     <label
-                        class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                        class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                         ><input
                             type="checkbox"
                             checked={item.canEmoji}
@@ -313,7 +313,7 @@
                         {t("common.emoji")}</label
                     >
                     <label
-                        class="flex items-center gap-1.5 text-xs text-zam-textPrimary"
+                        class="flex items-center gap-1.5 text-xs text-quark-textPrimary"
                         ><input
                             type="checkbox"
                             checked={item.canSticker}
@@ -332,14 +332,14 @@
                 <button
                     onclick={() => (renamingShortcode = item.shortcode)}
                     disabled={pending !== null}
-                    class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+                    class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
                 >
                     {t("common.rename")}
                 </button>
                 <button
                     onclick={() => remove(item)}
                     disabled={pending === `${item.shortcode}:remove`}
-                    class="p-1 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover disabled:opacity-50"
+                    class="p-1 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover disabled:opacity-50"
                     title={t("customPackSettings.remove", {
                         toLowerCase: singular.toLowerCase(),
                     })}
@@ -349,7 +349,7 @@
             </div>
         {/each}
         {#if items.length === 0}
-            <p class="text-sm text-zam-textMuted text-center py-4">
+            <p class="text-sm text-quark-textMuted text-center py-4">
                 {kind === "emotes"
                     ? t("customPackSettings.noCustomImages")
                     : kind === "emojis"

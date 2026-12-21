@@ -39,7 +39,7 @@ describe("widgetWindowFrameName", () => {
 
     it("keeps the popout and pip prefixes apart", () => {
         expect(
-            widgetWindowFrameName("pip", 3).startsWith("zam-widget-popout"),
+            widgetWindowFrameName("pip", 3).startsWith("quark-widget-popout"),
         ).toBe(false);
     });
 });

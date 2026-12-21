@@ -286,7 +286,7 @@ ${regionSource("swOfflineRuntime")}
     SW_PRECACHE_TIMEOUT_MS: number;
 };
 
-const CACHE = "zam-shell-test";
+const CACHE = "quark-shell-test";
 const ASSET_URL = "https://chat.example.org/_app/immutable/chunks/abc.js";
 const DOC_URL = "https://chat.example.org/app";
 
@@ -850,7 +850,7 @@ describe("static/sw.js swSweepStaleCaches", () => {
 // The enablement prelude — the two injected constants, the parsed manifest and
 // the SW_OFFLINE_ENABLED expression — is the single most dangerous line in the
 // worker: if it were true with an un-injected version, swShellCacheName() would
-// return the valid-LOOKING name `zam-shell-__SW_SHELL_VERSION__` and the
+// return the valid-LOOKING name `quark-shell-__SW_SHELL_VERSION__` and the
 // activate sweep would delete every real shell cache on the device. Asserting
 // the SOURCE merely mentions SW_OFFLINE_ENABLED would survive that mutation, so
 // this executes the real prelude with the tokens substituted, one half at a time.
@@ -913,7 +913,7 @@ describe("static/sw.js offline enablement", () => {
         const prelude = bootPrelude(INJECTED_MANIFEST, SHELL_VERSION_TOKEN);
         expect(prelude.SW_PRECACHE_URLS).toEqual(["/", "/index.html"]);
         // The manifest alone is not enough: the cache name would be garbage and
-        // the sweep would treat every real zam-shell-* cache as stale.
+        // the sweep would treat every real quark-shell-* cache as stale.
         expect(prelude.SW_OFFLINE_ENABLED).toBe(false);
     });
 

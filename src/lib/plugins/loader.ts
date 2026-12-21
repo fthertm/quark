@@ -8,10 +8,10 @@
  */
 
 import type { Manifest } from "./manifest";
-import type { PluginModule, ZamPluginApi } from "./types";
+import type { PluginModule, QuarkPluginApi } from "./types";
 
 export interface LoaderHostOps {
-    createHost(pluginId: string, manifest: Manifest): { zam: ZamPluginApi };
+    createHost(pluginId: string, manifest: Manifest): { quark: QuarkPluginApi };
     disposeHost(pluginId: string): void;
     markEnabled(pluginId: string, enabled: boolean): void;
     markError(pluginId: string, error: string | null): void;
@@ -46,8 +46,8 @@ export function createPluginLoader(ops: LoaderHostOps): PluginLoader {
         const id = p.manifest.id;
         try {
             const mod = await p.load();
-            const { zam } = ops.createHost(id, p.manifest);
-            await mod.onload(zam);
+            const { quark } = ops.createHost(id, p.manifest);
+            await mod.onload(quark);
             modules.set(id, mod);
             ops.markEnabled(id, true);
             ops.markError(id, null);

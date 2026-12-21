@@ -22,10 +22,10 @@
 </script>
 
 <div
-    class="h-full w-full flex flex-col bg-zam-backgroundSecondary text-zam-textPrimary"
+    class="h-full w-full flex flex-col bg-quark-backgroundSecondary text-quark-textPrimary"
 >
     <div
-        class="h-10 flex items-center gap-2 px-3 border-b border-zam-divider flex-shrink-0"
+        class="h-10 flex items-center gap-2 px-3 border-b border-quark-divider flex-shrink-0"
     >
         <h1 class="text-xs font-semibold truncate flex-1 min-w-0">
             {widget.name}
@@ -33,7 +33,7 @@
         <button
             type="button"
             onclick={onReturn}
-            class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-zam-accent hover:underline whitespace-nowrap"
+            class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-quark-accent hover:underline whitespace-nowrap"
         >
             <ArrowLeft size={14} aria-hidden="true" />
             {t("widgets.returnToPanel")}

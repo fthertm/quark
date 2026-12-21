@@ -13,7 +13,7 @@ import {
 
 /** Key in the user's own pack content naming the chosen sound's shortcode.
  *  A Zam extra beside `pack`/`sounds`, which withSound/withoutSound keep. */
-export const JOIN_SOUND_CHOICE_KEY = "moe.crafty.join_sound";
+export const JOIN_SOUND_CHOICE_KEY = "com.fatihertem.quark.join_sound";
 /** At most this many custom join sounds play within one window; more
  *  joiners resolved in that window get the plain blip. */
 export const MAX_JOIN_SOUNDS_AT_ONCE = 3;

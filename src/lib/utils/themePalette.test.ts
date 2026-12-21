@@ -53,19 +53,19 @@ describe("sanitizeThemeColors", () => {
 describe("themeColorsToCssVars", () => {
     it("expands a token to all its hex vars and rgb triples", () => {
         const pairs = themeColorsToCssVars({ background: "#010203" });
-        expect(pairs).toContainEqual(["--zam-bg", "#010203"]);
-        expect(pairs).toContainEqual(["--zam-bg-rgb", "1 2 3"]);
+        expect(pairs).toContainEqual(["--quark-bg", "#010203"]);
+        expect(pairs).toContainEqual(["--quark-bg-rgb", "1 2 3"]);
     });
     it("emits accent fill vars and the accent rgb twin", () => {
         const pairs = themeColorsToCssVars({ accent: "#5865f2" });
         const vars = Object.fromEntries(pairs);
-        expect(vars["--zam-accent"]).toBe("#5865f2");
-        expect(vars["--zam-accent-fill"]).toBe("#5865f2");
-        expect(vars["--zam-accent-rgb"]).toBe("88 101 242");
+        expect(vars["--quark-accent"]).toBe("#5865f2");
+        expect(vars["--quark-accent-fill"]).toBe("#5865f2");
+        expect(vars["--quark-accent-rgb"]).toBe("88 101 242");
     });
     it("maps mention to only the mention-highlight rgb var", () => {
         expect(themeColorsToCssVars({ mention: "#010203" })).toEqual([
-            ["--zam-mention-highlight-rgb", "1 2 3"],
+            ["--quark-mention-highlight-rgb", "1 2 3"],
         ]);
     });
     it("skips invalid hex", () => {
@@ -75,8 +75,8 @@ describe("themeColorsToCssVars", () => {
 
 describe("ALL_MANAGED_CSS_VARS", () => {
     it("contains every managed var and is deduped", () => {
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-bg");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-mention-highlight-rgb");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-bg");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-mention-highlight-rgb");
         expect(new Set(ALL_MANAGED_CSS_VARS).size).toBe(
             ALL_MANAGED_CSS_VARS.length,
         );
@@ -142,46 +142,46 @@ describe("18-token expansion", () => {
 
     it("link token expands to both hex and rgb vars", () => {
         const pairs = themeColorsToCssVars({ link: "#8fa1e2" });
-        expect(pairs).toContainEqual(["--zam-link", "#8fa1e2"]);
-        expect(pairs).toContainEqual(["--zam-link-rgb", "143 161 226"]);
+        expect(pairs).toContainEqual(["--quark-link", "#8fa1e2"]);
+        expect(pairs).toContainEqual(["--quark-link-rgb", "143 161 226"]);
     });
 
     it("warning token expands to both hex and rgb vars", () => {
         const pairs = themeColorsToCssVars({ warning: "#faa61a" });
-        expect(pairs).toContainEqual(["--zam-warning", "#faa61a"]);
-        expect(pairs).toContainEqual(["--zam-warning-rgb", "250 166 26"]);
+        expect(pairs).toContainEqual(["--quark-warning", "#faa61a"]);
+        expect(pairs).toContainEqual(["--quark-warning-rgb", "250 166 26"]);
     });
 
     it("online token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({ online: "#3ba55c" });
-        expect(pairs).toEqual([["--zam-online", "#3ba55c"]]);
+        expect(pairs).toEqual([["--quark-online", "#3ba55c"]]);
     });
 
     it("idle token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({ idle: "#faa61a" });
-        expect(pairs).toEqual([["--zam-idle", "#faa61a"]]);
+        expect(pairs).toEqual([["--quark-idle", "#faa61a"]]);
     });
 
     it("dnd token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({ dnd: "#ed4245" });
-        expect(pairs).toEqual([["--zam-dnd", "#ed4245"]]);
+        expect(pairs).toEqual([["--quark-dnd", "#ed4245"]]);
     });
 
     it("offline token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({ offline: "#747f8d" });
-        expect(pairs).toEqual([["--zam-offline", "#747f8d"]]);
+        expect(pairs).toEqual([["--quark-offline", "#747f8d"]]);
     });
 
     it("divider token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({ divider: "#41444e" });
-        expect(pairs).toEqual([["--zam-divider", "#41444e"]]);
+        expect(pairs).toEqual([["--quark-divider", "#41444e"]]);
     });
 
     it("spoilerBackground token expands to hex var only", () => {
         const pairs = themeColorsToCssVars({
             spoilerBackground: "#1e1f22",
         });
-        expect(pairs).toEqual([["--zam-spoiler-bg", "#1e1f22"]]);
+        expect(pairs).toEqual([["--quark-spoiler-bg", "#1e1f22"]]);
     });
 
     it("DEFAULT_THEME_COLORS.dark has all 21 tokens", () => {
@@ -224,16 +224,16 @@ describe("18-token expansion", () => {
     });
 
     it("ALL_MANAGED_CSS_VARS includes all new vars", () => {
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-link");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-link-rgb");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-warning");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-warning-rgb");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-online");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-idle");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-dnd");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-offline");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-divider");
-        expect(ALL_MANAGED_CSS_VARS).toContain("--zam-spoiler-bg");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-link");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-link-rgb");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-warning");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-warning-rgb");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-online");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-idle");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-dnd");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-offline");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-divider");
+        expect(ALL_MANAGED_CSS_VARS).toContain("--quark-spoiler-bg");
     });
 
     it("sanitizeThemeColors keeps valid new-token hexes", () => {
@@ -302,7 +302,7 @@ describe("derivedSurfaceColors", () => {
     it("feeds the CSS vars and the editor's effective palette", () => {
         const colors = { backgroundSecondary: "#ffcc00" };
         const vars = new Map(themeColorsToCssVars(colors));
-        expect(vars.get("--zam-bg-selected")).toBe("#dbaf00");
+        expect(vars.get("--quark-bg-selected")).toBe("#dbaf00");
         expect(resolveEffectiveColors("dark", colors).backgroundSelected).toBe(
             "#dbaf00",
         );

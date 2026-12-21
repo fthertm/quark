@@ -57,10 +57,10 @@ html,
 
 @keyframes message-highlight-fade {
     0% {
-        background-color: rgb(var(--zam-mention-highlight-rgb) / 0.35);
+        background-color: rgb(var(--quark-mention-highlight-rgb) / 0.35);
     }
     70% {
-        background-color: rgb(var(--zam-mention-highlight-rgb) / 0.35);
+        background-color: rgb(var(--quark-mention-highlight-rgb) / 0.35);
     }
     100% {
         background-color: transparent;
@@ -91,49 +91,49 @@ html,
     --brand-600-rgb: 78 93 148;
 
     /* ── Backgrounds ─────────────────────────────────── */
-    --zam-bg: #36393f;
-    --zam-bg-secondary: #2f3136;
-    --zam-bg-tertiary: #202225;
-    --zam-bg-dark: #202226;
-    --zam-bg-hover: #32353b;
-    --zam-bg-selected: #282b30;
+    --quark-bg: #36393f;
+    --quark-bg-secondary: #2f3136;
+    --quark-bg-tertiary: #202225;
+    --quark-bg-dark: #202226;
+    --quark-bg-hover: #32353b;
+    --quark-bg-selected: #282b30;
     /* RGB channels for opacity modifier support */
-    --zam-bg-rgb: 54 57 63;
-    --zam-bg-secondary-rgb: 47 49 54;
+    --quark-bg-rgb: 54 57 63;
+    --quark-bg-secondary-rgb: 47 49 54;
 
     /* ── Text ────────────────────────────────────────── */
-    --zam-text-primary: #dcddde;
+    --quark-text-primary: #dcddde;
     /* muted/secondary were #4f545c / #72767d — 1.5:1 and 2.9:1 against the
        app background, far below the 4.5:1 WCAG AA floor. Raised until every
        pair in themeContrast.test.ts clears AA; the three-step brightness
        ramp (muted < secondary < primary) is preserved. */
-    --zam-text-secondary: #babec4;
-    --zam-text-muted: #a4a7ae;
+    --quark-text-secondary: #babec4;
+    --quark-text-muted: #a4a7ae;
 
     /* ── Semantic accents ────────────────────────────── */
-    --zam-accent: var(--brand-500);
-    --zam-accent-hover: var(--brand-530);
-    /* RGB channels for opacity modifier support (e.g. bg-zam-accent/30) */
-    --zam-accent-rgb: var(--brand-500-rgb);
-    --zam-accent-hover-rgb: var(--brand-530-rgb);
-    --zam-mention-highlight-rgb: 114 137 218;
-    --zam-danger-rgb: 237 66 69;
-    --zam-warning-rgb: 250 166 26;
-    --zam-divider: #41444e;
+    --quark-accent: var(--brand-500);
+    --quark-accent-hover: var(--brand-530);
+    /* RGB channels for opacity modifier support (e.g. bg-quark-accent/30) */
+    --quark-accent-rgb: var(--brand-500-rgb);
+    --quark-accent-hover-rgb: var(--brand-530-rgb);
+    --quark-mention-highlight-rgb: 114 137 218;
+    --quark-danger-rgb: 237 66 69;
+    --quark-warning-rgb: 250 166 26;
+    --quark-divider: #41444e;
 
     /* ── Status / role colours ───────────────────────── */
-    --zam-online: #3ba55c;
-    --zam-idle: #faa61a;
-    --zam-dnd: #ed4245;
-    --zam-offline: #747f8d;
-    --zam-danger: #ed4245;
-    --zam-danger-hover: #c03537;
-    --zam-warning: #faa61a;
-    --zam-positive: #23a559;
-    --zam-star: #faa61a;
+    --quark-online: #3ba55c;
+    --quark-idle: #faa61a;
+    --quark-dnd: #ed4245;
+    --quark-offline: #747f8d;
+    --quark-danger: #ed4245;
+    --quark-danger-hover: #c03537;
+    --quark-warning: #faa61a;
+    --quark-positive: #23a559;
+    --quark-star: #faa61a;
 
     /* ── Contrast-split semantic tokens (A11Y-10) ─────────────────────
-       `--zam-accent` / `--zam-danger` stay the BRAND values and
+       `--quark-accent` / `--quark-danger` stay the BRAND values and
        keep serving borders, rings, focus outlines and alpha tints. They
        cannot also carry text: in the dark theme white-on-accent is 3.33
        and accent-as-text is 3.48, and the two fixes pull in opposite
@@ -142,30 +142,30 @@ html,
          *-text  → the hue used AS text on our surfaces   (>= 4.5 vs every bg)
        Ratios are enforced by src/lib/utils/themeContrast.test.ts — change a
        value there and the suite tells you which direction you broke.
-       accent-text is --zam-accent lightened in HSL (hue and saturation
+       accent-text is --quark-accent lightened in HSL (hue and saturation
        held: 226.7deg 58.4% 65.1% -> 227.0deg 58.9% 72.4%), giving
        4.61 / 5.18 / 6.35 on bg / bg-secondary / bg-tertiary. */
-    --zam-accent-fill: var(--brand-560);
-    --zam-accent-fill-hover: var(--brand-600);
-    --zam-accent-text: #8fa1e2;
-    --zam-accent-fill-rgb: var(--brand-560-rgb);
-    --zam-accent-fill-hover-rgb: var(--brand-600-rgb);
-    --zam-accent-text-rgb: 143 161 226;
-    --zam-danger-fill: #d83c3f;
-    --zam-danger-fill-hover: #c03537;
-    --zam-danger-text: #ff777c;
-    --zam-danger-fill-rgb: 216 60 63;
-    --zam-danger-fill-hover-rgb: 192 53 55;
-    --zam-danger-text-rgb: 255 119 124;
-    --zam-link: #8fa1e2;
-    --zam-link-rgb: 143 161 226;
+    --quark-accent-fill: var(--brand-560);
+    --quark-accent-fill-hover: var(--brand-600);
+    --quark-accent-text: #8fa1e2;
+    --quark-accent-fill-rgb: var(--brand-560-rgb);
+    --quark-accent-fill-hover-rgb: var(--brand-600-rgb);
+    --quark-accent-text-rgb: 143 161 226;
+    --quark-danger-fill: #d83c3f;
+    --quark-danger-fill-hover: #c03537;
+    --quark-danger-text: #ff777c;
+    --quark-danger-fill-rgb: 216 60 63;
+    --quark-danger-fill-hover-rgb: 192 53 55;
+    --quark-danger-text-rgb: 255 119 124;
+    --quark-link: #8fa1e2;
+    --quark-link-rgb: 143 161 226;
 
     /* ── Spoiler ─────────────────────────────────────── */
-    --zam-spoiler-bg: #1e1f22;
-    --zam-spoiler-revealed-bg: rgba(255, 255, 255, 0.1);
+    --quark-spoiler-bg: #1e1f22;
+    --quark-spoiler-revealed-bg: rgba(255, 255, 255, 0.1);
 
     /* ── Own message bubble ──────────────────────────── */
-    --zam-own-bubble: var(--zam-accent-fill);
+    --quark-own-bubble: var(--quark-accent-fill);
 
     /* ── Syntax highlighting ─────────────────────────── */
     --syntax-keyword: #ff7ab2;
@@ -189,68 +189,68 @@ html,
 :root[data-theme="light"] {
     color-scheme: light;
 
-    --zam-bg: #f2f3f5;
-    --zam-bg-secondary: #ffffff;
-    --zam-bg-tertiary: #e3e5e8;
-    --zam-bg-dark: #dfe1e5;
-    --zam-bg-hover: #e7e9ed;
-    --zam-bg-selected: #d8dbe0;
-    --zam-bg-rgb: 242 243 245;
-    --zam-bg-secondary-rgb: 255 255 255;
+    --quark-bg: #f2f3f5;
+    --quark-bg-secondary: #ffffff;
+    --quark-bg-tertiary: #e3e5e8;
+    --quark-bg-dark: #dfe1e5;
+    --quark-bg-hover: #e7e9ed;
+    --quark-bg-selected: #d8dbe0;
+    --quark-bg-rgb: 242 243 245;
+    --quark-bg-secondary-rgb: 255 255 255;
 
-    --zam-text-primary: #2e3338;
-    --zam-text-secondary: #4e5058;
-    /* was #6d6f78 — 4.0:1 on --zam-bg-tertiary, below AA. */
-    --zam-text-muted: #5f6169;
+    --quark-text-primary: #2e3338;
+    --quark-text-secondary: #4e5058;
+    /* was #6d6f78 — 4.0:1 on --quark-bg-tertiary, below AA. */
+    --quark-text-muted: #5f6169;
 
     /* The brand 500 step is too light to read on light surfaces, so the
        light theme's accent is the 560 step throughout. */
-    --zam-accent: var(--brand-560);
-    --zam-accent-hover: var(--brand-600);
-    --zam-accent-rgb: var(--brand-560-rgb);
-    --zam-accent-hover-rgb: var(--brand-600-rgb);
-    --zam-mention-highlight-rgb: var(--brand-560-rgb);
-    --zam-divider: #d4d7dc;
+    --quark-accent: var(--brand-560);
+    --quark-accent-hover: var(--brand-600);
+    --quark-accent-rgb: var(--brand-560-rgb);
+    --quark-accent-hover-rgb: var(--brand-600-rgb);
+    --quark-mention-highlight-rgb: var(--brand-560-rgb);
+    --quark-divider: #d4d7dc;
 
-    --zam-online: #248046;
-    --zam-idle: #b87900;
-    --zam-dnd: #d83c3e;
-    --zam-offline: #80848e;
-    --zam-danger: #d83c3e;
-    /* Tailwind resolves zam-danger/zam-warning through the -rgb form
+    --quark-online: #248046;
+    --quark-idle: #b87900;
+    --quark-dnd: #d83c3e;
+    --quark-offline: #80848e;
+    --quark-danger: #d83c3e;
+    /* Tailwind resolves quark-danger/quark-warning through the -rgb form
        (for <alpha-value> support). Light mode redeclared only the hex vars, so
        the Tailwind tokens kept the dark-theme red/orange. */
-    --zam-danger-rgb: 216 60 62;
-    --zam-danger-hover: #b92d30;
-    --zam-warning: #a86600;
-    --zam-warning-rgb: 168 102 0;
-    --zam-positive: #1f7a43;
-    --zam-star: #a86600;
+    --quark-danger-rgb: 216 60 62;
+    --quark-danger-hover: #b92d30;
+    --quark-warning: #a86600;
+    --quark-warning-rgb: 168 102 0;
+    --quark-positive: #1f7a43;
+    --quark-star: #a86600;
 
     /* Contrast-split semantic tokens (A11Y-10) — see the dark block. The
-       light theme needs the opposite move for accent-as-text: --zam-accent
-       is 3.81 on --zam-bg-tertiary, so accent-text is the next step
+       light theme needs the opposite move for accent-as-text: --quark-accent
+       is 3.81 on --quark-bg-tertiary, so accent-text is the next step
        darker (600), giving 5.70 / 6.33 / 5.02 on bg / bg-secondary /
        bg-tertiary. */
-    --zam-accent-fill: var(--brand-560);
-    --zam-accent-fill-hover: var(--brand-600);
-    --zam-accent-text: var(--brand-600);
-    --zam-accent-fill-rgb: var(--brand-560-rgb);
-    --zam-accent-fill-hover-rgb: var(--brand-600-rgb);
-    --zam-accent-text-rgb: var(--brand-600-rgb);
-    --zam-danger-fill: #d83c3e;
-    --zam-danger-fill-hover: #b92d30;
-    --zam-danger-text: #bc3436;
-    --zam-danger-fill-rgb: 216 60 62;
-    --zam-danger-fill-hover-rgb: 185 45 48;
-    --zam-danger-text-rgb: 188 52 54;
-    --zam-link: var(--brand-600);
-    --zam-link-rgb: var(--brand-600-rgb);
+    --quark-accent-fill: var(--brand-560);
+    --quark-accent-fill-hover: var(--brand-600);
+    --quark-accent-text: var(--brand-600);
+    --quark-accent-fill-rgb: var(--brand-560-rgb);
+    --quark-accent-fill-hover-rgb: var(--brand-600-rgb);
+    --quark-accent-text-rgb: var(--brand-600-rgb);
+    --quark-danger-fill: #d83c3e;
+    --quark-danger-fill-hover: #b92d30;
+    --quark-danger-text: #bc3436;
+    --quark-danger-fill-rgb: 216 60 62;
+    --quark-danger-fill-hover-rgb: 185 45 48;
+    --quark-danger-text-rgb: 188 52 54;
+    --quark-link: var(--brand-600);
+    --quark-link-rgb: var(--brand-600-rgb);
 
-    --zam-spoiler-bg: #c9ccd1;
-    --zam-spoiler-revealed-bg: rgba(0, 0, 0, 0.08);
+    --quark-spoiler-bg: #c9ccd1;
+    --quark-spoiler-revealed-bg: rgba(0, 0, 0, 0.08);
 
-    --zam-own-bubble: var(--zam-accent-fill);
+    --quark-own-bubble: var(--quark-accent-fill);
 
     --syntax-keyword: #a626a4;
     --syntax-string: #40781f;
@@ -264,24 +264,24 @@ html,
     color-scheme: dark;
 
     /* True-black base surfaces */
-    --zam-bg: #000000;
-    --zam-bg-secondary: #000000;
-    --zam-bg-tertiary: #000000;
-    --zam-bg-dark: #000000;
+    --quark-bg: #000000;
+    --quark-bg-secondary: #000000;
+    --quark-bg-tertiary: #000000;
+    --quark-bg-dark: #000000;
     /* Near-black interactive elevations (kept visibly distinct from #000) */
-    --zam-bg-hover: #17191d;
-    --zam-bg-selected: #202329;
+    --quark-bg-hover: #17191d;
+    --quark-bg-selected: #202329;
     /* RGB twins MUST match the hex above (Tailwind <alpha-value> support) */
-    --zam-bg-rgb: 0 0 0;
-    --zam-bg-secondary-rgb: 0 0 0;
+    --quark-bg-rgb: 0 0 0;
+    --quark-bg-secondary-rgb: 0 0 0;
 
     /* Divider visible against pure black */
-    --zam-divider: #23262c;
+    --quark-divider: #23262c;
 
     /* Spoiler cover on true black */
-    --zam-spoiler-bg: #000000;
+    --quark-spoiler-bg: #000000;
 
-    --zam-own-bubble: var(--zam-accent-fill);
+    --quark-own-bubble: var(--quark-accent-fill);
 }
 
 * {
@@ -293,15 +293,15 @@ body {
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--zam-bg);
-    color: var(--zam-text-primary);
+    background-color: var(--quark-bg);
+    color: var(--quark-text-primary);
     /* The user-picked font (bundled or custom upload) applies APP-WIDE: the
        whole UI inherits from here (Tailwind preflight makes form controls
-       inherit too). --zam-font-family is set/removed by applyMessageFont;
+       inherit too). --quark-font-family is set/removed by applyMessageFont;
        unset ("system") falls back to the stock stack. Monospace surfaces
        (code blocks, font-mono) set their own family directly and win. */
     font-family: var(
-        --zam-font-family,
+        --quark-font-family,
         "gg sans",
         "Helvetica Neue",
         Helvetica,
@@ -311,7 +311,7 @@ body {
 }
 
 /* Native form controls follow the user's accent by default, so a slider or
-   checkbox that forgets `accent-zam-accent` is not left in the browser's blue.
+   checkbox that forgets `accent-quark-accent` is not left in the browser's blue.
    :where() keeps it at zero specificity, so an `accent-*` utility still wins. */
 :where(
     input[type="range"],
@@ -319,7 +319,7 @@ body {
     input[type="radio"],
     progress
 ) {
-    accent-color: rgb(var(--zam-accent-rgb));
+    accent-color: rgb(var(--quark-accent-rgb));
 }
 
 #app {
@@ -329,7 +329,7 @@ body {
 /* Custom scrollbar — Firefox */
 * {
     scrollbar-width: thin;
-    scrollbar-color: var(--zam-bg-tertiary) transparent;
+    scrollbar-color: var(--quark-bg-tertiary) transparent;
 }
 
 /* Custom scrollbar — Webkit */
@@ -343,23 +343,23 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: var(--zam-bg-tertiary);
+    background-color: var(--quark-bg-tertiary);
     border-radius: 4px;
     border: 2px solid transparent;
     background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--zam-text-muted);
+    background-color: var(--quark-text-muted);
     background-clip: content-box;
 }
 
 /* Selection color.
    White-on-fill, exactly like .btn-primary below, so it uses the fill token:
-   the brand --zam-accent is only 3.33:1 against white in the dark theme,
+   the brand --quark-accent is only 3.33:1 against white in the dark theme,
    which would make selected text harder to read than unselected text. */
 ::selection {
-    background-color: var(--zam-accent-fill);
+    background-color: var(--quark-accent-fill);
     color: white;
 }
 
@@ -429,22 +429,22 @@ body {
 
 /* Links inside message content.
    The app's most numerous accent-as-TEXT surface, so it takes the text token,
-   not the brand one: --zam-accent as a link colour is 3.48 / 3.91 / 3.69
-   against --zam-bg / -bg-secondary / -bg-hover in the dark theme, and
-   4.06 / 4.21 on -bg-tertiary / -bg-hover in the light one. --zam-accent-text
+   not the brand one: --quark-accent as a link colour is 3.48 / 3.91 / 3.69
+   against --quark-bg / -bg-secondary / -bg-hover in the dark theme, and
+   4.06 / 4.21 on -bg-tertiary / -bg-hover in the light one. --quark-accent-text
    clears 4.5 on all of them (dark 4.61 / 5.18 / 6.35 / 4.90, light 5.28 / 5.86 /
    4.65 / 4.82 on bg / -secondary / -tertiary / -hover), pinned by
    src/lib/utils/themeContrast.test.ts.
-   :hover deliberately carries NO colour change: --zam-accent-hover is worse
+   :hover deliberately carries NO colour change: --quark-accent-hover is worse
    still (2.94 / 3.31 / 3.12 dark), and there is no AA-clearing "hover" step
    light enough to read as a distinct shade. The underline is the hover
    affordance on its own. */
 .message-body a {
-    color: var(--zam-link, var(--zam-accent-text));
+    color: var(--quark-link, var(--quark-accent-text));
 }
 .message-body .room-mention,
 .message-body .group-mention {
-    color: var(--zam-link, var(--zam-accent-text));
+    color: var(--quark-link, var(--quark-accent-text));
 }
 .message-body a:hover {
     text-decoration: underline;
@@ -452,10 +452,10 @@ body {
 
 /* Blockquotes */
 .message-body blockquote {
-    border-inline-start: 4px solid var(--zam-divider);
+    border-inline-start: 4px solid var(--quark-divider);
     padding-inline-start: 0.75rem;
     margin: 0.25rem 0;
-    color: var(--zam-text-secondary);
+    color: var(--quark-text-secondary);
 }
 
 /* Headings */
@@ -478,7 +478,7 @@ body {
 /* Subtext (-#) */
 .message-body small {
     font-size: 0.75rem;
-    color: var(--zam-text-secondary);
+    color: var(--quark-text-secondary);
 }
 
 /* Lists */
@@ -504,7 +504,7 @@ body {
     margin-inline-start: auto; /* end-align within the content column */
     padding: 0.5rem 0.75rem;
     border-radius: 1rem;
-    background: var(--zam-own-bubble, var(--zam-accent-fill));
+    background: var(--quark-own-bubble, var(--quark-accent-fill));
     color: #fff;
 }
 .own-bubble .message-body {
@@ -519,7 +519,7 @@ body {
 }
 /* Keep code/pre readable inside a coloured bubble (they carry their own bg). */
 .own-bubble :where(code, pre) {
-    color: var(--zam-text-primary);
+    color: var(--quark-text-primary);
 }
 /* Small tail pointing off the bottom-end corner (bottom-right in LTR). */
 .own-bubble::after {
@@ -532,14 +532,14 @@ body {
     border-style: solid;
     border-width: 6px 0 0 8px;
     border-color: transparent transparent transparent
-        var(--zam-own-bubble, var(--zam-accent-fill));
+        var(--quark-own-bubble, var(--quark-accent-fill));
 }
 /* RTL: the bubble sits on the left, so the tail mirrors to the bottom-left. */
 .own-bubble:dir(rtl)::after {
     right: auto;
     left: -5px;
     border-width: 6px 8px 0 0;
-    border-color: transparent var(--zam-own-bubble, var(--zam-accent-fill))
+    border-color: transparent var(--quark-own-bubble, var(--quark-accent-fill))
         transparent transparent;
 }
 
@@ -550,7 +550,7 @@ body {
     width: fit-content;
     padding: 0.5rem 0.75rem;
     border-radius: 1rem;
-    background: var(--zam-bg-tertiary);
+    background: var(--quark-bg-tertiary);
 }
 .own-bubble.own-bubble-start {
     margin-inline-start: 0;
@@ -573,39 +573,39 @@ body {
 
 /* Focus styles */
 :focus-visible {
-    outline: 2px solid var(--zam-accent);
+    outline: 2px solid var(--quark-accent);
     outline-offset: 2px;
 }
 
 /* Button hover effects. The canonical white-on-accent surface, so it takes
    the FILL token, not the brand one (A11Y-10). The :focus-visible outline
-   above deliberately stays on --zam-accent: it is a non-text UI component
+   above deliberately stays on --quark-accent: it is a non-text UI component
    boundary, where WCAG's bar is 3:1. */
 .btn-primary {
-    background-color: var(--zam-accent-fill);
+    background-color: var(--quark-accent-fill);
     color: white;
     transition: background-color 0.2s;
 }
 
 .btn-primary:hover {
-    background-color: var(--zam-accent-fill-hover);
+    background-color: var(--quark-accent-fill-hover);
 }
 
 /* Input styles */
 .input-dark {
-    background-color: var(--zam-bg-secondary);
+    background-color: var(--quark-bg-secondary);
     border: 1px solid transparent;
-    color: var(--zam-text-primary);
+    color: var(--quark-text-primary);
     transition: border-color 0.2s;
 }
 
 .input-dark:focus {
-    border-color: var(--zam-accent);
+    border-color: var(--quark-accent);
     outline: none;
 }
 
 .input-dark::placeholder {
-    color: var(--zam-text-muted);
+    color: var(--quark-text-muted);
 }
 
 /* On the native (Capacitor) app, suppress the WebView's long-press callout on
@@ -635,13 +635,13 @@ body {
        letter icons). Put it on the glyph inside a flex or grid box that centres
        it. The line box centres font metrics, which are wrong for many custom
        fonts, so the vertical offset is measured from the ink of the UI font
-       (utils/initialsShift.ts) and applied here as --zam-initials-shift (em).
+       (utils/initialsShift.ts) and applied here as --quark-initials-shift (em).
        Unset, the shift is 0. */
     .initials-glyph {
         display: inline-block;
         line-height: 1;
         white-space: nowrap;
-        transform: translateY(var(--zam-initials-shift, 0));
+        transform: translateY(var(--quark-initials-shift, 0));
     }
 }
 
@@ -748,24 +748,24 @@ body {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: var(--zam-text-muted);
+    color: var(--quark-text-muted);
     pointer-events: none;
 }
 
 .composer-editor .composer-mention {
     padding: 0 0.2rem;
     border-radius: 3px;
-    color: rgb(var(--zam-accent-rgb));
-    background-color: rgb(var(--zam-accent-rgb) / 0.18);
+    color: rgb(var(--quark-accent-rgb));
+    background-color: rgb(var(--quark-accent-rgb) / 0.18);
     font-weight: 500;
 }
 
 .composer-editor .composer-custom-emoji {
-    color: var(--zam-text-primary);
+    color: var(--quark-text-primary);
 }
 
 .composer-editor .composer-link {
-    color: rgb(var(--zam-accent-rgb));
+    color: rgb(var(--quark-accent-rgb));
     text-decoration: underline;
     text-underline-offset: 2px;
 }
@@ -783,21 +783,21 @@ body {
     padding: 0 3px;
     border-radius: 3px;
     color: transparent;
-    background-color: var(--zam-spoiler-bg);
+    background-color: var(--quark-spoiler-bg);
     text-shadow: none;
 }
 
 .composer-editor code {
     padding: 0.05rem 0.25rem;
     border-radius: 3px;
-    background-color: var(--zam-bg-tertiary);
+    background-color: var(--quark-bg-tertiary);
     font-family:
         ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
     font-size: 0.875em;
 }
 
 .composer-editor a {
-    color: rgb(var(--zam-accent-rgb));
+    color: rgb(var(--quark-accent-rgb));
     text-decoration: none;
 }
 

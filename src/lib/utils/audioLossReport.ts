@@ -3,7 +3,7 @@
 // uplink; each client therefore tells the call how much audio it loses on
 // the way in, and everyone adds redundancy while anyone does.
 
-export const AUDIO_LOSS_TOPIC = "moe.crafty.audioloss";
+export const AUDIO_LOSS_TOPIC = "com.fatihertem.quark.audioloss";
 /** A report counts this long; senders repeat it while the loss lasts. */
 export const LOSS_REPORT_TTL_MS = 10_000;
 /** Resend an unchanged report this often while there is loss. */

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-    appId: "moe.crafty.matrix",
-    appName: "Zam",
+    appId: "com.fatihertem.quark",
+    appName: "Quark",
     webDir: "build",
     android: {
         buildOptions: {

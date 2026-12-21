@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds src/lib/audio/agc2.wasm: WebRTC's AGC2 (zam_agc2.cc) as a standalone
+# Builds src/lib/audio/agc2.wasm: WebRTC's AGC2 (quark_agc2.cc) as a standalone
 # wasm module with no JS glue. Needs Emscripten (emcc on PATH) and, next to
 # this script or in $AGC2_SRC, checkouts of:
 #   webrtc-audio-processing v2.1
@@ -15,7 +15,7 @@ out=$here/../../src/lib/audio/agc2.wasm
 ap=$w/modules/audio_processing
 
 sources="
-$here/zam_agc2.cc
+$here/quark_agc2.cc
 $ap/agc2/adaptive_digital_gain_controller.cc
 $ap/agc2/biquad_filter.cc
 $ap/agc2/compute_interpolated_gain_curve.cc

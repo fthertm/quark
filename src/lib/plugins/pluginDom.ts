@@ -1,13 +1,13 @@
 /**
- * `zam.dom`: plugin access to Zam's own DOM through a few stable hooks
- * (`data-zam-region`, `data-event-id`, ...) instead of Tailwind classes and
+ * `quark.dom`: plugin access to Zam's own DOM through a few stable hooks
+ * (`data-quark-region`, `data-event-id`, ...) instead of Tailwind classes and
  * nesting depth. One MutationObserver on <body> serves every plugin's
  * `observe()`; `style()` remembers what it overwrote so disposing (or the
  * plugin unloading) puts it back. Every plugin callback is try/catch-wrapped.
  */
-import type { Disposable, DomObserver, ZamRegion } from "./types";
+import type { Disposable, DomObserver, QuarkRegion } from "./types";
 
-export const ZAM_REGIONS: readonly ZamRegion[] = [
+export const QUARK_REGIONS: readonly QuarkRegion[] = [
     "app",
     "space-sidebar",
     "room-list",
@@ -18,15 +18,15 @@ export const ZAM_REGIONS: readonly ZamRegion[] = [
     "call",
 ];
 
-export function regionElement(name: ZamRegion): HTMLElement | null {
-    if (!ZAM_REGIONS.includes(name)) return null;
-    return document.querySelector<HTMLElement>(`[data-zam-region="${name}"]`);
+export function regionElement(name: QuarkRegion): HTMLElement | null {
+    if (!QUARK_REGIONS.includes(name)) return null;
+    return document.querySelector<HTMLElement>(`[data-quark-region="${name}"]`);
 }
 
 export function messageElement(eventId: string): HTMLElement | null {
     if (typeof eventId !== "string" || eventId === "") return null;
     return document.querySelector<HTMLElement>(
-        `[data-zam-region="timeline"] [data-event-id="${CSS.escape(eventId)}"]`,
+        `[data-quark-region="timeline"] [data-event-id="${CSS.escape(eventId)}"]`,
     );
 }
 
@@ -37,7 +37,7 @@ interface Watch {
     seen: Map<HTMLElement, (() => void) | undefined>;
     /** Whether `selector` can match based on a node's `class` attribute. */
     usesClass: boolean;
-    /** If every branch of `selector` starts with `[data-zam-region="..."]`,
+    /** If every branch of `selector` starts with `[data-quark-region="..."]`,
      *  the set of those regions; otherwise null (whole document). */
     regions: Set<string> | null;
 }
@@ -82,7 +82,7 @@ function splitSelectorList(selector: string): string[] {
 }
 
 const LEADING_REGION_RE =
-    /^\[data-zam-region=(?:"([^"]+)"|'([^']+)'|([a-z-]+))\]/i;
+    /^\[data-quark-region=(?:"([^"]+)"|'([^']+)'|([a-z-]+))\]/i;
 
 function selectorRegions(selector: string): Set<string> | null {
     const regions = new Set<string>();
@@ -101,7 +101,7 @@ function selectorRegions(selector: string): Set<string> | null {
 function isInsideRegions(target: Node, regions: Set<string>): boolean {
     let el = target instanceof Element ? target : target.parentElement;
     while (el) {
-        const region = el.getAttribute("data-zam-region");
+        const region = el.getAttribute("data-quark-region");
         if (region && regions.has(region)) return true;
         el = el.parentElement;
     }
@@ -112,7 +112,7 @@ function isInsideRegions(target: Node, regions: Set<string>): boolean {
 function nearestLeafRegion(target: Node): string | null {
     let el = target instanceof Element ? target : target.parentElement;
     while (el) {
-        const region = el.getAttribute("data-zam-region");
+        const region = el.getAttribute("data-quark-region");
         if (region) return region === "app" ? null : region;
         el = el.parentElement;
     }
@@ -129,7 +129,7 @@ function runCleanup(fn: (() => void) | undefined): void {
     try {
         fn?.();
     } catch (e) {
-        console.error("[zam] dom.observe cleanup threw", e);
+        console.error("[quark] dom.observe cleanup threw", e);
     }
 }
 
@@ -153,7 +153,7 @@ function scan(w: Watch): void {
         try {
             cleanup = w.observer.added(el);
         } catch (e) {
-            console.error("[zam] dom.observe added threw", e);
+            console.error("[quark] dom.observe added threw", e);
         }
         w.seen.set(el, typeof cleanup === "function" ? cleanup : undefined);
     }
@@ -221,7 +221,7 @@ function onMutations(records: MutationRecord[]): void {
             }
             continue;
         }
-        // data-zam-region changed: any watch could be affected.
+        // data-quark-region changed: any watch could be affected.
         for (const w of watches) dirtyWatches.add(w);
     }
     queueScan();
@@ -255,8 +255,8 @@ function syncObserver(): void {
         subtree: true,
         attributes: true,
         attributeFilter: needsClass
-            ? ["class", "data-event-id", "data-zam-region"]
-            : ["data-event-id", "data-zam-region"],
+            ? ["class", "data-event-id", "data-quark-region"]
+            : ["data-event-id", "data-quark-region"],
     });
 }
 

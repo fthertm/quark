@@ -24,7 +24,7 @@ interface ScreenSharePlugin {
 }
 
 /** The plugin's port announcement, as the native side tags it. */
-const PORT_TAG = "zam:native-share-port";
+const PORT_TAG = "quark:native-share-port";
 /** How long a started share waits for its port (it is posted first). */
 const PORT_WAIT_MS = 3000;
 

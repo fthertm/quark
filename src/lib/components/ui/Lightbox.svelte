@@ -1608,7 +1608,7 @@
                 >
                     {#if favourited}
                         <svg
-                            class="w-5 h-5 text-zam-warning"
+                            class="w-5 h-5 text-quark-warning"
                             fill="currentColor"
                             viewBox="0 0 24 24"
                         >
@@ -2066,7 +2066,7 @@
             use:dismissOnOutsidePointer={{ onDismiss: onMenuOutsidePointer }}
             oncontextmenu={onMenuContextMenu}
             style:visibility="hidden"
-            class="fixed z-[9999] bg-zam-backgroundTertiary border border-zam-divider rounded-lg shadow-xl py-1 min-w-48 max-w-64 overflow-y-auto"
+            class="fixed z-[9999] bg-quark-backgroundTertiary border border-quark-divider rounded-lg shadow-xl py-1 min-w-48 max-w-64 overflow-y-auto"
         >
             {#if !isVideo && imgEl && (shownSrc || encryptedFile)}
                 <button
@@ -2076,9 +2076,12 @@
                         closeContextMenu();
                         copyMenuImage();
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
-                    <Copy size={16} class="flex-shrink-0 text-zam-textMuted" />
+                    <Copy
+                        size={16}
+                        class="flex-shrink-0 text-quark-textMuted"
+                    />
                     <span class="flex-1 truncate"
                         >{t("messageActionsMenu.copyImage")}</span
                     >
@@ -2092,11 +2095,11 @@
                         closeContextMenu();
                         void download(e);
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
                     <Download
                         size={16}
-                        class="flex-shrink-0 text-zam-textMuted"
+                        class="flex-shrink-0 text-quark-textMuted"
                     />
                     <span class="flex-1 truncate"
                         >{isVideo
@@ -2113,9 +2116,12 @@
                         closeContextMenu();
                         void copyExternalLink();
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
-                    <Link size={16} class="flex-shrink-0 text-zam-textMuted" />
+                    <Link
+                        size={16}
+                        class="flex-shrink-0 text-quark-textMuted"
+                    />
                     <span class="flex-1 truncate"
                         >{t("messageActionsMenu.copyLinkAddress")}</span
                     >
@@ -2133,11 +2139,11 @@
                             "noopener,noreferrer",
                         );
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
                     <ExternalLink
                         size={16}
-                        class="flex-shrink-0 text-zam-textMuted"
+                        class="flex-shrink-0 text-quark-textMuted"
                     />
                     <span class="flex-1 truncate"
                         >{t("widgets.openInBrowser")}</span
@@ -2152,13 +2158,13 @@
                         closeContextMenu();
                         toggleFavourite(e);
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
                     <Star
                         size={16}
                         class="flex-shrink-0 {favourited
-                            ? 'text-zam-warning fill-current'
-                            : 'text-zam-textMuted'}"
+                            ? 'text-quark-warning fill-current'
+                            : 'text-quark-textMuted'}"
                     />
                     <span class="flex-1 truncate"
                         >{favourited
@@ -2168,7 +2174,7 @@
                 </button>
             {/if}
             {#if zoomable && (!isVideo || scale !== 1)}
-                <div class="h-px bg-zam-divider my-1"></div>
+                <div class="h-px bg-quark-divider my-1"></div>
                 {#if !isVideo}
                     <button
                         type="button"
@@ -2177,12 +2183,12 @@
                             closeContextMenu();
                             toggleFit();
                         }}
-                        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                     >
                         {#if fitToScreen}
                             <Minimize2
                                 size={16}
-                                class="flex-shrink-0 text-zam-textMuted"
+                                class="flex-shrink-0 text-quark-textMuted"
                             />
                             <span class="flex-1 truncate"
                                 >{t("lightbox.actualSize")}</span
@@ -2190,7 +2196,7 @@
                         {:else}
                             <Maximize2
                                 size={16}
-                                class="flex-shrink-0 text-zam-textMuted"
+                                class="flex-shrink-0 text-quark-textMuted"
                             />
                             <span class="flex-1 truncate"
                                 >{t("lightbox.fitToScreen")}</span
@@ -2206,11 +2212,11 @@
                             closeContextMenu();
                             resetZoom();
                         }}
-                        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                        class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                     >
                         <RotateCcw
                             size={16}
-                            class="flex-shrink-0 text-zam-textMuted"
+                            class="flex-shrink-0 text-quark-textMuted"
                         />
                         <span class="flex-1 truncate"
                             >{t("lightbox.zoomReset")}</span
@@ -2219,7 +2225,7 @@
                 {/if}
             {/if}
             {#if onJumpToMessage}
-                <div class="h-px bg-zam-divider my-1"></div>
+                <div class="h-px bg-quark-divider my-1"></div>
                 <button
                     type="button"
                     role="menuitem"
@@ -2227,11 +2233,11 @@
                         closeContextMenu();
                         onJumpToMessage();
                     }}
-                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-zam-messageHover text-zam-textSecondary hover:text-zam-textPrimary"
+                    class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start text-sm transition-colors hover:bg-quark-messageHover text-quark-textSecondary hover:text-quark-textPrimary"
                 >
                     <MessageSquare
                         size={16}
-                        class="flex-shrink-0 text-zam-textMuted"
+                        class="flex-shrink-0 text-quark-textMuted"
                     />
                     <span class="flex-1 truncate"
                         >{t("lightbox.jumpToMessage")}</span

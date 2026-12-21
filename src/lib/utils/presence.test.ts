@@ -92,9 +92,9 @@ describe("presenceDot", () => {
 
 describe("presenceDotClass", () => {
     it("returns the themed Tailwind class per dot", () => {
-        expect(presenceDotClass("online")).toBe("bg-zam-online");
-        expect(presenceDotClass("idle")).toBe("bg-zam-idle");
-        expect(presenceDotClass("offline")).toBe("bg-zam-offline");
+        expect(presenceDotClass("online")).toBe("bg-quark-online");
+        expect(presenceDotClass("idle")).toBe("bg-quark-idle");
+        expect(presenceDotClass("offline")).toBe("bg-quark-offline");
     });
 });
 
@@ -125,7 +125,7 @@ describe("OWN_PRESENCE_OPTIONS", () => {
 describe("busy presence", () => {
     it("renders as a red Do Not Disturb dot", () => {
         expect(presenceDot("busy")).toBe("dnd");
-        expect(presenceDotClass("dnd")).toBe("bg-zam-dnd");
+        expect(presenceDotClass("dnd")).toBe("bg-quark-dnd");
         expect(presenceLabel("busy")).toBe(presenceLabel("busy"));
         expect(presenceLabel("busy")).not.toBe(presenceLabel("unavailable"));
     });

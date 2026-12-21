@@ -24,7 +24,7 @@ const { createFileLog } = require(
 
 let dir = "";
 beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "zam-guard-"));
+    dir = mkdtempSync(join(tmpdir(), "quark-guard-"));
 });
 afterEach(() => {
     rmSync(dir, { recursive: true, force: true });

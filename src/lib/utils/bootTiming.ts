@@ -1,7 +1,7 @@
 /**
  * Startup timing marks: named steps from page load to the first sync, so a
  * slow step can be found. Marks are kept in memory for this page load only,
- * shown in Settings > Debug, readable as `window.__zamBoot`, and logged once.
+ * shown in Settings > Debug, readable as `window.__quarkBoot`, and logged once.
  * No SDK imports: safe to call from anywhere in the boot chain.
  */
 
@@ -19,7 +19,7 @@ export interface BootStep extends BootMark {
 /** How long after the shell commits before the timeline is logged anyway. */
 export const BOOT_LOG_DELAY_MS = 15_000;
 
-const PERF_PREFIX = "zam-boot:";
+const PERF_PREFIX = "quark-boot:";
 
 const recorded: BootMark[] = [];
 let logTimer: ReturnType<typeof setTimeout> | null = null;
@@ -104,7 +104,7 @@ export function scheduleBootLog(): void {
 
 if (typeof window !== "undefined") {
     try {
-        Object.defineProperty(window, "__zamBoot", {
+        Object.defineProperty(window, "__quarkBoot", {
             configurable: true,
             get: bootTimeline,
         });

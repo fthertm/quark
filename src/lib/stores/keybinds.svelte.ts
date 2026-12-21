@@ -14,7 +14,7 @@ import {
     type KeyEventLike,
 } from "$lib/keybinds/keybinds";
 
-const STORAGE_KEY = "zam.keybinds.v1";
+const STORAGE_KEY = "quark.keybinds.v1";
 
 /** macOS uses Cmd where everyone else uses Ctrl ("Mod" in the defaults). */
 export const IS_MAC =
@@ -50,7 +50,7 @@ function saveOverrides(o: Overrides): void {
     }
 }
 
-const GLOBAL_KEY = "zam.keybinds.global.v1";
+const GLOBAL_KEY = "quark.keybinds.global.v1";
 
 function loadGlobalVoice(): boolean {
     try {

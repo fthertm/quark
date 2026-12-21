@@ -105,7 +105,7 @@ export class RnnoiseCore {
 
 if (typeof registerProcessor === "function") {
     registerProcessor(
-        "zam-rnnoise",
+        "quark-rnnoise",
         class extends AudioWorkletProcessor {
             constructor(options) {
                 super();

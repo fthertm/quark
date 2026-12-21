@@ -397,7 +397,7 @@ describe("parseManifest assets and native", () => {
     };
     const android = {
         host: "native/android/host.dex",
-        entry: "zam.plugins.dpdfnet.Host",
+        entry: "quark.plugins.dpdfnet.Host",
         files: [
             file("native/android/host.dex"),
             file("native/android/lib/libonnxruntime.so"),

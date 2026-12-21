@@ -25,11 +25,11 @@
             title={option.title}
             disabled={option.disabled}
             class="px-2.5 py-1 rounded text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            class:bg-zam-accent={value === option.value}
+            class:bg-quark-accent={value === option.value}
             class:text-white={value === option.value}
-            class:bg-zam-backgroundTertiary={value !== option.value}
-            class:text-zam-textMuted={value !== option.value}
-            class:hover:bg-zam-messageHover={value !== option.value &&
+            class:bg-quark-backgroundTertiary={value !== option.value}
+            class:text-quark-textMuted={value !== option.value}
+            class:hover:bg-quark-messageHover={value !== option.value &&
                 !option.disabled}
         >
             {option.label}

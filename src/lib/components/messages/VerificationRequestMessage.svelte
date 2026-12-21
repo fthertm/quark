@@ -55,21 +55,21 @@
 </script>
 
 <div
-    class="mt-1 flex max-w-md items-center gap-3 rounded-lg border border-zam-divider bg-zam-backgroundSecondary px-3 py-2.5"
+    class="mt-1 flex max-w-md items-center gap-3 rounded-lg border border-quark-divider bg-quark-backgroundSecondary px-3 py-2.5"
 >
     <div
-        class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-zam-accent/20"
+        class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-quark-accent/20"
     >
-        <ShieldQuestion size={20} class="text-zam-accent" />
+        <ShieldQuestion size={20} class="text-quark-accent" />
     </div>
     <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-medium text-zam-textPrimary">
+        <p class="truncate text-sm font-medium text-quark-textPrimary">
             {view.heading}
         </p>
         {#if acceptError}
-            <p class="text-xs text-zam-danger">{acceptError}</p>
+            <p class="text-xs text-quark-danger">{acceptError}</p>
         {:else}
-            <p class="truncate text-xs text-zam-textMuted">
+            <p class="truncate text-xs text-quark-textMuted">
                 {view.subtitle}
             </p>
         {/if}
@@ -81,14 +81,14 @@
              of a reload. -->
         <button
             type="button"
-            class="rounded px-2.5 py-1 text-xs text-zam-textPrimary transition-colors bg-zam-messageHover hover:bg-zam-danger/20 hover:text-zam-danger disabled:opacity-60"
+            class="rounded px-2.5 py-1 text-xs text-quark-textPrimary transition-colors bg-quark-messageHover hover:bg-quark-danger/20 hover:text-quark-danger disabled:opacity-60"
             onclick={() => declineIncoming(controller)}
         >
             {t("common.decline")}
         </button>
         <button
             type="button"
-            class="rounded bg-zam-accent px-2.5 py-1 text-xs text-white transition-colors hover:bg-zam-accentHover disabled:opacity-60"
+            class="rounded bg-quark-accent px-2.5 py-1 text-xs text-white transition-colors hover:bg-quark-accentHover disabled:opacity-60"
             disabled={busy}
             onclick={accept}
         >

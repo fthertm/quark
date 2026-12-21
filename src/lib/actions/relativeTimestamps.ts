@@ -2,7 +2,7 @@
  * Keeps the relative (`R` style) inline timestamps in a message body current.
  *
  * The body HTML is rendered once (renderInlineTimestampsHtml); the elements
- * carry `data-zam-ts-unix`. One shared interval refreshes every tracked
+ * carry `data-quark-ts-unix`. One shared interval refreshes every tracked
  * element. Entries whose element has left the document are dropped on the
  * next tick, so no per-element timer exists and destroy needs no cleanup.
  *
@@ -74,7 +74,7 @@ function tick(): void {
 }
 
 function track(el: HTMLElement): void {
-    const seconds = Number(el.dataset.zamTsUnix);
+    const seconds = Number(el.dataset.quarkTsUnix);
     if (!Number.isFinite(seconds)) return;
     live.set(el, seconds);
     refresh(el, seconds);
@@ -84,7 +84,7 @@ function track(el: HTMLElement): void {
 
 function scan(node: HTMLElement): void {
     for (const el of node.querySelectorAll<HTMLElement>(
-        "time[data-zam-ts-rel]",
+        "time[data-quark-ts-rel]",
     )) {
         track(el);
     }

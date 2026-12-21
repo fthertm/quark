@@ -17,26 +17,26 @@ const FIXTURE = `
 
 :root {
     color-scheme: dark;
-    /* a comment: --zam-ignored: #000; */
+    /* a comment: --quark-ignored: #000; */
     --brand-500: #7289da;
-    --zam-bg: #36393f;
-    --zam-accent: var(--brand-500);
-    --zam-danger-rgb: 237 66 69;
+    --quark-bg: #36393f;
+    --quark-accent: var(--brand-500);
+    --quark-danger-rgb: 237 66 69;
     --avatar-color-0: var(--brand-500);
 }
 
 :root[data-theme="light"] {
     color-scheme: light;
-    --zam-bg: #f2f3f5;
-    --zam-accent: #5865c7;
+    --quark-bg: #f2f3f5;
+    --quark-accent: #5865c7;
 }
 `;
 
 describe("parseCssVariableBlock", () => {
     it("returns the custom properties declared in the named block", () => {
         const dark = parseCssVariableBlock(FIXTURE, ":root");
-        expect(dark.get("--zam-bg")).toBe("#36393f");
-        expect(dark.get("--zam-accent")).toBe("var(--brand-500)");
+        expect(dark.get("--quark-bg")).toBe("#36393f");
+        expect(dark.get("--quark-accent")).toBe("var(--brand-500)");
         expect(dark.size).toBe(5);
     });
 
@@ -45,12 +45,15 @@ describe("parseCssVariableBlock", () => {
             FIXTURE,
             ':root[data-theme="light"]',
         );
-        expect([...light.keys()].sort()).toEqual(["--zam-accent", "--zam-bg"]);
+        expect([...light.keys()].sort()).toEqual([
+            "--quark-accent",
+            "--quark-bg",
+        ]);
     });
 
     it("ignores declarations inside comments", () => {
         const dark = parseCssVariableBlock(FIXTURE, ":root");
-        expect(dark.has("--zam-ignored")).toBe(false);
+        expect(dark.has("--quark-ignored")).toBe(false);
     });
 
     it("returns an empty map for a selector that is not present", () => {
@@ -66,7 +69,7 @@ describe("parseCssVariableBlock", () => {
         // is precisely what makes the app.css guard below pass vacuously.
         const dark = parseCssVariableBlock(FIXTURE, ":root");
         expect(dark.size).toBe(5);
-        expect(dark.get("--zam-bg")).toBe("#36393f");
+        expect(dark.get("--quark-bg")).toBe("#36393f");
         // The sub-block's own custom property must not leak in. It has to be
         // a `--` name to be a real canary: the parser drops every non-`--`
         // declaration unconditionally, so asserting on `opacity` could never
@@ -79,17 +82,17 @@ describe("missingLightOverrides", () => {
     it("reports a themed token the light block never overrides", () => {
         expect(
             missingLightOverrides(FIXTURE, {
-                prefixes: ["--zam-"],
+                prefixes: ["--quark-"],
                 allowMissing: [],
             }),
-        ).toEqual(["--zam-danger-rgb"]);
+        ).toEqual(["--quark-danger-rgb"]);
     });
 
     it("honours the allow-list", () => {
         expect(
             missingLightOverrides(FIXTURE, {
-                prefixes: ["--zam-"],
-                allowMissing: ["--zam-danger-rgb"],
+                prefixes: ["--quark-"],
+                allowMissing: ["--quark-danger-rgb"],
             }),
         ).toEqual([]);
     });
@@ -117,13 +120,13 @@ describe("src/app.css light theme parity (regression guard)", () => {
 
     // Tokens the light theme deliberately does NOT override.
     //  - --avatar-color-*: identity colours, not chrome. Intentional.
-    //  - --zam-danger-rgb / --zam-warning-rgb: a real gap, fixed on
+    //  - --quark-danger-rgb / --quark-warning-rgb: a real gap, fixed on
     //    branch fix/contrast-and-colour-bugs (queue item 7). Listed here so
     //    this branch stays green on master; the entries are harmless once
     //    that branch merges (the check is "may be missing", not "must be").
     const ALLOW_MISSING = [
-        "--zam-danger-rgb",
-        "--zam-warning-rgb",
+        "--quark-danger-rgb",
+        "--quark-warning-rgb",
         "--avatar-color-0",
         "--avatar-color-1",
         "--avatar-color-2",
@@ -164,7 +167,7 @@ describe("src/app.css light theme parity (regression guard)", () => {
         expect(
             missingLightOverrides(css, {
                 selectorDark: SELECTOR_DARK,
-                prefixes: ["--zam-", "--syntax-", "--avatar-color-"],
+                prefixes: ["--quark-", "--syntax-", "--avatar-color-"],
                 allowMissing: ALLOW_MISSING,
             }),
         ).toEqual([]);

@@ -75,19 +75,19 @@
 <div
     class="{interfaceState.isMobile
         ? ''
-        : 'w-72'} h-full flex flex-col bg-zam-backgroundSecondary border-l border-zam-divider"
+        : 'w-72'} h-full flex flex-col bg-quark-backgroundSecondary border-l border-quark-divider"
 >
     <div
-        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-zam-divider flex-shrink-0"
+        class="h-12 flex items-center gap-2 px-4 py-3 border-b border-quark-divider flex-shrink-0"
     >
         <h3
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide flex-1"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide flex-1"
         >
             {t("threadsListPanel.threads")}
         </h3>
         <button
             onclick={onClose}
-            class="text-zam-textMuted hover:text-zam-textPrimary transition-colors"
+            class="text-quark-textMuted hover:text-quark-textPrimary transition-colors"
             title={t("common.close")}
             aria-label={t("threadsListPanel.closeThreadsPanel")}
         >
@@ -100,7 +100,7 @@
     </div>
 
     <div
-        class="flex gap-1 px-2 py-2 border-b border-zam-divider flex-shrink-0"
+        class="flex gap-1 px-2 py-2 border-b border-quark-divider flex-shrink-0"
         role="group"
         aria-label={t("threadsListPanel.filterThreads")}
     >
@@ -110,8 +110,8 @@
                 aria-pressed={filter === opt.value}
                 class="flex-1 px-2 py-1 rounded text-xs font-medium transition-colors {filter ===
                 opt.value
-                    ? 'bg-zam-messageHover text-zam-textPrimary'
-                    : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                    ? 'bg-quark-messageHover text-quark-textPrimary'
+                    : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                 >{opt.label}</button
             >
         {/each}
@@ -121,11 +121,11 @@
         {#if loading && allItems.length === 0}
             <div class="flex justify-center mt-8">
                 <div
-                    class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                    class="w-5 h-5 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                 ></div>
             </div>
         {:else if items.length === 0}
-            <p class="text-sm text-zam-textMuted text-center mt-8 px-4">
+            <p class="text-sm text-quark-textMuted text-center mt-8 px-4">
                 {filter === "mine" && allItems.length > 0
                     ? t("threadsListPanel.noThreadsYouParticipatedIn")
                     : t("threadsListPanel.noThreadsInThisRoomYet")}
@@ -148,7 +148,7 @@
                             onOpenThread(item.rootId);
                             onClose();
                         }}
-                        class="w-full text-start p-2 rounded-lg hover:bg-zam-messageHover transition-colors"
+                        class="w-full text-start p-2 rounded-lg hover:bg-quark-messageHover transition-colors"
                     >
                         <div class="flex items-center gap-2 mb-1">
                             <Avatar
@@ -158,7 +158,7 @@
                                 size={18}
                             />
                             <span
-                                class="text-xs font-semibold text-zam-textPrimary truncate"
+                                class="text-xs font-semibold text-quark-textPrimary truncate"
                                 >{senderName}</span
                             >
                             {#if item.participated}
@@ -167,7 +167,7 @@
                                     aria-label={t(
                                         "threadsListPanel.youParticipated",
                                     )}
-                                    class="text-zam-accent flex-shrink-0 flex items-center"
+                                    class="text-quark-accent flex-shrink-0 flex items-center"
                                     title={t(
                                         "threadsListPanel.youParticipated",
                                     )}
@@ -177,7 +177,7 @@
                             {/if}
                             {#if badge === "mention"}
                                 <span
-                                    class="ms-auto flex-shrink-0 bg-zam-danger text-white text-xs font-bold rounded-full px-1.5 min-w-[1.2rem] text-center"
+                                    class="ms-auto flex-shrink-0 bg-quark-danger text-white text-xs font-bold rounded-full px-1.5 min-w-[1.2rem] text-center"
                                     title={t("threadsListPanel.unreadMentions")}
                                     >{item.unreadHighlight > 99
                                         ? "99+"
@@ -185,12 +185,12 @@
                                 >
                             {:else if badge === "unread"}
                                 <span
-                                    class="ms-auto flex-shrink-0 w-2 h-2 rounded-full bg-zam-accent"
+                                    class="ms-auto flex-shrink-0 w-2 h-2 rounded-full bg-quark-accent"
                                     title={t("threadsListPanel.unreadReplies")}
                                 ></span>
                             {/if}
                             <span
-                                class="text-xs text-zam-textMuted {badge ===
+                                class="text-xs text-quark-textMuted {badge ===
                                 'none'
                                     ? 'ms-auto'
                                     : 'ms-2'} flex-shrink-0"
@@ -199,22 +199,22 @@
                         </div>
                         {#if item.name}
                             <p
-                                class="text-sm font-semibold text-zam-textPrimary truncate"
+                                class="text-sm font-semibold text-quark-textPrimary truncate"
                             >
                                 {item.name}
                             </p>
                         {/if}
                         <p
-                            class="text-xs text-zam-textMuted break-words {item.name
+                            class="text-xs text-quark-textMuted break-words {item.name
                                 ? 'line-clamp-1'
                                 : 'line-clamp-2'}"
                         >
                             {item.rootPreview}
                         </p>
                         <div
-                            class="flex items-center gap-1 mt-1 text-xs text-zam-textMuted"
+                            class="flex items-center gap-1 mt-1 text-xs text-quark-textMuted"
                         >
-                            <span class="text-zam-accent"
+                            <span class="text-quark-accent"
                                 >{t("common.replyCount", {
                                     count: item.replyCount,
                                 })}</span

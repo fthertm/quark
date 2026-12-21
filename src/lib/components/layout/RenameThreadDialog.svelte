@@ -65,7 +65,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="rename-thread-title"
-        class="relative z-10 bg-zam-backgroundSecondary rounded-lg shadow-xl w-full max-w-md"
+        class="relative z-10 bg-quark-backgroundSecondary rounded-lg shadow-xl w-full max-w-md"
         use:focusTrap={{ onEscape: onClose }}
     >
         <form
@@ -77,14 +77,15 @@
         >
             <h2
                 id="rename-thread-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {name
                     ? t("renameThreadDialog.renameThread")
                     : t("renameThreadDialog.nameThread")}
             </h2>
             <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-bold uppercase text-zam-textSecondary"
+                <span
+                    class="text-xs font-bold uppercase text-quark-textSecondary"
                     >{t("renameThreadDialog.threadName")}</span
                 >
                 <input
@@ -93,14 +94,14 @@
                     type="text"
                     maxlength={MAX_THREAD_NAME_LENGTH}
                     autocomplete="off"
-                    class="rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary outline-none focus:ring-2 focus:ring-zam-accent"
+                    class="rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary outline-none focus:ring-2 focus:ring-quark-accent"
                 />
             </label>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("renameThreadDialog.everyoneInTheRoomSeesIt")}
             </p>
             {#if error}
-                <p class="text-sm text-zam-danger" role="alert">
+                <p class="text-sm text-quark-danger" role="alert">
                     {error}
                 </p>
             {/if}
@@ -110,7 +111,7 @@
                         type="button"
                         disabled={saving}
                         onclick={() => save("")}
-                        class="rounded px-3 py-2 text-sm font-medium text-zam-danger hover:underline disabled:opacity-50"
+                        class="rounded px-3 py-2 text-sm font-medium text-quark-danger hover:underline disabled:opacity-50"
                     >
                         {t("renameThreadDialog.removeName")}
                     </button>
@@ -119,14 +120,14 @@
                 <button
                     type="button"
                     onclick={onClose}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textPrimary hover:underline"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textPrimary hover:underline"
                 >
                     {t("common.cancel")}
                 </button>
                 <button
                     type="submit"
                     disabled={!cleaned || saving}
-                    class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover disabled:opacity-50"
+                    class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover disabled:opacity-50"
                 >
                     {saving ? t("common.saving") : t("common.save")}
                 </button>

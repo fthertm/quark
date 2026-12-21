@@ -11,7 +11,7 @@
 import { choosePrefix } from "./jpegScans";
 
 /** The `content.info` key Zam sets on an event whose thumbnail is a prefix. */
-export const THUMBNAIL_PREFIX_KEY = "moe.crafty.zam.thumbnail_prefix";
+export const THUMBNAIL_PREFIX_KEY = "com.fatihertem.quark.thumbnail_prefix";
 
 /** A prefix is never bigger than this, whatever the file size. */
 export const PREFIX_MAX_BYTES = 256 * 1024;

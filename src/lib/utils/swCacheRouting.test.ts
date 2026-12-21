@@ -280,7 +280,7 @@ describe("parsePrecacheManifest", () => {
 // navigation fallback is a permanent cache miss — an app that looks online-only.
 describe("the constants mirrored into static/sw.js", () => {
     it("pins the shell cache prefix", () => {
-        expect(SHELL_CACHE_PREFIX).toBe("zam-shell-");
+        expect(SHELL_CACHE_PREFIX).toBe("quark-shell-");
     });
 
     it("pins the navigation fallback url", () => {

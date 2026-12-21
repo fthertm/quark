@@ -11,7 +11,7 @@
  * is trusted until it passes.
  */
 
-export const GAME_INVITE_KEY = "moe.crafty.matrix.game_invite";
+export const GAME_INVITE_KEY = "com.fatihertem.quark.game_invite";
 
 export const GAME_INVITE_LIMITS = {
     from: 100,

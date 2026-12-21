@@ -1,5 +1,5 @@
 /**
- * zam.presence's entry shape to and from MSC4544's wire objects. Pure: the
+ * quark.presence's entry shape to and from MSC4544's wire objects. Pure: the
  * parsing (lengths, mxc-only pictures, http-only buttons) is the same
  * parseRpcEntry that reads other users' profiles.
  */

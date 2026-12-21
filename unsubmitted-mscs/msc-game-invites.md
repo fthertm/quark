@@ -211,7 +211,7 @@ The sender decides what a Join button does, so the whole key is untrusted.
 ## Unstable prefix
 
 Until this proposal is accepted, implementations use the unstable key
-`moe.crafty.matrix.game_invite` in place of `m.game_invite`.
+`com.fatihertem.quark.game_invite` in place of `m.game_invite`.
 
 ## Dependencies
 
@@ -220,7 +220,7 @@ with one extra content key.
 
 ## Reference implementation
 
-Zam (<https://github.com/az4521/Zam>) implements this proposal. The content
+Quark (<https://github.com/fthertm/quark>) implements this proposal. The content
 format and its checks are in `src/lib/utils/gameInvite.ts`, sending in
 `src/lib/matrix/gameInvite.ts`, the invite card in
 `src/lib/components/messages/GameInviteCard.svelte`, and the launcher link in

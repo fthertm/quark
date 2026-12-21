@@ -757,7 +757,7 @@ export const settingsState = $state({
      *  account was last focused. 0 = off (always notify). Defaults to
      *  DEFAULT_GRACE_MS via normalizeGraceMs. Account-scoped; localStorage is
      *  only the boot cache — the authoritative copy rides in the
-     *  moe.crafty.matrix.active_session account-data blob, and a change made
+     *  com.fatihertem.quark.active_session account-data blob, and a change made
      *  on another device is adopted here when that blob syncs. */
     activeSessionGraceMs: normalizeGraceMs(
         readAccountString("activeSessionGraceMs"),

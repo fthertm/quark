@@ -28,7 +28,7 @@ describe("normalizeVersion", () => {
 
 describe("stripDownloadTable", () => {
     const table =
-        "## Download Zam\n\n| Platform | Download |\n| --- | --- |\n| Linux | [A](x) |\n\nThe other files below are for the updater.\n\n";
+        "## Download Quark\n\n| Platform | Download |\n| --- | --- |\n| Linux | [A](x) |\n\nThe other files below are for the updater.\n\n";
     it("removes the section and keeps the notes", () => {
         expect(stripDownloadTable(table + "✨ **Added**\n\n- x")).toBe(
             "✨ **Added**\n\n- x",

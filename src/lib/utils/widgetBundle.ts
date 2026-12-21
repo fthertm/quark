@@ -9,7 +9,7 @@ import type { EncryptedFileInfo } from "$lib/utils/decryptAttachment";
 import { widgetUrlWithDataVariables } from "$lib/utils/widgetVariables";
 
 /** `content.data` key holding the bundle pointer. */
-export const BUNDLE_DATA_KEY = "moe.crafty.bundle";
+export const BUNDLE_DATA_KEY = "com.fatihertem.quark.bundle";
 
 /**
  * The `url` written into bundle widget state for other clients. That page is a
@@ -149,7 +149,7 @@ export function widgetApprovalUrl(w: {
 const MANIFEST_NAME_MAX = 80;
 
 /**
- * Reads the optional `<script type="application/json" id="zam-widget">`
+ * Reads the optional `<script type="application/json" id="quark-widget">`
  * manifest from a bundle's HTML. Attribute order, quoting and case are
  * flexible. Returns `{ name }` only when the name is a non-empty string.
  */
@@ -162,7 +162,7 @@ export function readBundleManifest(html: string): { name?: string } {
         const tag = m[0];
         const isManifest =
             /\btype\s*=\s*["']?application\/json["']?/i.test(tag) &&
-            /\bid\s*=\s*["']?zam-widget["']?/i.test(tag);
+            /\bid\s*=\s*["']?quark-widget["']?/i.test(tag);
         const bodyStart = m.index + tag.length;
         const close = rest.toLowerCase().indexOf("</script", bodyStart);
         if (close < 0) return {};

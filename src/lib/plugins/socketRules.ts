@@ -1,5 +1,5 @@
 /**
- * The endpoints a plugin may reach over raw sockets (zam.network), from its
+ * The endpoints a plugin may reach over raw sockets (quark.network), from its
  * manifest's `sockets`: "tcp:127.0.0.1:7656", "udp:*:*", "tcp:[::1]:443".
  * `*` matches any host or any port. Pure: manifest.ts parses with it,
  * hostApi.ts checks every connect and send against it. Plugins are

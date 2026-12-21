@@ -60,7 +60,7 @@ describe("startSlidingProbe / takeSlidingProbe", () => {
                 lists: {},
                 timeout: 0,
                 clientTimeout: 10000,
-                conn_id: "zam-probe",
+                conn_id: "quark-probe",
             },
             "https://hs.example",
         ]);

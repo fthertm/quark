@@ -91,7 +91,7 @@
 
 {#if decision.visible}
     <div
-        class="flex items-center gap-3 px-4 py-2 bg-zam-backgroundSecondary border-b border-zam-divider"
+        class="flex items-center gap-3 px-4 py-2 bg-quark-backgroundSecondary border-b border-quark-divider"
     >
         <!-- Body opens the call view (peek without joining); Leave/Join stays
              a separate action on the right. Same target as the roster rows and
@@ -99,7 +99,7 @@
              room, so showCallView alone suffices (no navigateToRoom). -->
         <button
             onclick={() => showCallView(room.roomId)}
-            class="flex items-center gap-3 min-w-0 flex-1 overflow-hidden text-start -mx-1 px-1 py-1 rounded hover:bg-zam-messageHover transition-colors"
+            class="flex items-center gap-3 min-w-0 flex-1 overflow-hidden text-start -mx-1 px-1 py-1 rounded hover:bg-quark-messageHover transition-colors"
             title={t("activeCallBanner.openCall")}
         >
             <div class="flex -space-x-1.5 mirror:space-x-reverse">
@@ -108,7 +108,7 @@
                         class="relative rounded-full ring-2 {speaking.has(
                             p.userId,
                         )
-                            ? 'ring-zam-accent'
+                            ? 'ring-quark-accent'
                             : 'ring-transparent'}"
                         title={getMemberName(room, p.userId)}
                     >
@@ -122,7 +122,7 @@
                     </div>
                 {/each}
             </div>
-            <span class="text-sm text-zam-textSecondary min-w-0 truncate">
+            <span class="text-sm text-quark-textSecondary min-w-0 truncate">
                 {#if ringingOut}
                     {t("activeCallBanner.ringing")}
                 {:else}
@@ -140,9 +140,9 @@
                 {#if !settingsState.cameraDisabled}
                     <button
                         onclick={() => void toggleCamera()}
-                        class="p-1.5 rounded hover:bg-zam-messageHover {voiceCallState.cameraOn
-                            ? 'text-zam-accent'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                        class="p-1.5 rounded hover:bg-quark-messageHover {voiceCallState.cameraOn
+                            ? 'text-quark-accent'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                         title={voiceCallState.cameraOn
                             ? t("common.turnOffCamera")
                             : t("common.turnOnCamera")}
@@ -158,9 +158,9 @@
                 {#if screenShareSupported}
                     <button
                         onclick={() => void toggleScreenShare()}
-                        class="p-1.5 rounded hover:bg-zam-messageHover {voiceCallState.screenSharing
-                            ? 'text-zam-accent'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary'}"
+                        class="p-1.5 rounded hover:bg-quark-messageHover {voiceCallState.screenSharing
+                            ? 'text-quark-accent'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                         title={voiceCallState.screenSharing
                             ? t("common.stopSharing")
                             : t("common.shareYourScreen")}
@@ -174,15 +174,15 @@
                 <SoundboardButton
                     {room}
                     size={16}
-                    buttonClass="p-1.5 rounded hover:bg-zam-messageHover"
-                    idleClass="text-zam-textMuted hover:text-zam-textPrimary"
+                    buttonClass="p-1.5 rounded hover:bg-quark-messageHover"
+                    idleClass="text-quark-textMuted hover:text-quark-textPrimary"
                 />
             </div>
             <!-- The body above opens the call too, but nothing said so: users
              couldn't find the call view. -->
             <button
                 onclick={() => showCallView(room.roomId)}
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-medium transition-colors flex-shrink-0"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-medium transition-colors flex-shrink-0"
                 title={t("activeCallBanner.openCall")}
             >
                 <Maximize2 size={14} />
@@ -192,7 +192,7 @@
             </button>
             <button
                 onclick={leaveCall}
-                class="flex items-center gap-1.5 px-3 py-1 rounded bg-zam-danger hover:bg-zam-dangerHover text-white text-sm font-medium transition-colors flex-shrink-0"
+                class="flex items-center gap-1.5 px-3 py-1 rounded bg-quark-danger hover:bg-quark-dangerHover text-white text-sm font-medium transition-colors flex-shrink-0"
             >
                 <PhoneOff size={14} />
                 {t("activeCallBanner.leave")}
@@ -203,7 +203,7 @@
              couldn't find the call view. -->
             <button
                 onclick={() => showCallView(room.roomId)}
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-medium transition-colors flex-shrink-0"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-medium transition-colors flex-shrink-0"
                 title={t("activeCallBanner.openCall")}
             >
                 <Maximize2 size={14} />
@@ -214,7 +214,7 @@
             <button
                 onclick={() => joinCall(room.roomId)}
                 disabled={voiceCallState.joinPendingRoomId !== null}
-                class="flex items-center gap-1.5 px-3 py-1 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-sm font-medium transition-colors disabled:opacity-60"
+                class="flex items-center gap-1.5 px-3 py-1 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-sm font-medium transition-colors disabled:opacity-60"
             >
                 <Phone size={14} />
                 {joining ? t("common.joining") : t("common.join")}

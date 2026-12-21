@@ -118,7 +118,7 @@ describe("key export file", () => {
 
     it("accepts CRLF line endings and surrounding text", async () => {
         const file = await encryptKeyExportFile(KEYS, "pw", ROUNDS);
-        const crlf = "exported from Zam\r\n" + file.replace(/\n/g, "\r\n");
+        const crlf = "exported from Quark\r\n" + file.replace(/\n/g, "\r\n");
         expect(await decryptKeyExportFile(crlf, "pw")).toBe(KEYS);
     });
 });

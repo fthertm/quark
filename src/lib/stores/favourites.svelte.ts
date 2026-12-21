@@ -46,11 +46,11 @@ export function unlockFavourites(onUnlocked?: () => void): void {
 }
 
 /** The favourites list when encrypted (see privateAccountData.svelte.ts). */
-const FAVOURITES_TYPE = "com.zam.private.favourites";
+const FAVOURITES_TYPE = "com.fatihertem.quark.private.favourites";
 /** The plaintext list: the account data type the app has always used. Its
  *  first entry is the one plain-mode writes go to. */
 const LEGACY_FAVOURITES_TYPES = [
-    "moe.crafty.matrix.favourite_gifs",
+    "com.fatihertem.quark.favourite_gifs",
     "m.favourite_gifs",
 ] as const;
 

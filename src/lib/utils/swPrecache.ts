@@ -143,7 +143,7 @@ export function injectPrecache(
         const count = swSource.split(quoted).length - 1;
         if (count !== 1) {
             throw new Error(
-                `zam-sw-precache: expected exactly one ${quoted} in build/sw.js, found ${count}`,
+                `quark-sw-precache: expected exactly one ${quoted} in build/sw.js, found ${count}`,
             );
         }
     }

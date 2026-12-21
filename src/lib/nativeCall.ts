@@ -1,5 +1,5 @@
 // Renderer-side bridge to the native Android call plugin (CallServicePlugin,
-// see android/app/src/main/java/moe/crafty/matrix/CallServicePlugin.java),
+// see android/app/src/main/java/com/fatihertem/quark/CallServicePlugin.java),
 // which keeps calls alive in the background and registers them with the
 // system call stack (Telecom) so they behave like phone calls. Every export
 // is a guarded no-op off native Android, so callers need no platform checks

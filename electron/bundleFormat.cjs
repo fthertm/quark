@@ -115,7 +115,7 @@ async function unpackBundle(archive, destDir, { skip } = {}) {
  */
 function manifestSigningPayload(m) {
     return [
-        "zam-web-bundle-v2",
+        "quark-web-bundle-v2",
         m.version,
         m.shellHash,
         m.androidShellHash,

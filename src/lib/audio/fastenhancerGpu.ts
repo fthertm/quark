@@ -1,6 +1,6 @@
 /**
  * FastEnhancer with its network on the GPU: the STFT and overlap-add run on
- * the audio thread (the "zam-fastenhancer-gpu" processor in
+ * the audio thread (the "quark-fastenhancer-gpu" processor in
  * fastenhancer.worklet.js) and each hop's spectrum goes to a Worker
  * ($lib/workers/fastenhancerGpu.worker) that runs the network as WGSL
  * kernels and sends the mask back. Measured on a Ryzen 5800X + RX 6000:
@@ -129,7 +129,7 @@ export async function createFastEnhancerGpuNode(
     if (ctx.sampleRate !== FE_SAMPLE_RATE)
         throw new Error(`FastEnhancer needs 48 kHz, got ${ctx.sampleRate}`);
     await Promise.all([loadFastEnhancerWorklet(ctx), startEngine(model)]);
-    const node = new AudioWorkletNode(ctx, "zam-fastenhancer-gpu", {
+    const node = new AudioWorkletNode(ctx, "quark-fastenhancer-gpu", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         channelCount: 1,

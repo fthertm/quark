@@ -75,7 +75,7 @@
     <p class="text-sm font-semibold truncate">{name}</p>
 
     {#if voice.active}
-        <p class="text-xs text-zam-textMuted mt-0.5">
+        <p class="text-xs text-quark-textMuted mt-0.5">
             {t("spaceSidebar.inVoiceCount", { count })}
         </p>
 
@@ -89,7 +89,7 @@
                 <div class="flex items-center gap-1.5 min-w-0">
                     <Volume2
                         size={12}
-                        class="flex-shrink-0 text-zam-textMuted"
+                        class="flex-shrink-0 text-quark-textMuted"
                     />
                     <span class="text-xs font-medium truncate">{room.name}</span
                     >
@@ -105,13 +105,13 @@
                                     size={20}
                                 />
                                 <span
-                                    class="text-xs text-zam-textSecondary truncate min-w-0"
+                                    class="text-xs text-quark-textSecondary truncate min-w-0"
                                 >
                                     {p.name}
                                 </span>
                                 {#if p.devices && p.devices.length > 1}
                                     <span
-                                        class="flex-shrink-0 flex items-center gap-0.5 text-[10px] leading-none px-1 py-0.5 rounded bg-zam-backgroundTertiary text-zam-textMuted"
+                                        class="flex-shrink-0 flex items-center gap-0.5 text-[10px] leading-none px-1 py-0.5 rounded bg-quark-backgroundTertiary text-quark-textMuted"
                                         title={p.devices.join(", ")}
                                     >
                                         <MonitorSmartphone
@@ -127,7 +127,7 @@
                                 {/if}
                                 {#if p.live}
                                     <span
-                                        class="ms-auto flex-shrink-0 h-3.5 px-1 rounded-sm bg-zam-danger text-white text-[9px] font-bold leading-[14px] tracking-wide"
+                                        class="ms-auto flex-shrink-0 h-3.5 px-1 rounded-sm bg-quark-danger text-white text-[9px] font-bold leading-[14px] tracking-wide"
                                     >
                                         {t("spaceSidebar.liveBadge")}
                                     </span>
@@ -135,7 +135,7 @@
                             </div>
                             {#if p.devices && p.devices.length > 1}
                                 <p
-                                    class="ps-[26px] text-[11px] leading-tight text-zam-textMuted truncate"
+                                    class="ps-[26px] text-[11px] leading-tight text-quark-textMuted truncate"
                                 >
                                     {p.devices.join(", ")}
                                 </p>
@@ -143,7 +143,7 @@
                         </li>
                     {/each}
                     {#if extra > 0}
-                        <li class="text-xs text-zam-textMuted ps-7">
+                        <li class="text-xs text-quark-textMuted ps-7">
                             {t("spaceSidebar.moreParticipants", {
                                 count: extra,
                             })}

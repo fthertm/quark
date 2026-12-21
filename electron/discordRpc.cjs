@@ -34,7 +34,7 @@ const FLATPAK_DISCORD_DIR = path.join("app", "com.discordapp.Discord");
 /**
  * Where discord-ipc-N goes. In a Flatpak the sandbox's own runtime dir is
  * invisible to other apps, but app/com.discordapp.Discord is shared with the
- * host when the manifest grants it (flatpak/moe.crafty.matrix.yml).
+ * host when the manifest grants it (flatpak/com.fatihertem.quark.yml).
  */
 function ipcBase({
     platform = process.platform,
@@ -106,9 +106,9 @@ const READY = {
         },
         user: {
             id: "1",
-            username: "zam",
+            username: "quark",
             discriminator: "0",
-            global_name: "Zam",
+            global_name: "Quark",
             avatar: null,
             bot: false,
             flags: 0,

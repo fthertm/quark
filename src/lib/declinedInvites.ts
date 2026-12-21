@@ -11,7 +11,7 @@ import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 
 /** Must match MessageActionReceiver.KEY_DECLINED_INVITES. */
-export const DECLINED_INVITES_KEY = "moe.crafty.matrix.declined_invites";
+export const DECLINED_INVITES_KEY = "com.fatihertem.quark.declined_invites";
 
 /** How long a decline waits for its room to appear in the store. */
 const KEEP_MS = 7 * 24 * 60 * 60 * 1000;

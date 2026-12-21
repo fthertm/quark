@@ -197,15 +197,15 @@
     function buttonClass(kind: string): string {
         switch (kind) {
             case "m.primary":
-                return "bg-zam-accent text-white hover:bg-zam-accentHover";
+                return "bg-quark-accent text-white hover:bg-quark-accentHover";
             case "m.warning":
-                return "bg-zam-warning text-black hover:opacity-90";
+                return "bg-quark-warning text-black hover:opacity-90";
             case "m.danger":
-                return "bg-zam-danger text-white hover:bg-zam-dangerHover";
+                return "bg-quark-danger text-white hover:bg-quark-dangerHover";
             case "m.link":
-                return "px-2 text-zam-accent hover:underline";
+                return "px-2 text-quark-accent hover:underline";
             default:
-                return "bg-zam-backgroundTertiary text-zam-textPrimary hover:opacity-90";
+                return "bg-quark-backgroundTertiary text-quark-textPrimary hover:opacity-90";
         }
     }
 
@@ -219,21 +219,21 @@
     <ModalDialog
         onClose={dismiss}
         labelledBy="widget-modal-title"
-        panelClass="relative flex h-[min(720px,90dvh)] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-zam-backgroundSecondary shadow-xl"
+        panelClass="relative flex h-[min(720px,90dvh)] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-quark-backgroundSecondary shadow-xl"
     >
         <div class="flex min-h-0 flex-1 flex-col">
             <h2
                 id="widget-modal-title"
-                class="px-4 pt-4 text-lg font-bold text-zam-textPrimary"
+                class="px-4 pt-4 text-lg font-bold text-quark-textPrimary"
             >
                 {req.name || t("widgets.modal.fallbackTitle")}
             </h2>
             {#if unsafe}
-                <p class="p-4 text-sm text-zam-danger" role="alert">
+                <p class="p-4 text-sm text-quark-danger" role="alert">
                     {t("widgets.unsafeUrl")}
                 </p>
             {:else if !url}
-                <p class="p-4 text-sm text-zam-textMuted">
+                <p class="p-4 text-sm text-quark-textMuted">
                     {t("widgets.unavailable")}
                 </p>
             {:else if originPending}
@@ -258,13 +258,13 @@
                     referrerpolicy="no-referrer"
                     class="mt-3 flex-1 w-full min-h-0 border-0 {frameLoaded
                         ? 'bg-white'
-                        : 'bg-zam-backgroundSecondary'}"
+                        : 'bg-quark-backgroundSecondary'}"
                 ></iframe>
             {/if}
         </div>
         {#if buttons.length > 0}
             <div
-                class="flex flex-wrap justify-end gap-2 border-t border-zam-divider p-4"
+                class="flex flex-wrap justify-end gap-2 border-t border-quark-divider p-4"
             >
                 {#each buttons as b}
                     <button

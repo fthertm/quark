@@ -44,7 +44,7 @@ interface DesktopVaultBridge {
 }
 
 /** Android hidden push WebView's synchronous JavascriptInterface. */
-interface ZamVaultBridge {
+interface QuarkVaultBridge {
     call: (method: string, argsJson: string) => string;
 }
 
@@ -65,15 +65,15 @@ export function setVaultBackendForTests(fn: VaultCall | null): void {
 let androidPlugin: NativeVaultPlugin | null = null;
 
 /**
- * Pick the transport for this context. The hidden push page's ZamVault wins
+ * Pick the transport for this context. The hidden push page's QuarkVault wins
  * when it is defined; the other bindings are mutually exclusive by platform.
  */
 function resolveBackend(): VaultCall | null {
     if (testBackend) return testBackend;
 
-    const zam = (globalThis as { ZamVault?: ZamVaultBridge }).ZamVault;
-    if (zam && typeof zam.call === "function") {
-        return async (method, argsJson) => zam.call(method, argsJson);
+    const quark = (globalThis as { QuarkVault?: QuarkVaultBridge }).QuarkVault;
+    if (quark && typeof quark.call === "function") {
+        return async (method, argsJson) => quark.call(method, argsJson);
     }
 
     const desktop = (

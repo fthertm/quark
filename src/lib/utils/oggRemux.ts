@@ -437,8 +437,8 @@ export class OggWebmRemuxer {
             element(
                 ID.INFO,
                 uint(ID.TIMESTAMP_SCALE, 1_000_000),
-                text(ID.MUXING_APP, "zam"),
-                text(ID.WRITING_APP, "zam"),
+                text(ID.MUXING_APP, "quark"),
+                text(ID.WRITING_APP, "quark"),
             ),
             element(ID.TRACKS, entry),
         );

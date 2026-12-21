@@ -68,7 +68,7 @@ export function planMicProcessing(
             ? ns
             : null;
     const level: MicLevelStage =
-        gain === "zam" ? "agc2" : gain === "normalize" ? "normalize" : null;
+        gain === "quark" ? "agc2" : gain === "normalize" ? "normalize" : null;
     return {
         noiseSuppression: browserNoiseSuppressionFor(ns),
         autoGainControl: browserAgcFor(gain),

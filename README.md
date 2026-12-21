@@ -1,12 +1,14 @@
-# Zam Matrix Client
+# Quark Matrix Client
 
-this is Zam, a Matrix client for desktop, web, and mobile (APK and PWA)
+Everyday chat app, in a single quark.
+
+this is Quark, a Matrix client for desktop, web, and mobile (APK and PWA)
 
 it's pretty good
 
-feel free to try it out :) a copy is hosted at https://matrix.crafty.moe/ which you can install as a progressive webapp (the recommended way to install this client on iOS)
+feel free to try it out :) a copy is hosted at https://quark.fatihertem.com/ which you can install as a progressive webapp (the recommended way to install this client on iOS)
 
-you can find other packaged versions on the [releases page](https://github.com/az4521/Zam/releases/latest), and there's a Flatpak repo at https://az4521.github.io/Zam/
+you can find other packaged versions on the [releases page](https://github.com/fthertm/quark/releases/latest), and there's a Flatpak repo at https://github.com/fthertm/quark/
 
 ## screenshot
 
@@ -81,8 +83,8 @@ UI / Polish
 for devs, same install process as every other js app
 
 ```
-git clone https://github.com/az4521/Zam.git
-cd Zam
+git clone https://github.com/fthertm/quark.git
+cd Quark
 npm i
 npm run dev
 ```

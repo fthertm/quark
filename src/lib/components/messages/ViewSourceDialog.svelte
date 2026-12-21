@@ -44,21 +44,21 @@
         onClose={closeModal}
         labelledBy="view-source-title"
         layerClass="z-[90] flex items-center justify-center p-3"
-        panelClass="relative flex max-h-[min(720px,90dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-zam-divider bg-zam-backgroundSecondary shadow-2xl"
+        panelClass="relative flex max-h-[min(720px,90dvh)] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-quark-divider bg-quark-backgroundSecondary shadow-2xl"
     >
         <div
-            class="flex items-center justify-between border-b border-zam-divider px-4 py-3"
+            class="flex items-center justify-between border-b border-quark-divider px-4 py-3"
         >
             <h2
                 id="view-source-title"
-                class="text-base font-semibold text-zam-textPrimary"
+                class="text-base font-semibold text-quark-textPrimary"
             >
                 {t("viewSource.title")}
             </h2>
             <button
                 type="button"
                 onclick={closeModal}
-                class="p-1.5 rounded text-zam-textMuted hover:bg-zam-messageHover hover:text-zam-textPrimary"
+                class="p-1.5 rounded text-quark-textMuted hover:bg-quark-messageHover hover:text-quark-textPrimary"
                 aria-label={t("common.close")}
                 title={t("common.close")}><X size={20} /></button
             >
@@ -68,14 +68,14 @@
             <section>
                 <div class="mb-1.5 flex items-center justify-between gap-2">
                     <h3
-                        class="text-xs font-bold uppercase text-zam-textSecondary"
+                        class="text-xs font-bold uppercase text-quark-textSecondary"
                     >
                         {t("viewSource.decrypted")}
                     </h3>
                     <button
                         type="button"
                         onclick={() => copy("decrypted", decryptedJson)}
-                        class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-zam-textMuted hover:bg-zam-messageHover hover:text-zam-textPrimary"
+                        class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-quark-textMuted hover:bg-quark-messageHover hover:text-quark-textPrimary"
                     >
                         {#if copied === "decrypted"}
                             <Check size={14} />
@@ -87,21 +87,21 @@
                     </button>
                 </div>
                 <pre
-                    class="max-h-[40vh] overflow-auto rounded bg-zam-backgroundTertiary p-3 font-mono text-xs leading-relaxed text-zam-textPrimary whitespace-pre">{decryptedJson}</pre>
+                    class="max-h-[40vh] overflow-auto rounded bg-quark-backgroundTertiary p-3 font-mono text-xs leading-relaxed text-quark-textPrimary whitespace-pre">{decryptedJson}</pre>
             </section>
 
             {#if encrypted}
                 <section>
                     <div class="mb-1.5 flex items-center justify-between gap-2">
                         <h3
-                            class="text-xs font-bold uppercase text-zam-textSecondary"
+                            class="text-xs font-bold uppercase text-quark-textSecondary"
                         >
                             {t("viewSource.encrypted")}
                         </h3>
                         <button
                             type="button"
                             onclick={() => copy("encrypted", encryptedJson)}
-                            class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-zam-textMuted hover:bg-zam-messageHover hover:text-zam-textPrimary"
+                            class="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-quark-textMuted hover:bg-quark-messageHover hover:text-quark-textPrimary"
                         >
                             {#if copied === "encrypted"}
                                 <Check size={14} />
@@ -113,7 +113,7 @@
                         </button>
                     </div>
                     <pre
-                        class="max-h-[40vh] overflow-auto rounded bg-zam-backgroundTertiary p-3 font-mono text-xs leading-relaxed text-zam-textPrimary whitespace-pre">{encryptedJson}</pre>
+                        class="max-h-[40vh] overflow-auto rounded bg-quark-backgroundTertiary p-3 font-mono text-xs leading-relaxed text-quark-textPrimary whitespace-pre">{encryptedJson}</pre>
                 </section>
             {/if}
         </div>

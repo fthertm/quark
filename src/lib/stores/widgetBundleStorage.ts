@@ -9,10 +9,10 @@ import { readScoped, scopedKey, writeScoped } from "$lib/utils/scopedStorage";
 /** Total size cap per widget: the sum of key and value lengths. */
 export const BUNDLE_STORAGE_MAX_CHARS = 2 * 1024 * 1024;
 
-const STORAGE_BASE = "zam_widget_storage";
+const STORAGE_BASE = "quark_widget_storage";
 
 /** The bridge message type a bundle frame posts for storage access. */
-export const BUNDLE_STORAGE_MESSAGE_TYPE = "zam-widget-storage";
+export const BUNDLE_STORAGE_MESSAGE_TYPE = "quark-widget-storage";
 
 export type BundleStorageOp =
     | { op: "set"; key: string; value: string }
@@ -115,7 +115,7 @@ export function applyBundleStorageOp(
 }
 
 /**
- * Validates the `op` part of a `zam-widget-storage` message. Returns the
+ * Validates the `op` part of a `quark-widget-storage` message. Returns the
  * operation, or null for anything malformed. Never throws.
  */
 export function parseBundleStorageOp(data: unknown): BundleStorageOp | null {

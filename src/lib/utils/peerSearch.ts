@@ -6,9 +6,9 @@
  */
 import type { CompactEntry } from "./indexBlock";
 
-export const PEER_SEARCH_QUERY = "moe.crafty.zam.peer_search.query";
-export const PEER_SEARCH_ACK = "moe.crafty.zam.peer_search.ack";
-export const PEER_SEARCH_RESULT = "moe.crafty.zam.peer_search.result";
+export const PEER_SEARCH_QUERY = "com.fatihertem.quark.peer_search.query";
+export const PEER_SEARCH_ACK = "com.fatihertem.quark.peer_search.ack";
+export const PEER_SEARCH_RESULT = "com.fatihertem.quark.peer_search.result";
 
 export const MAX_PEER_SEARCH_ROOMS = 200;
 export const MAX_PEER_SEARCH_QUERY_LEN = 1000;

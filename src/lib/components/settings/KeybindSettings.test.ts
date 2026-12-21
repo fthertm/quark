@@ -55,7 +55,7 @@ afterEach(() => {
     host = null;
 });
 
-describe("Work when Zam isn't focused", () => {
+describe("Work when Quark isn't focused", () => {
     it("is absent outside the desktop app", () => {
         const el = render(null);
         expect(el.textContent).not.toContain(t("keybinds.globalVoice"));
@@ -66,7 +66,7 @@ describe("Work when Zam isn't focused", () => {
         toggle()!.click();
         flushSync();
         expect(keybindsState.globalVoice).toBe(true);
-        expect(localStorage.getItem("zam.keybinds.global.v1")).toBe("1");
+        expect(localStorage.getItem("quark.keybinds.global.v1")).toBe("1");
         expect(toggle()!.getAttribute("aria-checked")).toBe("true");
     });
 
@@ -94,7 +94,7 @@ describe("Work when Zam isn't focused", () => {
     });
 });
 
-describe("Work when Zam isn't focused, Wayland portal", () => {
+describe("Work when Quark isn't focused, Wayland portal", () => {
     it("says the desktop runs the shortcuts", () => {
         const el = render({ state: "off", backend: "portal" });
         expect(el.textContent).toContain(t("keybinds.globalPortalHint"));

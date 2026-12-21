@@ -21,7 +21,7 @@ export function dispatchDoubleTap(
         try {
             handler(ctx);
         } catch (e) {
-            console.error("[zam] onDoubleTap handler threw", e);
+            console.error("[quark] onDoubleTap handler threw", e);
         }
     }
 }
@@ -40,7 +40,7 @@ export function dispatchSwipe(
         try {
             handler(ctx);
         } catch (e) {
-            console.error("[zam] onSwipe handler threw", e);
+            console.error("[quark] onSwipe handler threw", e);
         }
     }
 }
@@ -55,7 +55,7 @@ export function dispatchPluginEvent(
         try {
             sub.handler(payload);
         } catch (e) {
-            console.error(`[zam] events.on(${name}) handler threw`, e);
+            console.error(`[quark] events.on(${name}) handler threw`, e);
         }
     }
 }

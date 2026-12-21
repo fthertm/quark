@@ -20,20 +20,22 @@ describe("buildCallNotifyPushRules", () => {
         // NOT the stable m.call.notify (which never appears on the wire).
         expect(buildCallNotifyPushRules()).toEqual([
             ring(
-                "moe.crafty.rule.rtc_notification",
+                "com.fatihertem.quark.rule.rtc_notification",
                 "org.matrix.msc4075.rtc.notification",
             ),
             ring(
-                "moe.crafty.rule.call_notify",
+                "com.fatihertem.quark.rule.call_notify",
                 "org.matrix.msc4075.call.notify",
             ),
         ]);
     });
 
     it("exposes the rule id constants", () => {
-        expect(CALL_NOTIFY_RULE_ID).toBe("moe.crafty.rule.call_notify");
+        expect(CALL_NOTIFY_RULE_ID).toBe(
+            "com.fatihertem.quark.rule.call_notify",
+        );
         expect(RTC_NOTIFICATION_RULE_ID).toBe(
-            "moe.crafty.rule.rtc_notification",
+            "com.fatihertem.quark.rule.rtc_notification",
         );
     });
 });

@@ -275,7 +275,7 @@ describe("share codes with a font", () => {
 
     it("keeps old codes (no font) decoding exactly as before", () => {
         const legacy =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(JSON.stringify({ v: 1, base: "light", colors }));
         expect(decodeThemePreset(legacy)).toEqual({
             base: "light",
@@ -285,7 +285,7 @@ describe("share codes with a font", () => {
 
     it("keeps the colours when the font is malformed", () => {
         const bad =
-            "zam-theme:" +
+            "quark-theme:" +
             btoa(
                 JSON.stringify({
                     v: 1,
@@ -306,7 +306,7 @@ describe("share codes with a font", () => {
             colors,
             font: { mxc: MXC, name: "A" },
         });
-        const json = JSON.parse(atob(code.slice("zam-theme:".length)));
+        const json = JSON.parse(atob(code.slice("quark-theme:".length)));
         expect(json.v).toBe(1);
         expect(json.colors).toEqual(colors);
     });
@@ -480,7 +480,7 @@ describe("loadFontFace timeouts", () => {
 
     it("falls back to the data: URL when the ArrayBuffer load never settles", async () => {
         setup("never", "loaded");
-        const face = await loadFontFace("ZamTest", WOFF());
+        const face = await loadFontFace("QuarkTest", WOFF());
         expect(face.status).toBe("loaded");
         expect(created).toHaveLength(2);
         expect(typeof created[1].source).toBe("string");
@@ -489,21 +489,21 @@ describe("loadFontFace timeouts", () => {
 
     it("rejects with the timeout message when neither load settles", async () => {
         setup("never", "never");
-        await expect(loadFontFace("ZamTest", WOFF())).rejects.toThrow(
+        await expect(loadFontFace("QuarkTest", WOFF())).rejects.toThrow(
             /never finished loading.*status: loading\)/,
         );
     });
 
     it("treats a load that resolves without status loaded as a failure", async () => {
         setup("error", "error");
-        await expect(loadFontFace("ZamTest", WOFF())).rejects.toThrow(
+        await expect(loadFontFace("QuarkTest", WOFF())).rejects.toThrow(
             "font status error",
         );
     });
 
     it("uses the data: URL when the ArrayBuffer load ends in error", async () => {
         setup("error", "loaded");
-        const face = await loadFontFace("ZamTest", WOFF());
+        const face = await loadFontFace("QuarkTest", WOFF());
         expect(face.status).toBe("loaded");
     });
 });

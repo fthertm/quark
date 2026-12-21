@@ -83,7 +83,7 @@ function registerGlobalHotkeys(getWindow) {
             path.join(__dirname, "hotkeyHook.cjs"),
             [],
             {
-                serviceName: "Zam input hook",
+                serviceName: "Quark input hook",
             },
         );
         proc.on("message", onChildMessage);

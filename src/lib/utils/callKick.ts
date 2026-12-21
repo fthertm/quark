@@ -1,10 +1,10 @@
 /**
  * Pure rules for "disconnect from voice": a moderator removes someone from a
  * call without kicking them from the room. The command is a room event,
- * `com.zam.call.kick`; every Zam client in the call applies it on receipt.
+ * `com.fatihertem.quark.call.kick`; every Zam client in the call applies it on receipt.
  */
 
-export const CALL_KICK_EVENT_TYPE = "com.zam.call.kick";
+export const CALL_KICK_EVENT_TYPE = "com.fatihertem.quark.call.kick";
 
 /** How long other clients treat a kicked device as gone from the call. */
 export const CALL_KICK_WINDOW_MS = 5 * 60 * 1000;

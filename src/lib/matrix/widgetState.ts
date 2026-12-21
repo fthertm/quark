@@ -1,7 +1,7 @@
 /**
  * Lightweight room widget state reads, watches, and writes. Kept separate
  * from `widgetHost.ts` so entry-chunk components do not statically pull
- * `matrix-widget-api` and `ZamWidgetDriver` before a widget is opened.
+ * `matrix-widget-api` and `QuarkWidgetDriver` before a widget is opened.
  */
 import { RoomStateEvent, type MatrixEvent } from "matrix-js-sdk";
 import { getRoomDisplayName, getRooms } from "$lib/matrix/client";
@@ -38,7 +38,7 @@ import {
 } from "$lib/utils/widgetStateParse";
 
 export const WIDGET_STATE_TYPE = "im.vector.modular.widgets";
-export const APP_CLIENT_ID = "moe.crafty.zam";
+export const APP_CLIENT_ID = "com.fatihertem.quark";
 /** A widget avatar must be an mxc URI (no http, no whitespace). */
 const MXC_URI = /^mxc:\/\/[^/\s]+\/[^/\s]+$/;
 
@@ -162,7 +162,7 @@ async function sendNewRoomWidget(
         avatarUrl?: string | null;
     },
 ): Promise<string> {
-    const id = `zam_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+    const id = `quark_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     await sendRoomWidgetState(roomId, {
         ...fields,
         stateType: WIDGET_STATE_TYPE,

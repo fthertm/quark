@@ -50,12 +50,12 @@
 {#if kind}
     <div
         data-membership-kind={kind}
-        class="px-4 py-1 flex items-baseline gap-2 min-w-0 text-xs text-zam-textMuted"
+        class="px-4 py-1 flex items-baseline gap-2 min-w-0 text-xs text-quark-textMuted"
     >
         <svg
             class="w-3.5 h-3.5 flex-shrink-0 self-center {joined
-                ? 'text-zam-online'
-                : 'text-zam-danger'}"
+                ? 'text-quark-online'
+                : 'text-quark-danger'}"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -78,7 +78,7 @@
                     openProfileCard(targetId, e.currentTarget);
                 }}
                 title={targetName}
-                class="min-w-0 truncate font-semibold text-zam-textPrimary hover:underline cursor-pointer"
+                class="min-w-0 truncate font-semibold text-quark-textPrimary hover:underline cursor-pointer"
                 >{targetName}</button
             >
             <span>{text}</span>

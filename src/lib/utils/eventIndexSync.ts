@@ -26,12 +26,13 @@ import {
 /** A time range in ms, both ends inclusive. */
 export type Range = [from: number, to: number];
 
-export const INDEX_SYNC_REQUEST = "moe.crafty.zam.index_sync.request";
-export const INDEX_SYNC_BLOCK = "moe.crafty.zam.index_sync.block";
-export const INDEX_SYNC_PROBE = "moe.crafty.zam.index_sync.probe";
-export const INDEX_SYNC_INFO = "moe.crafty.zam.index_sync.info";
-export const INDEX_SYNC_REDACTIONS = "moe.crafty.zam.index_sync.redactions";
-export const INDEX_SYNC_DONE = "moe.crafty.zam.index_sync.done";
+export const INDEX_SYNC_REQUEST = "com.fatihertem.quark.index_sync.request";
+export const INDEX_SYNC_BLOCK = "com.fatihertem.quark.index_sync.block";
+export const INDEX_SYNC_PROBE = "com.fatihertem.quark.index_sync.probe";
+export const INDEX_SYNC_INFO = "com.fatihertem.quark.index_sync.info";
+export const INDEX_SYNC_REDACTIONS =
+    "com.fatihertem.quark.index_sync.redactions";
+export const INDEX_SYNC_DONE = "com.fatihertem.quark.index_sync.done";
 
 /** The block format this build writes by default for legacy-compatible answers. */
 export const INDEX_SYNC_FORMAT = 2;

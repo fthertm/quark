@@ -23,7 +23,7 @@ const file = {
 
 describe("constants", () => {
     it("exposes the documented values", () => {
-        expect(BUNDLE_DATA_KEY).toBe("moe.crafty.bundle");
+        expect(BUNDLE_DATA_KEY).toBe("com.fatihertem.quark.bundle");
         expect(BUNDLE_MAX_BYTES).toBe(10 * 1024 * 1024);
         expect(BUNDLE_RUNNER_PATH).toBe("/widget-runner.html");
         expect(BUNDLE_FALLBACK_URL.startsWith("https://zam.crafty.moe/")).toBe(
@@ -187,17 +187,17 @@ describe("widgetApprovalUrl data variables", () => {
 
 describe("readBundleManifest", () => {
     it("reads the name from the manifest script", () => {
-        const html = `<html><body><script type="application/json" id="zam-widget">{"name":"  Dice  "}</script></body></html>`;
+        const html = `<html><body><script type="application/json" id="quark-widget">{"name":"  Dice  "}</script></body></html>`;
         expect(readBundleManifest(html)).toEqual({ name: "Dice" });
     });
 
     it("accepts other attribute order, quotes and case", () => {
-        const html = `<SCRIPT ID='zam-widget' TYPE=application/json>{"name":"Chess"}</SCRIPT>`;
+        const html = `<SCRIPT ID='quark-widget' TYPE=application/json>{"name":"Chess"}</SCRIPT>`;
         expect(readBundleManifest(html)).toEqual({ name: "Chess" });
     });
 
     it("skips other scripts before the manifest", () => {
-        const html = `<script>var a = "</div>";</script><script type="application/json" id="zam-widget">{"name":"Later"}</script>`;
+        const html = `<script>var a = "</div>";</script><script type="application/json" id="quark-widget">{"name":"Later"}</script>`;
         expect(readBundleManifest(html)).toEqual({ name: "Later" });
     });
 
@@ -205,29 +205,29 @@ describe("readBundleManifest", () => {
         expect(readBundleManifest("<p>hi</p>")).toEqual({});
         expect(
             readBundleManifest(
-                `<script type="application/json" id="zam-widget">{bad</script>`,
+                `<script type="application/json" id="quark-widget">{bad</script>`,
             ),
         ).toEqual({});
         expect(
             readBundleManifest(
-                `<script type="application/json" id="zam-widget">{"name":"   "}</script>`,
+                `<script type="application/json" id="quark-widget">{"name":"   "}</script>`,
             ),
         ).toEqual({});
         expect(
             readBundleManifest(
-                `<script type="application/json" id="zam-widget">{"name":5}</script>`,
+                `<script type="application/json" id="quark-widget">{"name":5}</script>`,
             ),
         ).toEqual({});
         expect(
             readBundleManifest(
-                `<script type="application/json" id="zam-widget">{"name":"x"}`,
+                `<script type="application/json" id="quark-widget">{"name":"x"}`,
             ),
         ).toEqual({});
     });
 
     it("truncates names to 80 characters", () => {
         const long = "a".repeat(200);
-        const html = `<script type="application/json" id="zam-widget">{"name":"${long}"}</script>`;
+        const html = `<script type="application/json" id="quark-widget">{"name":"${long}"}</script>`;
         expect(readBundleManifest(html).name).toHaveLength(80);
     });
 });

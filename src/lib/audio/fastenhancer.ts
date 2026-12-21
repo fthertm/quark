@@ -90,7 +90,7 @@ export async function createFastEnhancerNode(
         loadFastEnhancerWorklet(ctx),
         loadFastEnhancerFiles(model),
     ]);
-    return new AudioWorkletNode(ctx, "zam-fastenhancer", {
+    return new AudioWorkletNode(ctx, "quark-fastenhancer", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         channelCount: 1,

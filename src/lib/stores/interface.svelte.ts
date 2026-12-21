@@ -60,7 +60,7 @@ export type ModalId =
     | "rename-attachment"
     // Name or rename a thread (ThreadPanel header).
     | "rename-thread"
-    // A plugin's custom-UI popover (zam.ui.openPopover) — a plugin renders
+    // A plugin's custom-UI popover (quark.ui.openPopover) — a plugin renders
     // arbitrary DOM into an anchored floating element via PluginPopoverHost.
     // Shares the single modal slot so Escape/backdrop dismiss it through
     // AppShell's central stack like every other popup.
@@ -126,7 +126,7 @@ export type SidebarId =
     | "media"
     // The room's widgets list, and an open widget (WidgetsPanel).
     | "widgets"
-    // A plugin's room-header panel (zam.room.addHeaderButton). Shares the
+    // A plugin's room-header panel (quark.room.addHeaderButton). Shares the
     // single sidebar slot so Escape/back dismiss it via AppShell like every
     // core panel; MessageArea renders pluginPanel.current into it.
     | "plugin";

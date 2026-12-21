@@ -58,7 +58,7 @@ describe("fetchCryptoWasm", () => {
             headers: { "Content-Type": "application/wasm" },
         });
         const caches = makeFakeCaches({
-            "zam-shell-1.0.0": new Map([[WASM_URL, cached]]),
+            "quark-shell-1.0.0": new Map([[WASM_URL, cached]]),
         });
         const fetchSpy = vi.fn();
 

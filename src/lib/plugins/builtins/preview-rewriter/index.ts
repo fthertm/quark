@@ -1,6 +1,6 @@
 // Built-in "link preview rewriter" plugin. Applies the user's string/regex
 // substitutions to the URL a link preview is REQUESTED for, via
-// zam.messages.transformPreviewUrl, so a site the homeserver cannot fetch can
+// quark.messages.transformPreviewUrl, so a site the homeserver cannot fetch can
 // be previewed through a mirror (oginstagram.com → instagram.crafty.moe). The
 // message, and the link it shows and opens, are untouched. With no rules it is
 // a no-op. Same rule engine as the text replacer.
@@ -13,11 +13,11 @@ import {
 } from "../text-replacer/textReplace";
 
 export const manifest: Manifest = {
-    id: "zam.preview-rewriter",
+    id: "quark.preview-rewriter",
     name: t("previewRewriter.name"),
     version: "1.0.0",
     description: t("previewRewriter.description"),
-    author: "Zam",
+    author: "Quark",
     entry: "builtin",
     capabilities: ["messages:read"],
     settings: [
@@ -60,13 +60,13 @@ export const manifest: Manifest = {
 let disposables: Disposable[] = [];
 
 export const plugin: PluginModule = {
-    onload(zam) {
-        zam.settings.define(manifest.settings!);
+    onload(quark) {
+        quark.settings.define(manifest.settings!);
         disposables.push(
-            zam.messages.transformPreviewUrl((url) =>
+            quark.messages.transformPreviewUrl((url) =>
                 applyReplacements(
                     url,
-                    zam.settings.get<ReplaceRule[]>("rules", []),
+                    quark.settings.get<ReplaceRule[]>("rules", []),
                 ),
             ),
         );

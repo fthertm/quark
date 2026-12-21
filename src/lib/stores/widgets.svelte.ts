@@ -42,7 +42,7 @@ export interface WidgetApproval {
     media: boolean;
 }
 
-const APPROVALS_KEY = "zam_widget_approvals";
+const APPROVALS_KEY = "quark_widget_approvals";
 
 type ApprovalMap = Record<string, WidgetApproval>;
 
@@ -174,7 +174,7 @@ export function forgetWidgetApproval(
 // Origins (scheme + host + port) the account has confirmed it may load widgets
 // from. Kept beside the approvals, per account, under its own key: a widget
 // origin is shared by every room and widget on it.
-const ORIGIN_CONSENT_KEY = "zam_widget_origin_consent";
+const ORIGIN_CONSENT_KEY = "quark_widget_origin_consent";
 
 export function getWidgetOriginConsents(userId: string | null): string[] {
     try {

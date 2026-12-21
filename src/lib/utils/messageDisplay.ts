@@ -1,6 +1,6 @@
 // Device-local message text size and font family logic.
 // Pure resolution, clamping, and DOM-apply helpers for adjustable message
-// display. Sets --zam-font-family and the ROOT font-size (app-wide scale).
+// display. Sets --quark-font-family and the ROOT font-size (app-wide scale).
 import { t } from "$lib/i18n";
 
 export const MSG_FONT_SIZE_MIN = 12;
@@ -28,7 +28,7 @@ export const MESSAGE_FONTS: readonly {
 ];
 
 /** Family name the uploaded custom font is registered under (FontFace API). */
-export const CUSTOM_FONT_FAMILY = "ZamCustomFont";
+export const CUSTOM_FONT_FAMILY = "QuarkCustomFont";
 
 /** CSS stack when the custom font is selected: the registered family plus safe
  *  sans-serif fallbacks so message text still renders if the FontFace is not
@@ -200,9 +200,12 @@ export function applyMessageFont(key: MessageFontKey): void {
     if (typeof document === "undefined") return;
     const stack = composeFontStack(messageFontKey);
     if (stack === null) {
-        document.documentElement.style.removeProperty("--zam-font-family");
+        document.documentElement.style.removeProperty("--quark-font-family");
     } else {
-        document.documentElement.style.setProperty("--zam-font-family", stack);
+        document.documentElement.style.setProperty(
+            "--quark-font-family",
+            stack,
+        );
     }
 }
 
@@ -216,7 +219,7 @@ let messageFontKey: MessageFontKey = "system";
 let themeFontFamilyName: string | null = null;
 
 /**
- * Stack for --zam-font-family. While a theme with a font is active, the theme
+ * Stack for --quark-font-family. While a theme with a font is active, the theme
  * font comes first and the chosen message font (or the UI stack) follows, so
  * glyphs the theme font lacks still come from the user's own choice. Returns
  * null (inherit the app.css stack) when neither applies.

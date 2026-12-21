@@ -1,6 +1,6 @@
 /**
  * Pure serialize/deserialize of the plugin-sync account-data payload
- * (moe.crafty.matrix.plugins). No SDK/DOM/localStorage imports — the boot glue
+ * (com.fatihertem.quark.plugins). No SDK/DOM/localStorage imports — the boot glue
  * feeds it a plain snapshot and hands the parsed result to the manager UI.
  */
 

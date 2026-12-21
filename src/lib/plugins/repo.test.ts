@@ -590,7 +590,7 @@ describe("isSafeRelPath", () => {
     });
 
     it("accepts a relative path with slashes", () => {
-        expect(isSafeRelPath("plugins/com.zam.dice")).toBe(true);
+        expect(isSafeRelPath("plugins/com.fatihertem.quark.dice")).toBe(true);
     });
 
     it("accepts alphanumeric, dots, dashes, underscores in segments", () => {
@@ -684,9 +684,14 @@ describe("pinnedFileUrl", () => {
     });
 
     it("builds a pinned URL with directory and file", () => {
-        const url = pinnedFileUrl(ref, sha, "plugins/com.zam.dice", "main.js");
+        const url = pinnedFileUrl(
+            ref,
+            sha,
+            "plugins/com.fatihertem.quark.dice",
+            "main.js",
+        );
         expect(url).toBe(
-            "https://raw.githubusercontent.com/owner/repo/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/plugins/com.zam.dice/main.js",
+            "https://raw.githubusercontent.com/owner/repo/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/plugins/com.fatihertem.quark.dice/main.js",
         );
     });
 
@@ -695,11 +700,11 @@ describe("pinnedFileUrl", () => {
             ref,
             sha,
             "plugins",
-            "com.zam.dice",
+            "com.fatihertem.quark.dice",
             "manifest.json",
         );
         expect(url).toBe(
-            "https://raw.githubusercontent.com/owner/repo/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/plugins/com.zam.dice/manifest.json",
+            "https://raw.githubusercontent.com/owner/repo/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/plugins/com.fatihertem.quark.dice/manifest.json",
         );
     });
 
@@ -751,11 +756,11 @@ describe("repoKey", () => {
 
     it("lowercases owner and repo", () => {
         const ref: RepoRef = {
-            owner: "AZ4521",
-            repo: "Zam-Plugins",
+            owner: "FTHERTM",
+            repo: "Quark-Plugins",
             branch: "develop",
         };
-        expect(repoKey(ref)).toBe("az4521/zam-plugins@develop");
+        expect(repoKey(ref)).toBe("fthertm/quark-plugins@develop");
     });
 
     it("preserves branch case", () => {

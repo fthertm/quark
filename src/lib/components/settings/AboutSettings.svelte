@@ -128,7 +128,7 @@
     });
 
     function releaseUrl(): string {
-        return info?.url ?? "https://github.com/az4521/Zam/releases/latest";
+        return info?.url ?? "https://github.com/fthertm/quark/releases/latest";
     }
 
     function runDesktopAction(): void {
@@ -339,7 +339,7 @@
         <button
             onclick={run}
             disabled={v.busy}
-            class="px-3 py-1.5 rounded text-sm font-medium bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
+            class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
         >
             {v.actionLabel}
         </button>
@@ -347,14 +347,14 @@
 {/snippet}
 
 {#snippet updaterStatus(v: UpdateStatusView, autoDesc: string)}
-    <div class="py-2 border-b border-zam-divider space-y-2">
-        <p class="text-sm text-zam-textMuted">{v.label}</p>
+    <div class="py-2 border-b border-quark-divider space-y-2">
+        <p class="text-sm text-quark-textMuted">{v.label}</p>
         {#if v.percent !== null}
             <div
-                class="h-1.5 w-full overflow-hidden rounded-full bg-zam-backgroundTertiary"
+                class="h-1.5 w-full overflow-hidden rounded-full bg-quark-backgroundTertiary"
             >
                 <div
-                    class="h-full rounded-full bg-zam-accent transition-all"
+                    class="h-full rounded-full bg-quark-accent transition-all"
                     style="width: {v.percent}%"
                 ></div>
             </div>
@@ -362,10 +362,10 @@
     </div>
     <div class="flex items-center gap-3 py-2">
         <div class="flex-1 min-w-0">
-            <p class="text-sm text-zam-textPrimary">
+            <p class="text-sm text-quark-textPrimary">
                 {t("aboutSettings.automaticUpdates")}
             </p>
-            <p class="text-xs text-zam-textMuted">{autoDesc}</p>
+            <p class="text-xs text-quark-textMuted">{autoDesc}</p>
         </div>
         <ToggleSwitch
             checked={settingsState.autoUpdateEnabled}
@@ -378,14 +378,14 @@
 <div class="space-y-6">
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("aboutSettings.version")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">Zam</p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-sm text-quark-textPrimary">Quark</p>
+                <p class="text-xs text-quark-textMuted">
                     {t("aboutSettings.currentVersionV", { APP_VERSION })}
                 </p>
                 <div class="flex flex-wrap gap-x-3 gap-y-1">
@@ -393,7 +393,7 @@
                         href={GITHUB_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-xs text-zam-accent hover:underline"
+                        class="text-xs text-quark-accent hover:underline"
                         >{t("aboutSettings.sourceCodeOnGitHub")}</a
                     >
                     {#if !CAN_INSTALL_UPDATE && !isMobileNative()}
@@ -401,14 +401,14 @@
                             href={WEBSITE_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-xs text-zam-accent hover:underline"
+                            class="text-xs text-quark-accent hover:underline"
                             >{t("links.website")}</a
                         >
                         <a
                             href={DOWNLOAD_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="text-xs text-zam-accent hover:underline"
+                            class="text-xs text-quark-accent hover:underline"
                             >{t("links.downloadApps")}</a
                         >
                     {/if}
@@ -422,7 +422,7 @@
                 <button
                     onclick={check}
                     disabled={checking}
-                    class="px-3 py-1.5 rounded text-sm font-medium bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
+                    class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                     {checking
                         ? t("common.checking")
@@ -447,13 +447,13 @@
     {#if installPrompt.canPrompt || installPrompt.iosManualHint}
         <section>
             <div
-                class="flex items-center gap-3 py-2 border-b border-zam-divider"
+                class="flex items-center gap-3 py-2 border-b border-quark-divider"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm text-zam-textPrimary">
+                    <p class="text-sm text-quark-textPrimary">
                         {t("aboutSettings.installApp")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         {installPrompt.iosManualHint
                             ? t("aboutSettings.installIosHint")
                             : t("aboutSettings.installAppDesc")}
@@ -463,7 +463,7 @@
                     <button
                         onclick={installApp}
                         disabled={installing}
-                        class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50 flex-shrink-0"
+                        class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50 flex-shrink-0"
                     >
                         {t("aboutSettings.install")}
                     </button>
@@ -474,23 +474,23 @@
 
     {#if !isDesktopUpdater() && !isAndroidUpdater() && !iosApp}
         {#if error}
-            <p class="text-sm text-zam-textMuted">{error}</p>
+            <p class="text-sm text-quark-textMuted">{error}</p>
         {:else if info?.updateAvailable}
             <div
-                class="rounded-lg border border-zam-accent bg-zam-accent/10 p-4 flex items-center gap-4"
+                class="rounded-lg border border-quark-accent bg-quark-accent/10 p-4 flex items-center gap-4"
             >
                 <div class="flex-1 min-w-0">
-                    <p class="text-sm font-semibold text-zam-textPrimary">
+                    <p class="text-sm font-semibold text-quark-textPrimary">
                         {t("aboutSettings.updateAvailable")}
                     </p>
-                    <p class="text-xs text-zam-textMuted">
+                    <p class="text-xs text-quark-textMuted">
                         v{info.current} → v{info.latest}
                     </p>
                 </div>
                 <button
                     onclick={() => apply(info!)}
                     disabled={reloading}
-                    class="px-4 py-2 rounded text-sm font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors flex-shrink-0 disabled:opacity-50"
+                    class="px-4 py-2 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors flex-shrink-0 disabled:opacity-50"
                 >
                     {reloading
                         ? t("aboutSettings.reloading")
@@ -500,7 +500,7 @@
                 </button>
             </div>
         {:else if info}
-            <p class="text-sm text-zam-textMuted">
+            <p class="text-sm text-quark-textMuted">
                 {t("aboutSettings.youReOnTheLatestVersion")}
             </p>
         {/if}
@@ -510,23 +510,23 @@
 
     <section>
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
         >
             {t("aboutSettings.troubleshooting")}
         </p>
-        <div class="flex items-center gap-3 py-2 border-b border-zam-divider">
+        <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
             <div class="flex-1 min-w-0">
-                <p class="text-sm text-zam-textPrimary">
+                <p class="text-sm text-quark-textPrimary">
                     {t("aboutSettings.clearCacheAndResync")}
                 </p>
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("aboutSettings.reDownloadsYourRoomsFromThe")}
                 </p>
             </div>
             <button
                 onclick={clearCache}
                 disabled={clearingCache}
-                class="px-3 py-1.5 rounded text-sm font-medium bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
+                class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50 flex-shrink-0"
             >
                 {clearingCache
                     ? t("aboutSettings.resyncing")
@@ -539,27 +539,27 @@
          for the record, not something anyone needs to see day to day. -->
     <details class="group">
         <summary
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide cursor-pointer select-none hover:text-zam-textPrimary"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide cursor-pointer select-none hover:text-quark-textPrimary"
         >
             {t("aboutSettings.credits")}
         </summary>
         <div class="py-2 space-y-1">
-            <p class="text-sm text-zam-textPrimary">
+            <p class="text-sm text-quark-textPrimary">
                 {t("aboutSettings.creditsMidiInstruments")}:
                 <a
                     href="https://musical-artifacts.com/artifacts/1481"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-zam-accent hover:underline">Phoenix MT-32</a
+                    class="text-quark-accent hover:underline">Phoenix MT-32</a
                 >
             </p>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("aboutSettings.creditsSoundFont", {
                     author: "W.D. Tharinda Perera",
                     original: "Jexu",
                 })}
             </p>
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("aboutSettings.creditsSoundFontGaps", {
                     microgm: "microgm",
                     microgmAuthor: "michael",
@@ -570,7 +570,7 @@
                     href="https://github.com/mrbumpy409/GeneralUser-GS"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-zam-accent hover:underline"
+                    class="text-quark-accent hover:underline"
                     >github.com/mrbumpy409/GeneralUser-GS</a
                 >
             </p>

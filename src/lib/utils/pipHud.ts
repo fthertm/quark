@@ -9,12 +9,12 @@ export const PIP_HUD_IDLE_MS = 3000;
 /** Event the desktop main process dispatches in the pop-out when the cursor
  *  moves over it (electron/main.cjs). The page cannot see that movement itself:
  *  the window is all drag region. */
-export const PIP_ACTIVITY_EVENT = "zam-pip-activity";
+export const PIP_ACTIVITY_EVENT = "quark-pip-activity";
 
 /** Event the desktop main process dispatches in the pop-out when the window
  *  was maximised by a double-click on its drag region (electron/main.cjs). The
  *  page turns it into its own fullscreen toggle. */
-export const PIP_TOGGLE_FULLSCREEN_EVENT = "zam-pip-toggle-fullscreen";
+export const PIP_TOGGLE_FULLSCREEN_EVENT = "quark-pip-toggle-fullscreen";
 
 export interface HudClock {
     setTimeout(fn: () => void, ms: number): unknown;

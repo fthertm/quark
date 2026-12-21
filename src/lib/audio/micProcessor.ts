@@ -149,7 +149,7 @@ export function createMicProcessor(initial: MicChainOptions): MicProcessor {
     };
 
     const processor: MicProcessor = {
-        name: "zam-mic-processor",
+        name: "quark-mic-processor",
         get config() {
             return config;
         },

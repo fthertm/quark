@@ -455,7 +455,7 @@ if (typeof registerProcessor === "function") {
     // { type: "failed", reason } once if the backend can't keep up or reports
     // an error.
     registerProcessor(
-        "zam-fastenhancer-gpu",
+        "quark-fastenhancer-gpu",
         class extends AudioWorkletProcessor {
             constructor(options) {
                 super();
@@ -506,7 +506,7 @@ if (typeof registerProcessor === "function") {
 
 if (typeof registerProcessor === "function") {
     registerProcessor(
-        "zam-fastenhancer",
+        "quark-fastenhancer",
         class extends AudioWorkletProcessor {
             constructor(options) {
                 super();

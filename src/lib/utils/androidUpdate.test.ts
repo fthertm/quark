@@ -67,7 +67,7 @@ describe("pickApkAsset — choose the installable APK from release assets", () =
     });
 });
 
-const OK = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1.2.3/zam-1.2.3.apk`;
+const OK = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1.2.3/quark-1.2.3.apk`;
 
 describe("isTrustedApkUrl", () => {
     it("accepts a canonical GitHub release asset URL", () => {
@@ -78,7 +78,7 @@ describe("isTrustedApkUrl", () => {
         for (const name of [
             "app-universal-release.apk",
             "app-arm64-v8a-release.apk",
-            "Zam-0.11.7.APK",
+            "Quark-0.11.7.APK",
         ]) {
             expect(
                 isTrustedApkUrl(
@@ -333,16 +333,16 @@ describe("pickApkAsset trust filtering", () => {
         expect(
             pickApkAsset([
                 {
-                    name: "zam-universal.apk",
-                    browser_download_url: "https://evil.example/zam.apk",
+                    name: "quark-universal.apk",
+                    browser_download_url: "https://evil.example/quark.apk",
                 },
                 {
-                    name: "zam-arm64-v8a.apk",
-                    browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1/zam-arm64-v8a.apk`,
+                    name: "quark-arm64-v8a.apk",
+                    browser_download_url: `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1/quark-arm64-v8a.apk`,
                 },
             ]),
         ).toBe(
-            `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1/zam-arm64-v8a.apk`,
+            `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/v1/quark-arm64-v8a.apk`,
         );
     });
 
@@ -350,8 +350,8 @@ describe("pickApkAsset trust filtering", () => {
         expect(
             pickApkAsset([
                 {
-                    name: "zam.apk",
-                    browser_download_url: "https://evil.example/zam.apk",
+                    name: "quark.apk",
+                    browser_download_url: "https://evil.example/quark.apk",
                 },
             ]),
         ).toBeNull();

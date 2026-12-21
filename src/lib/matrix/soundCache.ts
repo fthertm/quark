@@ -4,7 +4,7 @@
  * never changes, so an entry is valid for as long as it is kept.
  *
  * Cache Storage, in a cache of its own: the service worker only prunes its
- * `zam-shell-*` caches. Entries are keyed by synthetic URLs on a reserved
+ * `quark-shell-*` caches. Entries are keyed by synthetic URLs on a reserved
  * host, since the Cache API wants http(s) requests and the origin of the app
  * itself is not always one (Electron, Capacitor). Nothing here ever fetches
  * them. Without Cache Storage (blocked site data) every call quietly does
@@ -18,7 +18,7 @@ import {
     type SoundCacheIndex,
 } from "$lib/utils/soundCachePlan";
 
-export const SOUND_CACHE_NAME = "zam-soundboard-v1";
+export const SOUND_CACHE_NAME = "quark-soundboard-v1";
 const HOST = "https://soundboard.invalid/";
 const INDEX_REQUEST = new Request(`${HOST}__index`);
 

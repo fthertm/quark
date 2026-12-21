@@ -1,5 +1,5 @@
 /**
- * Plugin noise filters for the user's own mic (zam.audio.registerMicFilter).
+ * Plugin noise filters for the user's own mic (quark.audio.registerMicFilter).
  * The plugin store hands its registry to this module at load
  * (setMicFilterSource), so the audio code reads registered filters without
  * importing the plugin system. A filter is named in settings by its key,

@@ -156,7 +156,7 @@ describe("updateStatusView — fold updater phase + toggle into a view model", (
             reopenToApply: true,
         });
         expect(v.action).toBe("none");
-        expect(v.label).toContain("Quit Zam and open it again");
+        expect(v.label).toContain("Quit Quark and open it again");
         expect(v.label).toContain("v1.67.0");
     });
 

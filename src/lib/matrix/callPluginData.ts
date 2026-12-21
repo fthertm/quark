@@ -1,7 +1,7 @@
 /**
  * Plugin access to the active voice call's LiveKit data: lossy and reliable
  * packets, and data tracks. Plugins only ever see their own namespace
- * (`zam.plugin/<pluginId>/...`), so core topics (soundboard, audio loss) can
+ * (`quark.plugin/<pluginId>/...`), so core topics (soundboard, audio loss) can
  * be neither read nor sent through here.
  *
  * Registry and pure helpers only. livekitCall.ts owns the LiveKit rooms: it
@@ -10,7 +10,7 @@
  */
 import type { Disposable } from "$lib/plugins/types";
 
-export const PLUGIN_WIRE_PREFIX = "zam.plugin/";
+export const PLUGIN_WIRE_PREFIX = "quark.plugin/";
 const MAX_NAME_LENGTH = 100;
 /** LiveKit's payload limits for publishData. */
 export const MAX_RELIABLE_PAYLOAD = 15_000;

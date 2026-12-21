@@ -63,7 +63,7 @@
     </span>
     <input
         type="range"
-        class="min-w-12 flex-1 accent-zam-accent"
+        class="min-w-12 flex-1 accent-quark-accent"
         min="0"
         max={fileShareState.duration || 0}
         step="0.1"
@@ -75,7 +75,7 @@
     <Volume2 size={14} class="shrink-0" aria-hidden="true" />
     <input
         type="range"
-        class="w-14 shrink-0 accent-zam-accent"
+        class="w-14 shrink-0 accent-quark-accent"
         min="0"
         max="100"
         step="1"

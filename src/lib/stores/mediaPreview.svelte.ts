@@ -29,7 +29,7 @@ import { readScoped, writeScoped } from "$lib/utils/scopedStorage";
 /** Bumped whenever the config changes; read it inside `$derived` to re-run. */
 export const mediaPreviewState = $state({ tick: 0 });
 
-const REVEAL_STORAGE_KEY = "zam_media_reveals";
+const REVEAL_STORAGE_KEY = "quark_media_reveals";
 const MAX_REVEALS = 500;
 
 const revealState = $state({ tick: 0 });

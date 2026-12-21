@@ -18,8 +18,8 @@ function actionEntry(
 
 describe("pluginContribKey", () => {
     it("namespaces by plugin id + contribution id", () => {
-        expect(pluginContribKey("zam.slash-fun", "b1")).toBe(
-            "plugin:zam.slash-fun:b1",
+        expect(pluginContribKey("quark.slash-fun", "b1")).toBe(
+            "plugin:quark.slash-fun:b1",
         );
     });
 });

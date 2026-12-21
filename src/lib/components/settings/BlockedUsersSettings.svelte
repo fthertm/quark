@@ -28,19 +28,19 @@
 </script>
 
 <div class="space-y-4">
-    <p class="text-xs text-zam-textMuted">
+    <p class="text-xs text-quark-textMuted">
         {t("blockedUsersSettings.messagesFromBlockedUsersAreHidden")}
     </p>
-    {#if error}<p class="text-sm text-zam-danger">{error}</p>{/if}
+    {#if error}<p class="text-sm text-quark-danger">{error}</p>{/if}
     {#if userIds.length === 0}
-        <p class="text-sm text-zam-textMuted text-center py-8">
+        <p class="text-sm text-quark-textMuted text-center py-8">
             {t("blockedUsersSettings.youHavenTBlockedAnyone")}
         </p>
     {:else}
         <div class="space-y-1">
             {#each userIds as userId (userId)}
                 <div
-                    class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                    class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
                 >
                     <Avatar
                         src={null}
@@ -49,14 +49,14 @@
                         size={28}
                     />
                     <p
-                        class="flex-1 min-w-0 text-sm text-zam-textPrimary font-mono truncate"
+                        class="flex-1 min-w-0 text-sm text-quark-textPrimary font-mono truncate"
                     >
                         {userId}
                     </p>
                     <button
                         onclick={() => unblock(userId)}
                         disabled={pending === userId}
-                        class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                        class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                         >{t("common.unblock")}</button
                     >
                 </div>

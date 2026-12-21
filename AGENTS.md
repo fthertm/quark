@@ -2,7 +2,7 @@
 
 This file provides guidance to coding agents working with code in this repository.
 
-**Zam** is a Discord-like Matrix client: SvelteKit (adapter-static, no SSR) + Svelte 5 runes +
+**Quark** is a Discord-like Matrix client: SvelteKit (adapter-static, no SSR) + Svelte 5 runes +
 TypeScript + Tailwind, built on matrix-js-sdk (rust-crypto) and livekit-client. One static build
 ships to the web/PWA, Electron (`electron/`, Windows), and Android via Capacitor (`android/`).
 
@@ -73,7 +73,7 @@ proves nothing about CSP (test with the built output, e.g. the `static-build` en
   literally (no `*` wildcard), so every state type the app needs must be listed in
   `SLIDING_ROOM_STATE` / `SLIDING_LIST_STATE`.
 - **Plugins** (`src/lib/plugins/`) extend but never gate rendering of any inbound event; they use
-  the `zam` host API, and only `hostApi.ts` / `pluginBoot.ts` reach `client.ts`.
+  the `quark` host API, and only `hostApi.ts` / `pluginBoot.ts` reach `client.ts`.
 
 ## Rules that bite
 

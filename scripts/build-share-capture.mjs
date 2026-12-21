@@ -1,5 +1,5 @@
 /**
- * Build the Windows screen-capture + H.264 helper (native/share-capture/zam-share.cpp)
+ * Build the Windows screen-capture + H.264 helper (native/share-capture/quark-share.cpp)
  * into native/share-capture/build/, where the Electron side finds it in development
  * and electron-builder copies it from.
  *
@@ -19,11 +19,11 @@ if (process.platform !== "win32") {
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const srcDir = join(root, "native", "share-capture");
-const src = join(srcDir, "zam-share.cpp");
+const src = join(srcDir, "quark-share.cpp");
 // OBS game capture (ported from OBS Studio 33.0.3, GPL-2.0-or-later); see obs-hook.h.
 const obsSrc = join(srcDir, "obs-hook.cpp");
 const outDir = join(srcDir, "build");
-const out = join(outDir, "zam-share.exe");
+const out = join(outDir, "quark-share.exe");
 const libs = [
     "windowsapp",
     "d3d11",
@@ -107,6 +107,6 @@ execFileSync(
         windowsVerbatimArguments: true,
     },
 );
-rmSync(join(outDir, "zam-share.obj"), { force: true });
+rmSync(join(outDir, "quark-share.obj"), { force: true });
 rmSync(join(outDir, "obs-hook.obj"), { force: true });
 console.log(`build-share-capture: built ${out}`);

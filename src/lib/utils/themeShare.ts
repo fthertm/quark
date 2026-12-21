@@ -38,18 +38,18 @@ export function encodeThemePreset(preset: SharedPreset): string {
         colors: preset.colors,
         ...(font ? { font } : {}),
     };
-    return "zam-theme:" + toBase64(JSON.stringify(payload));
+    return "quark-theme:" + toBase64(JSON.stringify(payload));
 }
 
 export function decodeThemePreset(input: string): SharedPreset | null {
     const s = input.trim();
 
-    if (!s.startsWith("zam-theme:")) {
+    if (!s.startsWith("quark-theme:")) {
         return null;
     }
 
     try {
-        const b64 = s.slice("zam-theme:".length);
+        const b64 = s.slice("quark-theme:".length);
         const json = fromBase64(b64);
         const parsed = JSON.parse(json);
 

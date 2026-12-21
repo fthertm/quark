@@ -8,7 +8,7 @@ import {
 
 describe("peer attribute records", () => {
     it("round-trips a record", () => {
-        const rec = { "zam.watching": '["@a:x:D"]', "zam.decode": "vp8" };
+        const rec = { "quark.watching": '["@a:x:D"]', "quark.decode": "vp8" };
         expect(decodePeerAttributes(encodePeerAttributes(rec))).toEqual(rec);
     });
 

@@ -6,4 +6,4 @@ import { GITHUB_OWNER, GITHUB_REPO } from "$lib/utils/androidUpdate";
 export const GITHUB_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
 /** Always the newest installer/APK, so a release never needs a link edit. */
 export const DOWNLOAD_URL = `${GITHUB_URL}/releases/latest`;
-export const WEBSITE_URL = "https://zam.crafty.moe";
+export const WEBSITE_URL = "https://github.com/fthertm/quark";

@@ -31,7 +31,7 @@ export const storageHealthState = new StorageHealthState();
 /** How often to check the quota normally, and while out of space. */
 const CHECK_MS = 5 * 60_000;
 const FULL_CHECK_MS = 30_000;
-const PROBE_DB = "zam-storage-probe";
+const PROBE_DB = "quark-storage-probe";
 const PROBE_BYTES = 64 * 1024;
 const PROBE_TIMEOUT_MS = 10_000;
 // Out-of-space lifts once at least this much is free (and a write works).

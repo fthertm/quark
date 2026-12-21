@@ -454,7 +454,7 @@
     class="mt-1 max-w-full space-y-1"
 >
     {#if entries.length === 0}
-        <p class="text-sm text-zam-textMuted">
+        <p class="text-sm text-quark-textMuted">
             {t("messageItem.galleryEmpty")}
         </p>
     {/if}
@@ -482,7 +482,7 @@
                                 name: media.name,
                             })}
                             title={media.name}
-                            class="relative block shrink-0 overflow-hidden rounded-lg bg-zam-background hover:opacity-80 transition-opacity"
+                            class="relative block shrink-0 overflow-hidden rounded-lg bg-quark-background hover:opacity-80 transition-opacity"
                             style:width="{tile.width}px"
                             style:height="{tile.height}px"
                         >
@@ -493,7 +493,7 @@
                                     loading="lazy"
                                     data-own-retry
                                     use:fullImage={() => tileOriginal(entry)}
-                                    class="w-full h-full object-contain bg-zam-backgroundTertiary"
+                                    class="w-full h-full object-contain bg-quark-backgroundTertiary"
                                     onload={(e) =>
                                         learnAspect(
                                             entry.key,
@@ -550,7 +550,7 @@
                                 />
                             {:else}
                                 <span
-                                    class="absolute inset-0 flex items-center justify-center bg-zam-backgroundTertiary text-zam-textMuted"
+                                    class="absolute inset-0 flex items-center justify-center bg-quark-backgroundTertiary text-quark-textMuted"
                                 >
                                     {#if media.kind === "video"}
                                         <Film class="w-6 h-6" />
@@ -592,19 +592,21 @@
                 {@const media = entry.media}
                 {@const sizeLabel = formatMediaSize(media.size)}
                 <li
-                    class="flex items-center gap-2 p-2 rounded-lg bg-zam-backgroundSecondary max-w-sm min-w-0"
+                    class="flex items-center gap-2 p-2 rounded-lg bg-quark-backgroundSecondary max-w-sm min-w-0"
                 >
                     {#if media.kind === "audio"}
-                        <Music class="w-5 h-5 shrink-0 text-zam-textMuted" />
+                        <Music class="w-5 h-5 shrink-0 text-quark-textMuted" />
                     {:else}
-                        <FileIcon class="w-5 h-5 shrink-0 text-zam-textMuted" />
+                        <FileIcon
+                            class="w-5 h-5 shrink-0 text-quark-textMuted"
+                        />
                     {/if}
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm text-zam-textPrimary truncate">
+                        <p class="text-sm text-quark-textPrimary truncate">
                             {media.name}
                         </p>
                         {#if sizeLabel}
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {sizeLabel}
                             </p>
                         {/if}
@@ -615,7 +617,7 @@
                         aria-label={t("messageItem.galleryDownload", {
                             name: media.name,
                         })}
-                        class="shrink-0 p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                        class="shrink-0 p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                     >
                         <Download class="w-4 h-4" />
                     </button>

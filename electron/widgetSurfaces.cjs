@@ -1,6 +1,6 @@
 // Room widget surfaces (src/lib/stores/widgetSurfaces.svelte.ts). In the
 // desktop app a widget does not sit in an iframe of the app's own page: the
-// page opens a blank child window named "zam-widget-surface-N", which is
+// page opens a blank child window named "quark-widget-surface-N", which is
 // created here as a WebContentsView instead of a BrowserWindow, and fills it
 // with the widget's frame. The page then places that view over a slot in the
 // main window, or in a widget pop-out / picture-in-picture window. Moving the
@@ -13,7 +13,7 @@
 
 const { WebContentsView, ipcMain, Menu, clipboard } = require("electron");
 
-const SURFACE_FRAME_RE = /^zam-widget-surface-\d+$/;
+const SURFACE_FRAME_RE = /^quark-widget-surface-\d+$/;
 
 /**
  * @param {object} deps

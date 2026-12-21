@@ -176,7 +176,7 @@ describe("buildEditHistory with a hidden-history placeholder", () => {
         content: {
             msgtype: "m.text",
             body: "_",
-            "moe.crafty.hidden_history": true,
+            "com.fatihertem.quark.hidden_history": true,
         },
     };
 

@@ -5,7 +5,7 @@
 //   MSC4544 transport   apps talk to us directly (add_presence /
 //                       remove_presence) over a WebSocket on
 //                       ws://127.0.0.1:<port>/presence and, off Windows, over
-//                       a Unix socket at /tmp/.zam_<id>/presence.sock.
+//                       a Unix socket at /tmp/.quark_<id>/presence.sock.
 //   Discord RPC         apps that only know Discord Rich Presence report to
 //                       the local servers in discordRpc.cjs.
 //   Game scanner        gameScanner.cjs finds known games by their executable.
@@ -58,7 +58,7 @@ function digits(value) {
 }
 
 /**
- * Where the MSC4544 Unix socket lives. The MSC says /tmp/.zam_<id>/, but a
+ * Where the MSC4544 Unix socket lives. The MSC says /tmp/.quark_<id>/, but a
  * Flatpak's /tmp is private; its runtime dir app/<id> is shared with the host,
  * so the socket goes there (no permission needed).
  */
@@ -67,11 +67,11 @@ function socketLocation({ inFlatpak, env, id }) {
         const dir = path.join(
             env.XDG_RUNTIME_DIR,
             "app",
-            env.FLATPAK_ID || "moe.crafty.matrix",
+            env.FLATPAK_ID || "com.fatihertem.quark",
         );
         return { dir, sock: path.join(dir, "presence.sock"), owned: false };
     }
-    const dir = path.join("/tmp", `.zam_${id}`);
+    const dir = path.join("/tmp", `.quark_${id}`);
     return { dir, sock: path.join(dir, "presence.sock"), owned: true };
 }
 

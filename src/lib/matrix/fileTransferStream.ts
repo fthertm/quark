@@ -9,7 +9,7 @@
 // the check ends as a failed download and never as a finished one.
 import type { SaveSink } from "./fileTransferSink";
 
-const STREAM_PATH = "/__zam_file_stream/";
+const STREAM_PATH = "/__quark_file_stream/";
 /** Blocks held ahead of a gap before the receiver stops taking more. A lost
  *  block gets resent within seconds, and the sender has at most this many out
  *  after a gap it hasn't noticed. */

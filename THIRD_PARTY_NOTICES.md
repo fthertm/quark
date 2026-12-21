@@ -1,6 +1,6 @@
 # Third-party notices
 
-Software and models that ship inside Zam's own noise suppression. Zam itself
+Software and models that ship inside Quark's own noise suppression. Quark itself
 is GPL-3.0-only (see LICENSE).
 
 ## FastEnhancer (default noise suppression)
@@ -13,8 +13,8 @@ of FastEnhancer-Base and FastEnhancer-Tiny (48 kHz), repacked by
 `fastenhancer_b_spec.onnx`,
 `ebc673b4346ecbb89d2dce13718dbac46db81c57b056e3cb0c79eb767405956a` for
 `fastenhancer_t_spec.onnx`).
-`scripts/fastenhancer/src/lib.rs` is Zam's own port of the network to
-WebAssembly. The project's repository is MIT-licensed, and Zam treats the
+`scripts/fastenhancer/src/lib.rs` is Quark's own port of the network to
+WebAssembly. The project's repository is MIT-licensed, and Quark treats the
 released weights as covered by that license:
 
     MIT License

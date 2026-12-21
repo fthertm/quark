@@ -16,7 +16,7 @@ const RAW_BASE = "https://raw.githubusercontent.com/";
 const API_BASE = "https://api.github.com/";
 
 /** Dev builds only: a plugin repo served locally stands in for GitHub
- *  (localStorage "zam.dev.pluginRawBase" / "zam.dev.pluginApiBase", each an
+ *  (localStorage "quark.dev.pluginRawBase" / "quark.dev.pluginApiBase", each an
  *  absolute URL ending in "/"). Production builds always use GitHub. */
 function devBase(key: string): string | null {
     if (!import.meta.env?.DEV) return null;
@@ -182,7 +182,7 @@ export function normalizeRepoRef(slugOrUrl: string): RepoRef {
 export function rawUrl(ref: RepoRef, path: string): string {
     // Strip one leading slash from path
     const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-    return `${devBase("zam.dev.pluginRawBase") ?? RAW_BASE}${ref.owner}/${ref.repo}/${ref.branch}/${cleanPath}`;
+    return `${devBase("quark.dev.pluginRawBase") ?? RAW_BASE}${ref.owner}/${ref.repo}/${ref.branch}/${cleanPath}`;
 }
 
 /**
@@ -229,7 +229,7 @@ export function pinnedFileUrl(
         }
     }
     const path = parts.join("/");
-    return `${devBase("zam.dev.pluginRawBase") ?? RAW_BASE}${ref.owner}/${ref.repo}/${sha}/${path}`;
+    return `${devBase("quark.dev.pluginRawBase") ?? RAW_BASE}${ref.owner}/${ref.repo}/${sha}/${path}`;
 }
 
 /**
@@ -237,11 +237,11 @@ export function pinnedFileUrl(
  */
 /** True when a dev build points plugin lookups at a local stand-in for GitHub. */
 export function hasDevPluginApiBase(): boolean {
-    return devBase("zam.dev.pluginApiBase") !== null;
+    return devBase("quark.dev.pluginApiBase") !== null;
 }
 
 export function commitShaApiUrl(ref: RepoRef): string {
-    return `${devBase("zam.dev.pluginApiBase") ?? API_BASE}repos/${ref.owner}/${ref.repo}/commits/${encodeURIComponent(ref.branch)}`;
+    return `${devBase("quark.dev.pluginApiBase") ?? API_BASE}repos/${ref.owner}/${ref.repo}/commits/${encodeURIComponent(ref.branch)}`;
 }
 
 /**

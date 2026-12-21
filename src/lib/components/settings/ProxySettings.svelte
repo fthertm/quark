@@ -4,7 +4,7 @@
     import { proxyBridge } from "$lib/proxyBridge";
 
     // Zam's own proxy and how calls treat it: electron/proxy.cjs on desktop,
-    // ZamProxy.java on Android (no PAC, no "proxy" call mode there). Applied
+    // QuarkProxy.java on Android (no PAC, no "proxy" call mode there). Applied
     // on Save, no restart needed.
     const bridge = proxyBridge();
 
@@ -66,11 +66,11 @@
     }
 
     const selectClass =
-        "w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50";
+        "w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50";
     const inputClass =
-        "w-full px-3 py-2 rounded text-sm bg-zam-backgroundTertiary text-zam-textPrimary placeholder:text-zam-textMuted focus:outline-none focus:ring-1 focus:ring-zam-accent";
-    const labelClass = "block text-sm text-zam-textPrimary mb-1";
-    const hintClass = "text-xs text-zam-textMuted mt-1";
+        "w-full px-3 py-2 rounded text-sm bg-quark-backgroundTertiary text-quark-textPrimary placeholder:text-quark-textMuted focus:outline-none focus:ring-1 focus:ring-quark-accent";
+    const labelClass = "block text-sm text-quark-textPrimary mb-1";
+    const hintClass = "text-xs text-quark-textMuted mt-1";
 
     // Calls can only bypass Zam's own proxy or the launch flags' (not the
     // OS settings), judged on the draft so the note shows before saving.
@@ -92,18 +92,18 @@
 {#if bridge && info?.supported === false}
     <section data-setting-anchor="cust-network" class="space-y-2">
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {t("proxySettings.network")}
         </p>
-        <p class="text-sm text-zam-textMuted">
+        <p class="text-sm text-quark-textMuted">
             {t("proxySettings.unsupported")}
         </p>
     </section>
 {:else if bridge}
     <section data-setting-anchor="cust-network" class="space-y-4">
         <p
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {t("proxySettings.network")}
         </p>
@@ -207,7 +207,7 @@
                       : t("proxySettings.callsDefaultHint")}
             </p>
             {#if bypassUnavailable}
-                <p class="text-xs text-zam-warning mt-1">
+                <p class="text-xs text-quark-warning mt-1">
                     {android
                         ? t("proxySettings.callsDirectUnavailableManual")
                         : t("proxySettings.callsDirectUnavailable")}
@@ -225,23 +225,23 @@
 
         <div class="flex items-center gap-3">
             <button
-                class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white disabled:opacity-50"
+                class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white disabled:opacity-50"
                 disabled={!dirty || saving}
                 onclick={() => void save()}
             >
                 {t("proxySettings.save")}
             </button>
             {#if info?.error}
-                <p class="text-xs text-zam-danger">
+                <p class="text-xs text-quark-danger">
                     {t("proxySettings.applyFailed", { error: info.error })}
                 </p>
             {:else if saved && !dirty}
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("proxySettings.saved")}
                 </p>
             {/if}
             {#if loadError}
-                <p class="text-xs text-zam-danger">{loadError}</p>
+                <p class="text-xs text-quark-danger">{loadError}</p>
             {/if}
         </div>
     </section>

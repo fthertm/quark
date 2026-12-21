@@ -8,10 +8,10 @@
 import type { RoomWidget } from "$lib/utils/widgets";
 
 /** The content key holding the launch request. */
-export const WIDGET_LAUNCH_KEY = "moe.crafty.widget_launch";
+export const WIDGET_LAUNCH_KEY = "com.fatihertem.quark.widget_launch";
 
 /** The toWidget action that hands an open widget its launch data. */
-export const WIDGET_LAUNCH_ACTION = "moe.crafty.widget_launch";
+export const WIDGET_LAUNCH_ACTION = "com.fatihertem.quark.widget_launch";
 
 /** Message types that may carry a launch request. */
 const LAUNCH_MSGTYPES: ReadonlySet<string> = new Set(["m.image", "m.text"]);

@@ -40,16 +40,17 @@
             onclick={() => onPick(candidate)}
             onpointerenter={() => (selectedIdx = i)}
             class="w-full flex items-center gap-2.5 px-3 py-1.5 text-start transition-colors"
-            class:bg-zam-messageHover={i === selectedIdx}
+            class:bg-quark-messageHover={i === selectedIdx}
         >
             {#if candidate.kind === "unicode"}
                 <span class="text-xl w-6 text-center flex-shrink-0"
                     >{candidate.emoji}</span
                 >
-                <span class="text-sm text-zam-textPrimary truncate"
+                <span class="text-sm text-quark-textPrimary truncate"
                     >:{candidate.name}:</span
                 >
-                <span class="text-xs text-zam-textMuted">{candidate.emoji}</span
+                <span class="text-xs text-quark-textMuted"
+                    >{candidate.emoji}</span
                 >
             {:else}
                 {@const sprite = candidate.mxcUrl
@@ -76,11 +77,11 @@
                         class="w-6 h-6 object-contain flex-shrink-0"
                     />
                 {/if}
-                <span class="text-sm text-zam-textPrimary truncate"
+                <span class="text-sm text-quark-textPrimary truncate"
                     >:{candidate.shortcode}:</span
                 >
                 <span
-                    class="ms-auto ps-2 text-xs text-zam-textMuted truncate max-w-[50%]"
+                    class="ms-auto ps-2 text-xs text-quark-textMuted truncate max-w-[50%]"
                     >{candidate.source === USER_EMOJI_SOURCE
                         ? t("messageInput.yourEmotes")
                         : (candidate.source ?? t("messageInput.custom"))}</span

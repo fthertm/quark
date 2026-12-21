@@ -1,5 +1,5 @@
 /**
- * A bounded cache of object URLs for plugin images (`zam.matrix.getImageUrl`),
+ * A bounded cache of object URLs for plugin images (`quark.matrix.getImageUrl`),
  * keyed by mxc URI. Entries are settled URLs only: a pending fetch is never
  * evicted, a failed fetch is not remembered (so a later call tries again), and
  * every URL this cache drops is revoked. Pure on purpose: the fetch and the

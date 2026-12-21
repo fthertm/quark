@@ -106,7 +106,7 @@ describe("muxOggOpus", () => {
         expect(pages[0].granule).toBe(0);
         expect(pages[1].flags & 0x02).toBe(0);
         expect(ascii(pages[1].data.subarray(0, 8))).toBe("OpusTags");
-        expect(ascii(pages[1].data.subarray(12, 15))).toBe("zam");
+        expect(ascii(pages[1].data.subarray(12, 17))).toBe("quark");
     });
 
     it("keeps page sequence numbers and the serial", () => {

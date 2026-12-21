@@ -12,7 +12,7 @@
 // The callback rides the same channels as legacy SSO (see loginRedirect.ts):
 //   - web:      this origin, `/?code=…&state=…`
 //   - Electron: `<local server>/sso-callback?code=…&state=…` over IPC
-//   - Android:  `moe.crafty.matrix:/oauth?code=…&state=…` deep link
+//   - Android:  `com.fatihertem.quark:/oauth?code=…&state=…` deep link
 //
 // The random `state` is the anti-forgery nonce (128 bits). The Matrix scopes
 // do not include `openid`, so no ID token is issued and there is no OIDC
@@ -34,13 +34,13 @@ import {
     openLoginUrl,
 } from "$lib/matrix/loginRedirect";
 
-const PENDING_KEY = "zam_oauth_pending";
-const CLIENTS_KEY = "zam_oauth_clients";
+const PENDING_KEY = "quark_oauth_pending";
+const CLIENTS_KEY = "quark_oauth_clients";
 /** An attempt older than this is abandoned. */
 const PENDING_TTL_MS = 30 * 60 * 1000;
 const DISCOVERY_TIMEOUT_MS = 8000;
 /** Where the project's public site lives: the `client_uri` off the web. */
-const PROJECT_URI = "https://matrix.crafty.moe";
+const PROJECT_URI = "https://quark.fatihertem.com";
 const ANDROID_REDIRECT = `${NATIVE_SCHEME}:/oauth`;
 
 export interface PendingOAuth {
@@ -138,7 +138,7 @@ export interface RedirectTarget {
  * Where the provider sends the browser back to, and how that is registered.
  * A https origin is a "web" client on its own site. Everything else is
  * "native": the Android custom scheme (reverse-DNS of `client_uri`'s host,
- * `moe.crafty.matrix` <-> `matrix.crafty.moe`), the Electron loopback server,
+ * `com.fatihertem.quark` <-> `matrix.crafty.moe`), the Electron loopback server,
  * or an http dev server, which the spec only allows for native clients.
  */
 export function redirectTarget(
@@ -276,7 +276,7 @@ export async function registerOAuthClient(
     }
     const grantTypes = client.grant_types ?? defaultGrants;
     if (grantTypes.some((g) => !supported.includes(g))) {
-        console.warn("[oauth] provider does not offer the grants Zam needs", {
+        console.warn("[oauth] provider does not offer the grants Quark needs", {
             wanted: grantTypes,
             supported,
         });
@@ -370,7 +370,7 @@ export async function ensureClientId(
     if (cached && cached.issuer === metadata.issuer) return cached.clientId;
 
     const clientId = await registerOAuthClient(metadata, {
-        client_name: "Zam",
+        client_name: "Quark",
         client_uri: target.clientUri,
         application_type: target.applicationType,
         redirect_uris: [registered],

@@ -178,6 +178,6 @@ export interface WidgetUrlContext {
     baseUrl: string;
     theme: "light" | "dark";
     language: string;
-    /** "moe.crafty.zam" */
+    /** "com.fatihertem.quark" */
     clientId: string;
 }

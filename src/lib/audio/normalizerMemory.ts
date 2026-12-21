@@ -10,7 +10,7 @@
  */
 import type { NormalizerState } from "./voiceNormalization";
 
-const STORAGE_KEY = "zam.voiceLevels.v1";
+const STORAGE_KEY = "quark.voiceLevels.v1";
 /** Older than this, a level is likely a different mic or room. */
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 /** Most voices kept; the least recently heard go first. */

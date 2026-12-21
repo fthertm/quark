@@ -80,7 +80,7 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="rename-attachment-title"
-        class="relative z-10 bg-zam-backgroundSecondary rounded-lg shadow-xl w-full max-w-xl max-h-full overflow-y-auto"
+        class="relative z-10 bg-quark-backgroundSecondary rounded-lg shadow-xl w-full max-w-xl max-h-full overflow-y-auto"
         use:focusTrap={{ onEscape: onClose }}
     >
         <form
@@ -104,17 +104,18 @@
                 <img
                     src={previewUrl}
                     alt=""
-                    class="max-h-[50vh] w-full object-contain rounded bg-zam-backgroundTertiary"
+                    class="max-h-[50vh] w-full object-contain rounded bg-quark-backgroundTertiary"
                 />
             {/if}
             <h2
                 id="rename-attachment-title"
-                class="text-lg font-bold text-zam-textPrimary"
+                class="text-lg font-bold text-quark-textPrimary"
             >
                 {t("renameAttachmentDialog.editAttachment")}
             </h2>
             <label class="flex flex-col gap-1.5">
-                <span class="text-xs font-bold uppercase text-zam-textSecondary"
+                <span
+                    class="text-xs font-bold uppercase text-quark-textSecondary"
                     >{t("renameAttachmentDialog.filename")}</span
                 >
                 <input
@@ -123,16 +124,16 @@
                     type="text"
                     spellcheck="false"
                     autocomplete="off"
-                    class="rounded bg-zam-backgroundTertiary px-3 py-2 text-sm text-zam-textPrimary outline-none focus:ring-2 focus:ring-zam-accent"
+                    class="rounded bg-quark-backgroundTertiary px-3 py-2 text-sm text-quark-textPrimary outline-none focus:ring-2 focus:ring-quark-accent"
                 />
             </label>
             {#if canSpoiler}
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary">
+                        <p class="text-sm text-quark-textPrimary">
                             {t("renameAttachmentDialog.markSpoiler")}
                         </p>
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t("renameAttachmentDialog.markSpoilerHint")}
                         </p>
                     </div>
@@ -147,10 +148,10 @@
             {#if gifToggle}
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary">
+                        <p class="text-sm text-quark-textPrimary">
                             {t("renameAttachmentDialog.playAsGif")}
                         </p>
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t("renameAttachmentDialog.playAsGifHint")}
                         </p>
                     </div>
@@ -164,10 +165,10 @@
             {#if onDirectChange}
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm text-zam-textPrimary">
+                        <p class="text-sm text-quark-textPrimary">
                             {t("messageInput.sendDirectly")}
                         </p>
-                        <p class="text-xs text-zam-textMuted">
+                        <p class="text-xs text-quark-textMuted">
                             {t("messageInput.directFileHint")}
                         </p>
                     </div>
@@ -182,14 +183,14 @@
                 <button
                     type="button"
                     onclick={onClose}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textPrimary hover:underline"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textPrimary hover:underline"
                 >
                     {t("common.cancel")}
                 </button>
                 <button
                     type="submit"
                     disabled={!cleaned}
-                    class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover disabled:opacity-50"
+                    class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover disabled:opacity-50"
                 >
                     {t("common.save")}
                 </button>

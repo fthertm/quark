@@ -1,5 +1,5 @@
 /**
- * Builds the per-plugin `zam` host object (spec §6). Every register/add/on
+ * Builds the per-plugin `quark` host object (spec §6). Every register/add/on
  * pushes an entry into the shared registry and returns a Disposable; every
  * Disposable is tracked so disposeAll() (disable/onunload) removes exactly
  * this plugin's contributions. The ONLY plugin module that imports client.ts.
@@ -8,7 +8,7 @@
  * startReply) routes through hostBridge, wired by later items.
  */
 import type { Manifest } from "./manifest";
-import type { ZamPluginApi, Disposable } from "./types";
+import type { QuarkPluginApi, Disposable } from "./types";
 import type { PluginRegistryData } from "./registry";
 import { addEntry } from "./registry";
 import {
@@ -100,7 +100,7 @@ export interface BuildHostApiOptions {
 }
 
 export interface PluginHost {
-    zam: ZamPluginApi;
+    quark: QuarkPluginApi;
     /** Tear down every registration + settings subscription this plugin made. */
     disposeAll(): void;
     /** Persist + broadcast new settings values (called by the settings form,
@@ -109,7 +109,9 @@ export interface PluginHost {
 }
 
 function warnNoopDisposable(what: string): Disposable {
-    console.warn(`[zam] ${what} is not wired yet (pending a later build item)`);
+    console.warn(
+        `[quark] ${what} is not wired yet (pending a later build item)`,
+    );
     return { dispose() {} };
 }
 
@@ -154,7 +156,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
     };
 
     // --- storage: per-plugin namespaced localStorage ---
-    const storageKey = (k: string) => `zam.plugin.${pluginId}.storage.${k}`;
+    const storageKey = (k: string) => `quark.plugin.${pluginId}.storage.${k}`;
     const storage = {
         get<T>(k: string, fb?: T): T {
             try {
@@ -248,7 +250,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
         },
     };
 
-    const zam: ZamPluginApi = {
+    const quark: QuarkPluginApi = {
         app: { version: appVersion },
         plugin: { id: pluginId, manifest },
 
@@ -267,7 +269,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
                     hostBridge.startReply(ctx);
                 } else {
                     console.warn(
-                        "[zam] composer.startReply is not wired yet (pending a later build item)",
+                        "[quark] composer.startReply is not wired yet (pending a later build item)",
                     );
                 }
             },
@@ -276,7 +278,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
                     hostBridge.startEdit(ctx);
                 } else {
                     console.warn(
-                        "[zam] composer.startEdit is not wired yet (no room area mounted)",
+                        "[quark] composer.startEdit is not wired yet (no room area mounted)",
                     );
                 }
             },
@@ -285,7 +287,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
                     hostBridge.insertText(ctx);
                 } else {
                     console.warn(
-                        "[zam] composer.insertText is not wired yet (no composer mounted)",
+                        "[quark] composer.insertText is not wired yet (no composer mounted)",
                     );
                 }
             },
@@ -427,7 +429,7 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
                 if (hostBridge.notify) {
                     hostBridge.notify(o);
                 } else {
-                    console.warn("[zam] ui.notify called before plugin boot");
+                    console.warn("[quark] ui.notify called before plugin boot");
                 }
             },
         },
@@ -694,5 +696,5 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
         stopPluginRingtonesOf(pluginId);
     };
 
-    return { zam, disposeAll, setSettings };
+    return { quark, disposeAll, setSettings };
 }

@@ -204,14 +204,14 @@
 
     const isSpace = $derived(room.isSpaceRoom());
 
-    // Plugin tabs (zam.room.addSettingsTab) this room gets, after Zam's own.
+    // Plugin tabs (quark.room.addSettingsTab) this room gets, after Zam's own.
     const pluginTabEntries = $derived(
         (void pluginRegistry.tick,
         pluginRegistry.roomSettingsTabs.filter((e) => {
             try {
                 return e.value.when?.({ roomId: room.roomId, isSpace }) ?? true;
             } catch (err) {
-                console.error("[zam] room settings tab when() threw", err);
+                console.error("[quark] room settings tab when() threw", err);
                 return false;
             }
         })),
@@ -1768,16 +1768,16 @@
 
 {#snippet stateLoading()}
     {#if stateLoadError}
-        <p class="text-sm text-zam-danger">
+        <p class="text-sm text-quark-danger">
             {stateLoadError}
         </p>
         <button
             onclick={loadFullState}
-            class="mt-2 px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors"
+            class="mt-2 px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors"
             >{t("common.retry")}</button
         >
     {:else}
-        <p class="text-sm text-zam-textMuted">
+        <p class="text-sm text-quark-textMuted">
             {t("common.loading")}
         </p>
     {/if}
@@ -1798,27 +1798,27 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="room-settings-title"
-        class="relative z-10 bg-zam-backgroundSecondary rounded-none md:rounded-xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden h-[100dvh] md:h-[85dvh]"
+        class="relative z-10 bg-quark-backgroundSecondary rounded-none md:rounded-xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden h-[100dvh] md:h-[85dvh]"
         use:focusTrap
     >
         <!-- Header. On a mobile sub-page the close button is replaced by a back
              arrow and the title names the category. -->
         <div
-            class="flex items-center gap-2 px-6 py-4 border-b border-zam-divider flex-shrink-0"
+            class="flex items-center gap-2 px-6 py-4 border-b border-quark-divider flex-shrink-0"
         >
             {#if view.mode === "detail"}
                 <button
                     bind:this={backButtonEl}
                     onclick={goBackToList}
                     aria-label={t("roomSettings.backToSettings")}
-                    class="-ms-2 p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                    class="-ms-2 p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                 >
                     <ArrowLeft class="mirror:-scale-x-100" size={20} />
                 </button>
             {/if}
             <h2
                 id="room-settings-title"
-                class="text-lg font-bold text-zam-textPrimary min-w-0 truncate flex-1"
+                class="text-lg font-bold text-quark-textPrimary min-w-0 truncate flex-1"
             >
                 {#if view.mode === "detail"}
                     <!-- This heading IS the dialog's accessible name
@@ -1834,7 +1834,7 @@
             <button
                 onclick={onClose}
                 aria-label={t("roomSettings.closeSettings")}
-                class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
             >
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"
                     ><path
@@ -1854,13 +1854,13 @@
                             selectedTab = tab.id;
                             showInvite = false;
                         }}
-                        class="w-full flex items-center justify-between gap-3 px-6 py-3.5 text-start text-base font-medium text-zam-textPrimary hover:bg-zam-messageHover active:bg-zam-messageHover transition-colors"
+                        class="w-full flex items-center justify-between gap-3 px-6 py-3.5 text-start text-base font-medium text-quark-textPrimary hover:bg-quark-messageHover active:bg-quark-messageHover transition-colors"
                     >
                         <span class="min-w-0 truncate">{tab.label}</span>
                         <ChevronRight
                             size={20}
                             aria-hidden="true"
-                            class="mirror:-scale-x-100 flex-shrink-0 text-zam-textMuted"
+                            class="mirror:-scale-x-100 flex-shrink-0 text-quark-textMuted"
                         />
                     </button>
                 {/each}
@@ -1870,7 +1870,7 @@
                 {#if view.mode === "desktop"}
                     <!-- Desktop: category sidebar beside the active panel. -->
                     <nav
-                        class="flex flex-col flex-shrink-0 w-40 gap-0.5 border-e border-zam-divider px-2 py-3 min-h-0 overflow-y-auto overscroll-contain"
+                        class="flex flex-col flex-shrink-0 w-40 gap-0.5 border-e border-quark-divider px-2 py-3 min-h-0 overflow-y-auto overscroll-contain"
                     >
                         {#each tabs as tab (tab.id)}
                             <button
@@ -1880,11 +1880,12 @@
                                     showInvite = false;
                                 }}
                                 class="flex-shrink-0 w-full whitespace-nowrap text-start px-3 py-2 rounded text-sm font-medium transition-colors"
-                                class:bg-zam-messageHover={activeTab === tab.id}
-                                class:text-zam-textPrimary={activeTab ===
+                                class:bg-quark-messageHover={activeTab ===
                                     tab.id}
-                                class:text-zam-textMuted={activeTab !== tab.id}
-                                >{tab.label}</button
+                                class:text-quark-textPrimary={activeTab ===
+                                    tab.id}
+                                class:text-quark-textMuted={activeTab !==
+                                    tab.id}>{tab.label}</button
                             >
                         {/each}
                     </nav>
@@ -1894,14 +1895,14 @@
                 <div class="flex-1 overflow-y-auto p-4 md:p-6 min-w-0">
                     {#if stateTrust.unverified}
                         <div
-                            class="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-zam-textPrimary"
+                            class="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-quark-textPrimary"
                             role="note"
                             title={stateTrust.tooltip}
                         >
                             <p class="font-semibold text-amber-400">
                                 {stateTrust.label}
                             </p>
-                            <p class="mt-1 text-zam-textMuted">
+                            <p class="mt-1 text-quark-textMuted">
                                 {stateTrust.tooltip}
                             </p>
                         </div>
@@ -1912,7 +1913,7 @@
                         {@const tab = activePluginTab}
                         {#key `${tab.entryId}:${room.roomId}`}
                             <div
-                                data-zam-plugin={tab.pluginId}
+                                data-quark-plugin={tab.pluginId}
                                 use:pluginMount={(el) =>
                                     tab.value.render(el, {
                                         roomId: room.roomId,
@@ -1926,13 +1927,13 @@
                             <!-- Avatar -->
                             <div>
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                 >
                                     {t("roomSettings.roomAvatar")}
                                 </p>
                                 <div class="flex items-center gap-4">
                                     <div
-                                        class="w-16 h-16 rounded-full bg-zam-backgroundTertiary overflow-hidden flex-shrink-0 flex items-center justify-center"
+                                        class="w-16 h-16 rounded-full bg-quark-backgroundTertiary overflow-hidden flex-shrink-0 flex items-center justify-center"
                                     >
                                         {#if currentAvatarUrl}
                                             <img
@@ -1942,7 +1943,7 @@
                                             />
                                         {:else}
                                             <span
-                                                class="text-2xl font-bold text-zam-textMuted"
+                                                class="text-2xl font-bold text-quark-textMuted"
                                                 >{room.name?.[0]?.toUpperCase() ??
                                                     "#"}</span
                                             >
@@ -1950,7 +1951,7 @@
                                     </div>
                                     {#if canEditState}
                                         <label
-                                            class="cursor-pointer px-3 py-1.5 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-medium transition-colors {avatarUploading
+                                            class="cursor-pointer px-3 py-1.5 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-medium transition-colors {avatarUploading
                                                 ? 'opacity-50 pointer-events-none'
                                                 : ''}"
                                         >
@@ -1973,14 +1974,14 @@
                             <div>
                                 <label
                                     for="room-settings-name"
-                                    class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
+                                    class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
                                     >{t("roomSettings.roomName")}</label
                                 >
                                 <input
                                     id="room-settings-name"
                                     bind:value={nameInput}
                                     disabled={!canEditState}
-                                    class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+                                    class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                                 />
                             </div>
 
@@ -1988,7 +1989,7 @@
                             <div>
                                 <label
                                     for="room-settings-topic"
-                                    class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
+                                    class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
                                     >{t("common.topic")}</label
                                 >
                                 <textarea
@@ -1996,12 +1997,12 @@
                                     bind:value={topicInput}
                                     disabled={!canEditState}
                                     rows="3"
-                                    class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 resize-none disabled:opacity-50"
+                                    class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 resize-none disabled:opacity-50"
                                 ></textarea>
                             </div>
 
                             {#if generalError}<p
-                                    class="text-sm text-zam-danger"
+                                    class="text-sm text-quark-danger"
                                 >
                                     {generalError}
                                 </p>{/if}
@@ -2009,7 +2010,7 @@
                                 <button
                                     onclick={saveGeneral}
                                     disabled={generalSaving}
-                                    class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                    class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                     >{generalSaving
                                         ? t("common.saving")
                                         : generalSuccess
@@ -2022,10 +2023,10 @@
 
                             <NicknameSection roomId={room.roomId} {isSpace} />
                             <div
-                                class="pt-4 mt-2 border-t border-zam-backgroundTertiary space-y-3"
+                                class="pt-4 mt-2 border-t border-quark-backgroundTertiary space-y-3"
                             >
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                 >
                                     {t("roomSettings.advanced")}
                                 </p>
@@ -2033,7 +2034,7 @@
                                 <!-- Room / Space ID (read-only, copyable) -->
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1.5"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
                                     >
                                         {isSpace
                                             ? t("roomSettings.spaceId")
@@ -2041,13 +2042,13 @@
                                     </p>
                                     <div class="flex items-center gap-2">
                                         <code
-                                            class="flex-1 min-w-0 select-all truncate bg-zam-backgroundTertiary text-zam-textPrimary text-xs font-mono rounded px-3 py-2 streamer-hide"
+                                            class="flex-1 min-w-0 select-all truncate bg-quark-backgroundTertiary text-quark-textPrimary text-xs font-mono rounded px-3 py-2 streamer-hide"
                                             title={room.roomId}
                                             >{room.roomId}</code
                                         >
                                         <button
                                             onclick={copyRoomId}
-                                            class="flex-shrink-0 px-3 py-2 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary text-sm font-medium transition-colors"
+                                            class="flex-shrink-0 px-3 py-2 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary text-sm font-medium transition-colors"
                                             >{idCopied
                                                 ? t("roomSettings.copied")
                                                 : t("common.copy")}</button
@@ -2057,14 +2058,14 @@
 
                                 {#if !isSpace && roomVersionCap}
                                     <div class="space-y-2">
-                                        <p class="text-xs text-zam-textMuted">
+                                        <p class="text-xs text-quark-textMuted">
                                             {t("roomSettings.roomVersionV", {
                                                 getVersion: room.getVersion(),
                                             })}
                                         </p>
                                         {#if upgradeState.isCurrentLatest || !upgradeState.available}
                                             <p
-                                                class="text-sm text-zam-textMuted"
+                                                class="text-sm text-quark-textMuted"
                                             >
                                                 {upgradeState.reason}
                                             </p>
@@ -2074,7 +2075,7 @@
                                                     upgradeShowConfirm = true;
                                                     upgradeError = "";
                                                 }}
-                                                class="px-4 py-2 bg-zam-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors"
+                                                class="px-4 py-2 bg-quark-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors"
                                                 >{t(
                                                     "roomSettings.upgradeRoom",
                                                 )}</button
@@ -2082,7 +2083,7 @@
                                         {:else}
                                             <div class="space-y-2">
                                                 <p
-                                                    class="text-sm text-zam-textPrimary"
+                                                    class="text-sm text-quark-textPrimary"
                                                 >
                                                     {t(
                                                         "roomSettings.thisCreatesANewRoomOn",
@@ -2094,15 +2095,15 @@
                                                 </p>
                                                 {#if roomVersionHasImmutableCreators(upgradeState.recommendedVersion)}
                                                     <details
-                                                        class="rounded border border-zam-divider px-3 py-2"
+                                                        class="rounded border border-quark-divider px-3 py-2"
                                                     >
                                                         <summary
-                                                            class="cursor-pointer select-none text-sm text-zam-textPrimary"
+                                                            class="cursor-pointer select-none text-sm text-quark-textPrimary"
                                                             >{t(
                                                                 "roomSettings.additionalCreators",
                                                             )}
                                                             <span
-                                                                class="text-xs text-zam-textMuted"
+                                                                class="text-xs text-quark-textMuted"
                                                                 >{t(
                                                                     "quickActions.optional",
                                                                 )}</span
@@ -2112,7 +2113,7 @@
                                                             class="mt-2 flex flex-col gap-2"
                                                         >
                                                             <p
-                                                                class="text-xs text-zam-textMuted"
+                                                                class="text-xs text-quark-textMuted"
                                                             >
                                                                 {t(
                                                                     "roomSettings.additionalCreatorsHint",
@@ -2133,7 +2134,7 @@
                                                     </details>
                                                 {/if}
                                                 {#if upgradeError}<p
-                                                        class="text-sm text-zam-danger"
+                                                        class="text-sm text-quark-danger"
                                                     >
                                                         {upgradeError}
                                                     </p>{/if}
@@ -2141,7 +2142,7 @@
                                                     <button
                                                         onclick={doUpgradeRoom}
                                                         disabled={upgrading}
-                                                        class="px-4 py-2 bg-zam-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                                        class="px-4 py-2 bg-quark-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                                         >{upgrading
                                                             ? t(
                                                                   "roomSettings.upgrading",
@@ -2158,7 +2159,7 @@
                                                                 [];
                                                         }}
                                                         disabled={upgrading}
-                                                        class="px-4 py-2 rounded text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                                        class="px-4 py-2 rounded text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                                         >{t(
                                                             "common.cancel",
                                                         )}</button
@@ -2179,7 +2180,7 @@
                             <div class="space-y-5">
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.whoCanJoin")}
                                     </p>
@@ -2194,10 +2195,10 @@
                                                     type="radio"
                                                     bind:group={joinRule}
                                                     {value}
-                                                    class="accent-zam-accent"
+                                                    class="accent-quark-accent"
                                                 />
                                                 <span
-                                                    class="text-sm text-zam-textPrimary"
+                                                    class="text-sm text-quark-textPrimary"
                                                     >{label}</span
                                                 >
                                             </label>
@@ -2212,10 +2213,10 @@
                                                 bind:group={joinRule}
                                                 value={RESTRICTED_JOIN_RULE}
                                                 disabled={!restrictedJoin.available}
-                                                class="accent-zam-accent"
+                                                class="accent-quark-accent"
                                             />
                                             <span
-                                                class="text-sm text-zam-textPrimary"
+                                                class="text-sm text-quark-textPrimary"
                                                 >{parentSpaceNames
                                                     ? t(
                                                           "roomSettings.spaceMembersAnyoneInCanJoin",
@@ -2228,7 +2229,7 @@
                                         </label>
                                         {#if restrictedJoin.reason}
                                             <p
-                                                class="text-xs text-zam-textMuted ms-6"
+                                                class="text-xs text-quark-textMuted ms-6"
                                             >
                                                 {restrictedJoin.reason}
                                             </p>
@@ -2238,7 +2239,7 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.messageHistory")}
                                     </p>
@@ -2255,10 +2256,10 @@
                                                         historyVisibility
                                                     }
                                                     {value}
-                                                    class="accent-zam-accent"
+                                                    class="accent-quark-accent"
                                                 />
                                                 <span
-                                                    class="text-sm text-zam-textPrimary"
+                                                    class="text-sm text-quark-textPrimary"
                                                     >{label}</span
                                                 >
                                             </label>
@@ -2268,7 +2269,7 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.guestAccess")}
                                     </p>
@@ -2281,16 +2282,18 @@
                                             type="checkbox"
                                             bind:checked={guestAccessAllowed}
                                             disabled={!canEditState}
-                                            class="accent-zam-accent"
+                                            class="accent-quark-accent"
                                         />
                                         <span
-                                            class="text-sm text-zam-textPrimary"
+                                            class="text-sm text-quark-textPrimary"
                                             >{t(
                                                 "roomSettings.allowGuestsToJoinWithoutAn",
                                             )}</span
                                         >
                                     </label>
-                                    <p class="text-xs text-zam-textMuted mt-1">
+                                    <p
+                                        class="text-xs text-quark-textMuted mt-1"
+                                    >
                                         {t(
                                             "roomSettings.guestsAreAnonymousAccountsTheHomeserver",
                                         )}
@@ -2299,7 +2302,7 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.discoverability")}
                                     </p>
@@ -2321,10 +2324,10 @@
                                             disabled={!canEditState ||
                                                 dirSaving ||
                                                 !dirLoaded}
-                                            class="accent-zam-accent"
+                                            class="accent-quark-accent"
                                         />
                                         <span
-                                            class="text-sm text-zam-textPrimary"
+                                            class="text-sm text-quark-textPrimary"
                                             >{isSpace
                                                 ? t(
                                                       "roomSettings.listThisSpaceInTheServerDirectory",
@@ -2334,7 +2337,9 @@
                                                   )}</span
                                         >
                                     </label>
-                                    <p class="text-xs text-zam-textMuted mt-1">
+                                    <p
+                                        class="text-xs text-quark-textMuted mt-1"
+                                    >
                                         {isSpace
                                             ? t(
                                                   "roomSettings.listsTheSpaceByIdBeingFound",
@@ -2344,7 +2349,7 @@
                                               )}
                                     </p>
                                     {#if dirError}<p
-                                            class="text-sm text-zam-danger mt-1"
+                                            class="text-sm text-quark-danger mt-1"
                                         >
                                             {dirError}
                                         </p>{/if}
@@ -2352,11 +2357,13 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.addresses")}
                                     </p>
-                                    <p class="text-xs text-zam-textMuted mb-2">
+                                    <p
+                                        class="text-xs text-quark-textMuted mb-2"
+                                    >
                                         {isSpace
                                             ? t(
                                                   "roomSettings.aPublishedAddressLetsPeopleFindSpace",
@@ -2366,14 +2373,14 @@
                                               )}
                                     </p>
                                     {#if !aliasesLoaded}
-                                        <p class="text-xs text-zam-textMuted">
+                                        <p class="text-xs text-quark-textMuted">
                                             {t("roomSettings.loadingAddresses")}
                                         </p>
                                     {:else}
                                         {#if sortedAliases.length === 0}
                                             {#if !aliasError}
                                                 <p
-                                                    class="text-xs text-zam-textMuted"
+                                                    class="text-xs text-quark-textMuted"
                                                 >
                                                     {t(
                                                         "roomSettings.noAddressesYet",
@@ -2387,13 +2394,13 @@
                                                         class="flex items-center gap-2 min-w-0"
                                                     >
                                                         <span
-                                                            class="text-sm text-zam-textPrimary font-mono truncate"
+                                                            class="text-sm text-quark-textPrimary font-mono truncate"
                                                             title={alias}
                                                             >{alias}</span
                                                         >
                                                         {#if alias === canonicalAlias}
                                                             <span
-                                                                class="shrink-0 text-[10px] uppercase tracking-wide bg-zam-accent text-white rounded px-1.5 py-0.5"
+                                                                class="shrink-0 text-[10px] uppercase tracking-wide bg-quark-accent text-white rounded px-1.5 py-0.5"
                                                                 >{t(
                                                                     "roomSettings.main",
                                                                 )}</span
@@ -2409,7 +2416,7 @@
                                                                 "roomSettings.remove",
                                                                 { alias },
                                                             )}
-                                                            class="ms-auto shrink-0 text-xs text-zam-danger hover:underline disabled:opacity-50"
+                                                            class="ms-auto shrink-0 text-xs text-quark-danger hover:underline disabled:opacity-50"
                                                             >{t(
                                                                 "common.remove",
                                                             )}</button
@@ -2425,7 +2432,7 @@
                                             >
                                                 <label class="flex-1 min-w-0">
                                                     <span
-                                                        class="block text-xs text-zam-textMuted mb-1"
+                                                        class="block text-xs text-quark-textMuted mb-1"
                                                         >{t(
                                                             "roomSettings.mainAddress",
                                                         )}</span
@@ -2435,7 +2442,7 @@
                                                             mainAliasChoice
                                                         }
                                                         disabled={aliasBusy}
-                                                        class="w-full px-2 py-1.5 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded border border-zam-divider disabled:opacity-50"
+                                                        class="w-full px-2 py-1.5 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded border border-quark-divider disabled:opacity-50"
                                                     >
                                                         <option value=""
                                                             >{t(
@@ -2454,7 +2461,7 @@
                                                     onclick={saveMainAlias}
                                                     disabled={aliasBusy ||
                                                         !mainAliasDirty}
-                                                    class="shrink-0 px-3 py-1.5 bg-zam-accent hover:bg-zam-accentHover text-white rounded text-sm font-medium transition-colors disabled:opacity-50"
+                                                    class="shrink-0 px-3 py-1.5 bg-quark-accent hover:bg-quark-accentHover text-white rounded text-sm font-medium transition-colors disabled:opacity-50"
                                                     >{t(
                                                         "roomSettings.set",
                                                     )}</button
@@ -2466,7 +2473,7 @@
                                             class="flex items-center gap-1.5 mt-3"
                                         >
                                             <span
-                                                class="text-sm text-zam-textMuted shrink-0"
+                                                class="text-sm text-quark-textMuted shrink-0"
                                                 >#</span
                                             >
                                             <input
@@ -2488,10 +2495,10 @@
                                                         addAlias();
                                                     }
                                                 }}
-                                                class="flex-1 min-w-0 px-2 py-1.5 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded border border-zam-divider disabled:opacity-50"
+                                                class="flex-1 min-w-0 px-2 py-1.5 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded border border-quark-divider disabled:opacity-50"
                                             />
                                             <span
-                                                class="text-sm text-zam-textMuted shrink-0 max-w-[40%] truncate"
+                                                class="text-sm text-quark-textMuted shrink-0 max-w-[40%] truncate"
                                                 title={ownServer}
                                                 >:{ownServer}</span
                                             >
@@ -2500,27 +2507,27 @@
                                                 disabled={addAliasBusy ||
                                                     !ownServer ||
                                                     !newAliasCheck.valid}
-                                                class="shrink-0 px-3 py-1.5 bg-zam-accent hover:bg-zam-accentHover text-white rounded text-sm font-medium transition-colors disabled:opacity-50"
+                                                class="shrink-0 px-3 py-1.5 bg-quark-accent hover:bg-quark-accentHover text-white rounded text-sm font-medium transition-colors disabled:opacity-50"
                                                 >{t("common.add")}</button
                                             >
                                         </div>
                                         {#if newAliasLocalpart.trim() && newAliasCheck.reason}
                                             <p
-                                                class="text-xs text-zam-danger mt-1"
+                                                class="text-xs text-quark-danger mt-1"
                                             >
                                                 {newAliasCheck.reason}
                                             </p>
                                         {/if}
                                     {/if}
                                     {#if aliasError}<p
-                                            class="text-sm text-zam-danger mt-1"
+                                            class="text-sm text-quark-danger mt-1"
                                         >
                                             {aliasError}
                                         </p>{/if}
                                 </div>
 
                                 {#if accessError}<p
-                                        class="text-sm text-zam-danger"
+                                        class="text-sm text-quark-danger"
                                     >
                                         {accessError}
                                     </p>{/if}
@@ -2528,7 +2535,7 @@
                                     <button
                                         onclick={saveAccess}
                                         disabled={accessSaving}
-                                        class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                        class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                         >{accessSaving
                                             ? t("common.saving")
                                             : accessSuccess
@@ -2541,11 +2548,13 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.serverAccessControl")}
                                     </p>
-                                    <p class="text-xs text-zam-textMuted mb-3">
+                                    <p
+                                        class="text-xs text-quark-textMuted mb-3"
+                                    >
                                         {t(
                                             "roomSettings.controlWhichHomeserversMayParticipateIn",
                                         )} <code>*</code>
@@ -2558,7 +2567,7 @@
 
                                     {#if !aclPresent}
                                         <p
-                                            class="text-xs text-zam-textMuted mb-3"
+                                            class="text-xs text-quark-textMuted mb-3"
                                         >
                                             {t(
                                                 "roomSettings.noServerAclIsSetAll",
@@ -2568,7 +2577,7 @@
 
                                     <label
                                         for="acl-allow"
-                                        class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1"
+                                        class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1"
                                         >{t(
                                             "roomSettings.allowedServersOnePerLine",
                                         )}</label
@@ -2579,12 +2588,12 @@
                                         rows="3"
                                         disabled={!canEditServerAcl}
                                         placeholder="*"
-                                        class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50 font-mono"
+                                        class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50 font-mono"
                                     ></textarea>
 
                                     <label
                                         for="acl-deny"
-                                        class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-1 mt-3"
+                                        class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1 mt-3"
                                         >{t(
                                             "roomSettings.deniedServersOnePerLine",
                                         )}</label
@@ -2594,17 +2603,17 @@
                                         bind:value={aclDenyText}
                                         rows="3"
                                         disabled={!canEditServerAcl}
-                                        class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50 font-mono"
+                                        class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50 font-mono"
                                     ></textarea>
 
                                     <label
-                                        class="flex items-center gap-2 mt-3 text-sm text-zam-textPrimary"
+                                        class="flex items-center gap-2 mt-3 text-sm text-quark-textPrimary"
                                     >
                                         <input
                                             type="checkbox"
                                             bind:checked={aclAllowIp}
                                             disabled={!canEditServerAcl}
-                                            class="accent-zam-accent"
+                                            class="accent-quark-accent"
                                         />
                                         {t(
                                             "roomSettings.allowServersIdentifiedByARaw",
@@ -2615,7 +2624,7 @@
                                         <div class="mt-3 space-y-1">
                                             {#each aclWarnings as w}
                                                 <p
-                                                    class="text-sm text-zam-danger"
+                                                    class="text-sm text-quark-danger"
                                                 >
                                                     <TriangleAlert
                                                         size={14}
@@ -2627,7 +2636,7 @@
                                         </div>
                                     {/if}
                                     {#if aclError}<p
-                                            class="text-sm text-zam-danger mt-2"
+                                            class="text-sm text-quark-danger mt-2"
                                         >
                                             {aclError}
                                         </p>{/if}
@@ -2636,7 +2645,7 @@
                                         <button
                                             onclick={saveServerAcl}
                                             disabled={aclSaving}
-                                            class="mt-3 px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                            class="mt-3 px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                             >{aclSaving
                                                 ? t("common.saving")
                                                 : aclSuccess
@@ -2647,7 +2656,7 @@
                                         >
                                     {:else}
                                         <p
-                                            class="text-xs text-zam-textMuted mt-2"
+                                            class="text-xs text-quark-textMuted mt-2"
                                         >
                                             {t(
                                                 "roomSettings.youDoNotHavePermissionTo",
@@ -2658,11 +2667,11 @@
 
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.policyServer")}
                                     </p>
-                                    <p class="text-sm text-zam-textPrimary">
+                                    <p class="text-sm text-quark-textPrimary">
                                         {policyServer
                                             ? policyServer.via
                                             : t(
@@ -2671,7 +2680,7 @@
                                     </p>
                                     {#if policyServer}
                                         <p
-                                            class="text-xs text-zam-textMuted mt-1"
+                                            class="text-xs text-quark-textMuted mt-1"
                                         >
                                             {t("roomSettings.policyServerHint")}
                                         </p>
@@ -2685,11 +2694,11 @@
                         <div class="space-y-5">
                             <div>
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                 >
                                     {t("common.notifications")}
                                 </p>
-                                <p class="text-xs text-zam-textMuted mb-3">
+                                <p class="text-xs text-quark-textMuted mb-3">
                                     {isSpace
                                         ? t(
                                               "roomSettings.chooseHowThisSpaceNotifiesYou",
@@ -2721,12 +2730,12 @@
                                             disabled={notifSaving}
                                             onclick={() =>
                                                 applyNotification(val)}
-                                            class="w-full text-start px-3 py-2 rounded flex items-start gap-3 transition-colors hover:bg-zam-messageHover disabled:opacity-60"
-                                            class:bg-zam-messageHover={notifSetting ===
+                                            class="w-full text-start px-3 py-2 rounded flex items-start gap-3 transition-colors hover:bg-quark-messageHover disabled:opacity-60"
+                                            class:bg-quark-messageHover={notifSetting ===
                                                 val}
                                         >
                                             <span
-                                                class="mt-0.5 w-3 flex items-center justify-center flex-shrink-0 text-zam-accent"
+                                                class="mt-0.5 w-3 flex items-center justify-center flex-shrink-0 text-quark-accent"
                                             >
                                                 {#if notifSetting === val}<Circle
                                                         size={8}
@@ -2735,11 +2744,11 @@
                                             </span>
                                             <span class="min-w-0">
                                                 <span
-                                                    class="block text-sm font-medium text-zam-textPrimary"
+                                                    class="block text-sm font-medium text-quark-textPrimary"
                                                     >{label}</span
                                                 >
                                                 <span
-                                                    class="block text-xs text-zam-textMuted"
+                                                    class="block text-xs text-quark-textMuted"
                                                     >{desc}</span
                                                 >
                                             </span>
@@ -2749,11 +2758,11 @@
                             </div>
                             <div>
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                 >
                                     {t("roomSettings.readReceipts")}
                                 </p>
-                                <p class="text-xs text-zam-textMuted mb-3">
+                                <p class="text-xs text-quark-textMuted mb-3">
                                     {isSpace
                                         ? t(
                                               "roomSettings.readReceiptsSpaceHelp",
@@ -2777,12 +2786,12 @@
                                                     room.roomId,
                                                     val,
                                                 )}
-                                            class="w-full text-start px-3 py-2 rounded flex items-start gap-3 transition-colors hover:bg-zam-messageHover"
-                                            class:bg-zam-messageHover={receiptChoice ===
+                                            class="w-full text-start px-3 py-2 rounded flex items-start gap-3 transition-colors hover:bg-quark-messageHover"
+                                            class:bg-quark-messageHover={receiptChoice ===
                                                 val}
                                         >
                                             <span
-                                                class="mt-0.5 w-3 flex items-center justify-center flex-shrink-0 text-zam-accent"
+                                                class="mt-0.5 w-3 flex items-center justify-center flex-shrink-0 text-quark-accent"
                                             >
                                                 {#if receiptChoice === val}<Circle
                                                         size={8}
@@ -2791,11 +2800,11 @@
                                             </span>
                                             <span class="min-w-0">
                                                 <span
-                                                    class="block text-sm font-medium text-zam-textPrimary"
+                                                    class="block text-sm font-medium text-quark-textPrimary"
                                                     >{label}</span
                                                 >
                                                 <span
-                                                    class="block text-xs text-zam-textMuted"
+                                                    class="block text-xs text-quark-textMuted"
                                                     >{desc}</span
                                                 >
                                             </span>
@@ -2805,7 +2814,7 @@
                             </div>
                             <div>
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                 >
                                     {t("roomSettings.mediaPreviews")}
                                 </p>
@@ -2813,7 +2822,7 @@
                                     value={mediaPreviewOverride ?? "default"}
                                     onchange={onRoomMediaPreviewsChange}
                                     aria-label={t("roomSettings.mediaPreviews")}
-                                    class="w-full px-2 py-1.5 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded border border-zam-divider"
+                                    class="w-full px-2 py-1.5 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded border border-quark-divider"
                                 >
                                     <option value="default"
                                         >{t(
@@ -2843,19 +2852,19 @@
                         <div class="space-y-5">
                             <div>
                                 <p
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                 >
                                     {t("roomSettings.encryption")}
                                 </p>
                                 <span
                                     class="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase {encrypted
-                                        ? 'bg-zam-accent/20 text-zam-accent'
-                                        : 'bg-zam-messageHover text-zam-textMuted'}"
+                                        ? 'bg-quark-accent/20 text-quark-accent'
+                                        : 'bg-quark-messageHover text-quark-textMuted'}"
                                     >{encrypted
                                         ? t("roomSettings.encrypted")
                                         : t("roomSettings.notEncrypted")}</span
                                 >
-                                <p class="text-xs text-zam-textMuted mt-2">
+                                <p class="text-xs text-quark-textMuted mt-2">
                                     {#if encrypted}
                                         {t(
                                             "roomSettings.messagesInThisRoomAreEnd",
@@ -2869,28 +2878,34 @@
                             {#if encrypted}
                                 <div>
                                     <p
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide mb-2"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
                                     >
                                         {t("roomSettings.roomKey")}
                                     </p>
-                                    <p class="text-xs text-zam-textMuted mb-2">
+                                    <p
+                                        class="text-xs text-quark-textMuted mb-2"
+                                    >
                                         {t("roomSettings.resetRoomKeyHint")}
                                     </p>
                                     <button
                                         onclick={doResetRoomKey}
                                         disabled={roomKeyResetting}
-                                        class="px-4 py-2 bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                        class="px-4 py-2 bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary rounded font-medium text-sm transition-colors disabled:opacity-50"
                                         >{t(
                                             "roomSettings.resetRoomKey",
                                         )}</button
                                     >
                                     {#if roomKeyResetDone}
-                                        <p class="text-sm text-zam-online mt-2">
+                                        <p
+                                            class="text-sm text-quark-online mt-2"
+                                        >
                                             {t("crypto.roomKeyDiscarded")}
                                         </p>
                                     {/if}
                                     {#if roomKeyResetError}
-                                        <p class="text-sm text-zam-danger mt-2">
+                                        <p
+                                            class="text-sm text-quark-danger mt-2"
+                                        >
                                             {roomKeyResetError}
                                         </p>
                                     {/if}
@@ -2899,7 +2914,7 @@
 
                             {#if !encrypted}
                                 {#if !encState.canEnable}
-                                    <p class="text-sm text-zam-textMuted">
+                                    <p class="text-sm text-quark-textMuted">
                                         {encState.reason}
                                     </p>
                                 {:else if !encShowConfirm}
@@ -2909,7 +2924,7 @@
                                             encConfirmInput = "";
                                             encError = "";
                                         }}
-                                        class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors"
+                                        class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors"
                                         >{t(
                                             "roomSettings.enableEncryption",
                                         )}</button
@@ -2918,7 +2933,7 @@
                                     <div class="space-y-2">
                                         <label
                                             for="room-settings-enc-confirm"
-                                            class="block text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                            class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                             >{t("roomSettings.typeToConfirm", {
                                                 ENABLE_ENCRYPTION_CONFIRM_PHRASE,
                                             })}</label
@@ -2927,10 +2942,10 @@
                                             id="room-settings-enc-confirm"
                                             bind:value={encConfirmInput}
                                             placeholder={ENABLE_ENCRYPTION_CONFIRM_PHRASE}
-                                            class="w-full bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50"
+                                            class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50"
                                         />
                                         {#if encError}<p
-                                                class="text-sm text-zam-danger"
+                                                class="text-sm text-quark-danger"
                                             >
                                                 {encError}
                                             </p>{/if}
@@ -2941,7 +2956,7 @@
                                                     !matchesEnableEncryptionConfirmation(
                                                         encConfirmInput,
                                                     )}
-                                                class="px-4 py-2 bg-zam-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                                class="px-4 py-2 bg-quark-danger hover:opacity-90 text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                                 >{encEnabling
                                                     ? t("roomSettings.enabling")
                                                     : t(
@@ -2955,7 +2970,7 @@
                                                     encError = "";
                                                 }}
                                                 disabled={encEnabling}
-                                                class="px-4 py-2 rounded text-sm font-medium text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                                class="px-4 py-2 rounded text-sm font-medium text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                                 >{t("common.cancel")}</button
                                             >
                                         </div>
@@ -2985,7 +3000,7 @@
                                             ),
                                         )}
                                     {disabled}
-                                    class="w-16 bg-zam-backgroundTertiary text-zam-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 text-center disabled:opacity-50"
+                                    class="w-16 bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 text-center disabled:opacity-50"
                                 />
                             {/snippet}
                             {#snippet scalarRow(
@@ -2999,7 +3014,7 @@
                                         class="flex flex-wrap items-center gap-x-3 gap-y-2"
                                     >
                                         <span
-                                            class="text-sm text-zam-textPrimary"
+                                            class="text-sm text-quark-textPrimary"
                                             >{label}</span
                                         >
                                         <div
@@ -3011,14 +3026,14 @@
                                                 !canEditState,
                                             )}
                                             <span
-                                                class="text-xs text-zam-textMuted w-16"
+                                                class="text-xs text-quark-textMuted w-16"
                                                 >{plLabel(value)}</span
                                             >
                                         </div>
                                     </div>
                                     {#if hint}
                                         <p
-                                            class="text-[11px] text-zam-textMuted"
+                                            class="text-[11px] text-quark-textMuted"
                                         >
                                             {hint}
                                         </p>
@@ -3026,7 +3041,7 @@
                                 </div>
                             {/snippet}
 
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {t(
                                     "roomSettings.powerLevelRequiredForEachAction",
                                 )}
@@ -3036,7 +3051,7 @@
                             {:else}
                                 {#if encrypted && !isSpace}
                                     <p
-                                        class="text-xs text-zam-textMuted italic"
+                                        class="text-xs text-quark-textMuted italic"
                                     >
                                         {t("roomSettings.perm.encryptedNote")}
                                     </p>
@@ -3046,7 +3061,7 @@
                                     {#if entries.length > 0}
                                         <div class="space-y-3">
                                             <h4
-                                                class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                             >
                                                 {t(
                                                     PERM_GROUP_LABEL_KEYS[
@@ -3071,7 +3086,7 @@
                                                         class:opacity-60={locked}
                                                     >
                                                         <span
-                                                            class="text-sm text-zam-textPrimary"
+                                                            class="text-sm text-quark-textPrimary"
                                                             title={entry.types
                                                                 .map(
                                                                     ([type]) =>
@@ -3085,7 +3100,7 @@
                                                         {#if !locked}
                                                             {#if rs.inherited}
                                                                 <span
-                                                                    class="text-[11px] text-zam-textMuted"
+                                                                    class="text-[11px] text-quark-textMuted"
                                                                     >{t(
                                                                         "roomSettings.perm.inherited",
                                                                     )}</span
@@ -3093,7 +3108,7 @@
                                                             {/if}
                                                             {#if rs.mixed}
                                                                 <span
-                                                                    class="text-[11px] text-zam-textMuted italic"
+                                                                    class="text-[11px] text-quark-textMuted italic"
                                                                     title={t(
                                                                         "roomSettings.perm.mixedHint",
                                                                     )}
@@ -3105,7 +3120,7 @@
                                                             {#if !rs.inherited && canEditState}
                                                                 <button
                                                                     type="button"
-                                                                    class="text-[11px] text-zam-accent hover:underline"
+                                                                    class="text-[11px] text-quark-accent hover:underline"
                                                                     onclick={() =>
                                                                         (plEvents =
                                                                             withRowLevel(
@@ -3135,7 +3150,7 @@
                                                                     locked,
                                                             )}
                                                             <span
-                                                                class="text-xs text-zam-textMuted w-16"
+                                                                class="text-xs text-quark-textMuted w-16"
                                                                 >{plLabel(
                                                                     rs.level,
                                                                 )}</span
@@ -3144,7 +3159,7 @@
                                                     </div>
                                                     {#if locked}
                                                         <p
-                                                            class="text-[11px] text-zam-textMuted"
+                                                            class="text-[11px] text-quark-textMuted"
                                                         >
                                                             {t(
                                                                 "roomSettings.perm.encryptedLocked",
@@ -3159,7 +3174,7 @@
 
                                 <div class="space-y-3">
                                     <h4
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                     >
                                         {t("roomSettings.perm.groupModeration")}
                                     </h4>
@@ -3205,7 +3220,7 @@
 
                                 <div class="space-y-3">
                                     <h4
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                     >
                                         {t("roomSettings.perm.groupDefaults")}
                                     </h4>
@@ -3227,11 +3242,11 @@
 
                                 <div class="space-y-3">
                                     <h4
-                                        class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                     >
                                         {t("roomSettings.perm.groupCustom")}
                                     </h4>
-                                    <p class="text-xs text-zam-textMuted">
+                                    <p class="text-xs text-quark-textMuted">
                                         {t("roomSettings.perm.customHint")}
                                     </p>
                                     {#each customTypes as type (type)}
@@ -3239,7 +3254,7 @@
                                             class="flex flex-wrap items-center gap-x-3 gap-y-2"
                                         >
                                             <span
-                                                class="font-mono text-xs text-zam-textPrimary break-all min-w-0"
+                                                class="font-mono text-xs text-quark-textPrimary break-all min-w-0"
                                                 >{type}</span
                                             >
                                             <div
@@ -3255,7 +3270,7 @@
                                                     !canEditState,
                                                 )}
                                                 <span
-                                                    class="text-xs text-zam-textMuted w-16"
+                                                    class="text-xs text-quark-textMuted w-16"
                                                     >{plLabel(
                                                         plEvents[type],
                                                     )}</span
@@ -3263,7 +3278,7 @@
                                                 {#if canEditState}
                                                     <button
                                                         type="button"
-                                                        class="text-[11px] text-zam-textMuted hover:text-zam-danger hover:underline"
+                                                        class="text-[11px] text-quark-textMuted hover:text-quark-danger hover:underline"
                                                         onclick={() =>
                                                             removeCustomType(
                                                                 type,
@@ -3299,7 +3314,7 @@
                                                             addCustomType();
                                                         }
                                                     }}
-                                                    class="flex-1 min-w-0 font-mono text-sm bg-zam-backgroundTertiary text-zam-textPrimary rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50"
+                                                    class="flex-1 min-w-0 font-mono text-sm bg-quark-backgroundTertiary text-quark-textPrimary rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50"
                                                 />
                                                 {@render levelInput(
                                                     customLevelDraft,
@@ -3310,7 +3325,7 @@
                                                 <button
                                                     type="button"
                                                     onclick={addCustomType}
-                                                    class="px-3 py-1 bg-zam-backgroundTertiary hover:bg-zam-accent/20 text-zam-textPrimary text-sm rounded transition-colors"
+                                                    class="px-3 py-1 bg-quark-backgroundTertiary hover:bg-quark-accent/20 text-quark-textPrimary text-sm rounded transition-colors"
                                                     >{t(
                                                         "roomSettings.perm.addCustom",
                                                     )}</button
@@ -3318,7 +3333,7 @@
                                             </div>
                                             {#if customError}
                                                 <p
-                                                    class="text-xs text-zam-danger"
+                                                    class="text-xs text-quark-danger"
                                                 >
                                                     {t(
                                                         CUSTOM_TYPE_ERROR_KEYS[
@@ -3332,7 +3347,7 @@
                                 </div>
 
                                 {#if permError}<p
-                                        class="text-sm text-zam-danger"
+                                        class="text-sm text-quark-danger"
                                     >
                                         {permError}
                                     </p>{/if}
@@ -3340,7 +3355,7 @@
                                     <button
                                         onclick={savePermissions}
                                         disabled={permSaving}
-                                        class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                        class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                         >{permSaving
                                             ? t("common.saving")
                                             : permSuccess
@@ -3355,20 +3370,20 @@
 
                         <!-- ── Role tags (MSC3949) ─────────────────────────────── -->
                         <div
-                            class="space-y-3 mt-6 pt-6 border-t border-zam-divider"
+                            class="space-y-3 mt-6 pt-6 border-t border-quark-divider"
                         >
                             <div class="space-y-1">
                                 <h4
-                                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                 >
                                     {t("roomSettings.roleTags")}
                                 </h4>
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     {t("roomSettings.roleTagsHint")}
                                 </p>
                                 {#if roleTagsUsingDefaults}
                                     <p
-                                        class="text-xs text-zam-textMuted italic"
+                                        class="text-xs text-quark-textMuted italic"
                                     >
                                         {t(
                                             "roomSettings.roleTagsUsingDefaults",
@@ -3381,7 +3396,7 @@
                                 {@const imageIcon =
                                     row.icon.startsWith("mxc://")}
                                 <div
-                                    class="flex flex-wrap items-center gap-2 p-2 rounded bg-zam-backgroundTertiary"
+                                    class="flex flex-wrap items-center gap-2 p-2 rounded bg-quark-backgroundTertiary"
                                 >
                                     <input
                                         type="number"
@@ -3399,7 +3414,7 @@
                                             })}
                                         disabled={!canEditTags ||
                                             roleTagsSaving}
-                                        class="w-16 bg-zam-backgroundSecondary text-zam-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 text-center disabled:opacity-50"
+                                        class="w-16 bg-quark-backgroundSecondary text-quark-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 text-center disabled:opacity-50"
                                     />
                                     <input
                                         type="text"
@@ -3419,7 +3434,7 @@
                                             })}
                                         disabled={!canEditTags ||
                                             roleTagsSaving}
-                                        class="flex-1 min-w-[8rem] bg-zam-backgroundSecondary text-zam-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+                                        class="flex-1 min-w-[8rem] bg-quark-backgroundSecondary text-quark-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                                     />
                                     <div class="flex items-center gap-1">
                                         <input
@@ -3439,7 +3454,7 @@
                                                 })}
                                             disabled={!canEditTags ||
                                                 roleTagsSaving}
-                                            class="w-9 h-8 rounded cursor-pointer bg-transparent border border-zam-divider disabled:opacity-50"
+                                            class="w-9 h-8 rounded cursor-pointer bg-transparent border border-quark-divider disabled:opacity-50"
                                         />
                                         <button
                                             type="button"
@@ -3450,7 +3465,7 @@
                                             disabled={!canEditTags ||
                                                 !row.color ||
                                                 roleTagsSaving}
-                                            class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40"
+                                            class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40"
                                             >{t(
                                                 "roomSettings.roleTagClearColor",
                                             )}</button
@@ -3488,7 +3503,7 @@
                                                 )}
                                                 aria-expanded={roleTagPickerKey ===
                                                     row.key}
-                                                class="px-2 py-1 rounded text-xs bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                                                class="px-2 py-1 rounded text-xs bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                                             >
                                                 <Smile size={16} />
                                             </button>
@@ -3553,10 +3568,10 @@
                                             disabled={!canEditTags ||
                                                 roleTagsSaving ||
                                                 imageIcon}
-                                            class="w-28 bg-zam-backgroundSecondary text-zam-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+                                            class="w-28 bg-quark-backgroundSecondary text-quark-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                                         />
                                         <label
-                                            class="px-2 py-1 rounded text-xs bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary cursor-pointer transition-colors {!canEditTags ||
+                                            class="px-2 py-1 rounded text-xs bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary cursor-pointer transition-colors {!canEditTags ||
                                             roleTagsSaving ||
                                             roleTagIconBusy !== null
                                                 ? 'opacity-50 pointer-events-none'
@@ -3590,7 +3605,7 @@
                                                     })}
                                                 disabled={!canEditTags ||
                                                     roleTagsSaving}
-                                                class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors disabled:opacity-40"
+                                                class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors disabled:opacity-40"
                                                 >{t(
                                                     "roomSettings.roleTagRemoveIcon",
                                                 )}</button
@@ -3603,7 +3618,7 @@
                                             onclick={() =>
                                                 removeRoleTag(row.key)}
                                             disabled={roleTagsSaving}
-                                            class="ms-auto px-2 py-1 rounded text-xs text-zam-danger hover:bg-zam-messageHover transition-colors disabled:opacity-40"
+                                            class="ms-auto px-2 py-1 rounded text-xs text-quark-danger hover:bg-quark-messageHover transition-colors disabled:opacity-40"
                                             >{t(
                                                 "roomSettings.removeRoleTag",
                                             )}</button
@@ -3618,14 +3633,14 @@
                                         type="button"
                                         onclick={addRoleTag}
                                         disabled={roleTagsSaving}
-                                        class="px-3 py-1.5 rounded text-sm font-medium bg-zam-backgroundTertiary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                                        class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                                         >{t("roomSettings.addRoleTag")}</button
                                     >
                                     <button
                                         type="button"
                                         onclick={saveRoleTags}
                                         disabled={roleTagsSaving}
-                                        class="px-4 py-2 bg-zam-accent hover:bg-zam-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
+                                        class="px-4 py-2 bg-quark-accent hover:bg-quark-accentHover text-white rounded font-medium text-sm transition-colors disabled:opacity-50"
                                         >{roleTagsSaving
                                             ? t("common.saving")
                                             : t(
@@ -3651,7 +3666,7 @@
                                     {#if canInvite}
                                         <button
                                             onclick={() => (showInvite = true)}
-                                            class="px-3 py-1.5 rounded text-sm font-medium bg-zam-accent hover:bg-zam-accentHover text-white transition-colors"
+                                            class="px-3 py-1.5 rounded text-sm font-medium bg-quark-accent hover:bg-quark-accentHover text-white transition-colors"
                                             >{t("roomSettings.invite")}</button
                                         >
                                     {/if}
@@ -3660,15 +3675,15 @@
                                         placeholder={t(
                                             "roomSettings.searchMembers",
                                         )}
-                                        class="flex-1 bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-1.5 outline-none border border-transparent focus:border-zam-accent/50"
+                                        class="flex-1 bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-1.5 outline-none border border-transparent focus:border-quark-accent/50"
                                     />
                                     {#if canBan}
                                         <button
                                             onclick={() =>
                                                 (showBanned = !showBanned)}
                                             class="px-3 py-1.5 rounded text-sm font-medium transition-colors {showBanned
-                                                ? 'bg-zam-danger text-white'
-                                                : 'bg-zam-backgroundTertiary text-zam-textMuted hover:text-zam-textPrimary'}"
+                                                ? 'bg-quark-danger text-white'
+                                                : 'bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary'}"
                                             >{t("roomSettings.banned", {
                                                 length: bannedMembers.length,
                                             })}</button
@@ -3677,7 +3692,7 @@
                                 </div>
 
                                 {#if memberError}<p
-                                        class="text-sm text-zam-danger"
+                                        class="text-sm text-quark-danger"
                                     >
                                         {memberError}
                                     </p>{/if}
@@ -3685,7 +3700,7 @@
                                 {#if canModerateKnocks && knockingMembers.length > 0}
                                     <div class="space-y-1">
                                         <p
-                                            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                                            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                                         >
                                             {t(
                                                 "roomSettings.pendingJoinRequests",
@@ -3698,7 +3713,7 @@
                                             {@const reason =
                                                 getMemberKnockReason(member)}
                                             <div
-                                                class="rounded bg-zam-backgroundTertiary overflow-hidden"
+                                                class="rounded bg-quark-backgroundTertiary overflow-hidden"
                                             >
                                                 <div
                                                     class="flex items-center gap-3 p-2"
@@ -3713,7 +3728,7 @@
                                                     />
                                                     <div class="flex-1 min-w-0">
                                                         <p
-                                                            class="text-sm font-medium text-zam-textPrimary truncate"
+                                                            class="text-sm font-medium text-quark-textPrimary truncate"
                                                         >
                                                             {memberDisplayName(
                                                                 member,
@@ -3721,7 +3736,7 @@
                                                         </p>
                                                         {#if settingsState.showMatrixIds}
                                                             <p
-                                                                class="text-xs text-zam-textMuted truncate"
+                                                                class="text-xs text-quark-textMuted truncate"
                                                             >
                                                                 {member.userId}
                                                             </p>
@@ -3738,7 +3753,7 @@
                                                                     )}
                                                                 disabled={memberActionPending ===
                                                                     member.userId}
-                                                                class="px-2.5 py-1 rounded text-xs font-semibold text-zam-textMuted hover:text-white hover:bg-zam-danger border border-zam-divider hover:border-zam-danger transition-colors disabled:opacity-50"
+                                                                class="px-2.5 py-1 rounded text-xs font-semibold text-quark-textMuted hover:text-white hover:bg-quark-danger border border-quark-divider hover:border-quark-danger transition-colors disabled:opacity-50"
                                                                 >{t(
                                                                     "roomSettings.deny",
                                                                 )}</button
@@ -3752,7 +3767,7 @@
                                                                     )}
                                                                 disabled={memberActionPending ===
                                                                     member.userId}
-                                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50"
+                                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
                                                                 >{t(
                                                                     "roomSettings.approve",
                                                                 )}</button
@@ -3762,7 +3777,7 @@
                                                 </div>
                                                 {#if reason}
                                                     <div
-                                                        class="px-3 pb-2 -mt-1 text-xs text-zam-textMuted break-words"
+                                                        class="px-3 pb-2 -mt-1 text-xs text-quark-textMuted break-words"
                                                     >
                                                         "{reason}"
                                                     </div>
@@ -3777,7 +3792,7 @@
                                     <div class="space-y-1">
                                         {#each bannedMembers as member (member.userId)}
                                             <div
-                                                class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                                                class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
                                             >
                                                 <Avatar
                                                     src={mxcToHttp(
@@ -3789,7 +3804,7 @@
                                                 />
                                                 <div class="flex-1 min-w-0">
                                                     <p
-                                                        class="text-sm font-medium text-zam-textPrimary truncate"
+                                                        class="text-sm font-medium text-quark-textPrimary truncate"
                                                     >
                                                         {memberDisplayName(
                                                             member,
@@ -3797,7 +3812,7 @@
                                                     </p>
                                                     {#if settingsState.showMatrixIds}
                                                         <p
-                                                            class="text-xs text-zam-textMuted truncate"
+                                                            class="text-xs text-quark-textMuted truncate"
                                                         >
                                                             {member.userId}
                                                         </p>
@@ -3811,7 +3826,7 @@
                                                             )}
                                                         disabled={memberActionPending ===
                                                             member.userId}
-                                                        class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                                                        class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                                                         >{t(
                                                             "roomSettings.unban",
                                                         )}</button
@@ -3820,7 +3835,7 @@
                                             </div>
                                         {/each}
                                         {#if bannedMembers.length === 0}<p
-                                                class="text-sm text-zam-textMuted text-center py-4"
+                                                class="text-sm text-quark-textMuted text-center py-4"
                                             >
                                                 {t(
                                                     "roomSettings.noBannedMembers",
@@ -3864,7 +3879,7 @@
                                                     myPowerLevel,
                                                 )}
                                             <div
-                                                class="rounded bg-zam-backgroundTertiary overflow-hidden"
+                                                class="rounded bg-quark-backgroundTertiary overflow-hidden"
                                             >
                                                 <div
                                                     class="flex items-center gap-3 p-2"
@@ -3879,7 +3894,7 @@
                                                     />
                                                     <div class="flex-1 min-w-0">
                                                         <p
-                                                            class="text-sm font-medium text-zam-textPrimary truncate"
+                                                            class="text-sm font-medium text-quark-textPrimary truncate"
                                                         >
                                                             {memberDisplayName(
                                                                 member,
@@ -3891,14 +3906,14 @@
                                                         </p>
                                                         {#if settingsState.showMatrixIds}
                                                             <p
-                                                                class="text-xs text-zam-textMuted truncate"
+                                                                class="text-xs text-quark-textMuted truncate"
                                                             >
                                                                 {member.userId}
                                                             </p>
                                                         {/if}
                                                     </div>
                                                     <span
-                                                        class="text-xs text-zam-textMuted flex-shrink-0"
+                                                        class="text-xs text-quark-textMuted flex-shrink-0"
                                                         >{isCreatorMember
                                                             ? t(
                                                                   "roomSettings.creatorLabel",
@@ -3913,7 +3928,7 @@
                                                                     member.userId
                                                                         ? null
                                                                         : member.userId)}
-                                                            class="p-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors"
+                                                            class="p-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
                                                             title={t(
                                                                 "common.actions",
                                                             )}
@@ -3931,7 +3946,7 @@
                                                 </div>
                                                 {#if showReasonFor === member.userId && !isSelf}
                                                     <div
-                                                        class="px-3 pb-3 pt-1 border-t border-zam-divider space-y-2"
+                                                        class="px-3 pb-3 pt-1 border-t border-quark-divider space-y-2"
                                                     >
                                                         {#if canActOnMember && (canKick || canBan)}
                                                             <input
@@ -3944,7 +3959,7 @@
                                                                 placeholder={t(
                                                                     "common.reasonOptional",
                                                                 )}
-                                                                class="w-full bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted text-xs rounded px-2 py-1.5 outline-none border border-transparent focus:border-zam-accent/50"
+                                                                class="w-full bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted text-xs rounded px-2 py-1.5 outline-none border border-transparent focus:border-quark-accent/50"
                                                             />
                                                         {/if}
                                                         <div
@@ -3972,7 +3987,7 @@
                                                                         )}
                                                                     disabled={memberActionPending ===
                                                                         member.userId}
-                                                                    class="px-2 py-1 rounded text-xs bg-zam-backgroundSecondary text-zam-textPrimary border border-zam-divider disabled:opacity-50"
+                                                                    class="px-2 py-1 rounded text-xs bg-quark-backgroundSecondary text-quark-textPrimary border border-quark-divider disabled:opacity-50"
                                                                 >
                                                                     {#each roleSelectOptions(myPowerLevel, memberPl) as opt (opt.level)}
                                                                         <option
@@ -4003,7 +4018,7 @@
                                                                             e.currentTarget.value)}
                                                                     disabled={memberActionPending ===
                                                                         member.userId}
-                                                                    class="w-16 px-2 py-1 rounded text-xs bg-zam-backgroundSecondary text-zam-textPrimary border border-zam-divider disabled:opacity-50"
+                                                                    class="w-16 px-2 py-1 rounded text-xs bg-quark-backgroundSecondary text-quark-textPrimary border border-quark-divider disabled:opacity-50"
                                                                 />
                                                                 <button
                                                                     onclick={() =>
@@ -4014,14 +4029,14 @@
                                                                     disabled={!plResult.ok ||
                                                                         memberActionPending ===
                                                                             member.userId}
-                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                                                                     >{t(
                                                                         "roomSettings.set",
                                                                     )}</button
                                                                 >
                                                                 {#if !plResult.ok}
                                                                     <p
-                                                                        class="text-xs text-zam-danger w-full"
+                                                                        class="text-xs text-quark-danger w-full"
                                                                     >
                                                                         {plResult.error}
                                                                     </p>
@@ -4035,7 +4050,7 @@
                                                                         )}
                                                                     disabled={memberActionPending ===
                                                                         member.userId}
-                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-warning/20 text-zam-warning transition-colors disabled:opacity-50"
+                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-warning/20 text-quark-warning transition-colors disabled:opacity-50"
                                                                     >{t(
                                                                         "roomSettings.kick",
                                                                     )}</button
@@ -4049,7 +4064,7 @@
                                                                         )}
                                                                     disabled={memberActionPending ===
                                                                         member.userId}
-                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-danger/20 text-zam-danger transition-colors disabled:opacity-50"
+                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-danger/20 text-quark-danger transition-colors disabled:opacity-50"
                                                                     >{t(
                                                                         "roomSettings.ban",
                                                                     )}</button
@@ -4063,7 +4078,7 @@
                                                                         )}
                                                                     disabled={memberActionPending ===
                                                                         member.userId}
-                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary transition-colors disabled:opacity-50"
+                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary transition-colors disabled:opacity-50"
                                                                     >{t(
                                                                         "common.unblock",
                                                                     )}</button
@@ -4079,7 +4094,7 @@
                                                                     title={t(
                                                                         "roomSettings.hideThisUserSMessagesEverywhere",
                                                                     )}
-                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-backgroundSecondary hover:bg-zam-danger/20 text-zam-danger transition-colors disabled:opacity-50"
+                                                                    class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-backgroundSecondary hover:bg-quark-danger/20 text-quark-danger transition-colors disabled:opacity-50"
                                                                     >{t(
                                                                         "common.block",
                                                                     )}</button
@@ -4102,24 +4117,26 @@
                         <!-- ── Rooms (space only) ──────────────────────────────── -->
                     {:else if activeTab === "rooms"}
                         <div class="space-y-3">
-                            <p class="text-xs text-zam-textMuted">
+                            <p class="text-xs text-quark-textMuted">
                                 {t("roomSettings.setThe")}
                                 <code
-                                    class="font-mono bg-zam-backgroundTertiary px-1 rounded"
+                                    class="font-mono bg-quark-backgroundTertiary px-1 rounded"
                                     >order</code
                                 >
                                 {t("roomSettings.fieldOnEachChildRoomTo")}
                             </p>
-                            {#if roomsError}<p class="text-sm text-zam-danger">
+                            {#if roomsError}<p
+                                    class="text-sm text-quark-danger"
+                                >
                                     {roomsError}
                                 </p>{/if}
                             <div class="space-y-1.5">
                                 {#each spaceChildren as child (child.roomId)}
                                     <div
-                                        class="flex items-center gap-3 p-2 rounded bg-zam-backgroundTertiary"
+                                        class="flex items-center gap-3 p-2 rounded bg-quark-backgroundTertiary"
                                     >
                                         <div
-                                            class="w-7 h-7 rounded-full bg-zam-backgroundSecondary flex-shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-zam-textMuted"
+                                            class="w-7 h-7 rounded-full bg-quark-backgroundSecondary flex-shrink-0 overflow-hidden flex items-center justify-center text-xs font-bold text-quark-textMuted"
                                         >
                                             {#if child.avatarUrl}
                                                 <img
@@ -4134,19 +4151,19 @@
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <p
-                                                class="text-sm font-medium text-zam-textPrimary truncate"
+                                                class="text-sm font-medium text-quark-textPrimary truncate"
                                             >
                                                 {child.name}
                                             </p>
                                             <p
-                                                class="text-xs text-zam-textMuted truncate"
+                                                class="text-xs text-quark-textMuted truncate"
                                             >
                                                 {child.roomId}
                                             </p>
                                         </div>
                                         {#if child.suggested}
                                             <span
-                                                class="text-xs font-semibold text-zam-accent bg-zam-accent/10 rounded px-2 py-0.5 flex-shrink-0"
+                                                class="text-xs font-semibold text-quark-accent bg-quark-accent/10 rounded px-2 py-0.5 flex-shrink-0"
                                                 >{t(
                                                     "roomSettings.suggested",
                                                 )}</span
@@ -4160,8 +4177,8 @@
                                                 disabled={roomActionPending ===
                                                     child.roomId}
                                                 class="px-2.5 py-1 rounded text-xs font-semibold {child.suggested
-                                                    ? 'text-zam-textMuted hover:text-zam-textPrimary'
-                                                    : 'text-zam-accent hover:underline'} transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    ? 'text-quark-textMuted hover:text-quark-textPrimary'
+                                                    : 'text-quark-accent hover:underline'} transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                                 title={child.suggested
                                                     ? t(
                                                           "roomSettings.removeSuggestedHint",
@@ -4186,7 +4203,7 @@
                                                 placeholder={t(
                                                     "roomSettings.order",
                                                 )}
-                                                class="w-24 bg-zam-backgroundSecondary text-zam-textPrimary placeholder-zam-textMuted text-xs rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 font-mono"
+                                                class="w-24 bg-quark-backgroundSecondary text-quark-textPrimary placeholder-quark-textMuted text-xs rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 font-mono"
                                             />
                                             <button
                                                 onclick={() => saveOrder(child)}
@@ -4194,7 +4211,7 @@
                                                     child.roomId ||
                                                     (orderEdits[child.roomId] ??
                                                         "") === child.order}
-                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-zam-accent hover:bg-zam-accentHover text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                                class="px-2.5 py-1 rounded text-xs font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                                 >{roomActionPending ===
                                                 child.roomId
                                                     ? "…"
@@ -4207,7 +4224,7 @@
                                                     doRemoveChild(child)}
                                                 disabled={roomActionPending ===
                                                     child.roomId}
-                                                class="p-1 rounded text-zam-textMuted hover:text-zam-danger hover:bg-zam-messageHover transition-colors disabled:opacity-50"
+                                                class="p-1 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors disabled:opacity-50"
                                                 title={t(
                                                     "roomSettings.removeFromSpace",
                                                 )}
@@ -4225,7 +4242,7 @@
                                     </div>
                                 {/each}
                                 {#if spaceChildren.length === 0}<p
-                                        class="text-sm text-zam-textMuted text-center py-4"
+                                        class="text-sm text-quark-textMuted text-center py-4"
                                     >
                                         {t("roomSettings.noChildRooms")}
                                     </p>{/if}
@@ -4241,7 +4258,7 @@
                         />
                         <section class="mt-8 space-y-3">
                             <h2
-                                class="text-lg font-semibold text-zam-textPrimary"
+                                class="text-lg font-semibold text-quark-textPrimary"
                             >
                                 {t("soundboard.title")}
                             </h2>

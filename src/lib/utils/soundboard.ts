@@ -8,14 +8,14 @@ import type { RecentEmoji } from "./recentEmoji";
 /** Per-user pack, in account data. Not in MSC4577 (which, like MSC2545, has
  *  only room packs); kept as a Zam extra, as im.ponies.user_emotes is for
  *  emotes. Only the sender reads it, so other clients are unaffected. */
-export const USER_SOUNDBOARD_TYPE = "moe.crafty.soundboard";
+export const USER_SOUNDBOARD_TYPE = "com.fatihertem.quark.soundboard";
 /** Room/space pack, a state event keyed by pack name. */
-export const ROOM_SOUNDBOARD_TYPE = "moe.crafty.room_soundboard";
+export const ROOM_SOUNDBOARD_TYPE = "com.fatihertem.quark.room_soundboard";
 /** Room packs the user enabled for every call (m.soundboard.rooms), the same
  *  shape as m.image_pack.rooms. */
-export const SOUNDBOARD_ROOMS_TYPE = "moe.crafty.soundboard_rooms";
+export const SOUNDBOARD_ROOMS_TYPE = "com.fatihertem.quark.soundboard_rooms";
 /** LiveKit data-channel topic that carries "play this sound". */
-export const SOUNDBOARD_TOPIC = "moe.crafty.soundboard";
+export const SOUNDBOARD_TOPIC = "com.fatihertem.quark.soundboard";
 
 /** Largest file accepted for upload and for playback. */
 export const MAX_SOUND_BYTES = 1024 * 1024;

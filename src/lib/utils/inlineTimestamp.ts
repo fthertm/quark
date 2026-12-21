@@ -4,7 +4,7 @@
  * instant that every reader sees in their own time zone and locale.
  *
  * Send side (pure): the token becomes a readable UTC fallback in `body` and a
- * `<time datetime data-zam-ts-style>` element in `formatted_body`, so clients
+ * `<time datetime data-quark-ts-style>` element in `formatted_body`, so clients
  * that do not know the element still show the fallback text.
  *
  * Receive side (pure): a sanitized `<time datetime>` is rewritten to the
@@ -33,7 +33,7 @@ const MAX_UNIX_SECONDS = Date.UTC(9999, 11, 31, 23, 59, 59) / 1000;
 
 /** Class on the viewer-side pill; Tailwind scans this file for the utilities. */
 export const TIMESTAMP_PILL_CLASS =
-    "inline-block rounded px-1 bg-zam-backgroundTertiary";
+    "inline-block rounded px-1 bg-quark-backgroundTertiary";
 
 export interface InlineTimestampToken {
     seconds: number;
@@ -105,7 +105,7 @@ export function inlineTimestampHtml(
     const fallback = inlineTimestampFallback(seconds);
     if (!iso || !fallback) return null;
     const s = isTimestampStyle(style) ? style : DEFAULT_TIMESTAMP_STYLE;
-    return `<time datetime="${iso}" data-zam-ts-style="${s}">${fallback}</time>`;
+    return `<time datetime="${iso}" data-quark-ts-style="${s}">${fallback}</time>`;
 }
 
 /**
@@ -254,7 +254,9 @@ export function renderInlineTimestampsHtml(
             rendered += 1;
             if (rendered > MAX_RENDERED_TIMESTAMPS) return whole;
             const seconds = Math.floor(ms / 1000);
-            const rawStyle = /\bdata-zam-ts-style="([^"]*)"/i.exec(attrs)?.[1];
+            const rawStyle = /\bdata-quark-ts-style="([^"]*)"/i.exec(
+                attrs,
+            )?.[1];
             const style = isTimestampStyle(rawStyle)
                 ? rawStyle
                 : DEFAULT_TIMESTAMP_STYLE;
@@ -262,9 +264,9 @@ export function renderInlineTimestampsHtml(
             if (!out) return whole;
             const rel =
                 style === "R"
-                    ? ` data-zam-ts-unix="${seconds}" data-zam-ts-rel=""`
+                    ? ` data-quark-ts-unix="${seconds}" data-quark-ts-rel=""`
                     : "";
-            return `<time datetime="${out.iso}" data-zam-ts-style="${style}" title="${escapeText(out.title)}" class="${TIMESTAMP_PILL_CLASS}"${rel}>${escapeText(out.text)}</time>`;
+            return `<time datetime="${out.iso}" data-quark-ts-style="${style}" title="${escapeText(out.title)}" class="${TIMESTAMP_PILL_CLASS}"${rel}>${escapeText(out.text)}</time>`;
         },
     );
 }
@@ -299,7 +301,7 @@ export function unixToLocalDateTimeValue(seconds: number): string {
 
 /**
  * Inverse of the send-side body conversion, for editing. Each Zam
- * `<time data-zam-ts-style>` in formatted_body whose UTC text still appears in
+ * `<time data-quark-ts-style>` in formatted_body whose UTC text still appears in
  * the plain body is put back as its `<t:N:S>` token (first occurrence each).
  * Elements without the Zam style, or with an unusable datetime, are skipped.
  */
@@ -312,7 +314,7 @@ export function restoreInlineTimestampTokens(
     for (const [, attrs, inner] of formattedBody.matchAll(
         /<time\b([^>]*)>([\s\S]*?)<\/time>/gi,
     )) {
-        const style = /\bdata-zam-ts-style="([^"]*)"/i.exec(attrs)?.[1];
+        const style = /\bdata-quark-ts-style="([^"]*)"/i.exec(attrs)?.[1];
         const dt = /\bdatetime="([^"]*)"/i.exec(attrs)?.[1];
         if (!isTimestampStyle(style) || dt === undefined) continue;
         const ms = Date.parse(dt);

@@ -48,7 +48,7 @@ export function pluginMessageActions(
                 ok = !!value.when(ctx);
             } catch (e) {
                 console.error(
-                    `[zam] plugin ${pluginId} message-action when() threw`,
+                    `[quark] plugin ${pluginId} message-action when() threw`,
                     e,
                 );
                 ok = false;
@@ -90,7 +90,7 @@ export function collectDecorations(
         try {
             res = value(ctx);
         } catch (e) {
-            console.error(`[zam] plugin ${pluginId} decorate() threw`, e);
+            console.error(`[quark] plugin ${pluginId} decorate() threw`, e);
             continue;
         }
         if (!res) continue;
@@ -121,7 +121,7 @@ export function collectAnnotation(
         try {
             res = value(ctx);
         } catch (e) {
-            console.error(`[zam] plugin ${pluginId} annotate() threw`, e);
+            console.error(`[quark] plugin ${pluginId} annotate() threw`, e);
             continue;
         }
         if (!res) continue;

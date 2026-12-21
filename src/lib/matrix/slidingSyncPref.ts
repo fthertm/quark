@@ -2,13 +2,13 @@
 // remembered per user id so session restores and account switches keep using
 // the same sync transport the account signed in with.
 
-const KEY_PREFIX = "moe.crafty.matrix.sliding_sync:";
+const KEY_PREFIX = "com.fatihertem.quark.sliding_sync:";
 /**
  * Timestamp of the last successful capability probe for an account. Lets a
  * boot skip the probe while the server was recently seen to support sliding
  * sync. Expires so the probe runs again every week.
  */
-const OK_KEY_PREFIX = "moe.crafty.matrix.sliding_sync_ok:";
+const OK_KEY_PREFIX = "com.fatihertem.quark.sliding_sync_ok:";
 const OK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function isSlidingSyncEnabled(userId: string): boolean {

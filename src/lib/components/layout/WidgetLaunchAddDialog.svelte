@@ -57,15 +57,15 @@
     <ModalDialog
         onClose={() => !adding && closeModal()}
         labelledBy="widget-launch-add-title"
-        panelClass="relative z-10 w-[min(28rem,calc(100vw-2rem))] rounded-lg bg-zam-backgroundSecondary p-5 shadow-xl"
+        panelClass="relative z-10 w-[min(28rem,calc(100vw-2rem))] rounded-lg bg-quark-backgroundSecondary p-5 shadow-xl"
     >
         <h2
             id="widget-launch-add-title"
-            class="mb-2 text-lg font-semibold text-zam-textPrimary"
+            class="mb-2 text-lg font-semibold text-quark-textPrimary"
         >
             {t("widgetLaunch.addTitle", { name: offer.entry.name })}
         </h2>
-        <p class="mb-3 text-sm text-zam-textMuted">
+        <p class="mb-3 text-sm text-quark-textMuted">
             {t("widgetLaunch.addBody", {
                 name: offer.entry.name,
                 repo: offer.repoRef,
@@ -76,7 +76,7 @@
                 type="button"
                 disabled={adding}
                 onclick={closeModal}
-                class="rounded px-4 py-2 text-sm font-medium text-zam-textSecondary hover:text-zam-textPrimary hover:underline transition-colors disabled:opacity-50"
+                class="rounded px-4 py-2 text-sm font-medium text-quark-textSecondary hover:text-quark-textPrimary hover:underline transition-colors disabled:opacity-50"
             >
                 {t("common.cancel")}
             </button>
@@ -84,7 +84,7 @@
                 type="button"
                 disabled={adding}
                 onclick={add}
-                class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
                 {adding ? t("widgetLaunch.adding") : t("widgetLaunch.add")}
             </button>

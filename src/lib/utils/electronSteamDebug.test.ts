@@ -777,7 +777,7 @@ describe("Linux and macOS Steam debugging", () => {
     });
 });
 
-describe("Flatpak Zam", () => {
+describe("Flatpak Quark", () => {
     it("runs the flag file steps on the host with positional arguments", async () => {
         const f = fakeUnix({ dirs: [NATIVE_ROOT] });
         const debug = createSteamDebug({

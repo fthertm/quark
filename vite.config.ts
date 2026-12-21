@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
         // (`!!val.match(regex)`), so consuming the boundary is equivalent.
         // Fails the build if the SDK changes, rather than silently skipping.
         {
-            name: "zam:sdk-no-lookbehind",
+            name: "quark:sdk-no-lookbehind",
             transform(code, id) {
                 if (!/matrix-js-sdk[\\/]lib[\\/]pushprocessor\.js$/.test(id)) {
                     return null;
@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => ({
                 const from = '"(?<=^|\\\\W)"';
                 if (!code.includes(from)) {
                     this.error(
-                        "zam:sdk-no-lookbehind: pushprocessor.js changed; recheck its lookbehind",
+                        "quark:sdk-no-lookbehind: pushprocessor.js changed; recheck its lookbehind",
                     );
                 }
                 return { code: code.replace(from, '"(?:^|\\\\W)"'), map: null };
@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
         // thread list, a busy room's first sync), so the thread you open could
         // wait behind dozens of others before its panel filled. Lift the cap.
         {
-            name: "zam:sdk-thread-fetch-cap",
+            name: "quark:sdk-thread-fetch-cap",
             transform(code, id) {
                 if (
                     !/matrix-js-sdk[\\/]lib[\\/]models[\\/]thread\.js$/.test(id)
@@ -51,7 +51,7 @@ export default defineConfig(({ mode }) => ({
                 const from = "const MAX_CONCURRENT_INITIAL_FETCHES = 3;";
                 if (!code.includes(from)) {
                     this.error(
-                        "zam:sdk-thread-fetch-cap: thread.js changed; recheck its initial fetch cap",
+                        "quark:sdk-thread-fetch-cap: thread.js changed; recheck its initial fetch cap",
                     );
                 }
                 return {

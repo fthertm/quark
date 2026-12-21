@@ -312,9 +312,9 @@ Until this proposal is accepted, implementations use:
 
 | Stable                       | Unstable                                |
 | ---------------------------- | --------------------------------------- |
-| `m.sticker_attachment` type  | `moe.crafty.matrix.sticker_attachment`  |
-| `m.sticker_attachment` rel   | `moe.crafty.matrix.sticker_attachment`  |
-| `.m.rule.sticker_attachment` | `moe.crafty.rule.sticker_attachment`    |
+| `m.sticker_attachment` type  | `com.fatihertem.quark.sticker_attachment`  |
+| `m.sticker_attachment` rel   | `com.fatihertem.quark.sticker_attachment`  |
+| `.m.rule.sticker_attachment` | `com.fatihertem.quark.rule.sticker_attachment`    |
 
 The unstable push rule is not a server default; each client adds it to the
 user's rules as an ordinary override rule with the same conditions and empty
@@ -329,7 +329,7 @@ but any `mxc://` image works.
 
 ## Reference implementation
 
-Zam (<https://github.com/az4521/Zam>) implements this proposal under the
+Quark (<https://github.com/fthertm/quark>) implements this proposal under the
 unstable prefix. The content format, validation and layout maths are in
 `src/lib/utils/stickerAttachment.ts`, the anchor box in
 `src/lib/utils/stickerAnchor.ts`, relation fetching in

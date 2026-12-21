@@ -48,7 +48,7 @@ const BASE_METRICS = [
     { type: "GPU", pid: 20 },
     { type: "Utility", serviceName: "audio.mojom.AudioService", pid: 30 },
     { type: "Utility", serviceName: "network.mojom.NetworkService", pid: 40 },
-    { type: "Utility", serviceName: "Zam input hook", pid: 50 },
+    { type: "Utility", serviceName: "Quark input hook", pid: 50 },
     {
         type: "Utility",
         serviceName: "video_capture.mojom.VideoCaptureService",

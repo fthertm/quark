@@ -222,7 +222,7 @@ describe("injectPrecache", () => {
         // Loud, because the alternative is shipping a worker with zero offline
         // support that looks completely normal.
         expect(() => injectPrecache("const x = 1;", HTML, "0.11.7")).toThrow(
-            /zam-sw-precache.*found 0/,
+            /quark-sw-precache.*found 0/,
         );
     });
 
@@ -241,7 +241,7 @@ describe("injectPrecache", () => {
         // worker whose second copy still reads as a placeholder.
         expect(() =>
             injectPrecache(`${SW_TEMPLATE}\n${SW_TEMPLATE}`, HTML, "0.11.7"),
-        ).toThrow(/zam-sw-precache.*found 2/);
+        ).toThrow(/quark-sw-precache.*found 2/);
     });
 
     it("propagates the manifest guards rather than emitting an empty shell", () => {

@@ -29,7 +29,7 @@ function postPort(id: number): MessagePort {
     const { port1, port2 } = new MessageChannel();
     window.dispatchEvent(
         new MessageEvent("message", {
-            data: `zam:share-audio-port:${id}`,
+            data: `quark:share-audio-port:${id}`,
             source: window,
             ports: [port2],
         }),

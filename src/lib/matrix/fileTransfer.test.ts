@@ -656,7 +656,7 @@ describe("a direct transfer", () => {
         });
         // Each end publishes in its own room only, and listens in the other's.
         const [own, peer] = joinedBy(RECEIVER);
-        expect(own).toMatch(/^zam-transfer-/);
+        expect(own).toMatch(/^quark-transfer-/);
         expect(owners.get(own)).toBe(RECEIVER);
         expect(owners.get(peer)).toBe(SENDER);
         expect(joinedBy(SENDER)).toEqual([peer, own]);
@@ -1262,7 +1262,7 @@ describe("a direct transfer", () => {
             type === FILE_ACCEPT_TYPE
                 ? {
                       ...content,
-                      alias: "zam-transfer-rogue",
+                      alias: "quark-transfer-rogue",
                       service_url: "https://evil.example",
                   }
                 : content;

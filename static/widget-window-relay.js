@@ -11,11 +11,11 @@
         // location.origin is "null".
         if (ev.origin !== self.origin) return;
         var d = ev.data;
-        if (!d || d.type !== "zam-widget-relay" || typeof d.frame !== "string")
+        if (!d || d.type !== "quark-widget-relay" || typeof d.frame !== "string")
             return;
         var frames = document.getElementsByTagName("iframe");
         for (var i = 0; i < frames.length; i++) {
-            if (frames[i].getAttribute("data-zam-relay") !== d.frame) continue;
+            if (frames[i].getAttribute("data-quark-relay") !== d.frame) continue;
             var target = frames[i].contentWindow;
             if (target) target.postMessage(d.message, d.targetOrigin);
             return;

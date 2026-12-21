@@ -112,13 +112,13 @@ export function presenceDot(state: SeenPresence): PresenceDot {
 export function presenceDotClass(dot: PresenceDot): string {
     switch (dot) {
         case "online":
-            return "bg-zam-online";
+            return "bg-quark-online";
         case "idle":
-            return "bg-zam-idle";
+            return "bg-quark-idle";
         case "dnd":
-            return "bg-zam-dnd";
+            return "bg-quark-dnd";
         case "offline":
-            return "bg-zam-offline";
+            return "bg-quark-offline";
     }
 }
 

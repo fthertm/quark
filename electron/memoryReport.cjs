@@ -146,7 +146,7 @@ async function recordMemoryReport(contentTracing, tmpDir) {
     });
     await new Promise((r) => setTimeout(r, 1500));
     const file = await contentTracing.stopRecording(
-        path.join(tmpDir, `zam-memory-${process.pid}-${Date.now()}.pftrace`),
+        path.join(tmpDir, `quark-memory-${process.pid}-${Date.now()}.pftrace`),
     );
     try {
         return summarizeMemoryTrace(await fs.promises.readFile(file));

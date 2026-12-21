@@ -4,7 +4,7 @@ import { normalizeMicGainMode, browserAgcFor } from "./micGainMode";
 describe("normalizeMicGainMode", () => {
     it("keeps a stored mode", () => {
         expect(normalizeMicGainMode("normalize", false)).toBe("normalize");
-        expect(normalizeMicGainMode("zam", false)).toBe("zam");
+        expect(normalizeMicGainMode("quark", false)).toBe("quark");
         expect(normalizeMicGainMode("browser", false)).toBe("browser");
         expect(normalizeMicGainMode("off", true)).toBe("off");
     });
@@ -20,7 +20,7 @@ describe("normalizeMicGainMode", () => {
 describe("browserAgcFor", () => {
     it("only asks the browser for AGC in browser mode", () => {
         expect(browserAgcFor("browser")).toBe(true);
-        expect(browserAgcFor("zam")).toBe(false);
+        expect(browserAgcFor("quark")).toBe(false);
         expect(browserAgcFor("normalize")).toBe(false);
         expect(browserAgcFor("off")).toBe(false);
     });

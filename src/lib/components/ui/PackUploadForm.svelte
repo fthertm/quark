@@ -312,7 +312,7 @@
             type="button"
             onclick={() => fileInput?.click()}
             disabled={disabled || uploading}
-            class="shrink-0 px-3 py-2 rounded bg-zam-backgroundTertiary hover:bg-zam-messageHover text-sm font-semibold text-zam-textPrimary disabled:opacity-50"
+            class="shrink-0 px-3 py-2 rounded bg-quark-backgroundTertiary hover:bg-quark-messageHover text-sm font-semibold text-quark-textPrimary disabled:opacity-50"
         >
             {chooseLabel}
         </button>
@@ -325,7 +325,7 @@
             disabled={disabled || uploading}
         />
         {#if file}
-            <span class="min-w-0 flex-1 truncate text-xs text-zam-textMuted">
+            <span class="min-w-0 flex-1 truncate text-xs text-quark-textMuted">
                 {file.name}
             </span>
         {/if}
@@ -334,7 +334,7 @@
     {#if file && previewUrl}
         {#if kind === "image"}
             <div
-                class="w-12 h-12 rounded bg-zam-backgroundSecondary overflow-hidden flex items-center justify-center"
+                class="w-12 h-12 rounded bg-quark-backgroundSecondary overflow-hidden flex items-center justify-center"
             >
                 <img
                     src={previewUrl}
@@ -349,7 +349,7 @@
                 aria-label={playing
                     ? t("packUpload.stop")
                     : t("soundboard.preview")}
-                class="p-2 rounded-full text-zam-textPrimary bg-zam-backgroundSecondary hover:bg-zam-messageHover"
+                class="p-2 rounded-full text-quark-textPrimary bg-quark-backgroundSecondary hover:bg-quark-messageHover"
             >
                 {#if playing}
                     <Square size={14} aria-hidden="true" />
@@ -364,18 +364,18 @@
         <div class="space-y-1">
             <div class="flex items-center gap-2">
                 <span
-                    class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+                    class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                 >
                     {t("packUpload.volume")}
                 </span>
-                <span class="text-xs text-zam-textPrimary tabular-nums">
+                <span class="text-xs text-quark-textPrimary tabular-nums">
                     {volumePercent}%
                 </span>
                 <button
                     type="button"
                     onclick={normalizeVolume}
                     disabled={disabled || uploading || !loudness}
-                    class="ms-auto px-2 py-1 rounded text-xs text-zam-textPrimary bg-zam-backgroundSecondary hover:bg-zam-messageHover disabled:opacity-50"
+                    class="ms-auto px-2 py-1 rounded text-xs text-quark-textPrimary bg-quark-backgroundSecondary hover:bg-quark-messageHover disabled:opacity-50"
                 >
                     {t("packUpload.normalize")}
                 </button>
@@ -388,10 +388,10 @@
                 bind:value={volumePercent}
                 disabled={disabled || uploading}
                 aria-label={t("packUpload.volume")}
-                class="w-full accent-zam-accent disabled:opacity-50"
+                class="w-full accent-quark-accent disabled:opacity-50"
             />
             {#if clipping}
-                <p class="text-xs text-zam-textMuted">
+                <p class="text-xs text-quark-textMuted">
                     {t("packUpload.clipping")}
                 </p>
             {/if}
@@ -400,7 +400,7 @@
 
     <label class="grid gap-1">
         <span
-            class="text-xs font-semibold text-zam-textMuted uppercase tracking-wide"
+            class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
         >
             {nameLabel}
         </span>
@@ -408,20 +408,20 @@
             bind:value={name}
             disabled={disabled || uploading}
             placeholder={namePlaceholder}
-            class="min-w-0 bg-zam-backgroundTertiary text-zam-textPrimary placeholder-zam-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+            class="min-w-0 bg-quark-backgroundTertiary text-quark-textPrimary placeholder-quark-textMuted text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
         />
     </label>
 
     {#if extra}{@render extra()}{/if}
 
-    {#if problemText}<p class="text-xs text-zam-danger">{problemText}</p>{/if}
+    {#if problemText}<p class="text-xs text-quark-danger">{problemText}</p>{/if}
 
     <div class="flex justify-end">
         <button
             type="button"
             onclick={add}
             disabled={!canAdd}
-            class="px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-sm font-semibold disabled:opacity-50"
+            class="px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-sm font-semibold disabled:opacity-50"
         >
             {uploading ? t("common.uploading") : t("common.add")}
         </button>

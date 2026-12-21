@@ -41,10 +41,12 @@
     {#if variant === "message"}
         {#each Array.from({ length: count }, (_, i) => i) as i (i)}
             <div class="flex gap-3 px-4 py-1.5 blur-[1.5px]">
-                <div class="w-10 h-10 flex-shrink-0 rounded-full zam-sk"></div>
+                <div
+                    class="w-10 h-10 flex-shrink-0 rounded-full quark-sk"
+                ></div>
                 <div class="flex-1 min-w-0">
                     <div
-                        class="h-3 mb-2 mt-1 rounded zam-sk {NAMES[
+                        class="h-3 mb-2 mt-1 rounded quark-sk {NAMES[
                             i % NAMES.length
                         ]}"
                     ></div>
@@ -52,7 +54,7 @@
                         <div class="flex flex-wrap gap-1.5 mb-1.5">
                             {#each line as w, k (k)}
                                 <div
-                                    class="h-3 rounded zam-sk zam-sk-light"
+                                    class="h-3 rounded quark-sk quark-sk-light"
                                     style="width: {w * 6}px"
                                 ></div>
                             {/each}
@@ -60,7 +62,7 @@
                     {/each}
                     {#if (count - 1 - i) % 7 === 0}
                         <div
-                            class="mt-1 h-40 w-40 rounded zam-sk zam-sk-faint"
+                            class="mt-1 h-40 w-40 rounded quark-sk quark-sk-faint"
                         ></div>
                     {/if}
                 </div>
@@ -74,11 +76,11 @@
                     style="height: 40px"
                 >
                     <div
-                        class="w-8 h-8 flex-shrink-0 rounded-full zam-sk"
+                        class="w-8 h-8 flex-shrink-0 rounded-full quark-sk"
                     ></div>
                     <div class="flex-1 min-w-0">
                         <div
-                            class="h-3 rounded zam-sk {WIDTHS[
+                            class="h-3 rounded quark-sk {WIDTHS[
                                 i % WIDTHS.length
                             ]}"
                         ></div>
@@ -86,9 +88,9 @@
                 </div>
             {:else}
                 <div class="flex items-center gap-2 px-2 py-1.5">
-                    <div class="w-5 h-5 flex-shrink-0 rounded zam-sk"></div>
+                    <div class="w-5 h-5 flex-shrink-0 rounded quark-sk"></div>
                     <div
-                        class="h-3 rounded zam-sk {WIDTHS[i % WIDTHS.length]}"
+                        class="h-3 rounded quark-sk {WIDTHS[i % WIDTHS.length]}"
                     ></div>
                 </div>
             {/if}
@@ -98,15 +100,15 @@
 
 <style>
     /* The theme colours are CSS variables, which Tailwind cannot give an alpha
-       (bg-zam-textMuted/20 compiles to nothing), so the tint is opacity. */
-    :global(.zam-sk) {
-        background-color: var(--zam-text-muted);
+       (bg-quark-textMuted/20 compiles to nothing), so the tint is opacity. */
+    :global(.quark-sk) {
+        background-color: var(--quark-text-muted);
         opacity: 0.2;
     }
-    :global(.zam-sk-light) {
+    :global(.quark-sk-light) {
         opacity: 0.15;
     }
-    :global(.zam-sk-faint) {
+    :global(.quark-sk-faint) {
         opacity: 0.1;
     }
 </style>

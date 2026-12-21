@@ -7,7 +7,7 @@
 // it how the share arrives, and the sharer holds its bitrate under what the
 // worst viewer copes with (cut quickly, raised again slowly).
 
-export const SHARE_HEALTH_TOPIC = "moe.crafty.sharehealth";
+export const SHARE_HEALTH_TOPIC = "com.fatihertem.quark.sharehealth";
 /** A report counts this long; viewers repeat theirs while they watch. */
 export const SHARE_HEALTH_TTL_MS = 10_000;
 /** Packet loss on a share, over one sample, that counts as struggling. */

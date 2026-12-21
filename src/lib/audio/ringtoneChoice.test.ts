@@ -121,10 +121,10 @@ describe("ringtoneProblem", () => {
 
 describe("ringtone keys", () => {
     it("round-trips a dotted plugin id", () => {
-        const key = ringtoneKey("com.zam.whisper", "bell-2");
-        expect(key).toBe("plugin:com.zam.whisper:bell-2");
+        const key = ringtoneKey("com.fatihertem.quark.whisper", "bell-2");
+        expect(key).toBe("plugin:com.fatihertem.quark.whisper:bell-2");
         expect(parseRingtoneKey(key)).toEqual({
-            pluginId: "com.zam.whisper",
+            pluginId: "com.fatihertem.quark.whisper",
             id: "bell-2",
         });
     });

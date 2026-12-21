@@ -1,11 +1,11 @@
 /**
  * Built-in "fun slash commands" plugin (item 13 migration). Moves the novelty
  * text-transform / emote commands out of core `SLASH_COMMANDS` into a plugin
- * registered via `zam.commands`. They are the transform/emote command flavor
+ * registered via `quark.commands`. They are the transform/emote command flavor
  * (PluginTransformCommand), so MessageInput dispatches them through the SAME
  * core send path — markdown, mentions, thread targeting, reply-clear, /plain
  * bypass and m.emote are all preserved. Interop-safe: produces standard
- * m.text / m.emote. Written against the `zam` host API only — no client.ts.
+ * m.text / m.emote. Written against the `quark` host API only — no client.ts.
  */
 import { t } from "$lib/i18n";
 import type { Manifest } from "../../manifest";
@@ -90,11 +90,11 @@ export const FUN_COMMANDS: PluginTransformCommand[] = [
 ];
 
 export const manifest: Manifest = {
-    id: "zam.slash-fun",
+    id: "quark.slash-fun",
     name: t("slashFun.funSlashCommands"),
     version: "1.0.0",
     description: t("slashFun.noveltySlashCommandsMeShrugTableflip"),
-    author: "Zam",
+    author: "Quark",
     entry: "builtin",
     capabilities: ["commands"],
 };
@@ -102,9 +102,9 @@ export const manifest: Manifest = {
 let disposables: Disposable[] = [];
 
 export const plugin: PluginModule = {
-    onload(zam) {
+    onload(quark) {
         for (const cmd of FUN_COMMANDS) {
-            disposables.push(zam.commands.register(cmd));
+            disposables.push(quark.commands.register(cmd));
         }
     },
     onunload() {

@@ -88,10 +88,10 @@ const SLIDING_LIST_STATE: string[][] = [
     ["m.room.image_pack", "*"],
     // Sound packs, likewise: a call offers its spaces' packs and those the
     // user enabled for every call (soundboard_rooms), wherever they live.
-    ["moe.crafty.room_soundboard", "*"],
+    ["com.fatihertem.quark.room_soundboard", "*"],
     // Mention groups (@role pings) for the room and its parent spaces, which
     // the composer and the settings list read for every room in the list.
-    ["moe.crafty.mention_group", "*"],
+    ["com.fatihertem.quark.mention_group", "*"],
     ["m.room.member", MSC3575_STATE_KEY_ME],
     // Calls: who is in each room's call (room-list rosters, DM ringing) and
     // the member events of whoever just sent something (the caller's join or
@@ -593,7 +593,7 @@ export async function buildSlidingSync(
         receiptRooms.push(roomId);
     });
     sliding.registerExtension({
-        name: () => "zam_receipts_applied",
+        name: () => "quark_receipts_applied",
         when: () => ExtensionState.PostProcess,
         onRequest: async () => undefined as never,
         onResponse: async () => {},

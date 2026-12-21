@@ -41,7 +41,7 @@ import {
 
 export type { PackSheetKind, SheetImage };
 
-export const PACK_SHEET_CACHE_NAME = "zam-pack-sheets-v1";
+export const PACK_SHEET_CACHE_NAME = "quark-pack-sheets-v1";
 const HOST = "https://pack-sheets.invalid/";
 
 /** Encoded bytes of sheets held as blob URLs at once. Decoded pixels are the

@@ -1,5 +1,5 @@
 /**
- * Pure keyboard-shortcut parsing + conflict detection + resolver (zam.shortcuts.register, spec §7).
+ * Pure keyboard-shortcut parsing + conflict detection + resolver (quark.shortcuts.register, spec §7).
  *
  * **Normalization:** single-char keys lowercased (`"K"→"k"`); named keys lowercased whole
  * (`"Escape"→"escape"`, `"ArrowUp"→"arrowup"`).

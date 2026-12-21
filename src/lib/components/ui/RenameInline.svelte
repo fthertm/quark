@@ -37,13 +37,13 @@
         disabled={busy}
         use:focusOnMount
         aria-label={label}
-        class="min-w-0 flex-1 bg-zam-backgroundSecondary text-zam-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-zam-accent/50 disabled:opacity-50"
+        class="min-w-0 flex-1 bg-quark-backgroundSecondary text-quark-textPrimary text-sm rounded px-2 py-1 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
     />
     <button
         type="button"
         onclick={() => onSave(draft)}
         disabled={busy}
-        class="px-2 py-1 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-xs font-semibold disabled:opacity-50"
+        class="px-2 py-1 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-xs font-semibold disabled:opacity-50"
     >
         {t("common.save")}
     </button>
@@ -51,7 +51,7 @@
         type="button"
         onclick={onCancel}
         disabled={busy}
-        class="px-2 py-1 rounded text-xs text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50"
+        class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50"
     >
         {t("common.cancel")}
     </button>

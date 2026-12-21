@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 describe("buildHostApi — registration + cleanup", () => {
-    it("register via zam pushes a keyed entry; dispose removes only it", () => {
+    it("register via quark pushes a keyed entry; dispose removes only it", () => {
         const registry = createRegistryData();
         const host = buildHostApi({
             pluginId: "a",
@@ -60,7 +60,7 @@ describe("buildHostApi — registration + cleanup", () => {
             registry,
             appVersion: "1.2.3",
         });
-        const d = host.zam.commands.register({
+        const d = host.quark.commands.register({
             name: "hi",
             description: "d",
             run() {},
@@ -86,15 +86,15 @@ describe("buildHostApi — registration + cleanup", () => {
             registry,
             appVersion: "1",
         });
-        a.zam.commands.register({ name: "c", description: "d", run() {} });
-        a.zam.shortcuts.register({
+        a.quark.commands.register({ name: "c", description: "d", run() {} });
+        a.quark.shortcuts.register({
             keys: "ctrl+k",
             description: "d",
             run() {},
         });
-        a.zam.messages.transformOutgoing((t) => t);
-        a.zam.events.on("message", () => {});
-        b.zam.commands.register({ name: "c2", description: "d", run() {} });
+        a.quark.messages.transformOutgoing((t) => t);
+        a.quark.events.on("message", () => {});
+        b.quark.commands.register({ name: "c2", description: "d", run() {} });
         expect(countEntries(registry, "a")).toBe(4);
         a.disposeAll();
         expect(countEntries(registry, "a")).toBe(0);
@@ -109,12 +109,12 @@ describe("buildHostApi — registration + cleanup", () => {
             registry,
             appVersion: "1",
         });
-        const d1 = host.zam.commands.register({
+        const d1 = host.quark.commands.register({
             name: "c1",
             description: "d",
             run() {},
         });
-        const d2 = host.zam.commands.register({
+        const d2 = host.quark.commands.register({
             name: "c2",
             description: "d",
             run() {},
@@ -136,8 +136,8 @@ describe("buildHostApi — registration + cleanup", () => {
             registry,
             appVersion: "9.9.9",
         });
-        expect(host.zam.app.version).toBe("9.9.9");
-        await host.zam.matrix.react("!r", "$e", "👍");
+        expect(host.quark.app.version).toBe("9.9.9");
+        await host.quark.matrix.react("!r", "$e", "👍");
         expect(client.sendReaction).toHaveBeenCalledWith("!r", "$e", "👍");
     });
 
@@ -149,7 +149,10 @@ describe("buildHostApi — registration + cleanup", () => {
             registry,
             appVersion: "1",
         });
-        await host.zam.matrix.sendImage("!r", { url: "mxc://x", body: "cat" });
+        await host.quark.matrix.sendImage("!r", {
+            url: "mxc://x",
+            body: "cat",
+        });
         expect(pluginHost.sendEventContent).toHaveBeenCalledWith("!r", {
             msgtype: "m.image",
             body: "cat",
@@ -167,7 +170,7 @@ describe("buildHostApi — registration + cleanup", () => {
             appVersion: "1",
         });
         const blob = new Blob(["test"], { type: "image/png" });
-        await host.zam.matrix.sendMedia("!r", blob, {
+        await host.quark.matrix.sendMedia("!r", blob, {
             name: "test.png",
             type: "image/png",
             body: "A test image",
@@ -188,7 +191,7 @@ describe("buildHostApi — registration + cleanup", () => {
             appVersion: "1",
         });
         const blob = new Blob(["test"]);
-        await host.zam.matrix.sendMedia("!r", blob);
+        await host.quark.matrix.sendMedia("!r", blob);
         expect(pluginHost.sendPluginMedia).toHaveBeenCalledWith("!r", blob, {});
     });
 });
@@ -208,14 +211,14 @@ describe("buildHostApi — storage + settings", () => {
             registry,
             appVersion: "1",
         });
-        a.zam.storage.set("k", { n: 1 });
-        expect(b.zam.storage.get("k", "fallback")).toBe("fallback");
-        expect(a.zam.storage.get("k")).toEqual({ n: 1 });
+        a.quark.storage.set("k", { n: 1 });
+        expect(b.quark.storage.get("k", "fallback")).toBe("fallback");
+        expect(a.quark.storage.get("k")).toEqual({ n: 1 });
         // corrupt the stored value → get returns fallback, never throws
-        localStorage.setItem("zam.plugin.a.storage.k", "{not json");
-        expect(a.zam.storage.get("k", "fb")).toBe("fb");
-        a.zam.storage.delete("k");
-        expect(a.zam.storage.get("k", "gone")).toBe("gone");
+        localStorage.setItem("quark.plugin.a.storage.k", "{not json");
+        expect(a.quark.storage.get("k", "fb")).toBe("fb");
+        a.quark.storage.delete("k");
+        expect(a.quark.storage.get("k", "gone")).toBe("gone");
     });
 
     it("settings.define seeds coerced defaults; get returns them", () => {
@@ -226,13 +229,13 @@ describe("buildHostApi — storage + settings", () => {
             registry,
             appVersion: "1",
         });
-        host.zam.settings.define([
+        host.quark.settings.define([
             { key: "loud", type: "toggle", label: "Loud", default: true },
             { key: "name", type: "text", label: "Name", default: "bob" },
         ]);
-        expect(host.zam.settings.get("loud")).toBe(true);
-        expect(host.zam.settings.get("name")).toBe("bob");
-        expect(host.zam.settings.get("missing", "fb")).toBe("fb");
+        expect(host.quark.settings.get("loud")).toBe(true);
+        expect(host.quark.settings.get("name")).toBe("bob");
+        expect(host.quark.settings.get("missing", "fb")).toBe("fb");
     });
 
     it("settings.define throws on an invalid schema", () => {
@@ -244,7 +247,7 @@ describe("buildHostApi — storage + settings", () => {
             appVersion: "1",
         });
         expect(() =>
-            host.zam.settings.define([
+            host.quark.settings.define([
                 { key: "", type: "toggle", label: "x" },
             ] as never),
         ).toThrow();
@@ -258,7 +261,7 @@ describe("buildHostApi — storage + settings", () => {
             registry,
             appVersion: "1",
         });
-        host.zam.settings.define([
+        host.quark.settings.define([
             {
                 key: "n",
                 type: "number",
@@ -269,7 +272,7 @@ describe("buildHostApi — storage + settings", () => {
             },
         ]);
         const seen: unknown[] = [];
-        const sub = host.zam.settings.onChange((v) => seen.push(v.n));
+        const sub = host.quark.settings.onChange((v) => seen.push(v.n));
         host.setSettings({ n: 99 }); // coerced/clamped to 10
         expect(seen).toEqual([10]);
         sub.dispose();
@@ -285,11 +288,11 @@ describe("buildHostApi — storage + settings", () => {
             registry,
             appVersion: "1",
         });
-        host.zam.settings.define([
+        host.quark.settings.define([
             { key: "t", type: "toggle", label: "T", default: false },
         ]);
         const seen: unknown[] = [];
-        host.zam.settings.onChange(() => seen.push(1));
+        host.quark.settings.onChange(() => seen.push(1));
         host.disposeAll();
         host.setSettings({ t: true });
         expect(seen).toEqual([]);
@@ -298,19 +301,19 @@ describe("buildHostApi — storage + settings", () => {
     it("composer.startEdit routes to hostBridge and is a safe no-op when unwired", () => {
         const registry = createRegistryData();
         const host = buildHostApi({
-            pluginId: "zam.t",
-            manifest: manifest("zam.t"),
+            pluginId: "quark.t",
+            manifest: manifest("quark.t"),
             registry,
             appVersion: "1",
         });
         // No-op when hostBridge.startEdit is null
         expect(() =>
-            host.zam.composer.startEdit({ roomId: "!r", eventId: "$e" }),
+            host.quark.composer.startEdit({ roomId: "!r", eventId: "$e" }),
         ).not.toThrow();
         // Routes to the bridge when set
         const calls: unknown[] = [];
         hostBridge.startEdit = (ctx) => calls.push(ctx);
-        host.zam.composer.startEdit({ roomId: "!r", eventId: "$e" });
+        host.quark.composer.startEdit({ roomId: "!r", eventId: "$e" });
         expect(calls).toEqual([{ roomId: "!r", eventId: "$e" }]);
         // Cleanup
         hostBridge.startEdit = null;
@@ -330,31 +333,31 @@ describe("buildHostApi — storage + settings", () => {
             registry,
             appVersion: "1",
         });
-        a.zam.commands.register({ name: "acmd", description: "d", run() {} });
-        b.zam.commands.register({ name: "bcmd", description: "d", run() {} });
+        a.quark.commands.register({ name: "acmd", description: "d", run() {} });
+        b.quark.commands.register({ name: "bcmd", description: "d", run() {} });
         a.disposeAll();
         expect(registry.commands.map((e) => e.pluginId)).toEqual(["b"]);
         expect(registry.commands[0].value.name).toBe("bcmd");
     });
 
-    it("zam.unsafe.getClient returns the live SDK client sentinel", () => {
+    it("quark.unsafe.getClient returns the live SDK client sentinel", () => {
         const registry = createRegistryData();
         const host = buildHostApi({
-            pluginId: "zam.t",
-            manifest: manifest("zam.t"),
+            pluginId: "quark.t",
+            manifest: manifest("quark.t"),
             registry,
             appVersion: "1",
         });
-        const result = host.zam.unsafe.getClient();
+        const result = host.quark.unsafe.getClient();
         // same live client reference on every call — proves the hatch hands the client
         // through unchanged rather than wrapping/copying it
-        expect(result).toBe(host.zam.unsafe.getClient());
+        expect(result).toBe(host.quark.unsafe.getClient());
         expect(result).toStrictEqual({ __sentinel: "client" });
         expect(client.getClient).toHaveBeenCalled();
     });
 });
 
-describe("buildHostApi — zam.ringtones", () => {
+describe("buildHostApi — quark.ringtones", () => {
     const callTone = (id: string) => ({
         id,
         name: id,
@@ -370,7 +373,7 @@ describe("buildHostApi — zam.ringtones", () => {
             registry,
             appVersion: "1",
         });
-        const d = host.zam.ringtones.register(callTone("bell"));
+        const d = host.quark.ringtones.register(callTone("bell"));
         expect(registry.ringtones.map((e) => e.value.id)).toEqual(["bell"]);
         d.dispose();
         expect(registry.ringtones.length).toBe(0);
@@ -384,12 +387,12 @@ describe("buildHostApi — zam.ringtones", () => {
             registry,
             appVersion: "1",
         });
-        host.zam.ringtones.register(callTone("bell"));
-        expect(() => host.zam.ringtones.register(callTone("bell"))).toThrow(
+        host.quark.ringtones.register(callTone("bell"));
+        expect(() => host.quark.ringtones.register(callTone("bell"))).toThrow(
             /already registered/,
         );
         expect(() =>
-            host.zam.ringtones.register({
+            host.quark.ringtones.register({
                 id: "bad:id",
                 name: "x",
                 start: () => {},
@@ -407,16 +410,16 @@ describe("buildHostApi — zam.ringtones", () => {
             registry,
             appVersion: "1",
         });
-        host.zam.ringtones.register(callTone("a"));
-        host.zam.ringtones.register(callTone("b"));
+        host.quark.ringtones.register(callTone("a"));
+        host.quark.ringtones.register(callTone("b"));
         host.disposeAll();
         expect(registry.ringtones.length).toBe(0);
     });
 });
 
-describe("buildHostApi — zam.ui.addStyles", () => {
+describe("buildHostApi — quark.ui.addStyles", () => {
     const sheets = () =>
-        Array.from(document.head.querySelectorAll("style[data-zam-css]")).map(
+        Array.from(document.head.querySelectorAll("style[data-quark-css]")).map(
             (el) => el.textContent,
         );
 
@@ -427,8 +430,8 @@ describe("buildHostApi — zam.ui.addStyles", () => {
             registry: createRegistryData(),
             appVersion: "1.0.0",
         });
-        const one = host.zam.ui.addStyles("a{color:red}");
-        host.zam.ui.addStyles("b{color:blue}");
+        const one = host.quark.ui.addStyles("a{color:red}");
+        host.quark.ui.addStyles("b{color:blue}");
         expect(sheets()).toEqual(["a{color:red}", "b{color:blue}"]);
         one.dispose();
         expect(sheets()).toEqual(["b{color:blue}"]);
@@ -437,7 +440,7 @@ describe("buildHostApi — zam.ui.addStyles", () => {
     });
 });
 
-describe("buildHostApi — zam.frames", () => {
+describe("buildHostApi — quark.frames", () => {
     const withCaps = (id: string, capabilities: string[]): Manifest => ({
         ...manifest(id),
         capabilities,
@@ -454,8 +457,8 @@ describe("buildHostApi — zam.frames", () => {
                 registry: createRegistryData(),
                 appVersion: "1",
             });
-            expect(host.zam.frames.available()).toBe(true);
-            host.zam.frames.inject({
+            expect(host.quark.frames.available()).toBe(true);
+            host.quark.frames.inject({
                 urlPrefixes: ["https://www.youtube.com/"],
                 script: "1",
             });
@@ -482,8 +485,8 @@ describe("buildHostApi — zam.frames", () => {
                 registry: createRegistryData(),
                 appVersion: "1",
             });
-            expect(host.zam.frames.available()).toBe(false);
-            host.zam.frames
+            expect(host.quark.frames.available()).toBe(false);
+            host.quark.frames
                 .inject({ urlPrefixes: ["https://a.example/"], script: "" })
                 .dispose();
             expect(add).not.toHaveBeenCalled();
@@ -496,7 +499,7 @@ describe("buildHostApi — zam.frames", () => {
             registry: createRegistryData(),
             appVersion: "1",
         });
-        expect(host.zam.frames.available()).toBe(false);
+        expect(host.quark.frames.available()).toBe(false);
     });
 });
 
@@ -515,12 +518,14 @@ describe("buildHostApi — presence", () => {
     };
 
     it("needs the presence capability to publish", () => {
-        expect(() => build().zam.presence.set(activity)).toThrow(/capability/);
+        expect(() => build().quark.presence.set(activity)).toThrow(
+            /capability/,
+        );
     });
 
     it("refuses a malformed entry", () => {
         expect(() =>
-            build(["presence"]).zam.presence.set({
+            build(["presence"]).quark.presence.set({
                 kind: "activity",
                 id: "a",
             } as never),
@@ -531,7 +536,7 @@ describe("buildHostApi — presence", () => {
         const set = vi.spyOn(richPresence, "setPluginPresence");
         const clear = vi.spyOn(richPresence, "clearPluginPresence");
         const host = build(["presence"]);
-        const d = host.zam.presence.set(activity);
+        const d = host.quark.presence.set(activity);
         expect(set).toHaveBeenCalledWith(
             "p",
             "Plug",
@@ -550,7 +555,7 @@ describe("buildHostApi — UI and message extension points", () => {
         [
             "messageRenderers",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.messages.registerRenderer({
+                h.quark.messages.registerRenderer({
                     eventType: "com.example.x",
                     render() {},
                 }),
@@ -558,52 +563,68 @@ describe("buildHostApi — UI and message extension points", () => {
         [
             "roomSettingsTabs",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.room.addSettingsTab({ id: "t", label: "T", render() {} }),
+                h.quark.room.addSettingsTab({
+                    id: "t",
+                    label: "T",
+                    render() {},
+                }),
         ],
         [
             "settingsPages",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.ui.addSettingsPage({ id: "p", label: "P", render() {} }),
+                h.quark.ui.addSettingsPage({
+                    id: "p",
+                    label: "P",
+                    render() {},
+                }),
         ],
         [
             "debugSections",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.ui.addDebugSection({ id: "d", title: "D", render() {} }),
+                h.quark.ui.addDebugSection({
+                    id: "d",
+                    title: "D",
+                    render() {},
+                }),
         ],
         [
             "memberDecorators",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.members.decorate(() => null),
+                h.quark.members.decorate(() => null),
         ],
         [
             "userActions",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.members.addAction({ id: "a", label: "A", onSelect() {} }),
+                h.quark.members.addAction({
+                    id: "a",
+                    label: "A",
+                    onSelect() {},
+                }),
         ],
         [
             "roomActions",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.rooms.addAction({ id: "r", label: "R", onSelect() {} }),
+                h.quark.rooms.addAction({ id: "r", label: "R", onSelect() {} }),
         ],
         [
             "overlays",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.ui.addOverlay({ render() {} }),
+                h.quark.ui.addOverlay({ render() {} }),
         ],
         [
             "callControls",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.call.addControl({ id: "c", label: "C", onClick() {} }),
+                h.quark.call.addControl({ id: "c", label: "C", onClick() {} }),
         ],
         [
             "callPanels",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.call.addPanel({ id: "p", title: "P", render() {} }),
+                h.quark.call.addPanel({ id: "p", title: "P", render() {} }),
         ],
         [
             "callTileDecorations",
             (h: ReturnType<typeof buildHostApi>) =>
-                h.zam.call.addTileDecoration({ id: "d", render() {} }),
+                h.quark.call.addTileDecoration({ id: "d", render() {} }),
         ],
     ] as const;
 
@@ -633,13 +654,13 @@ describe("buildHostApi — UI and message extension points", () => {
             appVersion: "1",
         });
         expect(() =>
-            host.zam.messages.registerRenderer({
+            host.quark.messages.registerRenderer({
                 eventType: "m.room.message",
                 render() {},
             }),
         ).toThrow(/m\.room\.message/);
         expect(registry.messageRenderers.length).toBe(0);
-        host.zam.messages.registerRenderer({
+        host.quark.messages.registerRenderer({
             eventType: "com.example.x",
             render() {},
         });
@@ -656,7 +677,7 @@ describe("buildHostApi — UI and message extension points", () => {
             registry: createRegistryData(),
             appVersion: "1",
         });
-        expect(() => host.zam.ui.openPanel("missing")).toThrow(/missing/);
+        expect(() => host.quark.ui.openPanel("missing")).toThrow(/missing/);
     });
 });
 
@@ -670,14 +691,14 @@ describe("buildHostApi — call capability", () => {
         });
 
     it("call needs the call capability", async () => {
-        const { zam } = build();
-        await expect(zam.call.sendData("t", new Uint8Array(1))).rejects.toThrow(
+        const { quark } = build();
+        await expect(
+            quark.call.sendData("t", new Uint8Array(1)),
+        ).rejects.toThrow(/"call" capability/);
+        await expect(quark.call.publishDataTrack("t")).rejects.toThrow(
             /"call" capability/,
         );
-        await expect(zam.call.publishDataTrack("t")).rejects.toThrow(
-            /"call" capability/,
-        );
-        expect(() => zam.call.onData("t", () => {})).toThrow(/capability/);
-        expect(() => zam.call.onDataTrack(() => {})).toThrow(/capability/);
+        expect(() => quark.call.onData("t", () => {})).toThrow(/capability/);
+        expect(() => quark.call.onDataTrack(() => {})).toThrow(/capability/);
     });
 });

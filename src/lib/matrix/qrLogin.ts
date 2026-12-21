@@ -15,7 +15,7 @@
 // scanned code.
 //
 // The QR holds the provider's approval URL plus the new device's id in the
-// fragment (`#zam-device=ID`). A phone camera that opens the URL sees a normal
+// fragment (`#quark-device=ID`). A phone camera that opens the URL sees a normal
 // approval page and ignores the fragment; Zam reads it to know which device to
 // verify once the approval goes through.
 
@@ -57,7 +57,7 @@ export async function serverSupportsLoginToken(): Promise<boolean> {
     return supported();
 }
 
-const DEVICE_FRAGMENT = "zam-device=";
+const DEVICE_FRAGMENT = "quark-device=";
 const DEVICE_ID = /^[A-Za-z0-9]{6,32}$/;
 const APPROVAL_POLL_MS = 2000;
 const APPROVAL_WAIT_MS = 10 * 60 * 1000;

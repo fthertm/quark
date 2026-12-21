@@ -82,7 +82,7 @@ function groupPipewireApps(nodes, selfPids, selfNames) {
     return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The JSON `zam-app-audio list` prints, as picker entries. Invalid input
+/** The JSON `quark-app-audio list` prints, as picker entries. Invalid input
  *  gives an empty list rather than a throw. */
 function parseWindowsSessions(json) {
     let parsed;

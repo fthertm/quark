@@ -28,7 +28,7 @@
 </script>
 
 {#if room}
-    <div class="h-full flex flex-col bg-zam-backgroundTertiary">
+    <div class="h-full flex flex-col bg-quark-backgroundTertiary">
         <CallView {room} popout={{ onReturn }} />
     </div>
 {/if}

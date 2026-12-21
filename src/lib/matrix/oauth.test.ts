@@ -140,13 +140,13 @@ describe("redirectTarget", () => {
         delete window.desktop;
         expect(
             redirectTarget({
-                origin: "https://zam.example",
+                origin: "https://quark.example",
                 protocol: "https:",
             }),
         ).toEqual({
-            redirectUri: "https://zam.example/",
+            redirectUri: "https://quark.example/",
             applicationType: "web",
-            clientUri: "https://zam.example",
+            clientUri: "https://quark.example",
         });
     });
 
@@ -159,7 +159,7 @@ describe("redirectTarget", () => {
         ).toEqual({
             redirectUri: "http://127.0.0.1:51234/sso-callback",
             applicationType: "native",
-            clientUri: "https://matrix.crafty.moe",
+            clientUri: "https://quark.fatihertem.com",
         });
     });
 
@@ -168,9 +168,9 @@ describe("redirectTarget", () => {
         expect(
             redirectTarget({ origin: "https://localhost", protocol: "https:" }),
         ).toEqual({
-            redirectUri: "moe.crafty.matrix:/oauth",
+            redirectUri: "com.fatihertem.quark:/oauth",
             applicationType: "native",
-            clientUri: "https://matrix.crafty.moe",
+            clientUri: "https://quark.fatihertem.com",
         });
     });
 
@@ -200,11 +200,11 @@ describe("registeredRedirectUri", () => {
 
     it("leaves every other redirect alone", () => {
         for (const uri of [
-            "https://zam.example/",
+            "https://quark.example/",
             "https://localhost:8443/",
             "http://192.168.1.5:5173/",
             "http://127.0.0.1/sso-callback",
-            "moe.crafty.matrix:/oauth",
+            "com.fatihertem.quark:/oauth",
         ])
             expect(registeredRedirectUri(uri)).toBe(uri);
     });
@@ -212,9 +212,9 @@ describe("registeredRedirectUri", () => {
 
 describe("ensureClientId", () => {
     const target = {
-        redirectUri: "https://zam.example/",
+        redirectUri: "https://quark.example/",
         applicationType: "web" as const,
-        clientUri: "https://zam.example",
+        clientUri: "https://quark.example",
     };
 
     it("registers once and reuses the client id per homeserver and redirect", async () => {
@@ -232,10 +232,10 @@ describe("ensureClientId", () => {
 
         const body = JSON.parse(String(fn.mock.calls[0][1]?.body));
         expect(body).toMatchObject({
-            client_name: "Zam",
-            client_uri: "https://zam.example",
+            client_name: "Quark",
+            client_uri: "https://quark.example",
             application_type: "web",
-            redirect_uris: ["https://zam.example/"],
+            redirect_uris: ["https://quark.example/"],
             grant_types: ["authorization_code", "refresh_token"],
             response_types: ["code"],
             token_endpoint_auth_method: "none",
@@ -271,7 +271,7 @@ describe("ensureClientId", () => {
             ensureClientId("https://hs.example", metadata(), target),
         ).rejects.toBeInstanceOf(OAuthRegistrationRefusedError);
         // Nothing was cached for the failed attempt.
-        expect(localStorage.getItem("zam_oauth_clients")).toBeNull();
+        expect(localStorage.getItem("quark_oauth_clients")).toBeNull();
     });
 
     it("registers a native loopback redirect without its port, once for any port", async () => {
@@ -281,7 +281,7 @@ describe("ensureClientId", () => {
         const loopback = {
             redirectUri: "http://127.0.0.1:51234/sso-callback",
             applicationType: "native" as const,
-            clientUri: "https://matrix.crafty.moe",
+            clientUri: "https://quark.fatihertem.com",
         };
         await ensureClientId("https://hs.example", metadata(), loopback);
         const body = JSON.parse(String(fn.mock.calls[0][1]?.body));
@@ -310,10 +310,10 @@ describe("ensureClientId", () => {
 
 describe("registerOAuthClient refusals", () => {
     const req = {
-        client_name: "Zam",
-        client_uri: "https://zam.example",
+        client_name: "Quark",
+        client_uri: "https://quark.example",
         application_type: "web" as const,
-        redirect_uris: ["https://zam.example/"],
+        redirect_uris: ["https://quark.example/"],
     };
 
     it("keeps the server's status, error code and description", async () => {
@@ -382,7 +382,7 @@ describe("registerOAuthClient refusals", () => {
         await ensureClientId("https://hs.example", metadata(), {
             redirectUri: "http://127.0.0.1:51234/sso-callback",
             applicationType: "native",
-            clientUri: "https://matrix.crafty.moe",
+            clientUri: "https://quark.fatihertem.com",
         });
         const [url, init] = fn.mock.calls[0] as unknown as [
             string,
@@ -461,7 +461,9 @@ describe("beginOAuthLogin", () => {
 
     it("saves the verifier and device id the code exchange will need", async () => {
         const url = await startAttempt();
-        const pending = JSON.parse(localStorage.getItem("zam_oauth_pending")!);
+        const pending = JSON.parse(
+            localStorage.getItem("quark_oauth_pending")!,
+        );
         expect(pending).toMatchObject({
             state: url.searchParams.get("state"),
             clientId: "client-1",
@@ -486,7 +488,7 @@ describe("beginOAuthLogin", () => {
             }),
         ).rejects.toBeInstanceOf(OAuthRegistrationRefusedError);
         expect(window.desktop!.sso!.openExternal).not.toHaveBeenCalled();
-        expect(localStorage.getItem("zam_oauth_pending")).toBeNull();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 });
 
@@ -501,7 +503,7 @@ describe("readOAuthCallback (state validation)", () => {
         });
         // Consumed and remembered: a replay is ignored, not redeemed twice.
         expect(readOAuthCallback(url)).toBeNull();
-        expect(localStorage.getItem("zam_oauth_pending")).toBeNull();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("rejects a forged state without cancelling the real attempt", async () => {
@@ -539,7 +541,7 @@ describe("readOAuthCallback (state validation)", () => {
         vi.setSystemTime(Date.now() + 31 * 60 * 1000);
         try {
             expect(readOAuthCallback(url)).toBeNull();
-            expect(localStorage.getItem("zam_oauth_pending")).toBeNull();
+            expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
         } finally {
             vi.useRealTimers();
         }
@@ -559,7 +561,7 @@ describe("readOAuthCallback (state validation)", () => {
             description: "The user denied the request",
             pending: expect.any(Object),
         });
-        expect(localStorage.getItem("zam_oauth_pending")).toBeNull();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("burns the attempt when the response names a different issuer", async () => {
@@ -569,7 +571,7 @@ describe("readOAuthCallback (state validation)", () => {
             iss: "https://evil.example/",
         });
         expect(readOAuthCallback(url)).toEqual({ kind: "invalid" });
-        expect(localStorage.getItem("zam_oauth_pending")).toBeNull();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("accepts a matching iss parameter", async () => {

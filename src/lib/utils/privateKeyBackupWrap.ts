@@ -16,7 +16,8 @@ import {
 
 export const BACKUP_WRAP_VERSION = 1;
 /** HKDF info, and the label bound into the AES-GCM additional data. */
-const WRAP_INFO = "com.zam.private_account_data_key.backup_wrap.v1";
+const WRAP_INFO =
+    "com.fatihertem.quark.private_account_data_key.backup_wrap.v1";
 const IV_BYTES = 12;
 const TAG_BYTES = 16;
 const encoder = new TextEncoder();

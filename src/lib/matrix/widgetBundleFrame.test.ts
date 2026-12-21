@@ -79,7 +79,7 @@ describe("attachBundleFrame handshake", () => {
         iframe.addEventListener("load", widgetApi);
         const ready = {
             source: frameWindow,
-            data: { type: "zam-widget-runner-ready" },
+            data: { type: "quark-widget-runner-ready" },
         } as unknown as MessageEvent;
         return { iframe, frameWindow, handler, dispose, widgetApi, ready };
     }
@@ -95,7 +95,7 @@ describe("attachBundleFrame handshake", () => {
         expect(frameWindow.postMessage).toHaveBeenCalledTimes(1);
         expect(frameWindow.postMessage).toHaveBeenCalledWith(
             {
-                type: "zam-widget-runner-load",
+                type: "quark-widget-runner-load",
                 html: "<p>widget</p>",
                 storage: { saved: "1" },
             },
@@ -162,7 +162,7 @@ describe("attachBundleFrame handshake", () => {
         handler({
             source: frameWindow,
             data: {
-                type: "zam-widget-storage",
+                type: "quark-widget-storage",
                 op: "set",
                 key: "a",
                 value: "b",
@@ -177,7 +177,7 @@ describe("attachBundleFrame handshake", () => {
 
         handler({
             source: {},
-            data: { type: "zam-widget-storage", op: "clear" },
+            data: { type: "quark-widget-storage", op: "clear" },
         } as unknown as MessageEvent);
         expect(applyBundleStorageOp).toHaveBeenCalledTimes(1);
 
@@ -197,7 +197,7 @@ describe("attachBundleFrame handshake", () => {
         });
         const ready = {
             source: frameWindow,
-            data: { type: "zam-widget-runner-ready" },
+            data: { type: "quark-widget-runner-ready" },
         } as unknown as MessageEvent;
         handler(ready);
         handler(ready);

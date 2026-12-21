@@ -1,4 +1,4 @@
-// Plugins' native code (zam.native, src/lib/plugins/pluginNative.ts).
+// Plugins' native code (quark.native, src/lib/plugins/pluginNative.ts).
 //
 // A repo plugin may ship a native host for the desktop app: a script plus
 // whatever native files it loads (e.g. ONNX Runtime), per platform, listed
@@ -23,7 +23,7 @@ const { app, dialog, utilityProcess, MessageChannelMain } = require("electron");
 
 // Dev only: a plugin repo served locally stands in for GitHub.
 const RAW_BASE =
-    (!app.isPackaged && process.env.ZAM_DEV_PLUGIN_RAW_BASE) ||
+    (!app.isPackaged && process.env.QUARK_DEV_PLUGIN_RAW_BASE) ||
     "https://raw.githubusercontent.com/";
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const PORT_ID = /^[A-Za-z0-9]{1,64}$/;
@@ -157,7 +157,7 @@ function registerPluginNative(ipcMain, getWindow) {
                 detail:
                     `Plugin ${req.pluginId} from github.com/${req.owner}/${req.repo} ` +
                     `(commit ${req.sha.slice(0, 8)}) ships native code for this computer ` +
-                    `(${mb.toFixed(1)} MB). Native code runs outside Zam's sandbox with ` +
+                    `(${mb.toFixed(1)} MB). Native code runs outside Quark's sandbox with ` +
                     `full access to your computer and files. Only allow it if you trust ` +
                     `the plugin's author.`,
             };
@@ -230,7 +230,7 @@ function registerPluginNative(ipcMain, getWindow) {
             path.join(dir, ...host.split("/")),
             [],
             {
-                serviceName: `Zam plugin ${req.pluginId}`,
+                serviceName: `Quark plugin ${req.pluginId}`,
                 cwd: dir,
             },
         );

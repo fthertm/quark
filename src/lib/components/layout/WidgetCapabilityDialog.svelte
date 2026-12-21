@@ -100,7 +100,7 @@
     <ModalDialog
         onClose={dismiss}
         labelledBy="widget-capabilities-title"
-        panelClass="relative flex max-h-[min(640px,90dvh)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-zam-backgroundSecondary shadow-xl"
+        panelClass="relative flex max-h-[min(640px,90dvh)] w-full max-w-md flex-col overflow-hidden rounded-lg bg-quark-backgroundSecondary shadow-xl"
     >
         <form
             class="flex min-h-0 flex-col gap-4 overflow-y-auto p-6"
@@ -112,7 +112,7 @@
             <div class="flex flex-col gap-1">
                 <h2
                     id="widget-capabilities-title"
-                    class="text-lg font-bold text-zam-textPrimary"
+                    class="text-lg font-bold text-quark-textPrimary"
                 >
                     {isOpenId
                         ? t("widgets.openId.title", {
@@ -122,17 +122,17 @@
                               widget: prompt.widgetName,
                           })}
                 </h2>
-                <p class="font-mono text-xs text-zam-textMuted break-all">
+                <p class="font-mono text-xs text-quark-textMuted break-all">
                     {prompt.host}
                 </p>
             </div>
 
             {#if isOpenId}
-                <p class="text-sm text-zam-textSecondary">
+                <p class="text-sm text-quark-textSecondary">
                     {t("widgets.openId.description", { host: prompt.host })}
                 </p>
             {:else}
-                <p class="text-sm text-zam-textSecondary">
+                <p class="text-sm text-quark-textSecondary">
                     {t("widgets.capabilities.wantsTo", { host: prompt.host })}
                 </p>
                 <ul class="flex flex-col gap-3">
@@ -144,13 +144,13 @@
                             <div class="flex min-w-0 flex-1 flex-col gap-1">
                                 <div class="flex items-center gap-1.5">
                                     <span
-                                        class="text-sm font-medium text-zam-textPrimary"
+                                        class="text-sm font-medium text-quark-textPrimary"
                                         >{title}</span
                                     >
                                     {#if group.sensitive}
                                         <span
                                             role="img"
-                                            class="inline-flex flex-shrink-0 text-zam-warning"
+                                            class="inline-flex flex-shrink-0 text-quark-warning"
                                             title={t("widgets.perm.sensitive")}
                                             aria-label={t(
                                                 "widgets.perm.sensitive",
@@ -163,14 +163,14 @@
                                         </span>
                                     {/if}
                                 </div>
-                                <p class="text-xs text-zam-textMuted">
+                                <p class="text-xs text-quark-textMuted">
                                     {t(
                                         `widgets.perm.${group.id}.description` as MessageKey,
                                     )}
                                 </p>
                                 <button
                                     type="button"
-                                    class="self-start text-xs font-medium text-zam-accent hover:underline"
+                                    class="self-start text-xs font-medium text-quark-accent hover:underline"
                                     aria-expanded={openDetails.has(group.id)}
                                     onclick={() => toggleDetails(group.id)}
                                 >
@@ -178,7 +178,7 @@
                                 </button>
                                 {#if openDetails.has(group.id)}
                                     <ul
-                                        class="flex list-disc flex-col gap-0.5 ps-4 text-xs text-zam-textMuted"
+                                        class="flex list-disc flex-col gap-0.5 ps-4 text-xs text-quark-textMuted"
                                     >
                                         {#each group.capabilities as cap (cap)}
                                             <li class="break-words">
@@ -200,12 +200,12 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <label
-                    class="flex items-center gap-2 text-sm text-zam-textSecondary"
+                    class="flex items-center gap-2 text-sm text-quark-textSecondary"
                 >
                     <input
                         type="checkbox"
                         bind:checked={remember}
-                        class="accent-zam-accent"
+                        class="accent-quark-accent"
                     />
                     {t("widgets.capabilities.remember")}
                 </label>
@@ -213,13 +213,13 @@
                 <button
                     type="button"
                     onclick={deny}
-                    class="rounded px-4 py-2 text-sm font-medium text-zam-textPrimary hover:underline"
+                    class="rounded px-4 py-2 text-sm font-medium text-quark-textPrimary hover:underline"
                 >
                     {t("widgets.capabilities.deny")}
                 </button>
                 <button
                     type="submit"
-                    class="rounded bg-zam-accent px-4 py-2 text-sm font-medium text-white hover:bg-zam-accentHover"
+                    class="rounded bg-quark-accent px-4 py-2 text-sm font-medium text-white hover:bg-quark-accentHover"
                 >
                     {approveLabel}
                 </button>

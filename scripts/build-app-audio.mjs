@@ -1,6 +1,6 @@
 /**
  * Build the Windows per-application audio capture helper
- * (native/app-audio/zam-app-audio.cpp) into native/app-audio/build/, where
+ * (native/app-audio/quark-app-audio.cpp) into native/app-audio/build/, where
  * electron/appAudio.cjs finds it in development and electron-builder copies
  * it from (package.json build.win.extraResources).
  *
@@ -20,9 +20,9 @@ if (process.platform !== "win32") {
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const srcDir = join(root, "native", "app-audio");
-const src = join(srcDir, "zam-app-audio.cpp");
+const src = join(srcDir, "quark-app-audio.cpp");
 const outDir = join(srcDir, "build");
-const out = join(outDir, "zam-app-audio.exe");
+const out = join(outDir, "quark-app-audio.exe");
 const libs = ["ole32", "uuid", "version", "user32"];
 mkdirSync(outDir, { recursive: true });
 
@@ -81,7 +81,7 @@ if (vcvars) {
             windowsVerbatimArguments: true,
         },
     );
-    rmSync(join(outDir, "zam-app-audio.obj"), { force: true });
+    rmSync(join(outDir, "quark-app-audio.obj"), { force: true });
 } else {
     execFileSync(
         "g++",

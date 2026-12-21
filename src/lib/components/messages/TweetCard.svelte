@@ -143,7 +143,7 @@
                 href={seg.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-zam-accent hover:underline">{seg.text}</a
+                class="text-quark-accent hover:underline">{seg.text}</a
             >{:else}{seg.text}{/if}{/each}
 {/snippet}
 
@@ -170,21 +170,21 @@
         {/if}
         <span class="min-w-0 truncate text-sm leading-snug">
             <span
-                class="font-semibold text-zam-textPrimary group-hover/author:underline"
+                class="font-semibold text-quark-textPrimary group-hover/author:underline"
                 >{tweet.authorName}</span
             >
-            <span class="text-zam-textMuted">@{tweet.authorHandle}</span>
+            <span class="text-quark-textMuted">@{tweet.authorHandle}</span>
         </span>
     </a>
 
     {#if tweet.replyingTo}
-        <p class="text-xs text-zam-textMuted -mt-1">
+        <p class="text-xs text-quark-textMuted -mt-1">
             ↩ {t("linkPreview.replyingTo")}
             <a
                 href={tweet.replyingTo.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-zam-accent hover:underline"
+                class="text-quark-accent hover:underline"
                 >@{tweet.replyingTo.handle}</a
             >
         </p>
@@ -193,14 +193,14 @@
     {#if tweet.text}
         <div>
             {#if tweet.translation}
-                <p class="text-xs text-zam-textMuted mb-0.5">
+                <p class="text-xs text-quark-textMuted mb-0.5">
                     {t("linkPreview.translatedFrom", {
                         language: sourceLanguage,
                     })}
                     ·
                     <button
                         type="button"
-                        class="text-zam-accent hover:underline"
+                        class="text-quark-accent hover:underline"
                         onclick={() => (showOriginal = !showOriginal)}
                     >
                         {showOriginal
@@ -211,7 +211,7 @@
             {/if}
             <p
                 use:measureClamp
-                class="text-sm text-zam-textPrimary leading-relaxed whitespace-pre-wrap break-words {expanded
+                class="text-sm text-quark-textPrimary leading-relaxed whitespace-pre-wrap break-words {expanded
                     ? ''
                     : nested
                       ? 'line-clamp-6'
@@ -222,7 +222,7 @@
             {#if clamped || expanded}
                 <button
                     type="button"
-                    class="text-xs text-zam-accent hover:underline mt-0.5"
+                    class="text-xs text-quark-accent hover:underline mt-0.5"
                     onclick={() => (expanded = !expanded)}
                 >
                     {expanded
@@ -237,13 +237,13 @@
         <div class="flex flex-col gap-1 max-w-sm">
             {#each tweet.poll.choices as choice}
                 <div
-                    class="relative overflow-hidden rounded bg-zam-backgroundTertiary px-2 py-1 text-sm text-zam-textPrimary"
+                    class="relative overflow-hidden rounded bg-quark-backgroundTertiary px-2 py-1 text-sm text-quark-textPrimary"
                 >
                     <div
                         class="absolute inset-y-0 start-0 {choice.percentage ===
                             pollLeader && pollEnded
-                            ? 'bg-zam-accent/40'
-                            : 'bg-zam-accent/20'}"
+                            ? 'bg-quark-accent/40'
+                            : 'bg-quark-accent/20'}"
                         style="width: {choice.percentage}%"
                     ></div>
                     <div class="relative flex justify-between gap-3">
@@ -257,7 +257,7 @@
                     </div>
                 </div>
             {/each}
-            <p class="text-xs text-zam-textMuted">
+            <p class="text-xs text-quark-textMuted">
                 {t("linkPreview.pollVotes", {
                     count: tweet.poll.totalVotes,
                     votes: tweet.poll.totalVotes.toLocaleString(intlLocale()),
@@ -464,12 +464,12 @@
                         href={card.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="text-sm font-semibold text-zam-textPrimary hover:underline break-words"
+                        class="text-sm font-semibold text-quark-textPrimary hover:underline break-words"
                         >{card.title}</a
                     >
                 {:else}
                     <p
-                        class="text-sm font-semibold text-zam-textPrimary break-words"
+                        class="text-sm font-semibold text-quark-textPrimary break-words"
                     >
                         {card.title}
                     </p>
@@ -480,7 +480,7 @@
 
     {#if tweet.quote && isQuoteTombstone(tweet.quote)}
         <p
-            class="rounded border border-zam-divider px-3 py-2 text-xs italic text-zam-textMuted"
+            class="rounded border border-quark-divider px-3 py-2 text-xs italic text-quark-textMuted"
         >
             {tweet.quote.tombstone || t("linkPreview.quoteUnavailable")}
         </p>
@@ -490,13 +490,13 @@
 
     {#if tweet.communityNote}
         <div
-            class="rounded border border-zam-divider bg-zam-backgroundTertiary px-3 py-2"
+            class="rounded border border-quark-divider bg-quark-backgroundTertiary px-3 py-2"
         >
-            <p class="text-xs font-semibold text-zam-textPrimary mb-0.5">
+            <p class="text-xs font-semibold text-quark-textPrimary mb-0.5">
                 {t("linkPreview.communityNote")}
             </p>
             <p
-                class="text-xs text-zam-textSecondary leading-relaxed whitespace-pre-wrap break-words"
+                class="text-xs text-quark-textSecondary leading-relaxed whitespace-pre-wrap break-words"
             >
                 {@render segments(tweet.communityNote)}
             </p>
@@ -508,7 +508,7 @@
         href={tweet.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zam-textMuted no-underline hover:text-zam-textSecondary"
+        class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-quark-textMuted no-underline hover:text-quark-textSecondary"
     >
         {#each stats as stat}
             <span
@@ -569,16 +569,16 @@
 
 {#if nested}
     <div
-        class="flex flex-col gap-2 rounded border border-zam-divider p-2.5 min-w-0"
+        class="flex flex-col gap-2 rounded border border-quark-divider p-2.5 min-w-0"
     >
         {@render body()}
     </div>
 {:else}
     <div
-        class="mt-2 flex max-w-lg rounded overflow-hidden border border-zam-divider bg-zam-backgroundSecondary"
+        class="mt-2 flex max-w-lg rounded overflow-hidden border border-quark-divider bg-quark-backgroundSecondary"
     >
         <!-- Left accent bar -->
-        <div class="w-1 flex-shrink-0 bg-zam-accent"></div>
+        <div class="w-1 flex-shrink-0 bg-quark-accent"></div>
         <div class="flex flex-1 min-w-0 flex-col p-3 gap-2">
             {@render body()}
         </div>

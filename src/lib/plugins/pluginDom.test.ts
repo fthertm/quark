@@ -37,7 +37,7 @@ afterEach(() => {
 
 describe("regionElement", () => {
     it("finds a named region", () => {
-        document.body.innerHTML = `<div data-zam-region="timeline" id="t"></div>`;
+        document.body.innerHTML = `<div data-quark-region="timeline" id="t"></div>`;
         expect(regionElement("timeline")?.id).toBe("t");
     });
 
@@ -46,7 +46,7 @@ describe("regionElement", () => {
     });
 
     it("returns null for a name that is not a known region", () => {
-        document.body.innerHTML = `<div data-zam-region="nope"></div>`;
+        document.body.innerHTML = `<div data-quark-region="nope"></div>`;
         expect(regionElement("nope" as never)).toBeNull();
     });
 });
@@ -54,7 +54,7 @@ describe("regionElement", () => {
 describe("messageElement", () => {
     it("finds a message row inside the timeline region", () => {
         document.body.innerHTML = `
-            <div data-zam-region="timeline">
+            <div data-quark-region="timeline">
                 <div data-event-id="$a" id="row"></div>
             </div>`;
         expect(messageElement("$a")?.id).toBe("row");
@@ -62,14 +62,14 @@ describe("messageElement", () => {
 
     it("ignores a row with the same id outside the timeline", () => {
         document.body.innerHTML = `
-            <div data-zam-region="room-list">
+            <div data-quark-region="room-list">
                 <div data-event-id="$a"></div>
             </div>`;
         expect(messageElement("$a")).toBeNull();
     });
 
     it("returns null for an empty or unknown event id", () => {
-        document.body.innerHTML = `<div data-zam-region="timeline"><div data-event-id="$a"></div></div>`;
+        document.body.innerHTML = `<div data-quark-region="timeline"><div data-event-id="$a"></div></div>`;
         expect(messageElement("")).toBeNull();
         expect(messageElement("$missing")).toBeNull();
     });
@@ -144,12 +144,12 @@ describe("observeDom", () => {
 
     it("skips class mutations when no watch selector uses classes", async () => {
         document.body.innerHTML = `
-            <div data-zam-region="timeline"><div data-event-id="$1"></div></div>
-            <div data-zam-region="call"><div id="ring"></div></div>
+            <div data-quark-region="timeline"><div data-event-id="$1"></div></div>
+            <div data-quark-region="call"><div id="ring"></div></div>
         `;
         const added = vi.fn();
         track(
-            observeDom('[data-zam-region="timeline"] [data-event-id]', {
+            observeDom('[data-quark-region="timeline"] [data-event-id]', {
                 added,
             }),
         );
@@ -161,13 +161,13 @@ describe("observeDom", () => {
 
     it("ignores class mutations outside a region-scoped class watch", async () => {
         document.body.innerHTML = `
-            <div data-zam-region="app">
-                <div data-zam-region="timeline"><div id="msg"></div></div>
-                <div data-zam-region="call"><div id="ring"></div></div>
+            <div data-quark-region="app">
+                <div data-quark-region="timeline"><div id="msg"></div></div>
+                <div data-quark-region="call"><div id="ring"></div></div>
             </div>
         `;
         const added = vi.fn();
-        track(observeDom('[data-zam-region="timeline"] .active', { added }));
+        track(observeDom('[data-quark-region="timeline"] .active', { added }));
         const querySpy = vi.spyOn(document, "querySelectorAll");
 
         // Speaking ring toggling inside call region must not trigger timeline scan.

@@ -138,8 +138,8 @@
         role="tablist"
         aria-label={t("reactionsViewer.title")}
         class="flex gap-1 {vertical
-            ? 'flex-col w-44 flex-shrink-0 overflow-y-auto p-2 bg-zam-backgroundTertiary border-e border-zam-divider'
-            : 'flex-row overflow-x-auto px-2 pb-2 border-b border-zam-divider overscroll-contain'}"
+            ? 'flex-col w-44 flex-shrink-0 overflow-y-auto p-2 bg-quark-backgroundTertiary border-e border-quark-divider'
+            : 'flex-row overflow-x-auto px-2 pb-2 border-b border-quark-divider overscroll-contain'}"
     >
         {#each groups as group (group.key)}
             {@const isSel = group.key === selected?.key}
@@ -152,8 +152,8 @@
                 class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg flex-shrink-0 text-sm {vertical
                     ? 'w-full'
                     : ''} {isSel
-                    ? 'bg-zam-messageHover text-zam-textPrimary'
-                    : 'text-zam-textSecondary hover:bg-zam-messageHover'}"
+                    ? 'bg-quark-messageHover text-quark-textPrimary'
+                    : 'text-quark-textSecondary hover:bg-quark-messageHover'}"
             >
                 {@render keyView(group.key, "tab")}
                 <span class="font-semibold tabular-nums">{group.count}</span>
@@ -168,17 +168,17 @@
             <div class="h-16 flex items-center justify-center">
                 {@render keyView(selected.key, "hero")}
             </div>
-            <div class="text-sm font-medium text-zam-textPrimary text-center">
+            <div class="text-sm font-medium text-quark-textPrimary text-center">
                 {labelFor(selected.key)}
             </div>
-            <div class="text-xs text-zam-textMuted">
+            <div class="text-xs text-quark-textMuted">
                 {t("reactionsViewer.count", { count: selected.count })}
             </div>
         </div>
         <ul class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 pb-2">
             {#each reactors as r (r.userId)}
                 <li
-                    class="flex items-center gap-3 px-2 py-1.5 border-b border-zam-divider last:border-b-0"
+                    class="flex items-center gap-3 px-2 py-1.5 border-b border-quark-divider last:border-b-0"
                 >
                     <Avatar
                         src={r.avatarUrl}
@@ -187,15 +187,15 @@
                         size={32}
                     />
                     <div class="min-w-0 flex-1 leading-tight">
-                        <div class="text-sm text-zam-textPrimary truncate">
+                        <div class="text-sm text-quark-textPrimary truncate">
                             {r.name}
                         </div>
-                        <div class="text-xs text-zam-textMuted truncate">
+                        <div class="text-xs text-quark-textMuted truncate">
                             {r.userId}
                         </div>
                     </div>
                     <span
-                        class="text-xs text-zam-textMuted whitespace-nowrap"
+                        class="text-xs text-quark-textMuted whitespace-nowrap"
                         title={r.ts ? fullTimestamp(r.ts) : undefined}
                     >
                         {#if r.pending}
@@ -212,7 +212,7 @@
                             aria-label={t("reactionsViewer.removeYours")}
                             title={t("reactionsViewer.removeYours")}
                             onclick={() => remove(id)}
-                            class="flex-shrink-0 w-8 h-8 md:w-6 md:h-6 inline-flex items-center justify-center rounded-md bg-zam-backgroundTertiary text-zam-textMuted hover:bg-zam-danger hover:text-white disabled:opacity-50"
+                            class="flex-shrink-0 w-8 h-8 md:w-6 md:h-6 inline-flex items-center justify-center rounded-md bg-quark-backgroundTertiary text-quark-textMuted hover:bg-quark-danger hover:text-white disabled:opacity-50"
                         >
                             <X size={14} />
                         </button>
@@ -221,7 +221,7 @@
             {/each}
         </ul>
     {:else}
-        <p class="m-auto p-6 text-sm text-zam-textMuted text-center">
+        <p class="m-auto p-6 text-sm text-quark-textMuted text-center">
             {t("reactionsViewer.empty")}
         </p>
     {/if}
@@ -243,7 +243,7 @@
             {onClose}
             label={t("reactionsViewer.title")}
             layerClass="z-[90] flex items-center justify-center p-4"
-            panelClass="relative flex w-full max-w-2xl h-[min(520px,85dvh)] overflow-hidden rounded-xl border border-zam-divider bg-zam-backgroundSecondary shadow-2xl"
+            panelClass="relative flex w-full max-w-2xl h-[min(520px,85dvh)] overflow-hidden rounded-xl border border-quark-divider bg-quark-backgroundSecondary shadow-2xl"
         >
             {#if groups.length > 0}
                 {@render tabs(true)}
@@ -253,7 +253,7 @@
                     type="button"
                     onclick={onClose}
                     aria-label={t("common.close")}
-                    class="absolute top-2 end-2 z-10 w-7 h-7 inline-flex items-center justify-center rounded-md bg-zam-backgroundTertiary text-zam-textMuted hover:text-zam-textPrimary"
+                    class="absolute top-2 end-2 z-10 w-7 h-7 inline-flex items-center justify-center rounded-md bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary"
                 >
                     <X size={14} />
                 </button>

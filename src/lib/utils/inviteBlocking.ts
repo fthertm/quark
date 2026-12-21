@@ -102,7 +102,7 @@ export function isInviteBlockedError(err: unknown): boolean {
 }
 
 /** Push rule id that silences invites while invites are blocked. */
-export const INVITE_BLOCK_PUSH_RULE_ID = "im.zam.block_invites";
+export const INVITE_BLOCK_PUSH_RULE_ID = "im.quark.block_invites";
 
 /**
  * An override rule with no actions for invites to `userId`. User override

@@ -1,5 +1,5 @@
 /**
- * The room the user is looking at, for plugins: `zam.navigation` and the
+ * The room the user is looking at, for plugins: `quark.navigation` and the
  * "room-enter" event. A room counts only while its timeline is the main view
  * (not the inbox, space home or a DM draft over it).
  */

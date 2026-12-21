@@ -574,7 +574,7 @@
         return getPinnedEventIds(room).length;
     });
 
-    // Plugin room-header buttons (zam.room.addHeaderButton). tick-gated so a
+    // Plugin room-header buttons (quark.room.addHeaderButton). tick-gated so a
     // mid-session enable/disable re-derives.
     const pluginHeaderBtns = $derived(
         (void pluginRegistry.tick,
@@ -3584,10 +3584,10 @@
             class="absolute inset-0 z-50 pointer-events-none flex items-center justify-center"
         >
             <div
-                class="absolute inset-2 rounded-xl border-2 border-dashed border-zam-accent bg-zam-accent/10"
+                class="absolute inset-2 rounded-xl border-2 border-dashed border-quark-accent bg-quark-accent/10"
             ></div>
             <div
-                class="relative flex flex-col items-center gap-2 text-zam-accent"
+                class="relative flex flex-col items-center gap-2 text-quark-accent"
             >
                 <svg
                     class="w-12 h-12"
@@ -3619,14 +3619,14 @@
     >
         <!-- Room header -->
         <div
-            data-zam-region="room-header"
+            data-quark-region="room-header"
             bind:clientWidth={headerWidth}
-            class="h-12 px-4 flex items-center gap-3 border-b border-zam-divider shadow-sm flex-shrink-0"
+            class="h-12 px-4 flex items-center gap-3 border-b border-quark-divider shadow-sm flex-shrink-0"
         >
             {#if isMobile}
                 <button
                     onclick={onMenuOpen}
-                    class="relative p-1.5 -ms-1 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover transition-colors flex-shrink-0"
+                    class="relative p-1.5 -ms-1 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors flex-shrink-0"
                     title={t("common.openRoomList")}
                 >
                     <svg
@@ -3640,7 +3640,7 @@
                     </svg>
                     {#if hasAnyLoud}
                         <span
-                            class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-zam-danger border border-zam-background"
+                            class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-quark-danger border border-quark-background"
                             aria-label={t("messageArea.unreadNotifications")}
                         ></span>
                     {/if}
@@ -3658,7 +3658,7 @@
                     />
                     <span
                         title={presenceLabel(dmState)}
-                        class="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-zam-background {presenceDotClass(
+                        class="absolute -bottom-0.5 -end-0.5 w-3 h-3 rounded-full border-2 border-quark-background {presenceDotClass(
                             presenceDot(dmState),
                         )}"
                     ></span>
@@ -3666,7 +3666,7 @@
             {:else}
                 <Hash
                     size={20}
-                    class="text-zam-textMuted flex-shrink-0"
+                    class="text-quark-textMuted flex-shrink-0"
                     aria-hidden="true"
                 />
             {/if}
@@ -3682,7 +3682,7 @@
                         onclick={openRoomInfo}
                         aria-haspopup="dialog"
                         title={hideDmName ? undefined : roomName}
-                        class="block max-w-full truncate text-start text-zam-textPrimary hover:text-zam-textPrimary"
+                        class="block max-w-full truncate text-start text-quark-textPrimary hover:text-quark-textPrimary"
                     >
                         <span class={isDirectRoom ? "streamer-hide" : ""}
                             >{@html renderPlainTextWithTwemoji(roomName)}</span
@@ -3695,7 +3695,7 @@
                         dmPresence?.statusMsg,
                     )}
                     <p
-                        class="text-xs text-zam-textMuted truncate"
+                        class="text-xs text-quark-textMuted truncate"
                         title={subtitle}
                     >
                         {@html renderPlainTextWithTwemoji(subtitle)}
@@ -3704,7 +3704,7 @@
             </div>
             {#if roomEncrypted}
                 <span
-                    class="flex-shrink-0 text-zam-textMuted"
+                    class="flex-shrink-0 text-quark-textMuted"
                     title={t("messageArea.encryptionEnabled")}
                     aria-label={t("messageArea.encryptionEnabled")}
                 >
@@ -3712,13 +3712,13 @@
                 </span>
             {/if}
             {#if topic}
-                <div class="w-px h-5 bg-zam-divider"></div>
+                <div class="w-px h-5 bg-quark-divider"></div>
                 <button
                     type="button"
                     onclick={openRoomInfo}
                     aria-haspopup="dialog"
                     title={topic}
-                    class="text-sm text-zam-textMuted hover:text-zam-textPrimary truncate flex-1 basis-0 min-w-0 text-start"
+                    class="text-sm text-quark-textMuted hover:text-quark-textPrimary truncate flex-1 basis-0 min-w-0 text-start"
                 >
                     {topic}
                 </button>
@@ -3731,7 +3731,7 @@
                 <button
                     onclick={() => joinCall(room.roomId)}
                     disabled={voiceCallState.joinPendingRoomId !== null}
-                    class="p-1.5 rounded transition-colors text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover disabled:opacity-50 {joining
+                    class="p-1.5 rounded transition-colors text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover disabled:opacity-50 {joining
                         ? 'animate-pulse'
                         : ''}"
                     title={joining
@@ -3748,7 +3748,7 @@
             {#if callCount > 0 || isVideoRoomView}
                 <button
                     onclick={() => showCallView(room.roomId)}
-                    class="p-1.5 rounded transition-colors text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                    class="p-1.5 rounded transition-colors text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                     title={t("messageArea.showCall")}
                     aria-label={t("messageArea.showCall")}
                 >
@@ -3760,8 +3760,8 @@
                 <button
                     onclick={() => toggleSidebar("search")}
                     class="p-1.5 rounded transition-colors {showSearchPanel
-                        ? 'text-zam-accent bg-zam-messageHover'
-                        : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                        ? 'text-quark-accent bg-quark-messageHover'
+                        : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                     title={t("messageArea.searchMessages")}
                 >
                     <Search size={20} />
@@ -3776,15 +3776,15 @@
                     <button
                         onclick={() => toggleSidebar("threads")}
                         class="relative p-1.5 rounded transition-colors {showThreadsPanel
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={t("messageArea.threads")}
                         aria-label={t("messageArea.toggleThreadsList")}
                     >
                         <MessageSquareText size={20} />
                         {#if threadRollup.mentions > 0}
                             <span
-                                class="absolute -top-1 -end-1 flex-shrink-0 bg-zam-danger text-white text-[10px] leading-none font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-zam-backgroundSecondary"
+                                class="absolute -top-1 -end-1 flex-shrink-0 bg-quark-danger text-white text-[10px] leading-none font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-quark-backgroundSecondary"
                                 title={t("messageArea.unreadThreadMentions")}
                                 >{threadRollup.mentions > 99
                                     ? "99+"
@@ -3792,7 +3792,7 @@
                             >
                         {:else if threadRollup.anyUnread}
                             <span
-                                class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-zam-accent ring-2 ring-zam-backgroundSecondary"
+                                class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-quark-accent ring-2 ring-quark-backgroundSecondary"
                                 title={t("messageArea.unreadThreads")}
                             ></span>
                         {/if}
@@ -3803,8 +3803,8 @@
                     <button
                         onclick={() => toggleSidebar("pinned")}
                         class="p-1.5 rounded transition-colors {showPinnedPanel
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={pinnedCount > 0
                             ? t("messageArea.pinnedMessagesCount", {
                                   count: pinnedCount,
@@ -3819,8 +3819,8 @@
                     <button
                         onclick={() => toggleSidebar("notifications")}
                         class="p-1.5 rounded transition-colors {showNotificationsPanel
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={t("messageArea.notificationsInbox")}
                     >
                         <Bell size={20} />
@@ -3831,8 +3831,8 @@
                     <button
                         onclick={() => toggleSidebar("media")}
                         class="p-1.5 rounded transition-colors {showMediaPanel
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={t("messageArea.mediaAndFiles")}
                         aria-label={t("messageArea.mediaAndFiles")}
                     >
@@ -3844,8 +3844,8 @@
                     <button
                         onclick={() => toggleSidebar("members")}
                         class="p-1.5 rounded transition-colors {showMemberList
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={t("messageArea.toggleMemberList")}
                     >
                         <Users size={20} />
@@ -3856,15 +3856,15 @@
                     <button
                         onclick={() => toggleSidebar("widgets")}
                         class="relative p-1.5 rounded transition-colors {showWidgetsPanel
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={widgetsButtonLabel}
                         aria-label={widgetsButtonLabel}
                     >
                         <LayoutGrid size={20} />
                         {#if liveGameCount > 0}
                             <span
-                                class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 rounded-full bg-zam-accent text-white text-[10px] font-semibold leading-4 text-center"
+                                class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 rounded-full bg-quark-accent text-white text-[10px] font-semibold leading-4 text-center"
                                 >{liveGameCount}</span
                             >
                         {/if}
@@ -3875,8 +3875,8 @@
                         onclick={() => openPluginHeaderPanel(btn)}
                         class="p-1.5 rounded transition-colors {activePluginPanelKey ===
                         btn.key
-                            ? 'text-zam-accent bg-zam-messageHover'
-                            : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                            ? 'text-quark-accent bg-quark-messageHover'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                         title={btn.label}
                         aria-label={btn.label}
                     >
@@ -3899,8 +3899,8 @@
                     bind:this={moreButtonEl}
                     onclick={toggleOverflowMenu}
                     class="relative p-1.5 rounded transition-colors flex-shrink-0 {overflowActive
-                        ? 'text-zam-accent bg-zam-messageHover'
-                        : 'text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover'}"
+                        ? 'text-quark-accent bg-quark-messageHover'
+                        : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
                     title={t("messageArea.more")}
                     aria-label={moreButtonLabel}
                     aria-haspopup="menu"
@@ -3909,14 +3909,14 @@
                     <MoreHorizontal size={20} />
                     {#if moreLiveGames > 0}
                         <span
-                            class="absolute bottom-0.5 end-0.5 w-2 h-2 rounded-full bg-zam-accent ring-2 ring-zam-backgroundSecondary"
+                            class="absolute bottom-0.5 end-0.5 w-2 h-2 rounded-full bg-quark-accent ring-2 ring-quark-backgroundSecondary"
                         ></span>
                     {/if}
                     <!-- Only while the threads button is folded away; otherwise
                          it badges itself. -->
                     {#if headerHiddenKeys.has("threads") && threadRollup.mentions > 0}
                         <span
-                            class="absolute -top-1 -end-1 flex-shrink-0 bg-zam-danger text-white text-[10px] leading-none font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-zam-backgroundSecondary"
+                            class="absolute -top-1 -end-1 flex-shrink-0 bg-quark-danger text-white text-[10px] leading-none font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-quark-backgroundSecondary"
                             title={t("messageArea.unreadThreadMentions")}
                             >{threadRollup.mentions > 99
                                 ? "99+"
@@ -3924,7 +3924,7 @@
                         >
                     {:else if headerHiddenKeys.has("threads") && threadRollup.anyUnread}
                         <span
-                            class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-zam-accent ring-2 ring-zam-backgroundSecondary"
+                            class="absolute top-0.5 end-0.5 w-2 h-2 rounded-full bg-quark-accent ring-2 ring-quark-backgroundSecondary"
                             title={t("messageArea.unreadThreads")}
                         ></span>
                     {/if}
@@ -3942,7 +3942,7 @@
              dedicated sr-only region after this container instead. -->
         <div
             bind:this={scrollEl}
-            data-zam-region="timeline"
+            data-quark-region="timeline"
             onscroll={onScroll}
             ontouchstart={stopScrollIntoView}
             role="log"
@@ -3977,7 +3977,7 @@
             {:else if historyEdgeState === "loading"}
                 <div class="flex justify-center py-4">
                     <div
-                        class="w-6 h-6 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                        class="w-6 h-6 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                         role="status"
                         aria-label={t("messageArea.loadingHistory")}
                     ></div>
@@ -3995,28 +3995,28 @@
                             size={64}
                         />
                     </div>
-                    <h3 class="text-2xl font-bold text-zam-textPrimary mb-1">
+                    <h3 class="text-2xl font-bold text-quark-textPrimary mb-1">
                         <span class="streamer-hide"
                             >{@html renderPlainTextWithTwemoji(roomName)}</span
                         >
                     </h3>
-                    <p class="text-zam-textMuted streamer-hide">
+                    <p class="text-quark-textMuted streamer-hide">
                         {t("messageArea.dmStart", { name: roomName })}
                     </p>
                 </div>
             {:else if historyEdgeState === "start"}
                 <div class="px-4 pb-4">
                     <div
-                        class="w-16 h-16 rounded-full bg-zam-accent flex items-center justify-center mb-4"
+                        class="w-16 h-16 rounded-full bg-quark-accent flex items-center justify-center mb-4"
                     >
                         <span class="text-3xl font-bold text-white">#</span>
                     </div>
-                    <h3 class="text-2xl font-bold text-zam-textPrimary mb-1">
+                    <h3 class="text-2xl font-bold text-quark-textPrimary mb-1">
                         {t(
                             "messageArea.welcomeTo",
                         )}{@html renderPlainTextWithTwemoji(roomName)}!
                     </h3>
-                    <p class="text-zam-textMuted">
+                    <p class="text-quark-textMuted">
                         {t(
                             "messageArea.thisIsTheBeginningOfThe",
                         )}{@html renderPlainTextWithTwemoji(roomName)}
@@ -4052,12 +4052,12 @@
                 >
                     {#if sepTs !== null}
                         <div class="flex items-center gap-4 px-4 my-4">
-                            <div class="flex-1 h-px bg-zam-divider"></div>
+                            <div class="flex-1 h-px bg-quark-divider"></div>
                             <span
-                                class="text-xs font-semibold text-zam-textMuted"
+                                class="text-xs font-semibold text-quark-textMuted"
                                 >{daySeparator(sepTs)}</span
                             >
-                            <div class="flex-1 h-px bg-zam-divider"></div>
+                            <div class="flex-1 h-px bg-quark-divider"></div>
                         </div>
                     {/if}
                     {#if unreadHere}
@@ -4067,19 +4067,19 @@
                                 ? ' ![overflow-anchor:auto]'
                                 : ''}"
                         >
-                            <div class="flex-1 h-px bg-zam-danger/60"></div>
+                            <div class="flex-1 h-px bg-quark-danger/60"></div>
                             <span
-                                class="text-xs font-semibold text-zam-danger uppercase tracking-wide"
+                                class="text-xs font-semibold text-quark-danger uppercase tracking-wide"
                                 >{t("messageArea.newMessages")}</span
                             >
-                            <div class="flex-1 h-px bg-zam-danger/60"></div>
+                            <div class="flex-1 h-px bg-quark-danger/60"></div>
                         </div>
                     {/if}
                     {#if isRawDebugEvent(event)}
                         <DebugEventItem {event} />
                     {:else if shouldHideMessage(event.getSender(), ignoredUsersState.userIds, auth.userId) && !revealedBlockedIds[event.getId() ?? ""]}
                         <div
-                            class="px-4 py-1.5 flex items-center gap-2 text-xs text-zam-textMuted"
+                            class="px-4 py-1.5 flex items-center gap-2 text-xs text-quark-textMuted"
                         >
                             <svg
                                 class="w-3.5 h-3.5 flex-shrink-0"
@@ -4098,7 +4098,7 @@
                                 onclick={() =>
                                     (revealedBlockedIds[event.getId() ?? ""] =
                                         true)}
-                                class="text-zam-accent hover:underline font-medium"
+                                class="text-quark-accent hover:underline font-medium"
                                 >{t("messageArea.showBlockedMessage")}</button
                             >
                         </div>
@@ -4137,7 +4137,7 @@
             {#if isContextView && loadingNewer}
                 <div class="flex justify-center py-3 flex-shrink-0">
                     <div
-                        class="w-5 h-5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                        class="w-5 h-5 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                         role="status"
                         aria-label={t("messageArea.loadingHistory")}
                     ></div>
@@ -4147,10 +4147,10 @@
             <!-- Room upgrade tombstone banner -->
             {#if tombstone}
                 <div
-                    class="mx-4 mt-2 mb-4 p-3 rounded-lg bg-zam-backgroundTertiary border border-zam-warning flex items-center gap-3"
+                    class="mx-4 mt-2 mb-4 p-3 rounded-lg bg-quark-backgroundTertiary border border-quark-warning flex items-center gap-3"
                 >
                     <svg
-                        class="w-5 h-5 text-zam-warning flex-shrink-0"
+                        class="w-5 h-5 text-quark-warning flex-shrink-0"
                         fill="currentColor"
                         viewBox="0 0 24 24"
                         ><path
@@ -4158,17 +4158,17 @@
                         /></svg
                     >
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-semibold text-zam-textPrimary">
+                        <p class="text-sm font-semibold text-quark-textPrimary">
                             {t("messageArea.thisRoomHasBeenUpgraded")}
                         </p>
-                        <p class="text-xs text-zam-textMuted truncate">
+                        <p class="text-xs text-quark-textMuted truncate">
                             {tombstone.body}
                         </p>
                     </div>
                     <button
                         onclick={joinUpgrade}
                         disabled={joiningUpgrade}
-                        class="flex-shrink-0 px-3 py-1.5 rounded bg-zam-accent hover:bg-zam-accentHover text-white text-sm font-semibold transition-colors disabled:opacity-50"
+                        class="flex-shrink-0 px-3 py-1.5 rounded bg-quark-accent hover:bg-quark-accentHover text-white text-sm font-semibold transition-colors disabled:opacity-50"
                     >
                         {replacementAlreadyJoined
                             ? t("messageArea.goToNewRoom")
@@ -4214,7 +4214,7 @@
                         isContextView
                             ? void rejoinLive()
                             : scrollToBottom(false)}
-                    class="pointer-events-auto bg-zam-backgroundSecondary hover:bg-zam-messageHover text-zam-textPrimary px-3 py-1.5 rounded-full shadow-lg text-sm font-medium border border-zam-divider transition-colors flex items-center gap-1.5"
+                    class="pointer-events-auto bg-quark-backgroundSecondary hover:bg-quark-messageHover text-quark-textPrimary px-3 py-1.5 rounded-full shadow-lg text-sm font-medium border border-quark-divider transition-colors flex items-center gap-1.5"
                 >
                     <svg
                         class="w-4 h-4"
@@ -4237,10 +4237,10 @@
                 style="bottom: {composerHeight + 12}px;"
             >
                 <div
-                    class="bg-zam-backgroundSecondary text-zam-textMuted px-3 py-1.5 rounded-full shadow-lg text-sm border border-zam-divider flex items-center gap-2"
+                    class="bg-quark-backgroundSecondary text-quark-textMuted px-3 py-1.5 rounded-full shadow-lg text-sm border border-quark-divider flex items-center gap-2"
                 >
                     <div
-                        class="w-3.5 h-3.5 border-2 border-zam-accent border-t-transparent rounded-full animate-spin"
+                        class="w-3.5 h-3.5 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
                     ></div>
                     {t("messageArea.searchingForMessage")}
                 </div>
@@ -4251,7 +4251,7 @@
              the divider and a way to dismiss it without scrolling down. -->
         {#if unreadSummary}
             <div
-                class="absolute top-12 start-0 end-0 mx-4 z-20 flex items-stretch rounded-b-lg overflow-hidden shadow-lg bg-zam-accent text-white text-sm font-semibold"
+                class="absolute top-12 start-0 end-0 mx-4 z-20 flex items-stretch rounded-b-lg overflow-hidden shadow-lg bg-quark-accent text-white text-sm font-semibold"
             >
                 <button
                     onpointerdown={(e) => e.preventDefault()}
@@ -4281,7 +4281,7 @@
                 class="absolute top-12 start-0 end-0 flex justify-center z-20 pointer-events-none"
             >
                 <div
-                    class="pointer-events-auto bg-zam-warning/20 text-zam-warning px-3 py-1.5 rounded-full shadow-lg text-sm border border-zam-warning/40 flex items-center gap-2"
+                    class="pointer-events-auto bg-quark-warning/20 text-quark-warning px-3 py-1.5 rounded-full shadow-lg text-sm border border-quark-warning/40 flex items-center gap-2"
                 >
                     <svg
                         class="w-3.5 h-3.5 flex-shrink-0"
@@ -4346,7 +4346,7 @@
             <!-- Widgets take the whole room view on mobile: the 280px drawer
                  below is too narrow for a widget. -->
             <div
-                class="absolute inset-0 z-40 flex flex-col bg-zam-backgroundSecondary"
+                class="absolute inset-0 z-40 flex flex-col bg-quark-backgroundSecondary"
                 style="padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);"
             >
                 {#await loadWidgetsPanel() then { default: WidgetsPanel }}
@@ -4501,18 +4501,18 @@
             {@const panel = pluginPanel.current}
             {#if isMobile}
                 <div
-                    class="absolute inset-0 z-40 flex flex-col bg-zam-backgroundPrimary"
+                    class="absolute inset-0 z-40 flex flex-col bg-quark-backgroundPrimary"
                 >
                     <div
-                        class="flex items-center justify-between px-4 h-12 flex-shrink-0 border-b border-zam-divider"
+                        class="flex items-center justify-between px-4 h-12 flex-shrink-0 border-b border-quark-divider"
                     >
                         <span
-                            class="font-semibold text-zam-textPrimary truncate"
+                            class="font-semibold text-quark-textPrimary truncate"
                             >{panel.title}</span
                         >
                         <button
                             onclick={closeSidebar}
-                            class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                             aria-label={t("messageArea.closePanel")}
                         >
                             <X size={20} />
@@ -4527,18 +4527,18 @@
                 </div>
             {:else}
                 <div
-                    class="w-80 flex-shrink-0 flex flex-col border-l border-zam-divider bg-zam-backgroundSecondary"
+                    class="w-80 flex-shrink-0 flex flex-col border-l border-quark-divider bg-quark-backgroundSecondary"
                 >
                     <div
-                        class="flex items-center justify-between px-4 h-12 flex-shrink-0 border-b border-zam-divider"
+                        class="flex items-center justify-between px-4 h-12 flex-shrink-0 border-b border-quark-divider"
                     >
                         <span
-                            class="font-semibold text-zam-textPrimary truncate"
+                            class="font-semibold text-quark-textPrimary truncate"
                             >{panel.title}</span
                         >
                         <button
                             onclick={closeSidebar}
-                            class="p-1.5 rounded text-zam-textMuted hover:text-zam-textPrimary hover:bg-zam-messageHover"
+                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
                             aria-label={t("messageArea.closePanel")}
                         >
                             <X size={20} />

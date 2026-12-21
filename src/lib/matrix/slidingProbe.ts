@@ -32,7 +32,7 @@ export type ProbeClient = Pick<
 >;
 
 /** The probe's own connection key, distinct from the real sync's (which has none). */
-const PROBE_CONN_ID = "zam-probe";
+const PROBE_CONN_ID = "quark-probe";
 
 /** Probes keyed by the client that sent them, so a stale client's is never used. */
 const pending = new WeakMap<object, Promise<SlidingProbe>>();

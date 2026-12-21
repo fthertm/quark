@@ -35,7 +35,7 @@ const BUILD_VAPID_PUBLIC_KEY =
         .VITE_VAPID_PUBLIC_KEY ?? "";
 
 // app_id for the Sygnal webpush app (distinct from the FCM/Android one).
-const BUILD_APP_ID = "moe.crafty.matrix.webpush";
+const BUILD_APP_ID = "com.fatihertem.quark.webpush";
 
 function pushGatewayUrl(): string {
     return runtimeConfig().pushGatewayUrl ?? BUILD_PUSH_GATEWAY_URL;
@@ -189,7 +189,7 @@ async function registerWebPusher(
         await (matrixClient as any).setPusher({
             kind: "http",
             app_id: webPushAppId(),
-            app_display_name: "Zam (Web)",
+            app_display_name: "Quark (Web)",
             // Carries the Matrix device id so a later registration can find
             // this browser's superseded pushers (removeStaleWebPushers). The
             // display name stays between client and homeserver; `data` below
@@ -264,7 +264,7 @@ function webPusherDisplayName(deviceId: string): string {
  * Matched on app_id AND this device's id, because every other device signed
  * in to the account registers under the same app_id and must keep its own
  * pusher. The id is in the display name; pushers from before that carry it as
- * `zam_device_id` in their data instead. Pushers with neither are left alone.
+ * `quark_device_id` in their data instead. Pushers with neither are left alone.
  * Best-effort.
  */
 async function removeStaleWebPushers(
@@ -279,7 +279,7 @@ async function removeStaleWebPushers(
             if (
                 p.app_id === webPushAppId() &&
                 (p.device_display_name === webPusherDisplayName(deviceId) ||
-                    p.data?.zam_device_id === deviceId) &&
+                    p.data?.quark_device_id === deviceId) &&
                 typeof p.pushkey === "string" &&
                 p.pushkey &&
                 p.pushkey !== keep

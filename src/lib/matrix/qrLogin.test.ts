@@ -69,7 +69,9 @@ describe("QR payload", () => {
 
     it("refuses a missing or malformed device id and junk", () => {
         expect(parseQrPayload(url, issuer)).toBeNull();
-        expect(parseQrPayload(`${url}#zam-device=bad id!`, issuer)).toBeNull();
+        expect(
+            parseQrPayload(`${url}#quark-device=bad id!`, issuer),
+        ).toBeNull();
         expect(parseQrPayload("not a url", issuer)).toBeNull();
     });
 

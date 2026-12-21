@@ -151,12 +151,12 @@ describe("static/sw.js push read-check mirror", () => {
     });
 
     it("builds sliding sync body with timeline_limit 30 and receipts extension", () => {
-        const req = sw.slidingSyncRequestBody("zam-push-check", [ROOM]) as {
+        const req = sw.slidingSyncRequestBody("quark-push-check", [ROOM]) as {
             conn_id: string;
             room_subscriptions: Record<string, { timeline_limit: number }>;
             extensions: { receipts: { enabled: boolean; rooms: string[] } };
         };
-        expect(req.conn_id).toBe("zam-push-check");
+        expect(req.conn_id).toBe("quark-push-check");
         expect(req.room_subscriptions[ROOM].timeline_limit).toBe(30);
         expect(req.extensions.receipts.enabled).toBe(true);
         expect(req.extensions.receipts.rooms).toEqual([ROOM]);
