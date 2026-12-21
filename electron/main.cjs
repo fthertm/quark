@@ -923,63 +923,6 @@ ipcMain.on("updates:set-auto", (_e, enabled) => {
 // The page finished loading: a web bundle that was just applied is good.
 ipcMain.on("updates:bundle-ready", () => bundleUpdater?.markReady());
 
-// The OS's own General MIDI sound bank, for playing MIDI attachments with the
-// sounds the user's system synth uses (src/lib/utils/midiSoundBank.ts). Only
-// these fixed paths are ever read; the renderer supplies nothing. Resolves
-// null when none exists, and the renderer falls back to other banks.
-const SYSTEM_SOUND_BANKS = {
-    // Microsoft GS Wavetable Synth's bank (Roland GS, DLS).
-    win32: [
-        path.join(
-            process.env.SystemRoot || "C:\\Windows",
-            "System32",
-            "drivers",
-            "gm.dls",
-        ),
-    ],
-    // Apple's DLS synth bank.
-    darwin: [
-        "/System/Library/Components/CoreAudio.component/Contents/Resources/gs_instruments.dls",
-    ],
-    // Distro-packaged SoundFonts (Debian/Ubuntu, Fedora, Arch).
-    linux: [
-        "/usr/share/sounds/sf2/default-GM.sf2",
-        "/usr/share/sounds/sf2/FluidR3_GM.sf2",
-        "/usr/share/soundfonts/default.sf2",
-        "/usr/share/soundfonts/FluidR3_GM.sf2",
-        "/usr/share/sounds/sf3/default-GM.sf3",
-    ],
-};
-const MAX_SOUND_BANK_BYTES = 256 * 1024 * 1024;
-
-async function findSystemSoundBank() {
-    for (const file of SYSTEM_SOUND_BANKS[process.platform] || []) {
-        try {
-            const stat = await fs.promises.stat(file);
-            if (stat.isFile() && stat.size <= MAX_SOUND_BANK_BYTES) return file;
-        } catch {
-            // missing or unreadable: try the next one
-        }
-    }
-    return null;
-}
-
-ipcMain.handle("soundbank:system", async () => {
-    const file = await findSystemSoundBank();
-    if (!file) return null;
-    try {
-        return await fs.promises.readFile(file);
-    } catch {
-        return null;
-    }
-});
-
-// Whether a system bank exists, without reading it (the settings page asks).
-ipcMain.handle(
-    "soundbank:has-system",
-    async () => (await findSystemSoundBank()) !== null,
-);
-
 // Shift+click on a download button: write the bytes into the Downloads folder
 // without the save dialog. The name comes from a remote sender, so it is
 // reduced to a bare file name and de-duplicated ("a.png" -> "a (1).png").

@@ -3,93 +3,15 @@
 Zam's web client is a folder of static files. Serve it from your own domain (for
 example `chat.example.org`, next to your homeserver) and point it at your own
 homeserver and push gateway with a `config.json`, without rebuilding. The
-desktop, Android and iOS apps are not affected by any of this: they ship their
-own copy of the client and keep the official settings.
+desktop and Android apps are not affected by any of this: they ship their own
+copy of the client and keep the official settings.
 
-There are two ways to run it:
+The web build is a folder of [static files](#static-files): copy it into any web
+server.
 
-- [Docker](#docker): an nginx image with the right headers, configured by a
-  mounted file or environment variables.
-- [Static files](#static-files): copy a build into any web server.
-
-Either way, settings go in [`config.json`](#configjson-reference). Every key is
+Settings go in [`config.json`](#configjson-reference). Every key is
 optional; a missing file or key keeps the built-in default (the official
 deployment ships no `config.json`).
-
-## Docker
-
-Images are published to GitHub Container Registry for every release, for
-`linux/amd64` and `linux/arm64`:
-
-```bash
-docker run -d --name zam -p 8080:8080 \
-  -e ZAM_DEFAULT_HOMESERVER=https://matrix.example.org \
-  ghcr.io/az4521/zam:latest
-```
-
-Pin a version (`ghcr.io/az4521/zam:1.68.11`) if you want to update on your own
-schedule. The container listens on port 8080 as an unprivileged user; put it
-behind your reverse proxy with HTTPS (service workers, web push and calls need a
-secure origin).
-
-### Configuring the container
-
-Pick one:
-
-1. **Environment variables.** On start the container writes `config.json` from
-   these (unset ones are left out):
-
-    | Variable                        | `config.json` key                                      |
-    | ------------------------------- | ------------------------------------------------------ |
-    | `ZAM_DEFAULT_HOMESERVER`        | `default_homeserver`                                   |
-    | `ZAM_DISABLE_CUSTOM_HOMESERVER` | `disable_custom_homeserver` (`true`/`false`)           |
-    | `ZAM_PUSH_GATEWAY_URL`          | `push_gateway_url`                                     |
-    | `ZAM_WEBPUSH_VAPID_PUBLIC_KEY`  | `webpush_vapid_public_key` (set it empty to turn off)  |
-    | `ZAM_WEBPUSH_APP_ID`            | `webpush_app_id`                                       |
-    | `ZAM_UPDATE_CHECK`              | `update_check` (`true`/`false`)                        |
-    | `ZAM_KLIPY_API_KEY`             | `klipy_api_key`                                        |
-    | `ZAM_CONFIG_JSON`               | the whole file as one JSON string (overrides the rest) |
-
-2. **A mounted file.** Mount it read-only and the variables are ignored:
-
-    ```bash
-    docker run -d -p 8080:8080 \
-      -v "$PWD/config.json:/usr/share/nginx/html/config.json:ro" \
-      ghcr.io/az4521/zam:latest
-    ```
-
-Docker Compose:
-
-```yaml
-services:
-    zam:
-        image: ghcr.io/az4521/zam:latest
-        restart: unless-stopped
-        ports:
-            - "127.0.0.1:8080:8080"
-        environment:
-            ZAM_DEFAULT_HOMESERVER: https://matrix.example.org
-            ZAM_PUSH_GATEWAY_URL: https://push.example.org/_matrix/push/v1/notify
-            ZAM_WEBPUSH_VAPID_PUBLIC_KEY: BPx...your-public-key
-            ZAM_WEBPUSH_APP_ID: org.example.zam.webpush
-            ZAM_UPDATE_CHECK: "false"
-```
-
-### Building the image yourself
-
-From a checkout of this repository:
-
-```bash
-docker build -t zam .                      # builds the app from source, then the image
-docker build --target prebuilt -t zam .    # packages an existing build/ (npm run build)
-```
-
-### Updating
-
-Pull the new tag and recreate the container. Open tabs pick the new build up on
-their next reload (the image serves `sw.js`, `index.html`, `version.json` and
-`config.json` with `Cache-Control: no-cache`, and the content-hashed files under
-`/_app/immutable/` as immutable).
 
 ## Static files
 
@@ -100,14 +22,6 @@ npm ci
 npm run build   # output in build/
 ```
 
-or copy it out of the release image:
-
-```bash
-docker create --name zam-files ghcr.io/az4521/zam:latest
-docker cp zam-files:/usr/share/nginx/html ./zam-web
-docker rm zam-files
-```
-
 Copy `build/` to your web root and put a `config.json` next to `index.html`.
 Your server needs to:
 
@@ -116,9 +30,6 @@ Your server needs to:
 - serve `.wasm` as `application/wasm`;
 - not cache `sw.js`, `index.html`, `_app/version.json` and `config.json` (send
   `Cache-Control: no-cache`), or browsers keep running an old build.
-
-[`docker/nginx.conf`](docker/nginx.conf) is a complete nginx server block you
-can copy.
 
 Keep `config.json` out of `static/` if you build from source: it belongs to the
 deployment, not the build.

@@ -4,7 +4,7 @@ This file provides guidance to coding agents working with code in this repositor
 
 **Zam** is a Discord-like Matrix client: SvelteKit (adapter-static, no SSR) + Svelte 5 runes +
 TypeScript + Tailwind, built on matrix-js-sdk (rust-crypto) and livekit-client. One static build
-ships to the web/PWA, Electron (`electron/`), and Android and iOS via Capacitor (`android/`, `ios/`).
+ships to the web/PWA, Electron (`electron/`, Windows), and Android via Capacitor (`android/`).
 
 **Read [ARCHITECTURE.md](ARCHITECTURE.md) before non-trivial work.** It is the authoritative
 design document (data flow, SDK boundary, stores, UI slot system, subsystems such as E2EE, calls,
@@ -22,10 +22,9 @@ npx vitest run -t "name of test"           # single test by name
 npm run lint           # prettier --check . (no ESLint); CI fails on this
 npm run format         # prettier --write .
 npm run build          # static output in build/
-npm run i18n:missing   # strings each locale lacks (optionally: -- ja)
+npm run i18n:missing   # strings each locale lacks (optionally: -- tr)
 npm run electron:build # desktop package (electron-builder)
 npx cap sync android   # then build in Android Studio
-npx cap sync ios       # then open ios/App/App.xcodeproj in Xcode
 ```
 
 CI (`.github/workflows/release.yml`) runs `check`, `test` and `lint` in a `verify` job that gates
@@ -36,9 +35,8 @@ the Android and desktop builds. Run `npm run lint` (or `format`) before committi
 - `scripts/check-no-emdash.mjs`: no em dash (U+2014) in any user-facing string under `src/`
   (comments are fine).
 - `scripts/check-active-session-sync.mjs`: `MAX_FUTURE_SKEW_MS` / `MAX_GRACE_MS` in
-  `src/lib/utils/activeSession.ts` are hand-mirrored in `static/sw.js`,
-  `android/.../MatrixMessagingService.java` and `ios/App/NotificationService/NotificationService.swift`;
-  change all four together.
+  `src/lib/utils/activeSession.ts` are hand-mirrored in `static/sw.js`
+  and `android/.../MatrixMessagingService.java`; change all three together.
 
 The production CSP lives in `svelte.config.js` and is applied only at build time, so the dev server
 proves nothing about CSP (test with the built output, e.g. the `static-build` entry in
@@ -99,8 +97,8 @@ browser (a green suite does not prove `.svelte` wiring).
 ## i18n
 
 User-facing strings live in `src/lib/i18n/en.ts` and are used via `t("area.key", params)`; never
-hardcode UI text. When adding a string, add translations to every catalogue in
-`src/lib/i18n/locales/` (de, es, fr, ja, pt, ru, uk, zh) in the same change; skip `aii.ts`.
+hardcode UI text. When adding a string, add it to `en.ts`. `src/lib/i18n/locales/tr.ts` is a
+placeholder copy of `en.ts`; a string missing there falls back to English.
 
 ## Commits and releases
 
@@ -109,7 +107,8 @@ Conventional commit subjects (`feat(scope): ...`, `fix: ...`). A release is a se
 (`npm version X.Y.Z --no-git-tag-version`) and adds a `## vX.Y.Z` section at the top of
 `CHANGELOG.md` (emoji headings like `✨ **New**` / `🐛 **Fixed**`, user-facing bullets). The section must cover
 every user-facing commit since the previous release: run `git log --oneline <last release>..HEAD`
-and give each feat/fix a bullet, not just the latest commit. Pushing
-to `master` publishes when that version has no release yet; no tags needed.
+and give each feat/fix a bullet, not just the latest commit. Running
+the `Build & Release` workflow (manual dispatch) publishes when that version has no release yet; no
+tags needed.
 
 Never commit personal names, emails or home-directory paths; use placeholders.

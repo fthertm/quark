@@ -131,33 +131,26 @@ describe("t()", () => {
     });
 
     it("falls back to English for a string a catalogue lacks", () => {
-        _setLocaleForTests("aii", { messages: {} });
+        _setLocaleForTests("tr", { messages: {} });
         expect(t("common.save")).toBe("Save");
     });
 
     it("uses the active catalogue", () => {
-        const aii = byCode.get("aii");
-        if (!aii) return;
-        _setLocaleForTests("aii", aii);
-        expect(t("common.save")).toBe(aii.messages["common.save"]);
+        const tr = byCode.get("tr");
+        if (!tr) return;
+        _setLocaleForTests("tr", tr);
+        expect(t("common.save")).toBe(tr.messages["common.save"]);
     });
 });
 
 describe("date locales", () => {
-    it("uses a catalogue's date-fns locale, or builds one from its names", () => {
+    it("uses a catalogue's date-fns locale", () => {
         const jan = new Date(2026, 0, 5);
-        const fr = byCode.get("fr");
-        if (fr) {
-            _setLocaleForTests("fr", fr);
+        const tr = byCode.get("tr");
+        if (tr) {
+            _setLocaleForTests("tr", tr);
             expect(format(jan, "MMMM", { locale: dateFnsLocale() })).toBe(
-                "janvier",
-            );
-        }
-        const aii = byCode.get("aii");
-        if (aii?.dates) {
-            _setLocaleForTests("aii", aii);
-            expect(format(jan, "MMMM", { locale: dateFnsLocale() })).toBe(
-                aii.dates.months[0],
+                "Ocak",
             );
         }
         _setLocaleForTests("en");
@@ -168,11 +161,8 @@ describe("date locales", () => {
 describe("normalizeLocale", () => {
     it("maps codes, regional tags and aliases", () => {
         expect(normalizeLocale("en-GB")).toBe("en");
-        expect(normalizeLocale("aii")).toBe("aii");
-        expect(normalizeLocale("syr-SY")).toBe("aii");
-        expect(normalizeLocale("fr-CA")).toBe("fr");
-        expect(normalizeLocale("de-AT")).toBe("de");
-        expect(normalizeLocale("es-MX")).toBe("es");
+        expect(normalizeLocale("tr")).toBe("tr");
+        expect(normalizeLocale("tr-TR")).toBe("tr");
         expect(normalizeLocale("xx")).toBeNull();
         expect(normalizeLocale("")).toBeNull();
     });
