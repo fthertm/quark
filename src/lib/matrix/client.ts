@@ -396,6 +396,7 @@ import {
 import {
     isCallEventType,
     isCallMemberEventType,
+    membershipExpiryTs,
     isMembershipLeave,
     summariseCallEvents,
     memberDeviceId,

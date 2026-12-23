@@ -242,6 +242,8 @@ export function segmentCallSessions(
         for (const [open, expiry] of openDevices)
             if (expiry <= e.ts) openDevices.delete(open);
         const device = e.stateKey ?? e.eventId;
+        for (const [open, expiry] of openDevices)
+            if (expiry <= e.ts) openDevices.delete(open);
         if (isCallMemberEventType(e.type) && !isMembershipLeave(e.content)) {
             // JOIN
             if (
