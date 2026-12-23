@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Quark</string>
+    <string name="title_activity_main">Quark</string>
+    <string name="package_name">com.fatihertem.quark</string>
+    <string name="custom_url_scheme">com.fatihertem.quark</string>
+</resources>

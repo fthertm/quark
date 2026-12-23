@@ -1,0 +1,9 @@
+{
+    "default_homeserver": "https://matrix.example.org",
+    "disable_custom_homeserver": false,
+    "push_gateway_url": "https://push.example.org/_matrix/push/v1/notify",
+    "webpush_vapid_public_key": "BPx...your-public-key",
+    "webpush_app_id": "org.example.quark.webpush",
+    "update_check": false,
+    "klipy_api_key": "your-klipy-key"
+}

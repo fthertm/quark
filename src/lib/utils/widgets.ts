@@ -1,0 +1,315 @@
+/**
+ * Pure helpers for Matrix widgets: parsing room widget state, building the
+ * templated iframe URL, refusing unsafe URLs and describing capabilities.
+ * No SDK runtime imports (the event-capability parser from matrix-widget-api
+ * is a pure function), so everything here is unit-testable.
+ */
+import {
+    EventDirection,
+    EventKind,
+    WidgetEventCapability,
+} from "matrix-widget-api";
+import { jitsiMeetingUrl } from "./jitsiWidget";
+import {
+    WIDGET_BUILTIN_VARIABLES,
+    substituteWidgetVariables,
+    widgetDataVariables,
+} from "./widgetVariables";
+import {
+    WIDGET_STATE_TYPES,
+    dedupeWidgets,
+    isCallWidget,
+    parseHttpUrl,
+    parseWidgetState,
+    widgetFrameIdentity,
+    type RoomWidget,
+    type WidgetStateType,
+    type WidgetUrlContext,
+} from "./widgetStateParse";
+
+export {
+    WIDGET_BUILTIN_VARIABLES,
+    substituteWidgetVariables,
+    widgetDataVariables,
+    widgetUrlWithDataVariables,
+} from "./widgetVariables";
+
+export {
+    WIDGET_STATE_TYPES,
+    dedupeWidgets,
+    isCallWidget,
+    parseWidgetState,
+    widgetFrameIdentity,
+    type RoomWidget,
+    type WidgetStateType,
+    type WidgetUrlContext,
+};
+
+/**
+ * Replaces the template variables in a widget url, then sets the `widgetId`
+ * and `parentUrl` query parameters. Values are URI-encoded. The longest names
+ * are replaced first so a short key never matches inside a longer one.
+ * Jitsi widgets load their meeting page instead (see jitsiWidget.ts);
+ * `jitsiJwt` is the login token for servers that need one.
+ * Returns null unless the result is an http(s) URL, so this builder is safe
+ * on its own: a room state URL can be `javascript:` and must never be framed.
+ */
+export function buildWidgetUrl(
+    w: Pick<RoomWidget, "id" | "url" | "data"> &
+        Partial<Pick<RoomWidget, "type">>,
+    ctx: WidgetUrlContext,
+    parentUrl: string,
+    jitsiJwt?: string | null,
+): string | null {
+    const jitsi = jitsiMeetingUrl(w, ctx.displayName, jitsiJwt);
+    if (jitsi) return jitsi;
+
+    const builtins: [string, string][] = [
+        ["$matrix_user_id", ctx.userId],
+        ["$matrix_room_id", ctx.roomId],
+        ["$matrix_display_name", ctx.displayName],
+        ["$matrix_avatar_url", ctx.avatarUrl],
+        ["$matrix_widget_id", w.id],
+        ["$org.matrix.msc2873.client_id", ctx.clientId],
+        ["$org.matrix.msc2873.client_theme", ctx.theme],
+        ["$org.matrix.msc2873.client_language", ctx.language],
+        ["$org.matrix.msc3819.matrix_device_id", ctx.deviceId],
+        ["$org.matrix.msc4039.matrix_base_url", ctx.baseUrl],
+    ];
+    const vars = new Map<string, string>(
+        builtins.map(([name, value]) => [name, encodeURIComponent(value)]),
+    );
+    for (const [name, value] of widgetDataVariables(
+        w.data,
+        WIDGET_BUILTIN_VARIABLES,
+    )) {
+        vars.set(name, encodeURIComponent(value));
+    }
+
+    const out = substituteWidgetVariables(w.url, vars);
+    let url: URL;
+    try {
+        url = new URL(out);
+    } catch {
+        return null;
+    }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    url.searchParams.set("widgetId", w.id);
+    url.searchParams.set("parentUrl", parentUrl);
+    return url.toString();
+}
+
+/** The origin of an absolute URL, or null if it cannot be parsed. */
+export function widgetOrigin(url: string): string | null {
+    try {
+        const origin = new URL(url).origin;
+        return origin === "null" ? null : origin;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * True when a host name is a loopback, LAN, link-local or plain host name
+ * that only resolves inside the user's own network. A room event is written by
+ * anyone, so such a widget would make the client probe the user's machine and
+ * router on behalf of a stranger.
+ */
+function isLocalHost(hostname: string): boolean {
+    // A trailing dot is the same name in fully qualified form, so strip it:
+    // `localhost.` and `127.0.0.1.` reach the same host as their plain forms.
+    const host = hostname
+        .toLowerCase()
+        .replace(/^\[|\]$/g, "")
+        .replace(/\.$/, "");
+    if (!host) return true;
+    if (host === "localhost" || host.endsWith(".localhost")) return true;
+    if (host.endsWith(".local") || host.endsWith(".internal")) return true;
+    if (host === "::1" || host === "::") return true;
+    if (host.startsWith("fe80:") || /^f[cd][0-9a-f]{2}:/.test(host))
+        return true;
+    const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    if (!v4) return false;
+    const [a, b] = v4.slice(1).map(Number);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 192 && b === 0 && (v4[3] === "0" || v4[3] === "2")) return true;
+    if (a >= 224) return true;
+    return false;
+}
+
+/**
+ * True when the widget url must not be loaded: not http(s), unparsable, on the
+ * app's own origin (same-origin plus allow-scripts would escape the iframe
+ * sandbox), or aimed at the user's own machine or network. A self-hosted widget
+ * on a LAN address therefore needs a host name that resolves through DNS, not a
+ * literal private address.
+ */
+export function isUnsafeWidgetUrl(url: string, appOrigin: string): boolean {
+    const parsed = parseHttpUrl(url);
+    if (!parsed) return true;
+    if (isLocalHost(parsed.hostname)) return true;
+    const app = widgetOrigin(appOrigin) ?? appOrigin;
+    return parsed.origin === app;
+}
+
+export type CapabilityDescription = {
+    key: string;
+    params: Record<string, string>;
+};
+
+const SIMPLE_CAPABILITY_KEYS: Record<string, string> = {
+    "m.always_on_screen": "widgets.cap.alwaysOnScreen",
+    "org.matrix.msc2931.always_on_screen": "widgets.cap.alwaysOnScreen",
+    "m.capability.screenshot": "widgets.cap.screenshot",
+    "org.matrix.msc2931.navigate": "widgets.cap.navigate",
+    "io.element.requires_client": "widgets.cap.requiresClient",
+    "org.matrix.msc3973.user_directory_search": "widgets.cap.userDirectory",
+    "org.matrix.msc4039.upload_file": "widgets.cap.uploadFile",
+    "org.matrix.msc4039.download_file": "widgets.cap.downloadFile",
+    "org.matrix.msc4157.send.delayed_event": "widgets.cap.sendDelayed",
+    "org.matrix.msc4157.update_delayed_event": "widgets.cap.updateDelayed",
+    "org.matrix.msc4407.send.sticky_event": "widgets.cap.sendSticky",
+    "org.matrix.msc4407.receive.sticky_event": "widgets.cap.receiveSticky",
+    "org.matrix.msc4515.rtc_transports": "widgets.cap.rtcTransports",
+    "org.matrix.msc4533.rtc_livekit_get_token":
+        "widgets.cap.rtcLivekitGetToken",
+    "org.matrix.msc4533.rtc_livekit_delegate_delayed_leave":
+        "widgets.cap.rtcLivekitDelegateDelayedLeave",
+    "m.sticker": "widgets.cap.sticker",
+};
+
+const TIMELINE_PREFIX = "org.matrix.msc2762.timeline:";
+
+/** Every i18n key `describeCapability` can return; the UI checks these are translated. */
+export const WIDGET_CAP_KEYS: string[] = [
+    "widgets.cap.alwaysOnScreen",
+    "widgets.cap.screenshot",
+    "widgets.cap.navigate",
+    "widgets.cap.requiresClient",
+    "widgets.cap.userDirectory",
+    "widgets.cap.uploadFile",
+    "widgets.cap.downloadFile",
+    "widgets.cap.sendDelayed",
+    "widgets.cap.updateDelayed",
+    "widgets.cap.sendSticky",
+    "widgets.cap.receiveSticky",
+    "widgets.cap.rtcTransports",
+    "widgets.cap.rtcLivekitGetToken",
+    "widgets.cap.rtcLivekitDelegateDelayedLeave",
+    "widgets.cap.sticker",
+    "widgets.cap.receiveAccountData",
+    "widgets.cap.timelineAll",
+    "widgets.cap.timelineRoom",
+    "widgets.cap.sendState",
+    "widgets.cap.sendStateAny",
+    "widgets.cap.receiveState",
+    "widgets.cap.receiveStateAny",
+    "widgets.cap.sendStateEmpty",
+    "widgets.cap.receiveStateEmpty",
+    "widgets.cap.sendEmptyMessage",
+    "widgets.cap.receiveEmptyMessage",
+    "widgets.cap.sendEvent",
+    "widgets.cap.sendMessage",
+    "widgets.cap.receiveEvent",
+    "widgets.cap.receiveMessage",
+    "widgets.cap.sendToDevice",
+    "widgets.cap.receiveToDevice",
+    "widgets.cap.unknown",
+];
+
+/**
+ * Maps a capability string to an i18n key under `widgets.cap.*` plus params.
+ * `roomLabel` names a room for timeline capabilities (the room's name when
+ * the user is in it); without it the raw room id is shown.
+ */
+export function describeCapability(
+    cap: string,
+    roomLabel?: (roomId: string) => string,
+): CapabilityDescription {
+    const simple = SIMPLE_CAPABILITY_KEYS[cap];
+    if (simple) return { key: simple, params: {} };
+
+    if (cap.startsWith(TIMELINE_PREFIX)) {
+        const roomId = cap.slice(TIMELINE_PREFIX.length);
+        if (roomId === "*")
+            return { key: "widgets.cap.timelineAll", params: {} };
+        return {
+            key: "widgets.cap.timelineRoom",
+            params: { roomName: roomLabel ? roomLabel(roomId) : roomId },
+        };
+    }
+
+    const [parsed] = WidgetEventCapability.findEventCapabilities([cap]);
+    if (parsed?.kind === EventKind.RoomAccount) {
+        return {
+            key: "widgets.cap.receiveAccountData",
+            params: { eventType: parsed.eventType },
+        };
+    }
+    if (parsed) {
+        const send = parsed.direction === EventDirection.Send;
+        const eventType = parsed.eventType;
+        // keyStr is null for "any" (no '#'), and "" for the empty key or msgtype.
+        if (parsed.kind === EventKind.State) {
+            if (parsed.keyStr === null) {
+                return send
+                    ? { key: "widgets.cap.sendStateAny", params: { eventType } }
+                    : {
+                          key: "widgets.cap.receiveStateAny",
+                          params: { eventType },
+                      };
+            }
+            if (parsed.keyStr === "") {
+                return send
+                    ? {
+                          key: "widgets.cap.sendStateEmpty",
+                          params: { eventType },
+                      }
+                    : {
+                          key: "widgets.cap.receiveStateEmpty",
+                          params: { eventType },
+                      };
+            }
+            const stateKey = parsed.keyStr;
+            return send
+                ? {
+                      key: "widgets.cap.sendState",
+                      params: { eventType, stateKey },
+                  }
+                : {
+                      key: "widgets.cap.receiveState",
+                      params: { eventType, stateKey },
+                  };
+        }
+        if (parsed.kind === EventKind.Event) {
+            if (parsed.keyStr === "") {
+                return send
+                    ? { key: "widgets.cap.sendEmptyMessage", params: {} }
+                    : { key: "widgets.cap.receiveEmptyMessage", params: {} };
+            }
+            if (parsed.keyStr !== null) {
+                const msgtype = parsed.keyStr;
+                return send
+                    ? { key: "widgets.cap.sendMessage", params: { msgtype } }
+                    : {
+                          key: "widgets.cap.receiveMessage",
+                          params: { msgtype },
+                      };
+            }
+            return send
+                ? { key: "widgets.cap.sendEvent", params: { eventType } }
+                : { key: "widgets.cap.receiveEvent", params: { eventType } };
+        }
+        if (parsed.kind === EventKind.ToDevice) {
+            return send
+                ? { key: "widgets.cap.sendToDevice", params: { eventType } }
+                : { key: "widgets.cap.receiveToDevice", params: { eventType } };
+        }
+    }
+
+    return { key: "widgets.cap.unknown", params: { capability: cap } };
+}
