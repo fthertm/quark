@@ -1,0 +1,835 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Bundled message fonts (device-local font picker, item 1). Self-hosted
+   woff2, no external CDN (prod CSP is font-src 'self'). Inter is a variable
+   font covering 400-700; Atkinson Hyperlegible is static (two weights). */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("/fonts/inter.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/atkinson-400.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/atkinson-700.woff2") format("woff2");
+}
+
+/* A timeline image that failed or was cancelled (cancelOffscreenImage.ts):
+   paint nothing instead of the broken glyph and file name, so the blurred
+   stand-in background shows until it heals. A gradient, not a data: URL,
+   so no img-src rule is involved. */
+img[data-img-broken] {
+    content: linear-gradient(transparent, transparent);
+}
+
+/* Root-level only: stops browser overscroll and pull-to-refresh on both axes
+   (Chrome Android pull-to-refresh in the installed PWA). Inner scrollers keep
+   their own overscroll behaviour. */
+html,
+body {
+    overscroll-behavior: none;
+}
+
+/* Physical side names for the rare value that has no logical form, such as a
+   gradient direction: `linear-gradient(to var(--end-side), ...)`. */
+html,
+[dir="ltr"] {
+    --start-side: left;
+    --end-side: right;
+}
+[dir="rtl"] {
+    --start-side: right;
+    --end-side: left;
+}
+
+@keyframes message-highlight-fade {
+    0% {
+        background-color: rgb(var(--quark-mention-highlight-rgb) / 0.35);
+    }
+    70% {
+        background-color: rgb(var(--quark-mention-highlight-rgb) / 0.35);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.message-highlight {
+    animation: message-highlight-fade 2s ease-out forwards;
+}
+
+:root {
+    color-scheme: dark;
+    /* ── Brand (classic blurple) ─────────────────────────
+       Only the steps the accent tokens actually source are kept (the rest
+       of the old 25-step ramp had zero usages; see git history for it).
+       Every blurple in both themes derives from these: 500 is the brand
+       accent, 560/600 are the darker steps white text can sit on (4.81 /
+       6.33), so filled buttons and own bubbles stay classic blurple
+       rather than Discord's 2021 "new blurple". */
+    --brand-500: #7289da;
+    --brand-530: #687dc6;
+    --brand-560: #5c6fb1;
+    --brand-600: #4e5d94;
+
+    --brand-500-rgb: 114 137 218;
+    --brand-530-rgb: 104 125 198;
+    --brand-560-rgb: 92 111 177;
+    --brand-600-rgb: 78 93 148;
+
+    /* ── Backgrounds ─────────────────────────────────── */
+    --quark-bg: #36393f;
+    --quark-bg-secondary: #2f3136;
+    --quark-bg-tertiary: #202225;
+    --quark-bg-dark: #202226;
+    --quark-bg-hover: #32353b;
+    --quark-bg-selected: #282b30;
+    /* RGB channels for opacity modifier support */
+    --quark-bg-rgb: 54 57 63;
+    --quark-bg-secondary-rgb: 47 49 54;
+
+    /* ── Text ────────────────────────────────────────── */
+    --quark-text-primary: #dcddde;
+    /* muted/secondary were #4f545c / #72767d — 1.5:1 and 2.9:1 against the
+       app background, far below the 4.5:1 WCAG AA floor. Raised until every
+       pair in themeContrast.test.ts clears AA; the three-step brightness
+       ramp (muted < secondary < primary) is preserved. */
+    --quark-text-secondary: #babec4;
+    --quark-text-muted: #a4a7ae;
+
+    /* ── Semantic accents ────────────────────────────── */
+    --quark-accent: var(--brand-500);
+    --quark-accent-hover: var(--brand-530);
+    /* RGB channels for opacity modifier support (e.g. bg-quark-accent/30) */
+    --quark-accent-rgb: var(--brand-500-rgb);
+    --quark-accent-hover-rgb: var(--brand-530-rgb);
+    --quark-mention-highlight-rgb: 114 137 218;
+    --quark-danger-rgb: 237 66 69;
+    --quark-warning-rgb: 250 166 26;
+    --quark-divider: #41444e;
+
+    /* ── Status / role colours ───────────────────────── */
+    --quark-online: #3ba55c;
+    --quark-idle: #faa61a;
+    --quark-dnd: #ed4245;
+    --quark-offline: #747f8d;
+    --quark-danger: #ed4245;
+    --quark-danger-hover: #c03537;
+    --quark-warning: #faa61a;
+    --quark-positive: #23a559;
+    --quark-star: #faa61a;
+
+    /* ── Contrast-split semantic tokens (A11Y-10) ─────────────────────
+       `--quark-accent` / `--quark-danger` stay the BRAND values and
+       keep serving borders, rings, focus outlines and alpha tints. They
+       cannot also carry text: in the dark theme white-on-accent is 3.33
+       and accent-as-text is 3.48, and the two fixes pull in opposite
+       directions. So each hue gets two derived tokens:
+         *-fill  → a background that white text sits on   (>= 4.5 vs #fff)
+         *-text  → the hue used AS text on our surfaces   (>= 4.5 vs every bg)
+       Ratios are enforced by src/lib/utils/themeContrast.test.ts — change a
+       value there and the suite tells you which direction you broke.
+       accent-text is --quark-accent lightened in HSL (hue and saturation
+       held: 226.7deg 58.4% 65.1% -> 227.0deg 58.9% 72.4%), giving
+       4.61 / 5.18 / 6.35 on bg / bg-secondary / bg-tertiary. */
+    --quark-accent-fill: var(--brand-560);
+    --quark-accent-fill-hover: var(--brand-600);
+    --quark-accent-text: #8fa1e2;
+    --quark-accent-fill-rgb: var(--brand-560-rgb);
+    --quark-accent-fill-hover-rgb: var(--brand-600-rgb);
+    --quark-accent-text-rgb: 143 161 226;
+    --quark-danger-fill: #d83c3f;
+    --quark-danger-fill-hover: #c03537;
+    --quark-danger-text: #ff777c;
+    --quark-danger-fill-rgb: 216 60 63;
+    --quark-danger-fill-hover-rgb: 192 53 55;
+    --quark-danger-text-rgb: 255 119 124;
+    --quark-link: #8fa1e2;
+    --quark-link-rgb: 143 161 226;
+
+    /* ── Spoiler ─────────────────────────────────────── */
+    --quark-spoiler-bg: #1e1f22;
+    --quark-spoiler-revealed-bg: rgba(255, 255, 255, 0.1);
+
+    /* ── Own message bubble ──────────────────────────── */
+    --quark-own-bubble: var(--quark-accent-fill);
+
+    /* ── Syntax highlighting ─────────────────────────── */
+    --syntax-keyword: #ff7ab2;
+    --syntax-string: #a8cc8c;
+    --syntax-number: #d2a8ff;
+    --syntax-title: #82aaff;
+    --syntax-comment: #8b949e;
+    --syntax-variable: #f8c555;
+
+    /* ── Avatar palette (deterministic bg colours) ───── */
+    --avatar-color-0: var(--brand-500);
+    --avatar-color-1: #3ba55c;
+    --avatar-color-2: #ed4245;
+    --avatar-color-3: #faa61a;
+    --avatar-color-4: #eb459e;
+    --avatar-color-5: #00b0f0;
+    --avatar-color-6: #9475f5;
+    --avatar-color-7: #23a559;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --quark-bg: #f2f3f5;
+    --quark-bg-secondary: #ffffff;
+    --quark-bg-tertiary: #e3e5e8;
+    --quark-bg-dark: #dfe1e5;
+    --quark-bg-hover: #e7e9ed;
+    --quark-bg-selected: #d8dbe0;
+    --quark-bg-rgb: 242 243 245;
+    --quark-bg-secondary-rgb: 255 255 255;
+
+    --quark-text-primary: #2e3338;
+    --quark-text-secondary: #4e5058;
+    /* was #6d6f78 — 4.0:1 on --quark-bg-tertiary, below AA. */
+    --quark-text-muted: #5f6169;
+
+    /* The brand 500 step is too light to read on light surfaces, so the
+       light theme's accent is the 560 step throughout. */
+    --quark-accent: var(--brand-560);
+    --quark-accent-hover: var(--brand-600);
+    --quark-accent-rgb: var(--brand-560-rgb);
+    --quark-accent-hover-rgb: var(--brand-600-rgb);
+    --quark-mention-highlight-rgb: var(--brand-560-rgb);
+    --quark-divider: #d4d7dc;
+
+    --quark-online: #248046;
+    --quark-idle: #b87900;
+    --quark-dnd: #d83c3e;
+    --quark-offline: #80848e;
+    --quark-danger: #d83c3e;
+    /* Tailwind resolves quark-danger/quark-warning through the -rgb form
+       (for <alpha-value> support). Light mode redeclared only the hex vars, so
+       the Tailwind tokens kept the dark-theme red/orange. */
+    --quark-danger-rgb: 216 60 62;
+    --quark-danger-hover: #b92d30;
+    --quark-warning: #a86600;
+    --quark-warning-rgb: 168 102 0;
+    --quark-positive: #1f7a43;
+    --quark-star: #a86600;
+
+    /* Contrast-split semantic tokens (A11Y-10) — see the dark block. The
+       light theme needs the opposite move for accent-as-text: --quark-accent
+       is 3.81 on --quark-bg-tertiary, so accent-text is the next step
+       darker (600), giving 5.70 / 6.33 / 5.02 on bg / bg-secondary /
+       bg-tertiary. */
+    --quark-accent-fill: var(--brand-560);
+    --quark-accent-fill-hover: var(--brand-600);
+    --quark-accent-text: var(--brand-600);
+    --quark-accent-fill-rgb: var(--brand-560-rgb);
+    --quark-accent-fill-hover-rgb: var(--brand-600-rgb);
+    --quark-accent-text-rgb: var(--brand-600-rgb);
+    --quark-danger-fill: #d83c3e;
+    --quark-danger-fill-hover: #b92d30;
+    --quark-danger-text: #bc3436;
+    --quark-danger-fill-rgb: 216 60 62;
+    --quark-danger-fill-hover-rgb: 185 45 48;
+    --quark-danger-text-rgb: 188 52 54;
+    --quark-link: var(--brand-600);
+    --quark-link-rgb: var(--brand-600-rgb);
+
+    --quark-spoiler-bg: #c9ccd1;
+    --quark-spoiler-revealed-bg: rgba(0, 0, 0, 0.08);
+
+    --quark-own-bubble: var(--quark-accent-fill);
+
+    --syntax-keyword: #a626a4;
+    --syntax-string: #40781f;
+    --syntax-number: #7c3ab5;
+    --syntax-title: #285db5;
+    --syntax-comment: #687078;
+    --syntax-variable: #986000;
+}
+
+:root[data-theme="amoled"] {
+    color-scheme: dark;
+
+    /* True-black base surfaces */
+    --quark-bg: #000000;
+    --quark-bg-secondary: #000000;
+    --quark-bg-tertiary: #000000;
+    --quark-bg-dark: #000000;
+    /* Near-black interactive elevations (kept visibly distinct from #000) */
+    --quark-bg-hover: #17191d;
+    --quark-bg-selected: #202329;
+    /* RGB twins MUST match the hex above (Tailwind <alpha-value> support) */
+    --quark-bg-rgb: 0 0 0;
+    --quark-bg-secondary-rgb: 0 0 0;
+
+    /* Divider visible against pure black */
+    --quark-divider: #23262c;
+
+    /* Spoiler cover on true black */
+    --quark-spoiler-bg: #000000;
+
+    --quark-own-bubble: var(--quark-accent-fill);
+    /* The tertiary surface is #000 too, so the neutral bubble would vanish
+       into the AMOLED background. Use the selected shade (visibly elevated). */
+    --quark-other-bubble: var(--quark-bg-selected);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--quark-bg);
+    color: var(--quark-text-primary);
+    /* The user-picked font (bundled or custom upload) applies APP-WIDE: the
+       whole UI inherits from here (Tailwind preflight makes form controls
+       inherit too). --quark-font-family is set/removed by applyMessageFont;
+       unset ("system") falls back to the stock stack. Monospace surfaces
+       (code blocks, font-mono) set their own family directly and win. */
+    font-family: var(
+        --quark-font-family,
+        "gg sans",
+        "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif
+    );
+}
+
+/* Native form controls follow the user's accent by default, so a slider or
+   checkbox that forgets `accent-quark-accent` is not left in the browser's blue.
+   :where() keeps it at zero specificity, so an `accent-*` utility still wins. */
+:where(
+    input[type="range"],
+    input[type="checkbox"],
+    input[type="radio"],
+    progress
+) {
+    accent-color: rgb(var(--quark-accent-rgb));
+}
+
+#app {
+    height: 100%;
+}
+
+/* Custom scrollbar — Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--quark-bg-tertiary) transparent;
+}
+
+/* Custom scrollbar — Webkit */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--quark-bg-tertiary);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--quark-text-muted);
+    background-clip: content-box;
+}
+
+/* Selection color.
+   White-on-fill, exactly like .btn-primary below, so it uses the fill token:
+   the brand --quark-accent is only 3.33:1 against white in the dark theme,
+   which would make selected text harder to read than unselected text. */
+::selection {
+    background-color: var(--quark-accent-fill);
+    color: white;
+}
+
+/* Utility classes */
+.flex-1 {
+    flex: 1;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+/* Animation utilities */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-slide-in {
+    animation: slideIn 0.2s ease-out;
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+}
+
+/* Adjustable message text size (device-local).
+   Unlayered so it beats Tailwind's `text-sm` utility (in @layer utilities)
+   with no markup change. Two independent scales: the whole UI follows the root
+   font-size (applyInterfaceScale, a % of the browser base), and chat text only
+   multiplies by --message-text-scale (applyMessageTextScale, a unitless
+   multiplier on documentElement). The rem part already follows the root, so
+   the UI scale is never applied twice. The picked FONT is app-wide since
+   v1.6.1 (inherited from body — see the html,body rule), so no family here.
+   Code keeps its own monospace family (see MessageItem.svelte
+   `.message-body pre code`) because a directly-set font-family beats an
+   inherited one. */
+.message-body {
+    font-size: calc(0.875rem * var(--message-text-scale, 1));
+}
+
+/* Composer text (MessageInput + DraftDmView). Never below 16px, so iOS does not
+   auto-zoom on focus; the touch guard below exempts this class for that reason. */
+.composer-text {
+    font-size: max(16px, calc(0.875rem * var(--message-text-scale, 1)));
+}
+
+/* Links inside message content.
+   The app's most numerous accent-as-TEXT surface, so it takes the text token,
+   not the brand one: --quark-accent as a link colour is 3.48 / 3.91 / 3.69
+   against --quark-bg / -bg-secondary / -bg-hover in the dark theme, and
+   4.06 / 4.21 on -bg-tertiary / -bg-hover in the light one. --quark-accent-text
+   clears 4.5 on all of them (dark 4.61 / 5.18 / 6.35 / 4.90, light 5.28 / 5.86 /
+   4.65 / 4.82 on bg / -secondary / -tertiary / -hover), pinned by
+   src/lib/utils/themeContrast.test.ts.
+   :hover deliberately carries NO colour change: --quark-accent-hover is worse
+   still (2.94 / 3.31 / 3.12 dark), and there is no AA-clearing "hover" step
+   light enough to read as a distinct shade. The underline is the hover
+   affordance on its own. */
+.message-body a {
+    color: var(--quark-link, var(--quark-accent-text));
+}
+.message-body .room-mention,
+.message-body .group-mention {
+    color: var(--quark-link, var(--quark-accent-text));
+}
+.message-body a:hover {
+    text-decoration: underline;
+}
+
+/* Blockquotes */
+.message-body blockquote {
+    border-inline-start: 4px solid var(--quark-divider);
+    padding-inline-start: 0.75rem;
+    margin: 0.25rem 0;
+    color: var(--quark-text-secondary);
+}
+
+/* Headings */
+.message-body h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0.25rem 0;
+}
+.message-body h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0.25rem 0;
+}
+.message-body h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0.25rem 0;
+}
+
+/* Subtext (-#) */
+.message-body small {
+    font-size: 0.75rem;
+    color: var(--quark-text-secondary);
+}
+
+/* Lists */
+.message-body ul {
+    list-style-type: disc;
+    padding-inline-start: 1.5rem;
+    margin: 0.25rem 0;
+}
+.message-body ol {
+    list-style-type: decimal;
+    padding-inline-start: 1.5rem;
+    margin: 0.25rem 0;
+}
+
+/* Right-aligned own-message bubble (opt-in). Unlayered so it wins over
+   Tailwind utility layers, same rationale as .message-body. Applied only
+   to an OWN message's text body when the toggle is on. */
+.own-bubble {
+    display: inline-block;
+    position: relative;
+    max-width: min(80%, 42rem);
+    width: fit-content;
+    margin-inline-start: auto; /* end-align within the content column */
+    padding: 0.5rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--quark-own-bubble, var(--quark-accent-fill));
+    color: #fff;
+}
+.own-bubble .message-body {
+    color: #fff;
+}
+/* Reply quote and its muted icon sit inside the bubble too: keep them
+   readable against the accent fill instead of the theme's secondary grey. */
+.own-bubble .reply-quote {
+    color: #fff;
+}
+.own-bubble .reply-quote .text-quark-textSecondary,
+.own-bubble .reply-quote .text-quark-textMuted {
+    color: rgb(255 255 255 / 0.82);
+}
+/* Inside a bubble the quote shares the message's background, so it gets a
+   frame of its own. Outside bubbles it stays a plain line. */
+.own-bubble .reply-quote,
+.other-bubble .reply-quote {
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.5rem;
+}
+.own-bubble .reply-quote {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(0 0 0 / 0.15);
+}
+.other-bubble .reply-quote {
+    border: 1px solid var(--quark-divider);
+    background: rgb(128 128 128 / 0.12);
+}
+/* Links in own bubbles: white + underline (computed link colour is ~1.8:1 on the bubble). */
+.own-bubble .message-body .room-mention,
+.own-bubble .message-body .group-mention,
+.own-bubble .message-body a {
+    color: #fff;
+    text-decoration: underline;
+}
+/* Keep code/pre readable inside a coloured bubble (they carry their own bg). */
+.own-bubble :where(code, pre) {
+    color: var(--quark-text-primary);
+}
+/* Small tail pointing off the bottom-end corner (bottom-right in LTR). */
+.own-bubble::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    bottom: 6px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 6px 0 0 8px;
+    border-color: transparent transparent transparent
+        var(--quark-own-bubble, var(--quark-accent-fill));
+}
+/* RTL: the bubble sits on the left, so the tail mirrors to the bottom-left. */
+.own-bubble:dir(rtl)::after {
+    right: auto;
+    left: -5px;
+    border-width: 6px 8px 0 0;
+    border-color: transparent var(--quark-own-bubble, var(--quark-accent-fill))
+        transparent transparent;
+}
+
+/* Bubble for other people's messages (and own ones when everything is bubbled). */
+.other-bubble {
+    display: inline-block;
+    max-width: min(80%, 42rem);
+    width: fit-content;
+    padding: 0.5rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--quark-other-bubble, var(--quark-bg-tertiary));
+}
+.own-bubble.own-bubble-start {
+    margin-inline-start: 0;
+}
+.own-bubble.own-bubble-start::after {
+    display: none;
+}
+
+/* Twemoji images inside room/space names (sidebar rows, invite cards, room
+   header). Deliberately smaller than the message-body .twemoji rule: a name
+   sits on a single dense row. Defined here, not in a component <style>, so it
+   does not depend on which components happen to be mounted. */
+.name-twemoji {
+    height: 1.1em;
+    width: 1.1em;
+    vertical-align: -0.2em;
+    display: inline-block;
+    object-fit: contain;
+}
+
+/* Focus styles */
+:focus-visible {
+    outline: 2px solid var(--quark-accent);
+    outline-offset: 2px;
+}
+
+/* Button hover effects. The canonical white-on-accent surface, so it takes
+   the FILL token, not the brand one (A11Y-10). The :focus-visible outline
+   above deliberately stays on --quark-accent: it is a non-text UI component
+   boundary, where WCAG's bar is 3:1. */
+.btn-primary {
+    background-color: var(--quark-accent-fill);
+    color: white;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--quark-accent-fill-hover);
+}
+
+/* Input styles */
+.input-dark {
+    background-color: var(--quark-bg-secondary);
+    border: 1px solid transparent;
+    color: var(--quark-text-primary);
+    transition: border-color 0.2s;
+}
+
+.input-dark:focus {
+    border-color: var(--quark-accent);
+    outline: none;
+}
+
+.input-dark::placeholder {
+    color: var(--quark-text-muted);
+}
+
+/* On the native (Capacitor) app, suppress the WebView's long-press callout on
+   links so our long-press-to-copy handler can take over. */
+.cap-native a {
+    -webkit-touch-callout: none;
+}
+
+/* iOS Safari (and therefore installed PWAs) auto-zooms the viewport when a
+   focused field's text is under 16px, and never zooms back out. Enforce the
+   floor on touch devices, where our text-xs/text-sm fields would otherwise
+   trip it. `!important` is required: these are element selectors and would
+   lose to Tailwind's class-based text-* utilities on specificity alone.
+   The composer (.composer-text) is exempt: its own rule already floors at 16px
+   and must still follow the message text scale. */
+@media (pointer: coarse) {
+    input:not(.composer-text),
+    textarea:not(.composer-text),
+    select,
+    [contenteditable]:not([contenteditable="false"]):not(.composer-text) {
+        font-size: 16px !important;
+    }
+}
+
+@layer components {
+    /* Centred single-glyph text in an icon or avatar box (placeholder initials,
+       letter icons). Put it on the glyph inside a flex or grid box that centres
+       it. The line box centres font metrics, which are wrong for many custom
+       fonts, so the vertical offset is measured from the ink of the UI font
+       (utils/initialsShift.ts) and applied here as --quark-initials-shift (em).
+       Unset, the shift is 0. */
+    .initials-glyph {
+        display: inline-block;
+        line-height: 1;
+        white-space: nowrap;
+        transform: translateY(var(--quark-initials-shift, 0));
+    }
+}
+
+@layer utilities {
+    /* `pb-safe` was in use by two bottom sheets (CallParticipantMenu,
+       RoomList) but was never defined — tailwind.config.js has no plugins
+       and no padding extension, so those sheets silently got no inset.
+       Define it once here. */
+    .pb-safe {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}
+
+/* ── Reduced motion (A11Y-09) ────────────────────────────────────────
+   Users who ask for reduced motion get no non-essential animation. The
+   blanket override below is the standard recipe, but note the two
+   deliberate carve-outs underneath it.
+
+   `!important` is required: it has to beat Tailwind's `animate-*`
+   utilities and component-scoped `<style>` blocks alike. */
+/* Streamer mode (applyStreamerMode in utils/theme.ts): blur private values.
+   No hover reveal — a stream shows the pointer too. */
+:root[data-streamer-mode="true"] .streamer-hide {
+    /* Em-relative so small mono text and big headings are equally unreadable;
+       inline-block because a filter on a bare inline box is unreliable. */
+    display: inline-block;
+    max-width: 100%;
+    filter: blur(0.45em);
+    user-select: none;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* `message-highlight` is `animation-fill-mode: forwards` over a
+       keyframe that ENDS transparent, so collapsing its duration lands
+       on the final frame and the highlight simply never appears. That is
+       the correct outcome — do NOT switch this to `animation: none`,
+       which would freeze it on frame 0 (a permanent 35% accent wash over
+       the jumped-to message). */
+
+    /* Spinners are the one animation that carries meaning: a still
+       spinner is indistinguishable from a hung app. Keep them turning,
+       just slower and without the snap. */
+    .animate-spin {
+        animation-duration: 1.5s !important;
+        animation-iteration-count: infinite !important;
+    }
+}
+
+/* ── Reduced motion — in-app toggle (R1) ─────────────────────────────
+   The Customization → "Reduce motion" toggle forces the SAME suppression
+   the OS media query above applies, even when the OS itself requests no
+   reduction. `applyReduceMotion` (utils/theme.ts) sets/clears the
+   data-reduce-motion attribute on :root; the rule is kept separate from
+   the @media block so it fires on the toggle regardless of OS state, and
+   so both carve-outs (spinner keeps turning; message-highlight lands on
+   its final transparent frame via the collapsed duration, never frozen at
+   frame 0) stay identical. `!important` for the same reasons as above. */
+:root[data-reduce-motion="true"] *,
+:root[data-reduce-motion="true"] *::before,
+:root[data-reduce-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+:root[data-reduce-motion="true"] .animate-spin {
+    animation-duration: 1.5s !important;
+    animation-iteration-count: infinite !important;
+}
+
+/* Rich contenteditable editor: the composer (MessageInput), which also edits
+   messages. Decorations come from composerDecorate.ts. */
+.composer-editor {
+    position: relative;
+    min-height: 1.625rem;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* The placeholder is one line that ellipsizes: a long room name must never
+   wrap and grow the composer. */
+.composer-editor:empty::before {
+    content: attr(placeholder);
+    /* Out of flow: an in-flow ::before gives the empty editor a line box that
+       is not the caret's, so the caret rendered lower than the placeholder
+       text. Absolute leaves a normal empty line for the caret; the inherited
+       padding/line-height keep the text exactly where it was. */
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    padding: inherit;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--quark-text-muted);
+    pointer-events: none;
+}
+
+.composer-editor .composer-mention {
+    padding: 0 0.2rem;
+    border-radius: 3px;
+    color: rgb(var(--quark-accent-rgb));
+    background-color: rgb(var(--quark-accent-rgb) / 0.18);
+    font-weight: 500;
+}
+
+.composer-editor .composer-custom-emoji {
+    color: var(--quark-text-primary);
+}
+
+.composer-editor .composer-link {
+    color: rgb(var(--quark-accent-rgb));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.composer-editor .composer-custom-emoji img {
+    display: inline-block;
+    width: auto;
+    height: 1.25em;
+    margin-inline-end: 0.15rem;
+    vertical-align: -0.25em;
+    object-fit: contain;
+}
+
+.composer-editor .composer-spoiler {
+    padding: 0 3px;
+    border-radius: 3px;
+    color: transparent;
+    background-color: var(--quark-spoiler-bg);
+    text-shadow: none;
+}
+
+.composer-editor code {
+    padding: 0.05rem 0.25rem;
+    border-radius: 3px;
+    background-color: var(--quark-bg-tertiary);
+    font-family:
+        ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+    font-size: 0.875em;
+}
+
+.composer-editor a {
+    color: rgb(var(--quark-accent-rgb));
+    text-decoration: none;
+}
+
+/* AMOLED: every surface is #000, so the server rail needs a hairline to
+   separate it from the channel list beside it. */
+:root[data-theme="amoled"] .space-rail {
+    border-inline-end: 1px solid rgba(255, 255, 255, 0.15);
+}

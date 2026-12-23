@@ -1,0 +1,34 @@
+Quark
+=====
+
+Quark is a fork of Zam (https://github.com/az4521/zam), a Matrix client by
+the Zam contributors. Quark is a derivative work of that project and keeps the
+same licence.
+
+Upstream source used: Zam v1.68.2. The history of the upstream project is kept
+in this repository's git history and in CHANGELOG-UPSTREAM.md.
+
+Changes made by the Quark fork are in the git history of this repository. Each
+commit that changes upstream code says what it changes.
+
+Copyright
+---------
+
+Copyright (C) 2025-2026 the Zam contributors (upstream project)
+Copyright (C) 2026 the Quark contributors (this fork)
+
+Licence
+-------
+
+GNU General Public License, version 3. The full text is in LICENSE.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+Third-party components and their licences are listed in
+THIRD_PARTY_NOTICES.md.

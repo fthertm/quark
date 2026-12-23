@@ -1,0 +1,15 @@
+Categories:
+    - Internet
+License: GPL-3.0-only
+WebSite: https://github.com/fthertm/quark
+SourceCode: https://github.com/fthertm/quark
+IssueTracker: https://github.com/fthertm/quark/issues
+Changelog: https://github.com/fthertm/quark/blob/master/CHANGELOG.md
+AutoName: Quark
+Summary: A Matrix chat client with voice and video calls
+Description: |-
+    Quark is a Matrix chat client with encrypted rooms, voice and video calls,
+    screen sharing and file transfers.
+
+    This repository serves the signed release APKs. Quark does not update itself
+    when installed from here; F-Droid does.

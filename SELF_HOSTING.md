@@ -1,0 +1,300 @@
+# Self-hosting Quark
+
+Quark's web client is a folder of static files. Serve it from your own domain (for
+example `chat.example.org`, next to your homeserver) and point it at your own
+homeserver and push gateway with a `config.json`, without rebuilding. The
+desktop, Android and iOS apps are not affected by any of this: they ship their
+own copy of the client and keep the official settings.
+
+There are two ways to run it:
+
+- [Docker](#docker): an nginx image with the right headers, configured by a
+  mounted file or environment variables.
+- [Static files](#static-files): copy a build into any web server.
+
+Either way, settings go in [`config.json`](#configjson-reference). Every key is
+optional; a missing file or key keeps the built-in default (the official
+deployment ships no `config.json`).
+
+## Docker
+
+Images are published to GitHub Container Registry for every release, for
+`linux/amd64` and `linux/arm64`:
+
+```bash
+docker run -d --name quark -p 8080:8080 \
+  -e QUARK_DEFAULT_HOMESERVER=https://matrix.example.org \
+  ghcr.io/fthertm/quark:latest
+```
+
+Pin a version (`ghcr.io/fthertm/quark:1.68.11`) if you want to update on your own
+schedule. The container listens on port 8080 as an unprivileged user; put it
+behind your reverse proxy with HTTPS (service workers, web push and calls need a
+secure origin).
+
+### Configuring the container
+
+Pick one:
+
+1. **Environment variables.** On start the container writes `config.json` from
+   these (unset ones are left out):
+
+    | Variable                          | `config.json` key                                                    |
+    | --------------------------------- | -------------------------------------------------------------------- |
+    | `QUARK_DEFAULT_HOMESERVER`        | `default_homeserver`                                                 |
+    | `QUARK_DISABLE_CUSTOM_HOMESERVER` | `disable_custom_homeserver` (`true`/`false`)                         |
+    | `QUARK_PUSH_GATEWAY_URL`          | `push_gateway_url`                                                   |
+    | `QUARK_WEBPUSH_VAPID_PUBLIC_KEY`  | `webpush_vapid_public_key` (set it empty to turn off)                |
+    | `QUARK_WEBPUSH_APP_ID`            | `webpush_app_id`                                                     |
+    | `QUARK_UPDATE_CHECK`              | `update_check` (`true`/`false`)                                      |
+    | `QUARK_KLIPY_API_KEY`             | `klipy_api_key`                                                      |
+    | `QUARK_TELEGRAM_PROXY_URL`        | `telegram_proxy_url`                                                 |
+    | `QUARK_DISCORD_REFRESH_URL`       | `discord_refresh_url`                                                |
+    | `QUARK_SERVICE_KEY`               | `service_key`                                                        |
+    | `QUARK_APPEARANCE`                | `appearance` (a JSON object, see [Appearance](#appearance))          |
+    | `QUARK_HOME_LINKS`                | `home_links` (a JSON array, see [Home page links](#home-page-links)) |
+    | `QUARK_CONFIG_JSON`               | the whole file as one JSON string (overrides the rest)               |
+
+2. **A mounted file.** Mount it read-only and the variables are ignored:
+
+    ```bash
+    docker run -d -p 8080:8080 \
+      -v "$PWD/config.json:/usr/share/nginx/html/config.json:ro" \
+      ghcr.io/fthertm/quark:latest
+    ```
+
+Docker Compose:
+
+```yaml
+services:
+    quark:
+        image: ghcr.io/fthertm/quark:latest
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:8080:8080"
+        environment:
+            QUARK_DEFAULT_HOMESERVER: https://matrix.example.org
+            QUARK_PUSH_GATEWAY_URL: https://push.example.org/_matrix/push/v1/notify
+            QUARK_WEBPUSH_VAPID_PUBLIC_KEY: BPx...your-public-key
+            QUARK_WEBPUSH_APP_ID: org.example.quark.webpush
+            QUARK_UPDATE_CHECK: "false"
+```
+
+### Building the image yourself
+
+From a checkout of this repository:
+
+```bash
+docker build -t quark .                      # builds the app from source, then the image
+docker build --target prebuilt -t quark .    # packages an existing build/ (npm run build)
+```
+
+### Updating
+
+Pull the new tag and recreate the container. Open tabs pick the new build up on
+their next reload (the image serves `sw.js`, `index.html`, `version.json` and
+`config.json` with `Cache-Control: no-cache`, and the content-hashed files under
+`/_app/immutable/` as immutable).
+
+## Static files
+
+Build it (Node 22), with the official deployment's helper services off (see
+[Other services](#other-services)):
+
+```bash
+npm ci
+VITE_TG_PROXY_URL=off VITE_DISCORD_REFRESH_URL=off npm run build   # output in build/
+```
+
+or copy it out of the release image:
+
+```bash
+docker create --name quark-files ghcr.io/fthertm/quark:latest
+docker cp quark-files:/usr/share/nginx/html ./quark-web
+docker rm quark-files
+```
+
+Copy `build/` to your web root and put a `config.json` next to `index.html`.
+Your server needs to:
+
+- fall back to `index.html` for unknown paths (`try_files $uri $uri/ /index.html;`
+  in nginx);
+- serve `.wasm` as `application/wasm`;
+- not cache `sw.js`, `index.html`, `_app/version.json` and `config.json` (send
+  `Cache-Control: no-cache`), or browsers keep running an old build.
+
+[`docker/nginx.conf`](docker/nginx.conf) is a complete nginx server block you
+can copy.
+
+Keep `config.json` out of `static/` if you build from source: it belongs to the
+deployment, not the build.
+
+### Content Security Policy
+
+The build carries its CSP in a `<meta>` tag in `index.html` (see
+`svelte.config.js`). `connect-src`, `img-src`, `media-src` and `frame-src` are
+already open to any host, so your homeserver, push gateway, LiveKit server and
+media hosts are allowed without changes. If your server adds its own
+`Content-Security-Policy` header, both policies apply, so make sure yours is no
+stricter than the meta tag (or leave the header off).
+
+## `config.json` reference
+
+```json
+{
+    "default_homeserver": "https://matrix.example.org",
+    "disable_custom_homeserver": false,
+    "push_gateway_url": "https://push.example.org/_matrix/push/v1/notify",
+    "webpush_vapid_public_key": "BPx...your-public-key",
+    "webpush_app_id": "org.example.quark.webpush",
+    "update_check": false,
+    "klipy_api_key": "your-klipy-key",
+    "telegram_proxy_url": "https://chat.example.org/tg",
+    "discord_refresh_url": "off",
+    "service_key": "your-shared-key"
+}
+```
+
+| Key                         | Type           | Default                                                                   | What it does                                                                                                                                                                                               |
+| --------------------------- | -------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default_homeserver`        | URL            | `https://matrix.org`                                                      | Homeserver pre-filled on the sign-in screen. A server name with `.well-known` delegation works.                                                                                                            |
+| `disable_custom_homeserver` | boolean        | `false`                                                                   | Makes the homeserver field read-only, fixed to `default_homeserver`. A convenience for your users, not a security control: anyone can still use any Matrix client.                                         |
+| `push_gateway_url`          | URL            | `https://sygnal.fatihertem.com/_matrix/push/v1/notify`                    | Notify endpoint of the Sygnal gateway that browser (web push) pushers are registered against. See [Push](#push-notifications).                                                                             |
+| `webpush_vapid_public_key`  | string         | the official deployment's key                                             | VAPID public key matching your Sygnal `webpush` app. `""` or `null` turns web push off. Changing it makes browsers resubscribe on their next start.                                                        |
+| `webpush_app_id`            | string         | `com.fatihertem.quark.webpush`                                            | `app_id` of the Sygnal `webpush` app.                                                                                                                                                                      |
+| `update_check`              | boolean        | `true`                                                                    | Whether the web client compares itself with the latest GitHub release and offers a reload. Set `false` if you update on your own schedule, or users are told about releases your server does not have yet. |
+| `klipy_api_key`             | string         | KLIPY's public `web` key                                                  | Your own [KLIPY](https://partner.klipy.com) key for the GIF picker (memes and clips need one).                                                                                                             |
+| `telegram_proxy_url`        | URL or `"off"` | off in the Docker image and in builds with `VITE_TG_PROXY_URL=off`        | Your own Telegram sticker proxy for the sticker pack importer ([docs/telegram-proxy.md](docs/telegram-proxy.md)). Off, users paste their own bot token.                                                    |
+| `discord_refresh_url`       | URL or `"off"` | off in the Docker image and in builds with `VITE_DISCORD_REFRESH_URL=off` | Your own Discord link refresh service (`services/discord-refresh-proxy`) for the desktop app's Discord favourites import. Off, users can enter their own in Settings.                                      |
+| `service_key`               | string         | none                                                                      | Shared key sent to the two services above. The official deployment's key is never sent to a service set here.                                                                                              |
+| `appearance`                | object         | none                                                                      | Default theme and appearance settings, see [Appearance](#appearance).                                                                                                                                      |
+| `home_links`                | array          | none                                                                      | Links shown on the home page, see [Home page links](#home-page-links).                                                                                                                                     |
+
+Invalid values are ignored (that key keeps its default) rather than breaking the
+client.
+
+### Appearance
+
+`appearance` sets what users see until they choose something else in Settings >
+Appearance. Their own choice always wins, on every device their settings sync
+to, and changing a default later only affects users who never touched that
+setting.
+
+```json
+{
+    "appearance": {
+        "theme": "light",
+        "bubble_all_messages": true,
+        "right_align_own_messages": true,
+        "room_list_style": "classic"
+    }
+}
+```
+
+| Key                        | Values                                                   | Without it             |
+| -------------------------- | -------------------------------------------------------- | ---------------------- |
+| `theme`                    | `"dark"`, `"light"`, `"amoled"` or a `quark-theme:` code | `"dark"`               |
+| `language`                 | a language code such as `"de"`                           | the browser's language |
+| `right_align_own_messages` | `true`/`false`                                           | `false`                |
+| `bubble_all_messages`      | `true`/`false`                                           | `false`                |
+| `highlight_mentions`       | `true`/`false`                                           | `true`                 |
+| `show_name_colors`         | `true`/`false`                                           | `true`                 |
+| `keep_room_list_open`      | `true`/`false`                                           | `false`                |
+| `room_list_style`          | `"channels"` or `"classic"`                              | `"channels"`           |
+| `split_home_dms`           | `true`/`false`                                           | `false`                |
+| `open_overview_on_click`   | `true`/`false`                                           | `false`                |
+| `interface_scale`          | percent, 75 to 150                                       | `100`                  |
+| `message_text_scale`       | percent, 80 to 200                                       | `100`                  |
+| `message_font`             | `"system"`, `"inter"` or `"atkinson"`                    | `"system"`             |
+| `time_format`              | `"12h"` or `"24h"`                                       | `"12h"`                |
+| `date_format`              | `"default"`, `"iso"`, `"dmy"`, `"mdy"` or `"custom"`     | `"default"`            |
+| `custom_date_pattern`      | a pattern such as `"d MMM yyyy"`, for `"custom"`         | `"yyyy-MM-dd"`         |
+| `always_absolute_dates`    | `true`/`false`                                           | `false`                |
+| `reduce_motion`            | `true`/`false`                                           | `false`                |
+
+To use your own theme, make it in Settings > Appearance, press Copy next to the
+theme code and paste the code as `theme`. It is listed first in the theme list,
+read-only, as "Default" plus its name. A theme font is loaded from the
+homeserver it was uploaded to, through the user's own.
+
+### Home page links
+
+`home_links` adds a Links section to the home page (shown when no room is open),
+for your website, webmail or anything else you host:
+
+```json
+{
+    "home_links": [
+        { "name": "Website", "url": "https://example.org", "icon": "🌐" },
+        { "name": "Mail", "url": "https://mail.example.org", "icon": "✉️" }
+    ]
+}
+```
+
+`url` must be a full `http://` or `https://` address. `icon` is an emoji and can
+be left out. Up to 24 links are shown, in the order given, and they open in a
+new tab.
+
+### When changes apply
+
+The client fetches `config.json` at start. The first visit waits for it; after
+that the last copy applies immediately and a fresh one is fetched in the
+background, so an edit takes effect on the second reload. Offline starts use the
+last copy.
+
+## Push notifications
+
+Browser and installed-PWA notifications use the Web Push API through a
+[Sygnal](https://github.com/matrix-org/sygnal) push gateway. By default a
+self-hosted client registers its pushers with the official gateway
+(`sygnal.fatihertem.com`), which works, but routes your users' push through a third
+party (it sees event and room ids, not message content). To run your own:
+
+1. Generate a VAPID key pair:
+
+    ```bash
+    npx web-push generate-vapid-keys
+    node scripts/gen-vapid.mjs <private-key>   # writes vapid_private_key.pem
+    ```
+
+2. Add a `webpush` app to your Sygnal `sygnal.yaml`. The app id must match
+   `webpush_app_id`:
+
+    ```yaml
+    apps:
+        org.example.quark.webpush:
+            type: webpush
+            vapid_private_key: /etc/sygnal/vapid_private_key.pem
+            vapid_contact_email: admin@example.org
+    ```
+
+3. Expose Sygnal over HTTPS and set `push_gateway_url` to
+   `https://<sygnal host>/_matrix/push/v1/notify`, `webpush_vapid_public_key` to
+   the public key and `webpush_app_id` to the app id.
+
+Your homeserver must be able to reach the gateway URL (it sends the pushes, not
+the browser). Users get a pusher the next time they open the client with
+notifications allowed. Settings > Debug Info shows the web push state and the
+gateway the homeserver actually uses.
+
+The Android app's FCM push needs the app's own Firebase project, so it always
+uses the official gateway; it is not affected by `config.json`.
+[ANDROID_PUSH_SETUP.md](ANDROID_PUSH_SETUP.md) covers building it with your own.
+
+## Other services
+
+None of these are needed to chat:
+
+- **Calls** use the LiveKit SFU your homeserver advertises in its
+  `.well-known` (`org.matrix.msc4143.rtc_foci`). Nothing to set in Quark.
+- **GIF search** calls KLIPY directly from the browser (`klipy_api_key`).
+- **Telegram sticker import and Discord favourites import** can use helper
+  services. The official deployment's ones need its private key, so a
+  self-hosted client must not use them: the Docker image is built with both
+  off. If you build yourself, build with `VITE_TG_PROXY_URL=off
+VITE_DISCORD_REFRESH_URL=off`, or set `telegram_proxy_url` and
+  `discord_refresh_url` to `"off"` (or to your own services) in `config.json`.
+  With them off, users paste their own Telegram bot token or Discord refresh
+  service in Settings.
+- **Update checks and What's New** read this repository's GitHub releases
+  (`update_check`).

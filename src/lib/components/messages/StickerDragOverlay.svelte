@@ -1,0 +1,90 @@
+<script lang="ts">
+    import { t } from "$lib/i18n";
+    import { X } from "lucide-svelte";
+    import { mxcToHttp } from "$lib/matrix/client";
+    import { interfaceState } from "$lib/stores/interface.svelte";
+    import {
+        cancelStickerDrag,
+        stickerDragState,
+    } from "$lib/stores/stickerDrag.svelte";
+
+    const active = $derived(stickerDragState.active);
+    const imgSrc = $derived(
+        active ? (mxcToHttp(active.sticker.mxcUrl) ?? active.sticker.url) : "",
+    );
+    const snapped = $derived(!!active?.hoveredEventId);
+    const x = $derived(
+        active ? (snapped ? active.previewViewportX : active.clientX) : 0,
+    );
+    const y = $derived(
+        active ? (snapped ? active.previewViewportY : active.clientY) : 0,
+    );
+    const size = $derived(active ? active.previewSize : 64);
+    const hintText = $derived(
+        active?.mode === "pick"
+            ? interfaceState.isTouchscreen
+                ? t("stickerAttachment.moveHintTouch")
+                : t("stickerAttachment.moveHintDesktop")
+            : interfaceState.isTouchscreen
+              ? t("stickerAttachment.dropHintTouch")
+              : t("stickerAttachment.dropHintDesktop"),
+    );
+</script>
+
+{#if active}
+    <div
+        class="fixed inset-0 z-[70] pointer-events-none select-none"
+        aria-hidden="true"
+    >
+        <!-- Top hint pill -->
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 px-3">
+            <div
+                class="flex items-center gap-2 rounded-full bg-quark-backgroundSecondary/95 border border-quark-divider px-3.5 py-1.5 text-xs font-medium text-quark-textPrimary shadow-xl backdrop-blur-sm whitespace-nowrap max-w-[92vw] truncate"
+            >
+                <span class="truncate">{hintText}</span>
+                {#if active.rotation !== 0 || active.scale !== 1}
+                    <span class="text-quark-textMuted flex-shrink-0">
+                        {active.rotation !== 0
+                            ? `${active.rotation}°`
+                            : ""}{active.rotation !== 0 && active.scale !== 1
+                            ? " · "
+                            : ""}{active.scale !== 1
+                            ? `${Math.round(active.scale * 100)}%`
+                            : ""}
+                    </span>
+                {/if}
+                {#if active.mode === "pick"}
+                    <button
+                        type="button"
+                        data-sticker-drag-cancel
+                        aria-label={t("common.cancel")}
+                        title={t("common.cancel")}
+                        onclick={cancelStickerDrag}
+                        class="pointer-events-auto -me-1 p-0.5 rounded-full text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
+                    >
+                        <X size={14} />
+                    </button>
+                {/if}
+            </div>
+        </div>
+
+        <!-- Floating sticker ghost -->
+        <div
+            class="fixed will-change-transform"
+            style="left: {x}px; top: {y}px; width: {size}px; height: {size}px; transform: translate(-50%, -50%) rotate({active.rotation}deg) scale({snapped
+                ? 1.04
+                : 1.12}); opacity: {snapped
+                ? 0.98
+                : 0.9}; filter: drop-shadow(0 {snapped ? 4 : 10}px {snapped
+                ? 8
+                : 18}px rgba(0, 0, 0, {snapped ? 0.35 : 0.5}));"
+        >
+            <img
+                src={imgSrc}
+                alt=""
+                draggable={false}
+                class="w-full h-full object-contain pointer-events-none"
+            />
+        </div>
+    </div>
+{/if}
