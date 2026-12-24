@@ -871,6 +871,10 @@
                     `[data-event-id="${CSS.escape(eventId)}"]`,
                 );
                 if (again) target = again;
+                // Another jump can have started its own loop during the tick.
+                // Overwriting intervalId would orphan that loop, and nothing
+                // could stop it pulling the view back from then on.
+                stopScrollIntoView();
             }
         }
         // Another jump can have started its own loop during the tick.
@@ -1916,6 +1920,7 @@
     // Load messages when room changes — always reload from SDK state (fast, in-memory)
     $effect(() => {
         const id = room.roomId; // track room changes
+        jumpLanded = false;
         let readUpTo: string | null = null;
         let readTs: number | null = null;
         let fromFirst = false;
