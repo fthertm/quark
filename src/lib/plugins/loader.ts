@@ -19,10 +19,10 @@ export interface LoaderHostOps {
 
 export interface LoadablePlugin {
     manifest: Manifest;
-    source: "builtin" | "repo" | "local";
-    /** Resolve the plugin's module. Built-in: the bundled module. Repo:
-     *  fetch(+cache) → blob-import. Local: the stored copy of the picked
-     *  folder → blob-import. Injected so tests supply a fake. */
+    source: "builtin" | "local";
+    /** Resolve the plugin's module. Built-in: the bundled module. Local: the
+     *  stored copy of the picked folder → blob-import. Injected so tests
+     *  supply a fake. */
     load(): Promise<PluginModule>;
 }
 
@@ -100,7 +100,6 @@ export function createPluginLoader(ops: LoaderHostOps): PluginLoader {
             await enable(p);
         }
     }
-
     return {
         enable,
         disable,

@@ -2080,9 +2080,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/components/settings/PluginsSettings.svelte
     "pluginsSettings.tabPlugins": "Eklentiler",
     "pluginsSettings.tabThemes": "Temalar",
-    "pluginsSettings.tabWidgets": "Widget'lar",
-    "pluginsSettings.noThemesInThisRepoYet": "Bu depoda henüz tema yok.",
-    "pluginsSettings.noWidgetsInThisRepoYet": "Bu depoda henüz widget yok.",
     "pluginsSettings.noRoomsToAddWidget":
         "Katıldığın hiçbir odaya widget ekleyemezsin.",
     "pluginsSettings.addWidgetToRoom": "{name} için oda",
@@ -2090,16 +2087,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.addToRoom": "Odaya ekle",
     "pluginsSettings.widgetAdded": "{name} odaya eklendi.",
     "pluginsSettings.widgetAddFailed": "Widget eklenemedi.",
-    "widgets.repos.title": "Depolardan",
-    "widgets.repos.loading": "Widget'lar yükleniyor...",
-    "widgets.repos.empty": "Eklenti depolarında widget yok.",
-    "widgets.repos.addFailed": "Widget eklenemedi.",
-    "widgetRepo.indexFetchFailed": "Depo dizini okunamadı (HTTP {status}).",
-    "widgetRepo.notFound": "Bu widget artık depoda değil.",
-    "widgetRepo.fetchFailed": "Widget indirilemedi (HTTP {status}).",
-    "widgetRepo.sizeMismatch": "İndirilen dosya depo diziniyle eşleşmiyor.",
-    "widgetRepo.checksumMismatch":
-        "İndirilen dosya yayımlanan sağlama toplamıyla eşleşmiyor.",
     "widgetLaunch.open": "Widget'ı aç",
     "widgetLaunch.notInRoom": "Bu odada bu mesajın açtığı widget yok.",
     "widgetLaunch.notInRepos":
@@ -2116,10 +2103,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.pushToAccount": "Hesaba gönder",
     "pluginsSettings.pullFromAccount": "Hesaptan çek",
     "pluginsSettings.thisPullWill": "Bu çekme şunları yapacak:",
-    "pluginsSettings.addRepos": "Depolar ekle: {join}",
-    "pluginsSettings.installFromRepos": "Depolarından yükle: {join}",
-    "pluginsSettings.couldNotInstall":
-        "Uygulandı, ama bu eklentiler yüklenemedi: {join}",
     "pluginsSettings.enable": "Etkinleştir: {join}",
     "pluginsSettings.disable": "Devre dışı bırak: {join}",
     "pluginsSettings.updateSettingsFor": "Ayarları güncelle: {join}",
@@ -2140,33 +2123,17 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.pluginSettings": "Eklenti ayarları",
     "pluginsSettings.enable2": "{name} eklentisini etkinleştir",
     "pluginsSettings.working": "Çalışıyor...",
-    "pluginsSettings.autoUpdateThisPlugin": "Bu eklentiyi otomatik güncelle",
-    "pluginsSettings.autoDefault": "Otomatik: Varsayılan",
-    "pluginsSettings.autoOn": "Otomatik: Açık",
-    "pluginsSettings.autoOff": "Otomatik: Kapalı",
     "pluginsSettings.confirmRemove": "{name} kaldırmayı doğrula",
     "pluginsSettings.removePlugin": "Eklentiyi kaldır",
     "pluginsSettings.remove": "{name} kaldır",
-    "pluginsSettings.browse": "Gözat",
-    "pluginsSettings.loading": "Yükleniyor...",
-    "pluginsSettings.noPluginsInThisRepoYet": "Bu depoda henüz eklenti yok.",
-    "pluginsSettings.install": "Yükle",
-    "pluginsSettings.repos": "Depolar",
-    "pluginsSettings.official": "Resmi",
     "pluginsSettings.localFolder": "Yerel klasör",
     "pluginsSettings.loadFromFolder": "Bir klasörden eklenti yükle",
     "pluginsSettings.loadFromFolderHint":
-        "Eklenti geliştirmek için: manifest.json ve paketini içeren klasörü veya böyle birkaç eklenti klasörünü barındıran bir depo klasörünü seç. Quark bir kopyasını tutar ve diğer eklentiler gibi çalıştırır; yeniden oluşturduktan sonra Yeniden Yükle'yi kullan. Tam güvenli kod çalıştırır, bu yüzden yalnızca kendi yazdığın veya güvendiğin klasörleri yükle.",
+        "Eklenti geliştirmek için: manifest.json ve paketini içeren klasörü seç. Quark bir kopyasını tutar ve diğer eklentiler gibi çalıştırır; yeniden oluşturduktan sonra Yeniden Yükle'yi kullan. Tam güvenli kod çalıştırır, bu yüzden yalnızca kendi yazdığın veya güvendiğin klasörleri yükle.",
     "pluginsSettings.chooseFolder": "Klasör seç",
     "pluginsSettings.reload": "Tekrar yükle",
     "pluginsSettings.reloading": "Yeniden yükleniyor…",
     "pluginsSettings.reloadFromFolder": "Klasörden yeniden yükle",
-    "pluginsSettings.removeRepo": "Depoyu kaldır",
-    "pluginsSettings.addARepo": "Depo ekle",
-    "pluginsSettings.thirdPartyReposRunFullTrust":
-        "Üçüncü taraf depolar hesabına ve mesajlarına tam erişimle tam güvenli kod çalıştırır. Yalnızca güvendiğin depoları ekle.",
-    "pluginsSettings.ownerRepoOrGithubUrl": "sahip/depo veya GitHub URL'si",
-    "pluginsSettings.addRepo": "Depo ekle",
     "pluginsSettings.syncPlugins": "Eklentileri eşitle",
     "pluginsSettings.disableAllPlugins": "Tüm eklentileri devre dışı bırak",
     "pluginsSettings.autoUpdatePlugins": "Eklentileri otomatik güncelle",
@@ -2181,8 +2148,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.updateFailed": "Güncelleme başarısız.",
     "pluginsSettings.couldnTRemovePlugin": "Eklenti kaldırılamadı: {message}",
     "pluginsSettings.couldnTRemovePlugin2": "Eklenti kaldırılamadı.",
-    "pluginsSettings.cannotAddThisRepo": "Bu depo eklenemiyor.",
-    "pluginsSettings.noIndexJson": "index.json yok ({status})",
     "pluginsSettings.installFailed": "Yükleme başarısız.",
     // src/lib/components/messages/PollBody.svelte
     "pollBody.finalResults": "Son sonuçlar",
@@ -4086,34 +4051,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginBoot.noPluginSyncDataOnYour":
         "Hesabında henüz eklenti eşitleme verisi yok.",
     "pluginBoot.theSyncDataOnYourAccount": "Hesabındaki eşitleme verisi bozuk.",
-    "pluginBoot.autoUpdateFailed": "Otomatik güncelleme başarısız: {value}",
-    // src/lib/plugins/pluginPin.ts
-    "pluginPin.pluginIdMismatchIndexListsManifest":
-        'Eklenti kimliği uyuşmuyor: dizin "{entryId}" listeliyor, manifest "{manifestId}" bildiriyor',
-    "pluginPin.cannotInstallPluginWithIdIt":
-        '"{manifestId}" kimliğine sahip eklenti yüklenemiyor: bu yerleşik bir eklenti',
-    "pluginPin.pluginIsAlreadyInstalledFromA":
-        '"{manifestId}" eklentisi farklı bir depodan zaten yüklü',
-    // src/lib/plugins/repo.ts
-    "repo.repoReferenceMustBeAString": "Depo başvurusu bir dize olmalı",
-    "repo.repoReferenceCannotBeEmpty": "Depo başvurusu boş olamaz",
-    "repo.branchCannotBeEmpty": "Dal boş olamaz",
-    "repo.branchCannotContain": "Dal '..' içeremez",
-    "repo.invalidRepoReferenceExtraPathSegments":
-        "Geçersiz depo başvurusu: fazladan yol parçaları (/tree/<dal> değil)",
-    "repo.invalidRepoReferenceMustBeOwner":
-        "Geçersiz depo başvurusu: sahip/depo olmalı",
-    "repo.ownerCannotBeEmpty": "Sahip boş olamaz",
-    "repo.invalidOwnerMustMatchAZa":
-        "Geçersiz sahip: [A-Za-z0-9][A-Za-z0-9._-]* ile eşleşmeli",
-    "repo.repoCannotBeEmpty": "Depo boş olamaz",
-    "repo.invalidRepoMustMatchAZa":
-        "Geçersiz depo: [A-Za-z0-9][A-Za-z0-9._-]* ile eşleşmeli",
-    // src/lib/plugins/repoList.ts
-    "repoList.enterARepoOwnerRepoOr":
-        "Bir depo gir (sahip/depo veya GitHub URL'si).",
-    "repoList.thatIsTheOfficialRepoAlready": "Bu resmi depo (zaten dahil).",
-    "repoList.thatRepoIsAlreadyAdded": "Bu depo zaten eklenmiş.",
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain": "GIF'ler yüklenemedi - tekrar dene.",
     "gifSearch.couldnTReachKlipyTryAgain":
@@ -4787,7 +4724,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.hiddenStickerSenders": "Çıkartmaları gizlenen gönderenler",
     "settingsSearch.serverCapabilities": "Sunucu yetenekleri",
     "settingsSearch.plugins": "Eklentiler",
-    "settingsSearch.pluginRepositories": "Eklenti depoları",
     "settingsSearch.syncPlugins": "Eklentileri eşitle",
     "settingsSearch.checkForUpdates": "Güncellemeleri denetle",
     "settingsSearch.clearCache": "Önbelleği temizle",
