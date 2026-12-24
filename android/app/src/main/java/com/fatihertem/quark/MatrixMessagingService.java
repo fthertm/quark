@@ -1900,6 +1900,8 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(body).find();
     }
 
+    /** Stands in for the text of a picture sent without a caption. */
+    private static final String SENT_IMAGE = "Sent an image";
     private static final int IMAGE_MAX_PX = 800;
     private static final int IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -2515,6 +2517,25 @@ public class MatrixMessagingService extends FirebaseMessagingService {
     private static IconCompat appIcon(Context ctx) {
         int icon = ctx.getApplicationInfo().icon;
         return icon != 0 ? IconCompat.createWithResource(ctx, icon) : null;
+    }
+
+    /**
+     * One line of a conversation notification, stamped with its event. The
+     * extras travel with the line through the notification's own bundle
+     * (androidx writes and reads them in Message.toBundle /
+     * getMessageFromBundle), so the next push can find this event. A captioned
+     * picture has two lines with the same event.
+     */
+    private static NotificationCompat.MessagingStyle.Message messageLine(
+            CharSequence text, long ts, Person author, String eventId) {
+        NotificationCompat.MessagingStyle.Message line =
+            new NotificationCompat.MessagingStyle.Message(text, ts, author);
+        Bundle extras = line.getExtras();
+        if (eventId != null && extras != null) {
+            extras.putString(LINE_EVENT_ID, eventId);
+            extras.putBoolean(LINE_PLACEHOLDER, false);
+        }
+        return line;
     }
 
     /** The event id a MessagingStyle line was posted for (its extras), or null. */
