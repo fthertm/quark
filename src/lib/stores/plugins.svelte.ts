@@ -25,19 +25,13 @@ import type { Manifest } from "$lib/plugins/manifest";
 import type { MentionBadgeSpec } from "$lib/plugins/types";
 
 /** `local`: loaded from a folder on this device (plugin development). */
-export type PluginSource = "builtin" | "repo" | "local";
+export type PluginSource = "builtin" | "local";
 
 export interface InstalledPluginRecord {
     manifest: Manifest;
     source: PluginSource;
     enabled: boolean;
     error: string | null;
-    /** Repo slug (`owner/repo[@branch]`) for repo plugins; absent for builtins. */
-    repoRef?: string;
-    /** Commit SHA a repo plugin's code is pinned to (absent until pinned). */
-    sha?: string;
-    /** The plugin's directory within its repo (repo plugins). */
-    path?: string;
 }
 
 /** The shared reactive registry all extension points read from. Never
@@ -78,12 +72,7 @@ export function createPluginHost(
         manifest,
         registry: pluginRegistry,
         appVersion: APP_VERSION,
-        source:
-            rec?.source === "local"
-                ? { local: true }
-                : rec?.source === "repo" && rec.repoRef && rec.sha && rec.path
-                  ? { repoRef: rec.repoRef, sha: rec.sha, path: rec.path }
-                  : null,
+        source: rec?.source === "local" ? { local: true } : null,
     });
     hosts.set(pluginId, host);
     return host;
@@ -117,11 +106,6 @@ export function setInstalledPlugin(record: InstalledPluginRecord): void {
     installedPlugins[record.manifest.id] = record;
 }
 
-export function setInstalledPluginSha(pluginId: string, sha: string): void {
-    const r = installedPlugins[pluginId];
-    if (r) r.sha = sha;
-}
-
 export function markPluginEnabled(pluginId: string, enabled: boolean): void {
     const r = installedPlugins[pluginId];
     if (r) r.enabled = enabled;
@@ -134,23 +118,6 @@ export function markPluginError(pluginId: string, error: string | null): void {
 
 export function removeInstalledPlugin(pluginId: string): void {
     delete installedPlugins[pluginId];
-}
-
-/** User-added third-party repo refs (per-device UI state). The official repo is
- *  a constant merged in by the manager — it is NOT stored here. Wrapped in an
- *  object so the whole list can be replaced reactively at boot. */
-export const pluginRepos = $state<{ refs: string[] }>({ refs: [] });
-
-export function setPluginRepos(refs: string[]): void {
-    pluginRepos.refs = [...refs];
-}
-export function addPluginRepo(ref: string): void {
-    if (!pluginRepos.refs.includes(ref)) {
-        pluginRepos.refs = [...pluginRepos.refs, ref];
-    }
-}
-export function removePluginRepo(ref: string): void {
-    pluginRepos.refs = pluginRepos.refs.filter((r) => r !== ref);
 }
 
 /** Per-device update policy prefs (mirrors pluginPersist; pluginBoot keeps them
@@ -180,11 +147,4 @@ export function setPluginAutoUpdateState(
 ): void {
     if (v === undefined) delete pluginPrefs.perPlugin[id];
     else pluginPrefs.perPlugin[id] = v;
-}
-export function setUpdateAvailable(map: Record<string, string>): void {
-    pluginUpdates.available = { ...map };
-}
-export function setPluginNeedsUpdate(id: string, needs: boolean): void {
-    if (needs) pluginNeedsUpdate[id] = true;
-    else delete pluginNeedsUpdate[id];
 }

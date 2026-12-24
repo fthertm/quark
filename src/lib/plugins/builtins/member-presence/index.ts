@@ -3,7 +3,7 @@
 // the custom status message otherwise, and a hover tooltip with presence and
 // last-active time. Read-only — nothing is uploaded.
 //
-// Ported from the quark-plugins repo plugin org.quark.community.member-presence.
+// Originally from the quark-plugins repo plugin org.quark.community.member-presence.
 // Written against the `quark` host API only — no client.ts, no DOM library.
 import { t } from "$lib/i18n";
 import type { Manifest } from "../../manifest";

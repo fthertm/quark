@@ -2127,9 +2127,6 @@ export const en = {
     // src/lib/components/settings/PluginsSettings.svelte
     "pluginsSettings.tabPlugins": "Plugins",
     "pluginsSettings.tabThemes": "Themes",
-    "pluginsSettings.tabWidgets": "Widgets",
-    "pluginsSettings.noThemesInThisRepoYet": "This repo has no themes yet.",
-    "pluginsSettings.noWidgetsInThisRepoYet": "This repo has no widgets yet.",
     "pluginsSettings.noRoomsToAddWidget":
         "You can't add widgets to any room you have joined.",
     "pluginsSettings.addWidgetToRoom": "Room for {name}",
@@ -2137,18 +2134,6 @@ export const en = {
     "pluginsSettings.addToRoom": "Add to room",
     "pluginsSettings.widgetAdded": "Added {name} to the room.",
     "pluginsSettings.widgetAddFailed": "Couldn't add the widget.",
-    "widgets.repos.title": "From repositories",
-    "widgets.repos.loading": "Loading widgets...",
-    "widgets.repos.empty": "No widgets in your plugin repositories.",
-    "widgets.repos.addFailed": "Couldn't add the widget.",
-    "widgetRepo.indexFetchFailed":
-        "Couldn't read the repository index (HTTP {status}).",
-    "widgetRepo.notFound": "That widget is no longer in the repository.",
-    "widgetRepo.fetchFailed": "Couldn't download the widget (HTTP {status}).",
-    "widgetRepo.sizeMismatch":
-        "The downloaded file doesn't match the repository index.",
-    "widgetRepo.checksumMismatch":
-        "The downloaded file doesn't match its published checksum.",
     "widgetLaunch.open": "Open widget",
     "widgetLaunch.notInRoom":
         "This room doesn't have the widget this message opens.",
@@ -2166,10 +2151,6 @@ export const en = {
     "pluginsSettings.pushToAccount": "Push to account",
     "pluginsSettings.pullFromAccount": "Pull from account",
     "pluginsSettings.thisPullWill": "This pull will:",
-    "pluginsSettings.addRepos": "Add repos: {join}",
-    "pluginsSettings.installFromRepos": "Install from their repos: {join}",
-    "pluginsSettings.couldNotInstall":
-        "Applied, but these plugins could not be installed: {join}",
     "pluginsSettings.enable": "Enable: {join}",
     "pluginsSettings.disable": "Disable: {join}",
     "pluginsSettings.updateSettingsFor": "Update settings for: {join}",
@@ -2190,33 +2171,17 @@ export const en = {
     "pluginsSettings.pluginSettings": "Plugin settings",
     "pluginsSettings.enable2": "Enable {name}",
     "pluginsSettings.working": "Working...",
-    "pluginsSettings.autoUpdateThisPlugin": "Auto-update this plugin",
-    "pluginsSettings.autoDefault": "Auto: Default",
-    "pluginsSettings.autoOn": "Auto: On",
-    "pluginsSettings.autoOff": "Auto: Off",
     "pluginsSettings.confirmRemove": "Confirm remove {name}",
     "pluginsSettings.removePlugin": "Remove plugin",
     "pluginsSettings.remove": "Remove {name}",
-    "pluginsSettings.browse": "Browse",
-    "pluginsSettings.loading": "Loading...",
-    "pluginsSettings.noPluginsInThisRepoYet": "No plugins in this repo yet.",
-    "pluginsSettings.install": "Install",
-    "pluginsSettings.repos": "Repos",
-    "pluginsSettings.official": "Official",
     "pluginsSettings.localFolder": "Local folder",
     "pluginsSettings.loadFromFolder": "Load a plugin from a folder",
     "pluginsSettings.loadFromFolderHint":
-        "For developing a plugin: pick the folder with its manifest.json and bundle, or a repo folder holding several such plugin folders. Quark keeps a copy and runs it like any plugin; use Reload after you rebuild. It runs full-trust code, so only load folders you wrote or trust.",
+        "For developing a plugin: pick the folder with its manifest.json and bundle. Quark keeps a copy and runs it like any plugin; use Reload after you rebuild. It runs full-trust code, so only load folders you wrote or trust.",
     "pluginsSettings.chooseFolder": "Choose folder",
     "pluginsSettings.reload": "Reload",
     "pluginsSettings.reloading": "Reloading…",
     "pluginsSettings.reloadFromFolder": "Reload from folder",
-    "pluginsSettings.removeRepo": "Remove repo",
-    "pluginsSettings.addARepo": "Add a repo",
-    "pluginsSettings.thirdPartyReposRunFullTrust":
-        "Third-party repos run full-trust code with full access to your account and messages. Only add repos you trust.",
-    "pluginsSettings.ownerRepoOrGithubUrl": "owner/repo or GitHub URL",
-    "pluginsSettings.addRepo": "Add repo",
     "pluginsSettings.syncPlugins": "Sync plugins",
     "pluginsSettings.disableAllPlugins": "Disable all plugins",
     "pluginsSettings.autoUpdatePlugins": "Auto-update plugins",
@@ -2231,8 +2196,6 @@ export const en = {
     "pluginsSettings.updateFailed": "Update failed.",
     "pluginsSettings.couldnTRemovePlugin": "Couldn't remove plugin: {message}",
     "pluginsSettings.couldnTRemovePlugin2": "Couldn't remove plugin.",
-    "pluginsSettings.cannotAddThisRepo": "Cannot add this repo.",
-    "pluginsSettings.noIndexJson": "No index.json ({status})",
     "pluginsSettings.installFailed": "Install failed.",
 
     // src/lib/components/messages/PollBody.svelte
@@ -4198,38 +4161,6 @@ export const en = {
         "No plugin sync data on your account yet.",
     "pluginBoot.theSyncDataOnYourAccount":
         "The sync data on your account is malformed.",
-    "pluginBoot.autoUpdateFailed": "Auto-update failed: {value}",
-
-    // src/lib/plugins/pluginPin.ts
-    "pluginPin.pluginIdMismatchIndexListsManifest":
-        'Plugin id mismatch: index lists "{entryId}", manifest declares "{manifestId}"',
-    "pluginPin.cannotInstallPluginWithIdIt":
-        'Cannot install plugin with id "{manifestId}": it is a built-in plugin',
-    "pluginPin.pluginIsAlreadyInstalledFromA":
-        'Plugin "{manifestId}" is already installed from a different repository',
-
-    // src/lib/plugins/repo.ts
-    "repo.repoReferenceMustBeAString": "Repo reference must be a string",
-    "repo.repoReferenceCannotBeEmpty": "Repo reference cannot be empty",
-    "repo.branchCannotBeEmpty": "Branch cannot be empty",
-    "repo.branchCannotContain": "Branch cannot contain '..'",
-    "repo.invalidRepoReferenceExtraPathSegments":
-        "Invalid repo reference: extra path segments (not /tree/<branch>)",
-    "repo.invalidRepoReferenceMustBeOwner":
-        "Invalid repo reference: must be owner/repo",
-    "repo.ownerCannotBeEmpty": "Owner cannot be empty",
-    "repo.invalidOwnerMustMatchAZa":
-        "Invalid owner: must match [A-Za-z0-9][A-Za-z0-9._-]*",
-    "repo.repoCannotBeEmpty": "Repo cannot be empty",
-    "repo.invalidRepoMustMatchAZa":
-        "Invalid repo: must match [A-Za-z0-9][A-Za-z0-9._-]*",
-
-    // src/lib/plugins/repoList.ts
-    "repoList.enterARepoOwnerRepoOr":
-        "Enter a repo (owner/repo or a GitHub URL).",
-    "repoList.thatIsTheOfficialRepoAlready":
-        "That is the official repo (already included).",
-    "repoList.thatRepoIsAlreadyAdded": "That repo is already added.",
 
     // src/lib/stores/gifSearch.svelte.ts
     "gifSearch.couldNotLoadGifsTryAgain": "Couldn't load GIFs - try again.",
@@ -4951,7 +4882,6 @@ export const en = {
     "settingsSearch.hiddenStickerSenders": "Hidden sticker senders",
     "settingsSearch.serverCapabilities": "Server capabilities",
     "settingsSearch.plugins": "Plugins",
-    "settingsSearch.pluginRepositories": "Plugin repositories",
     "settingsSearch.syncPlugins": "Sync plugins",
     "settingsSearch.checkForUpdates": "Check for updates",
     "settingsSearch.clearCache": "Clear cache",

@@ -21,11 +21,7 @@ describe("parsePersistedState", () => {
             version: 1,
             plugins: {
                 "quark.slash-fun": { enabled: true, source: "builtin" },
-                "com.x.y": {
-                    enabled: false,
-                    source: "repo",
-                    repoRef: "owner/repo",
-                },
+                "com.x.y": { enabled: false, source: "local" },
             },
         });
         const parsed = parsePersistedState(raw);
@@ -33,7 +29,10 @@ describe("parsePersistedState", () => {
             enabled: true,
             source: "builtin",
         });
-        expect(parsed.plugins["com.x.y"].repoRef).toBe("owner/repo");
+        expect(parsed.plugins["com.x.y"]).toEqual({
+            enabled: false,
+            source: "local",
+        });
     });
     it("skips malformed entries but keeps valid ones", () => {
         const raw = JSON.stringify({
@@ -48,6 +47,25 @@ describe("parsePersistedState", () => {
         const parsed = parsePersistedState(raw);
         expect(Object.keys(parsed.plugins)).toEqual(["good"]);
     });
+    it("skips legacy repo entries", () => {
+        const raw = JSON.stringify({
+            version: 1,
+            plugins: {
+                legacy: {
+                    enabled: true,
+                    source: "repo",
+                    repoRef: "owner/repo",
+                },
+                good: { enabled: true, source: "builtin" },
+            },
+        });
+        const parsed = parsePersistedState(raw);
+        expect(parsed.plugins["legacy"]).toBeUndefined();
+        expect(parsed.plugins["good"]).toEqual({
+            enabled: true,
+            source: "builtin",
+        });
+    });
     it("round-trips through serialize", () => {
         const state = emptyPersistedState();
         state.plugins["quark.slash-fun"] = { enabled: true, source: "builtin" };
@@ -57,46 +75,9 @@ describe("parsePersistedState", () => {
     });
 });
 
-describe("repos persistence", () => {
-    it("emptyPersistedState has an empty repos array", () => {
-        expect(emptyPersistedState().repos).toEqual([]);
-    });
-    it("parses a repos string array", () => {
-        const raw = JSON.stringify({
-            version: 1,
-            plugins: {},
-            repos: ["a/b", "c/d@dev"],
-        });
-        expect(parsePersistedState(raw).repos).toEqual(["a/b", "c/d@dev"]);
-    });
-    it("drops non-string repo entries", () => {
-        const raw = JSON.stringify({
-            version: 1,
-            plugins: {},
-            repos: ["a/b", 5, null, "c/d"],
-        });
-        expect(parsePersistedState(raw).repos).toEqual(["a/b", "c/d"]);
-    });
-    it("defaults repos to [] when absent (back-compat)", () => {
-        const raw = JSON.stringify({ version: 1, plugins: {} });
-        expect(parsePersistedState(raw).repos).toEqual([]);
-    });
-    it("round-trips repos through serialize/parse", () => {
-        const state = {
-            version: 1 as const,
-            plugins: {},
-            repos: ["x/y"],
-            autoUpdate: false,
-        };
-        expect(
-            parsePersistedState(serializePersistedState(state)).repos,
-        ).toEqual(["x/y"]);
-    });
-});
-
 describe("autoUpdate persistence", () => {
     it("defaults global autoUpdate to false when absent (back-compat)", () => {
-        const raw = JSON.stringify({ version: 1, plugins: {}, repos: [] });
+        const raw = JSON.stringify({ version: 1, plugins: {} });
         expect(parsePersistedState(raw).autoUpdate).toBe(false);
     });
 
@@ -104,7 +85,6 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {},
-            repos: [],
             autoUpdate: true,
         });
         expect(parsePersistedState(raw).autoUpdate).toBe(true);
@@ -114,7 +94,6 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {},
-            repos: [],
             autoUpdate: "yes",
         });
         expect(parsePersistedState(raw).autoUpdate).toBe(false);
@@ -124,9 +103,8 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {
-                "a.b": { enabled: true, source: "repo", autoUpdate: true },
+                "a.b": { enabled: true, source: "local", autoUpdate: true },
             },
-            repos: [],
         });
         expect(parsePersistedState(raw).plugins["a.b"].autoUpdate).toBe(true);
     });
@@ -135,9 +113,8 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {
-                "a.b": { enabled: true, source: "repo", autoUpdate: "on" },
+                "a.b": { enabled: true, source: "local", autoUpdate: "on" },
             },
-            repos: [],
         });
         expect(
             parsePersistedState(raw).plugins["a.b"].autoUpdate,
@@ -149,7 +126,7 @@ describe("autoUpdate persistence", () => {
         state.autoUpdate = true;
         state.plugins["a.b"] = {
             enabled: false,
-            source: "repo",
+            source: "local",
             autoUpdate: false,
         };
         const back = parsePersistedState(serializePersistedState(state));

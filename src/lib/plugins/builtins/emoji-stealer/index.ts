@@ -3,7 +3,7 @@
 // personal pack or a room/space pack you can edit. A "Steal emoji / sticker"
 // message action does the same for a whole message.
 //
-// Ported from the quark-plugins repo plugin com.fatihertem.quark.emoji-stealer.
+// Originally from the quark-plugins repo plugin com.fatihertem.quark.emoji-stealer.
 // Pack reads/writes go through quark.unsafe.getClient() (full-trust escape
 // hatch) because the curated matrix.* API does not cover state events or
 // account data. Declared as the "unsafe" capability.

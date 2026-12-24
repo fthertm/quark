@@ -8,7 +8,6 @@ import {
 } from "./pluginSync";
 
 const snap = (): LocalSyncSnapshot => ({
-    repos: ["a/b"],
     autoUpdate: true,
     plugins: {
         "quark.slash-fun": {
@@ -19,9 +18,8 @@ const snap = (): LocalSyncSnapshot => ({
         },
         "x.y": {
             enabled: false,
-            source: "repo",
+            source: "local",
             version: "2.0.0",
-            repoRef: "a/b",
             autoUpdate: false,
         },
     },
@@ -31,17 +29,14 @@ describe("buildSyncPayload", () => {
     it("stamps version 1 and copies fields", () => {
         const p = buildSyncPayload(snap());
         expect(p.version).toBe(1);
-        expect(p.repos).toEqual(["a/b"]);
         expect(p.autoUpdate).toBe(true);
         expect(p.plugins["quark.slash-fun"].settings).toEqual({
             greeting: "hi",
         });
-        expect(p.plugins["x.y"].repoRef).toBe("a/b");
     });
     it("returns a fresh object (not the same refs)", () => {
         const s = snap();
         const p = buildSyncPayload(s);
-        expect(p.repos).not.toBe(s.repos);
         expect(p.plugins).not.toBe(s.plugins);
     });
     it("whitelists entry fields (drops unknown keys)", () => {
@@ -61,14 +56,7 @@ describe("parseSyncPayload", () => {
         expect(parseSyncPayload(42)).toBeNull();
     });
     it("returns null when version !== 1", () => {
-        expect(
-            parseSyncPayload({
-                version: 2,
-                plugins: {},
-                repos: [],
-                autoUpdate: false,
-            }),
-        ).toBeNull();
+        expect(parseSyncPayload({ version: 2, plugins: {} })).toBeNull();
     });
     it("round-trips a built payload", () => {
         const p = buildSyncPayload(snap());
@@ -76,26 +64,16 @@ describe("parseSyncPayload", () => {
         expect(back).toEqual(p);
     });
     it("defaults autoUpdate to false when absent", () => {
-        const back = parseSyncPayload({ version: 1, plugins: {}, repos: [] });
+        const back = parseSyncPayload({ version: 1, plugins: {} });
         expect(back?.autoUpdate).toBe(false);
-    });
-    it("filters non-string repos", () => {
-        const back = parseSyncPayload({
-            version: 1,
-            plugins: {},
-            repos: ["a/b", 5, null],
-            autoUpdate: false,
-        });
-        expect(back?.repos).toEqual(["a/b"]);
     });
     it("drops a malformed plugin entry (bad enabled/source) but keeps good ones", () => {
         const back = parseSyncPayload({
             version: 1,
-            repos: [],
             autoUpdate: false,
             plugins: {
-                good: { enabled: true, source: "repo" },
-                badEnabled: { enabled: "yes", source: "repo" },
+                good: { enabled: true, source: "local" },
+                badEnabled: { enabled: "yes", source: "local" },
                 badSource: { enabled: true, source: "nope" },
             },
         });
@@ -104,7 +82,6 @@ describe("parseSyncPayload", () => {
     it("keeps a plain-object settings, drops a non-object settings", () => {
         const back = parseSyncPayload({
             version: 1,
-            repos: [],
             autoUpdate: false,
             plugins: {
                 a: { enabled: true, source: "builtin", settings: { k: 1 } },
@@ -117,7 +94,6 @@ describe("parseSyncPayload", () => {
     it("parseSyncPayload returns a fresh settings object (not the raw ref)", () => {
         const raw = {
             version: 1,
-            repos: [],
             autoUpdate: false,
             plugins: {
                 a: { enabled: true, source: "builtin", settings: { k: 1 } },
@@ -131,15 +107,9 @@ describe("parseSyncPayload", () => {
 
 const remote = {
     version: 1 as const,
-    repos: ["a/b", "c/d"],
     autoUpdate: true,
     plugins: {
         onlyRemoteBuiltin: { enabled: true, source: "builtin" as const },
-        onlyRemoteRepo: {
-            enabled: true,
-            source: "repo" as const,
-            repoRef: "c/d",
-        },
         installedEnableIt: { enabled: true, source: "builtin" as const },
         installedDisableIt: { enabled: false, source: "builtin" as const },
         settingsDiffer: {
@@ -151,7 +121,6 @@ const remote = {
 };
 
 const local: LocalSyncSnapshot = {
-    repos: ["a/b"],
     autoUpdate: false,
     plugins: {
         installedEnableIt: { enabled: false, source: "builtin" },
@@ -165,9 +134,6 @@ const local: LocalSyncSnapshot = {
 };
 
 describe("summarizePull", () => {
-    it("lists new repos to add", () => {
-        expect(summarizePull(remote, local).reposToAdd).toEqual(["c/d"]);
-    });
     it("lists plugins to enable / disable", () => {
         const s = summarizePull(remote, local);
         expect(s.toEnable).toContain("installedEnableIt");
@@ -177,10 +143,6 @@ describe("summarizePull", () => {
         expect(summarizePull(remote, local).settingsChanges).toEqual([
             "settingsDiffer",
         ]);
-    });
-    it("plans to install remote-only repo plugins from their repo", () => {
-        const s = summarizePull(remote, local);
-        expect(s.toInstall).toEqual([{ id: "onlyRemoteRepo", repoRef: "c/d" }]);
     });
     it("lists remote-only plugins it can't install as notInstalledHere", () => {
         const s = summarizePull(remote, local);
@@ -199,17 +161,14 @@ describe("summarizePull", () => {
         const same = summarizePull(
             {
                 version: 1,
-                repos: ["a/b"],
                 autoUpdate: false,
                 plugins: { p: { enabled: true, source: "builtin" } },
             },
             {
-                repos: ["a/b"],
                 autoUpdate: false,
                 plugins: { p: { enabled: true, source: "builtin" } },
             },
         );
-        expect(same.reposToAdd).toEqual([]);
         expect(same.toEnable).toEqual([]);
         expect(same.toDisable).toEqual([]);
         expect(same.settingsChanges).toEqual([]);
@@ -221,29 +180,27 @@ describe("summarizePull", () => {
         const s = summarizePull(
             {
                 version: 1,
-                repos: ["a/b"],
                 autoUpdate: false,
                 plugins: {
                     turnOn: {
                         enabled: true,
-                        source: "repo",
+                        source: "local",
                         autoUpdate: true,
                     },
                     turnOff: {
                         enabled: true,
-                        source: "repo",
+                        source: "local",
                         autoUpdate: false,
                     },
                 },
             },
             {
-                repos: ["a/b"],
                 autoUpdate: false,
                 plugins: {
-                    turnOn: { enabled: true, source: "repo" },
+                    turnOn: { enabled: true, source: "local" },
                     turnOff: {
                         enabled: true,
-                        source: "repo",
+                        source: "local",
                         autoUpdate: true,
                     },
                 },
@@ -257,21 +214,13 @@ describe("summarizePull", () => {
 });
 
 describe("failedPullSubset", () => {
-    it("keeps only failed plugin entries and preserves repos and autoUpdate", () => {
-        const subset = failedPullSubset(remote, [
-            "onlyRemoteRepo",
-            "installedEnableIt",
-        ]);
+    it("keeps only failed plugin entries and preserves autoUpdate", () => {
+        const subset = failedPullSubset(remote, ["installedEnableIt"]);
         expect(subset.version).toBe(remote.version);
-        expect(subset.repos).toEqual(remote.repos);
         expect(subset.autoUpdate).toBe(remote.autoUpdate);
         expect(Object.keys(subset.plugins).sort()).toEqual([
             "installedEnableIt",
-            "onlyRemoteRepo",
         ]);
-        expect(subset.plugins.onlyRemoteRepo).toEqual(
-            remote.plugins.onlyRemoteRepo,
-        );
         expect(subset.plugins.onlyRemoteBuiltin).toBeUndefined();
     });
 });

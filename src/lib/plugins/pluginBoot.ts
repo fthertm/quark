@@ -1,8 +1,10 @@
 /**
  * Plugin boot glue — the live glue; the second sanctioned client.ts-adjacent
  * consumer (via the store); wires the pure loader's injected ops to the item-2
- * store; does fetch → Blob → import(blobUrl) for repo bundles; persists the
- * per-device enabled set to localStorage["quark_plugins"].
+ * store; persists the per-device enabled set to localStorage["quark_plugins"].
+ *
+ * The remote plugin repo feature was removed; only built-ins and local
+ * (folder-loaded) plugins remain.
  */
 import { t } from "$lib/i18n";
 import {
@@ -11,12 +13,7 @@ import {
     type LoaderHostOps,
 } from "./loader";
 import { BUILTIN_PLUGINS } from "./builtins/index";
-import {
-    getCachedBundle,
-    putCachedBundle,
-    isCachedBundleUsable,
-    isCacheFallbackAllowed,
-} from "./bundleCache";
+import { getCachedBundle, putCachedBundle } from "./bundleCache";
 import {
     parsePersistedState,
     serializePersistedState,
@@ -31,23 +28,11 @@ import {
     setInstalledPlugin,
     markPluginEnabled,
     markPluginError,
-    setPluginRepos,
-    addPluginRepo,
-    removePluginRepo,
     removeInstalledPlugin,
     enabledPluginIds,
 } from "$lib/stores/plugins.svelte";
-import {
-    normalizeRepoRef,
-    parseIndex,
-    pinnedFileUrl,
-    repoKey,
-    isCommitSha,
-} from "./repo";
-import { resolveCommitSha } from "./commitSha";
 import { parseManifest } from "./manifest";
 import { satisfiesMinAppVersion } from "./semver";
-import { checkInstallId, decideRepoLoad } from "./pluginPin";
 import { deleteCachedBundle } from "./bundleCache";
 import { deletePluginFiles, putLocalPluginFiles } from "./pluginAssets";
 import {
@@ -60,13 +45,9 @@ import {
 import {
     canPickDirectory,
     deleteLocalHandle,
-    deleteRepoHandle,
     ensureReadable,
     getLocalHandle,
-    isAndroidFolderRef,
-    listRepoHandles,
     saveLocalHandle,
-    saveRepoHandle,
     type LocalFolderRef,
 } from "./localHandles";
 import { readAndroidFolder } from "./androidFolder";
@@ -76,7 +57,6 @@ import { hostBridge } from "./hostBridge";
 import { openPluginPopover } from "./pluginPopover.svelte";
 import { showPluginNotify } from "./pluginNotify";
 import { dispatchPluginEvent } from "./pluginDispatch";
-import type { PluginIndexEntry } from "./repo";
 import {
     buildSyncPayload,
     parseSyncPayload,
@@ -85,11 +65,6 @@ import {
     type LocalSyncSnapshot,
     type PullSummary,
 } from "./pluginSync";
-import {
-    computeUpdateStatus,
-    pluginsToAutoUpdate,
-    type InstalledForUpdate,
-} from "./updateCheck";
 // Sanctioned host consumer of the SDK boundary (like hostApi.ts) — sync writes
 // self-scoped account data; plugins never import client.ts.
 import { persistPluginSync, loadPluginSync } from "../matrix/pluginHost";
@@ -117,9 +92,6 @@ import {
     pluginPrefs,
     setGlobalAutoUpdateState,
     setPluginAutoUpdateState,
-    setUpdateAvailable,
-    setPluginNeedsUpdate,
-    setInstalledPluginSha,
     pluginRegistry,
 } from "$lib/stores/plugins.svelte";
 
@@ -145,12 +117,10 @@ function setEnabledFlag(pluginId: string, enabled: boolean): void {
     const existing = state.plugins[pluginId];
     if (existing) existing.enabled = enabled;
     else {
-        // Fall back to the installed record's shape so a persisted entry is
-        // always well-formed even if enable is called before boot seeded it.
         const b = BUILTIN_PLUGINS.find((p) => p.manifest.id === pluginId);
         state.plugins[pluginId] = {
             enabled,
-            source: b ? "builtin" : "repo",
+            source: b ? "builtin" : "local",
         };
     }
     writeState(state);
@@ -184,8 +154,6 @@ export function setPluginAutoUpdate(id: string, v: boolean | undefined): void {
     setPluginAutoUpdateState(id, v);
 }
 
-// --- SHA resolution ---
-
 // --- loader wired to the item-2 store ---
 const ops: LoaderHostOps = {
     createHost: (id, manifest) => createPluginHost(id, manifest),
@@ -195,7 +163,7 @@ const ops: LoaderHostOps = {
 };
 const loader = createPluginLoader(ops);
 
-// --- module import: built-in (direct) + repo (blob-import) ---
+// --- module import: built-in (direct) + local (blob-import) ---
 async function blobImport(code: string): Promise<PluginModule> {
     const url = URL.createObjectURL(
         new Blob([code], { type: "text/javascript" }),
@@ -232,106 +200,6 @@ function localLoadable(manifest: Manifest): LoadablePlugin {
                     "The plugin's files are gone from this device. Reload its folder.",
                 );
             return blobImport(cached.code);
-        },
-    };
-}
-
-function repoLoadable(manifest: Manifest, repoRef: string): LoadablePlugin {
-    return {
-        manifest,
-        source: "repo",
-        async load() {
-            const ref = normalizeRepoRef(repoRef);
-            const state = readState();
-            const persisted = state.plugins[manifest.id];
-
-            // Get pinned SHA from persisted state (if present and valid)
-            const pinnedSha =
-                persisted?.sha && isCommitSha(persisted.sha)
-                    ? persisted.sha
-                    : null;
-
-            // Get path from persisted state, fall back to plugins/<id>
-            const pluginPath = persisted?.path || `plugins/${manifest.id}`;
-
-            // Check cache
-            const cached = await getCachedBundle(manifest.id);
-            const cacheUsable = isCachedBundleUsable(
-                cached,
-                manifest.version,
-                pinnedSha || undefined,
-            );
-            const hasAnyCache = !!cached;
-
-            // Try to resolve SHA if unpinned (migration path)
-            let resolvedSha: string | null = null;
-            if (!pinnedSha) {
-                try {
-                    resolvedSha = await resolveCommitSha(ref);
-                } catch {
-                    // Resolve failed — will be handled by decideRepoLoad
-                }
-            }
-
-            // Decide what to do
-            const decision = decideRepoLoad({
-                pinnedSha,
-                cacheUsable,
-                hasAnyCache,
-                resolvedSha,
-            });
-
-            // Record SHA if migration succeeded
-            if (decision.record && persisted) {
-                persisted.sha = decision.record;
-                persisted.path = pluginPath;
-                writeState(state);
-                setInstalledPluginSha(manifest.id, decision.record);
-            }
-
-            if (decision.kind === "needs-update") {
-                setPluginNeedsUpdate(manifest.id, true);
-                throw new Error(
-                    `Needs update: couldn't resolve ${ref.owner}/${ref.repo}@${ref.branch} and no cache available`,
-                );
-            }
-            setPluginNeedsUpdate(manifest.id, false);
-
-            if (decision.kind === "cache") {
-                if (!cached) throw new Error("cache decision but no cache"); // shouldn't happen
-                return blobImport(cached.code);
-            }
-
-            // decision.kind === "fetch"
-            const sha = decision.sha;
-            let res: Response;
-            try {
-                res = await fetch(
-                    pinnedFileUrl(ref, sha, pluginPath, manifest.entry),
-                );
-            } catch (e) {
-                // Network error: fall back to any cache
-                if (isCacheFallbackAllowed(cached, sha))
-                    return blobImport(cached.code);
-                throw e;
-            }
-
-            if (!res.ok) {
-                // Offline / 404: fall back to any cache if we have one
-                if (isCacheFallbackAllowed(cached, sha))
-                    return blobImport(cached.code);
-                throw new Error(`fetch bundle ${res.status}`);
-            }
-
-            const code = await res.text();
-            await putCachedBundle({
-                pluginId: manifest.id,
-                version: manifest.version,
-                code,
-                cachedAt: Date.now(),
-                sha,
-            });
-            return blobImport(code);
         },
     };
 }
@@ -390,8 +258,6 @@ function timelinePayload(
         eventId: event.getId() ?? "",
         sender,
         type: event.getType(),
-        // Shallow-clone so a plugin that mutates the handed-out content
-        // can't corrupt the SDK's stored event (full-trust footgun).
         content: { ...event.getContent() },
         timestamp: event.getTs(),
         isOwn: sender === getOwnUserId(),
@@ -507,7 +373,6 @@ export function initPlugins(): () => void {
     const disposeEventBus = initEventBus();
 
     const state = readState();
-    setPluginRepos(state.repos);
     setGlobalAutoUpdateState(state.autoUpdate);
     for (const [id, entry] of Object.entries(state.plugins)) {
         if (typeof entry.autoUpdate === "boolean")
@@ -530,7 +395,7 @@ export function initPlugins(): () => void {
         if (enabled) toBoot.push(l);
     }
 
-    // 2) Register persisted repo installs (item 4 populates these; forward-safe).
+    // 2) Register persisted local installs (forward-safe).
     const builtinIds = BUILTIN_PLUGINS.map((p) => p.manifest.id);
     for (const [id, entry] of Object.entries(state.plugins)) {
         if (builtinIds.includes(id)) continue;
@@ -544,33 +409,16 @@ export function initPlugins(): () => void {
             const l = localLoadable(entry.manifest);
             loadables.set(id, l);
             if (entry.enabled) toBoot.push(l);
-            continue;
         }
-        if (entry.source !== "repo" || !entry.manifest || !entry.repoRef)
-            continue;
-        // (Plugins whose id collides with a built-in id are skipped above:
-        // shouldn't happen, but defense in depth against persisted corruption.)
-        setInstalledPlugin({
-            manifest: entry.manifest,
-            source: "repo",
-            enabled: entry.enabled,
-            error: null,
-            repoRef: entry.repoRef,
-            sha: entry.sha,
-            path: entry.path || `plugins/${id}`,
-        });
-        const l = repoLoadable(entry.manifest, entry.repoRef);
-        loadables.set(id, l);
-        if (entry.enabled) toBoot.push(l);
+        // Persisted "repo" entries from before the remote-repo removal are
+        // ignored — nothing loads from a remote repo anymore.
     }
 
     // 3) Boot-load enabled plugins (built-ins first, each error-isolated).
     void loader.bootLoad(toBoot);
-    const stopRepoWatch = startLocalRepoWatch();
 
     // Disposer: unsubscribe the event bus + disable every loaded plugin.
     return () => {
-        stopRepoWatch();
         disposeEventBus();
         for (const id of [...loadables.keys()]) {
             if (loader.isLoaded(id)) void loader.disable(id);
@@ -591,424 +439,19 @@ export async function disablePlugin(pluginId: string): Promise<void> {
     setEnabledFlag(pluginId, false);
 }
 
-export function getUserRepos(): string[] {
-    return readState().repos;
-}
-
-/** Persist + reactively add a user repo (already normalized by canAddRepo). */
-export function addRepo(normalizedRef: string): void {
-    const state = readState();
-    if (!state.repos.includes(normalizedRef)) {
-        state.repos = [...state.repos, normalizedRef];
-        writeState(state);
-    }
-    addPluginRepo(normalizedRef);
-}
-
-/** Persist + reactively remove a user repo. */
-export function removeRepo(normalizedRef: string): void {
-    const state = readState();
-    state.repos = state.repos.filter((r) => r !== normalizedRef);
-    writeState(state);
-    removePluginRepo(normalizedRef);
-}
-
-/** Install a repo plugin: resolve SHA, fetch + validate manifest at that SHA,
- *  cache the bundle (NO code runs — enable is a separate explicit action),
- *  record it disabled with the pinned SHA. Returns {ok:false,error} on any
- *  failure — never throws to the caller. */
-export async function installRepoPlugin(
-    repoRef: string,
-    entry: PluginIndexEntry,
-): Promise<{ ok: boolean; error?: string }> {
-    try {
-        const ref = normalizeRepoRef(repoRef);
-
-        // Check install id before doing any fetches
-        const builtinIds = BUILTIN_PLUGINS.map((p) => p.manifest.id);
-        const installed: Record<
-            string,
-            { source: "builtin" | "repo" | "local"; repoRef?: typeof ref }
-        > = {};
-        for (const [id, record] of Object.entries(installedPlugins)) {
-            let recordRef: ReturnType<typeof normalizeRepoRef> | undefined;
-            try {
-                recordRef = record.repoRef
-                    ? normalizeRepoRef(record.repoRef)
-                    : undefined;
-            } catch {
-                recordRef = undefined;
-            }
-            installed[id] = { source: record.source, repoRef: recordRef };
-        }
-        const idError = checkInstallId({
-            entryId: entry.id,
-            manifestId: entry.id, // will be checked again after manifest fetch
-            repoRef: ref,
-            builtinIds,
-            installed,
-        });
-        if (idError) return { ok: false, error: idError };
-
-        // Try to get synced SHA from account data
-        let sha: string | null = null;
-        try {
-            const syncData = loadPluginSync();
-            const syncPayload = syncData ? parseSyncPayload(syncData) : null;
-            if (syncPayload) {
-                const syncEntry = syncPayload.plugins[entry.id];
-                if (
-                    syncEntry &&
-                    syncEntry.repoRef &&
-                    repoKey(normalizeRepoRef(syncEntry.repoRef)) ===
-                        repoKey(ref) &&
-                    syncEntry.sha &&
-                    isCommitSha(syncEntry.sha)
-                ) {
-                    sha = syncEntry.sha;
-                }
-            }
-        } catch {
-            // Ignore sync errors — fall back to resolving
-        }
-
-        // If no valid synced SHA, resolve the branch
-        if (!sha) {
-            sha = await resolveCommitSha(ref);
-        }
-
-        // Fetch manifest at the pinned SHA
-        const manRes = await fetch(
-            pinnedFileUrl(ref, sha, entry.path, "manifest.json"),
-        );
-        if (!manRes.ok)
-            return { ok: false, error: `manifest fetch ${manRes.status}` };
-        const manifest = parseManifest(await manRes.json());
-
-        // Re-check id now that we have the actual manifest
-        const manifestIdError = checkInstallId({
-            entryId: entry.id,
-            manifestId: manifest.id,
-            repoRef: ref,
-            builtinIds,
-            installed,
-        });
-        if (manifestIdError) return { ok: false, error: manifestIdError };
-
-        if (
-            manifest.minAppVersion &&
-            !satisfiesMinAppVersion(APP_VERSION, manifest.minAppVersion)
-        ) {
-            return {
-                ok: false,
-                error: `requires app ${manifest.minAppVersion}+`,
-            };
-        }
-
-        // Fetch bundle at the same SHA
-        const bundleRes = await fetch(
-            pinnedFileUrl(ref, sha, entry.path, manifest.entry),
-        );
-        if (!bundleRes.ok)
-            return { ok: false, error: `bundle fetch ${bundleRes.status}` };
-        const code = await bundleRes.text();
-
-        // Cache with SHA
-        await putCachedBundle({
-            pluginId: manifest.id,
-            version: manifest.version,
-            code,
-            cachedAt: Date.now(),
-            sha,
-        });
-
-        setInstalledPlugin({
-            manifest,
-            source: "repo",
-            enabled: false,
-            error: null,
-            repoRef,
-            sha,
-            path: entry.path,
-        });
-
-        // Persist with SHA and path
-        const s = readState();
-        s.plugins[manifest.id] = {
-            enabled: false,
-            source: "repo",
-            repoRef,
-            manifest,
-            sha,
-            path: entry.path,
-        };
-        writeState(s);
-        loadables.set(manifest.id, repoLoadable(manifest, repoRef));
-        return { ok: true };
-    } catch (e) {
-        return { ok: false, error: (e as Error).message };
-    }
-}
-
-/** Load (or reload) a plugin from a folder on this device, for plugin
- *  development. `files` are the folder's files by relative path. The copy is
- *  kept on the device, so the plugin boots without the folder; reloading
- *  replaces it and, if the plugin was running, restarts it with the new code.
- *  A first load records the plugin disabled, like a repo install. Pass
- *  `expectedId` on a reload so a folder that now holds a different plugin is
- *  refused. Never throws. */
-export async function loadLocalPlugin(
-    files: Map<string, Blob>,
-    opts: { handle?: LocalFolderRef; expectedId?: string } = {},
-): Promise<{ ok: boolean; id?: string; error?: string }> {
-    try {
-        const { manifest, code, assets } = await readLocalPlugin(files);
-        const id = manifest.id;
-        if (opts.expectedId && id !== opts.expectedId)
-            return {
-                ok: false,
-                error: `That folder holds "${id}", not "${opts.expectedId}"`,
-            };
-        if (BUILTIN_PLUGINS.some((p) => p.manifest.id === id))
-            return {
-                ok: false,
-                error: t("pluginPin.cannotInstallPluginWithIdIt", {
-                    manifestId: id,
-                }),
-            };
-        const existing = installedPlugins[id];
-        if (existing && existing.source !== "local")
-            return {
-                ok: false,
-                error: t("pluginPin.pluginIsAlreadyInstalledFromA", {
-                    manifestId: id,
-                }),
-            };
-        if (
-            manifest.minAppVersion &&
-            !satisfiesMinAppVersion(APP_VERSION, manifest.minAppVersion)
-        )
-            return {
-                ok: false,
-                error: `requires app ${manifest.minAppVersion}+`,
-            };
-
-        await putLocalPluginFiles(id, assets);
-        await putCachedBundle({
-            pluginId: id,
-            version: manifest.version,
-            code,
-            cachedAt: Date.now(),
-        });
-
-        const wasLoaded = loader.isLoaded(id);
-        const wasEnabled = wasLoaded || (existing?.enabled ?? false);
-        setInstalledPlugin({
-            manifest,
-            source: "local",
-            enabled: wasEnabled,
-            error: null,
-        });
-        const s = readState();
-        s.plugins[id] = { enabled: wasEnabled, source: "local", manifest };
-        writeState(s);
-        loadables.set(id, localLoadable(manifest));
-        if (opts.handle) await saveLocalHandle(id, opts.handle);
-
-        if (wasLoaded) await disablePlugin(id);
-        if (wasEnabled) await enablePlugin(id);
-        return { ok: true, id };
-    } catch (e) {
-        return { ok: false, error: (e as Error).message };
-    }
-}
-
-/** Load whatever plugins a picked folder holds: the folder itself when it has a
- *  manifest.json, otherwise every plugin folder inside it (a repo). Each gets
- *  its own sub-folder handle, so Reload re-reads just that plugin. With
- *  `expectedId` (a reload re-picked by hand) only the plugin with that id is
- *  loaded. Never throws; `error` joins what failed, `ids` is what loaded. */
-export async function loadLocalFolder(
-    files: Map<string, Blob>,
-    opts: {
-        handle?: FileSystemDirectoryHandle;
-        /** Tree URI of a folder picked in the Android app. */
-        androidTree?: string;
-        expectedId?: string;
-    } = {},
-): Promise<{ ok: boolean; ids: string[]; error?: string }> {
-    const dirs = findPluginDirs(files);
-    if (!dirs.length) {
-        // Nothing found: let the plugin reader say what's missing.
-        const res = await loadLocalPlugin(files, {
-            expectedId: opts.expectedId,
-        });
-        return { ok: res.ok, ids: [], error: res.error };
-    }
-    const ids: string[] = [];
-    const errors: string[] = [];
-    for (const dir of dirs) {
-        let handle: LocalFolderRef | undefined;
-        if (opts.androidTree)
-            handle = { androidTree: opts.androidTree, sub: dir };
-        try {
-            if (opts.handle) handle = await directoryUnder(opts.handle, dir);
-        } catch {
-            /* no handle: Reload asks for the folder again */
-        }
-        const res = await loadLocalPlugin(filesUnder(files, dir), {
-            handle,
-            expectedId: opts.expectedId,
-        });
-        const label = dir ? `${dir}: ` : "";
-        if (res.ok && res.id) ids.push(res.id);
-        else if (
-            dirs.length === 1 ||
-            !res.error?.startsWith("That folder holds")
-        )
-            errors.push(label + res.error);
-    }
-    if (opts.expectedId && !ids.length && !errors.length)
-        errors.push(`No plugin "${opts.expectedId}" in that folder`);
-    // A repo (not a single plugin): remember the root so the watcher finds
-    // plugin folders added to it later.
-    if (opts.handle && dirs[0] !== "") await saveRepoHandle(opts.handle);
-    return {
-        ok: ids.length > 0 && !errors.length,
-        ids,
-        error: errors.join("\n") || undefined,
-    };
-}
-
-const REPO_WATCH_MS = 3000;
-
-/** Poll the picked repo folders and load any plugin folder that appears in them.
- *  Only read permission is used (no prompts). A folder is looked at once per
- *  session: when its plugin is already installed, or when loading it succeeded
- *  or failed (a failure is retried only once its manifest.json changes). Removing
- *  a plugin therefore sticks until the app restarts. Returns the stop function. */
-export function startLocalRepoWatch(): () => void {
-    if (!canPickDirectory()) return () => {};
-    const seen = new Set<string>(); // "<root>/<folder>", handled this session
-    const failed = new Map<string, number>(); // key -> manifest mtime that failed
-    let scanning = false;
-    let stopped = false;
-
-    async function scanRoot(root: FileSystemDirectoryHandle) {
-        const perm = root as unknown as {
-            queryPermission(o: { mode: "read" }): Promise<string>;
-        };
-        if ((await perm.queryPermission({ mode: "read" })) !== "granted")
-            return;
-        const subs: FileSystemDirectoryHandle[] = [];
-        const entries = (
-            root as unknown as {
-                values(): AsyncIterable<FileSystemHandle>;
-            }
-        ).values();
-        for await (const h of entries)
-            if (h.kind === "directory")
-                subs.push(h as FileSystemDirectoryHandle);
-
-        for (const sub of subs) {
-            const key = `${root.name}/${sub.name}`;
-            if (seen.has(key)) continue;
-            let manifest: File;
-            try {
-                manifest = await (
-                    await sub.getFileHandle("manifest.json")
-                ).getFile();
-            } catch {
-                continue; // not a plugin folder
-            }
-            const stamp = manifest.lastModified;
-            if (failed.get(key) === stamp) continue;
-            let id: string;
-            try {
-                id = parseManifest(JSON.parse(await manifest.text())).id;
-            } catch {
-                failed.set(key, stamp);
-                continue;
-            }
-            if (installedPlugins[id]) {
-                seen.add(key);
-                continue;
-            }
-            const res = await loadLocalPlugin(await filesFromDirectory(sub), {
-                handle: sub,
-            });
-            if (res.ok) seen.add(key);
-            else failed.set(key, stamp);
-        }
-    }
-
-    async function tick() {
-        if (document.hidden || scanning || stopped) return;
-        scanning = true;
-        try {
-            for (const root of await listRepoHandles()) {
-                try {
-                    await scanRoot(root);
-                } catch (e) {
-                    // Folder moved or deleted: forget it. Other errors may be
-                    // transient, so keep the handle.
-                    if ((e as Error).name === "NotFoundError")
-                        await deleteRepoHandle(root.name);
-                }
-            }
-        } finally {
-            scanning = false;
-        }
-    }
-
-    const timer = setInterval(() => void tick(), REPO_WATCH_MS);
-    return () => {
-        stopped = true;
-        clearInterval(timer);
-    };
-}
-
-/** Re-read a local plugin from the folder it was loaded from. `needsPick` means
- *  the browser can't (or may no longer) read that folder without the user
- *  choosing it again. */
-export async function reloadLocalPlugin(
-    pluginId: string,
-): Promise<{ ok: boolean; error?: string; needsPick?: boolean }> {
-    const handle = await getLocalHandle(pluginId);
-    if (handle && isAndroidFolderRef(handle)) {
-        let files: Map<string, Blob>;
-        try {
-            files = filesUnder(
-                await readAndroidFolder(handle.androidTree),
-                handle.sub,
-            );
-        } catch {
-            return { ok: false, needsPick: true }; // moved, deleted or revoked
-        }
-        return loadLocalPlugin(files, { handle, expectedId: pluginId });
-    }
-    if (!handle || !(await ensureReadable(handle)))
-        return { ok: false, needsPick: true };
-    let files: Map<string, Blob>;
-    try {
-        files = await filesFromDirectory(handle);
-    } catch {
-        return { ok: false, needsPick: true }; // moved or deleted
-    }
-    return loadLocalPlugin(files, { handle, expectedId: pluginId });
-}
-
-/** Uninstall a repo or local plugin: disable it, drop its loadable + cached
- *  bundle, remove its installed record, and delete its persisted entry. */
-export async function uninstallRepoPlugin(pluginId: string): Promise<void> {
+/** Uninstall a local plugin: disable it, drop its loadable + cached bundle,
+ *  remove its installed record, and delete its persisted entry. Built-ins
+ *  cannot be uninstalled. Never throws. */
+export async function uninstallPlugin(pluginId: string): Promise<void> {
+    const record = installedPlugins[pluginId];
+    if (!record || record.source === "builtin") return;
     if (loader.isLoaded(pluginId)) await loader.disable(pluginId);
     loadables.delete(pluginId);
     await deleteCachedBundle(pluginId);
     await deletePluginFiles(pluginId);
     await deleteLocalHandle(pluginId);
-    removePluginNative(pluginId);
+    removePluginNative();
     removeInstalledPlugin(pluginId);
-    setPluginNeedsUpdate(pluginId, false);
     const state = readState();
     delete state.plugins[pluginId];
     writeState(state);
@@ -1037,13 +480,11 @@ function localSnapshot(): LocalSyncSnapshot {
             enabled: record.enabled,
             source: record.source,
             version: record.manifest.version,
-            repoRef: record.repoRef,
             autoUpdate: persisted?.autoUpdate,
             settings,
-            sha: persisted?.sha,
         };
     }
-    return { repos: state.repos, autoUpdate: state.autoUpdate, plugins };
+    return { autoUpdate: state.autoUpdate, plugins };
 }
 
 /** Push the local plugin set + settings to account data. Never throws. */
@@ -1091,53 +532,17 @@ export async function getPullSummary(): Promise<{
     }
 }
 
-/** Find a plugin's index entry in its repo, at `sha` when given (the synced
- *  commit) or else at the branch head. */
-async function findRepoIndexEntry(
-    repoRef: string,
-    pluginId: string,
-    sha?: string,
-): Promise<PluginIndexEntry | null> {
-    const ref = normalizeRepoRef(repoRef);
-    const at = sha && isCommitSha(sha) ? sha : await resolveCommitSha(ref);
-    const res = await fetch(pinnedFileUrl(ref, at, "index.json"));
-    if (!res.ok) throw new Error(`index fetch ${res.status}`);
-    return (
-        parseIndex(await res.json()).plugins.find((e) => e.id === pluginId) ??
-        null
-    );
-}
-
-/** Apply a pulled payload: add repos, install repo plugins that are on the
- *  other device but not this one (pinned to the synced commit), then
- *  enable/disable + reset settings, and set the global auto-update flag.
- *  Only runs after the user confirmed the pull summary, which lists every
- *  plugin it will install, so no third-party code is fetched unannounced.
- *  Returns the ids that couldn't be installed. */
+/** Apply a pulled payload: enable/disable + reset settings, and set the global
+ *  auto-update flag. Only runs after the user confirmed the pull summary.
+ *  Returns the ids that couldn't be applied. */
 export async function applyPull(
     payload: PluginSyncPayload,
 ): Promise<{ failed: { id: string; error: string }[] }> {
     const failed: { id: string; error: string }[] = [];
-    for (const ref of payload.repos) addRepo(ref);
     setGlobalAutoUpdate(payload.autoUpdate);
     for (const [id, entry] of Object.entries(payload.plugins)) {
-        if (!installedPlugins[id] && entry.source === "repo" && entry.repoRef) {
-            try {
-                const indexEntry = await findRepoIndexEntry(
-                    entry.repoRef,
-                    id,
-                    entry.sha,
-                );
-                if (!indexEntry) throw new Error("not found in repo index");
-                const res = await installRepoPlugin(entry.repoRef, indexEntry);
-                if (!res.ok) throw new Error(res.error ?? "install failed");
-            } catch (e) {
-                failed.push({ id, error: (e as Error).message });
-                continue;
-            }
-        }
         const record = installedPlugins[id];
-        if (!record) continue; // nothing to install it from (listed in summary)
+        if (!record) continue; // nothing to install it from
         // Reset settings first so a plugin re-enabled below reads the pulled values.
         if (entry.settings && record.manifest.settings) {
             writePluginSettings(id, record.manifest.settings, entry.settings);
@@ -1148,149 +553,4 @@ export async function applyPull(
         else if (!entry.enabled && record.enabled) await disablePlugin(id);
     }
     return { failed };
-}
-
-/** Given the latest versions seen in Browse indexes (keyed by repoKey), publish
- *  the update badges and auto-update any plugin whose effective policy allows it. */
-export async function applyUpdateCheck(
-    latestByRepo: Record<string, Record<string, string>>,
-): Promise<void> {
-    const installed: InstalledForUpdate[] = Object.values(installedPlugins).map(
-        (r) => ({
-            id: r.manifest.id,
-            version: r.manifest.version,
-            source: r.source,
-            repoRef: r.repoRef ? normalizeRepoRef(r.repoRef) : undefined,
-        }),
-    );
-    const status = computeUpdateStatus(installed, latestByRepo);
-    const available: Record<string, string> = {};
-    for (const s of status) if (s.hasUpdate) available[s.id] = s.latestVersion;
-    setUpdateAvailable(available);
-
-    const auto = pluginsToAutoUpdate(
-        status,
-        pluginPrefs.autoUpdate,
-        pluginPrefs.perPlugin,
-    );
-    for (const id of auto) {
-        const res = await updateRepoPlugin(id);
-        // Surface a failed auto-update on the plugin's row; it keeps running
-        // its pinned code.
-        if (!res.ok)
-            markPluginError(
-                id,
-                t("pluginBoot.autoUpdateFailed", {
-                    value: res.error ?? "unknown",
-                }),
-            );
-    }
-}
-
-/** Pull the newest bundle for an installed repo plugin: resolve SHA, fetch index
- *  + manifest + bundle at that SHA, re-cache, update the installed record with
- *  the new SHA, and reload if enabled. Preserves the enabled state (unlike
- *  install, which records disabled). */
-export async function updateRepoPlugin(
-    pluginId: string,
-): Promise<{ ok: boolean; error?: string }> {
-    try {
-        const state = readState();
-        const persisted = state.plugins[pluginId];
-        if (!persisted || persisted.source !== "repo" || !persisted.repoRef)
-            return { ok: false, error: "not an installed repo plugin" };
-        const ref = normalizeRepoRef(persisted.repoRef);
-
-        // Resolve SHA FIRST
-        const sha = await resolveCommitSha(ref);
-
-        // Fetch index.json at the resolved SHA to find the entry
-        const indexRes = await fetch(pinnedFileUrl(ref, sha, "index.json"));
-        if (!indexRes.ok)
-            return { ok: false, error: `index fetch ${indexRes.status}` };
-        // parseIndex drops entries with an unsafe path; the index at THIS
-        // commit decides where the plugin lives now.
-        const entry = parseIndex(await indexRes.json()).plugins.find(
-            (e) => e.id === pluginId,
-        );
-        if (!entry)
-            return {
-                ok: false,
-                error: `plugin ${pluginId} not found in repo index`,
-            };
-        const pluginPath = entry.path;
-
-        // Fetch manifest at the pinned SHA
-        const manRes = await fetch(
-            pinnedFileUrl(ref, sha, pluginPath, "manifest.json"),
-        );
-        if (!manRes.ok)
-            return { ok: false, error: `manifest fetch ${manRes.status}` };
-        const manifest = parseManifest(await manRes.json());
-
-        // Manifest id must match the plugin id
-        if (manifest.id !== pluginId) {
-            return {
-                ok: false,
-                error: `manifest id mismatch: expected ${pluginId}, got ${manifest.id}`,
-            };
-        }
-
-        if (
-            manifest.minAppVersion &&
-            !satisfiesMinAppVersion(APP_VERSION, manifest.minAppVersion)
-        )
-            return {
-                ok: false,
-                error: `requires app ${manifest.minAppVersion}+`,
-            };
-
-        // Fetch bundle at the same SHA
-        const bundleRes = await fetch(
-            pinnedFileUrl(ref, sha, pluginPath, manifest.entry),
-        );
-        if (!bundleRes.ok)
-            return { ok: false, error: `bundle fetch ${bundleRes.status}` };
-        const code = await bundleRes.text();
-
-        // Cache with SHA
-        await putCachedBundle({
-            pluginId: manifest.id,
-            version: manifest.version,
-            code,
-            cachedAt: Date.now(),
-            sha,
-        });
-
-        const wasLoaded = loader.isLoaded(pluginId);
-        // A plugin the user enabled but that could not load (e.g. "needs
-        // update") comes up once the update gives it a pinned bundle.
-        const wasEnabled = wasLoaded || persisted.enabled;
-
-        // Update record + persist with new SHA and path, preserving enabled state.
-        setInstalledPlugin({
-            manifest,
-            source: "repo",
-            enabled: wasEnabled,
-            error: null,
-            repoRef: persisted.repoRef,
-            sha,
-            path: pluginPath,
-        });
-        persisted.manifest = manifest;
-        persisted.sha = sha;
-        persisted.path = pluginPath;
-        writeState(state);
-
-        loadables.set(manifest.id, repoLoadable(manifest, persisted.repoRef));
-
-        // Clear needs-update on success
-        setPluginNeedsUpdate(pluginId, false);
-
-        if (wasLoaded) await disablePlugin(pluginId);
-        if (wasEnabled) await enablePlugin(pluginId);
-        return { ok: true };
-    } catch (e) {
-        return { ok: false, error: (e as Error).message };
-    }
 }

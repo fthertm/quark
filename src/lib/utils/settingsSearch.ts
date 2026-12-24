@@ -814,11 +814,6 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
     },
     {
         tab: "plugins",
-        label: t("settingsSearch.pluginRepositories"),
-        keywords: ["repo", "third-party", "add repo"],
-    },
-    {
-        tab: "plugins",
         label: t("settingsSearch.syncPlugins"),
         keywords: ["sync settings", "push", "pull"],
     },
