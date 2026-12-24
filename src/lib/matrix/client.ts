@@ -2542,7 +2542,6 @@ export interface FavouriteGif {
  */
 export interface PluginSyncAccountData {
     version: number;
-    repos: string[];
     plugins: Record<string, unknown>;
     autoUpdate: boolean;
 }

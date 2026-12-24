@@ -719,8 +719,8 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
         },
 
         native: {
-            available: () => nativeAvailable(manifest, source),
-            connect: () => connectNative(pluginId, manifest, source),
+            available: () => nativeAvailable(),
+            connect: () => connectNative(),
         },
 
         frames: {

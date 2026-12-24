@@ -48,7 +48,7 @@ export function isCacheFallbackAllowed(
 
 import { openSharedDb } from "$lib/utils/sharedIdb";
 
-const DB_NAME = "quark-plugins";
+const DB_NAME = "quark-plugin-bundles";
 const STORE = "bundles";
 
 function openDb(): Promise<IDBDatabase> {
