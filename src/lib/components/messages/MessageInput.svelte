@@ -54,8 +54,6 @@
         filePlayAsGif,
         reusableMediaOfFile,
     } from "$lib/matrix/favouriteFile";
-    import { addRoomWidget, canManageWidgets } from "$lib/matrix/widgetState";
-    import { parseAddWidgetArg } from "$lib/utils/widgetAdd";
     import { composerThreadKey } from "$lib/utils/threadContent";
     import {
         buildFormattedBody as buildBody,
@@ -158,7 +156,6 @@
         interfaceState,
         openModal,
         closeModal,
-        openAddWidgetDialog,
         openComposerPicker,
         openComposerActions,
         releaseComposerActions,
@@ -1141,11 +1138,6 @@
         interfaceState.modal === "composer-actions" &&
             interfaceState.composerActionsOwner === effComposerKey,
     );
-    // The "+" menu's Add widget item. Re-derives when power levels change.
-    const canAddWidget = $derived.by(() => {
-        void roomsState.roomsTick;
-        return roomId ? canManageWidgets(roomId) : false;
-    });
     // Release our "+" menu when this composer unmounts (thread panel closed)
     // or its key changes (room switch). The teardown is untracked, so the
     // effect depends only on effComposerKey.
@@ -1638,19 +1630,6 @@
                 await discardRoomSession(roomId);
                 showToast(t("crypto.roomKeyDiscarded"), { tone: "accent" });
                 break;
-            case "addwidget": {
-                // A failed command throws, and dispatch shows the message.
-                if (!canManageWidgets(roomId))
-                    throw new Error(t("widgets.slash.noPermission"));
-                const parsed = parseAddWidgetArg(arg);
-                if (!parsed) throw new Error(t("widgets.slash.invalidUrl"));
-                await addRoomWidget(roomId, {
-                    url: parsed.url,
-                    name: parsed.name || new URL(parsed.url).host,
-                });
-                showToast(t("widgets.addDialog.added"), { tone: "accent" });
-                break;
-            }
             default:
                 throw new Error(
                     t("messageInput.unhandledCommand", { name: command.name }),
@@ -3803,9 +3782,6 @@
                                 onScheduleMessage={scheduleAvailable
                                     ? openSchedulePicker
                                     : undefined}
-                                onAddWidget={canAddWidget
-                                    ? () => openAddWidgetDialog(roomId)
-                                    : undefined}
                             />
                         </div>
                     {:else}
@@ -3850,9 +3826,6 @@
                                 onInsertTimestamp={openTimestampPicker}
                                 onScheduleMessage={scheduleAvailable
                                     ? openSchedulePicker
-                                    : undefined}
-                                onAddWidget={canAddWidget
-                                    ? () => openAddWidgetDialog(roomId)
                                     : undefined}
                             />
                         </div>

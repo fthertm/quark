@@ -40,27 +40,12 @@
     const loadCreatePollDialog = lazy(
         () => import("$lib/components/messages/CreatePollDialog.svelte"),
     );
-    const loadGameInviteDialog = lazy(
-        () => import("$lib/components/messages/GameInviteDialog.svelte"),
-    );
     const loadShareLocationDialog = lazy(
         () => import("$lib/components/messages/ShareLocationDialog.svelte"),
     );
     const loadShareTargetSheet = lazy(
         () => import("$lib/components/messages/ShareTargetSheet.svelte"),
     );
-    const loadAddWidgetDialog = lazy(
-        () => import("$lib/components/layout/AddWidgetDialog.svelte"),
-    );
-    const loadWidgetLaunchAddDialog = lazy(
-        () => import("$lib/components/layout/WidgetLaunchAddDialog.svelte"),
-    );
-    // After a widget is added, show the widgets panel so the new one is visible.
-    // A no-op when it is already open (the add came from the panel itself).
-    function showWidgetsSidebar() {
-        if (interfaceState.sidebar !== "widgets")
-            openSidebar("widgets", () => {});
-    }
     const loadWhatsNewModal = lazy(
         () => import("$lib/components/layout/WhatsNewModal.svelte"),
     );
@@ -174,7 +159,6 @@
     import { messageSelection } from "$lib/stores/messageSelection.svelte";
     import { inviteDialogState } from "$lib/stores/inviteDialog.svelte";
     import { pollDialogState } from "$lib/stores/pollDialog.svelte";
-    import { gameInviteDialogState } from "$lib/stores/gameInviteDialog.svelte";
     import { locationDialogState } from "$lib/stores/locationDialog.svelte";
     import {
         shareInboxState,
@@ -742,7 +726,7 @@
         // Escape → dismiss the topmost popup/sidebar. Only when there was
         // nothing to dismiss does it reach the shortcuts (decline a ringing
         // call, mark the channel read).
-        // Escape in element full screen (a widget's) leaves full screen; it
+        // Escape in element full screen leaves full screen; it
         // must not also close the sidebar behind it.
         if (
             e.key === "Escape" &&
@@ -1073,7 +1057,7 @@
             sender,
             body,
             hideBody: notificationBodyHidden(),
-            // A custom event (a widget's update) without text says so.
+            // A custom event without text says so.
             ...(isCustomNotifyType(event.getType())
                 ? { emptySuffix: customEventSuffix() }
                 : {}),
@@ -2682,7 +2666,7 @@
                     event,
                     true,
                 );
-                // A custom type (a widget's moves, say) stays hidden, and
+                // A custom type stays hidden, and
                 // notifies only when it mentions the user.
                 if (meta.custom) {
                     if (
@@ -3754,12 +3738,6 @@
     {/await}
 {/if}
 
-{#if interfaceState.modal === "game-invite" && gameInviteDialogState.roomId}
-    {#await loadGameInviteDialog() then { default: GameInviteDialog }}
-        <GameInviteDialog />
-    {/await}
-{/if}
-
 {#if interfaceState.modal === "share-location" && locationDialogState.roomId}
     {#await loadShareLocationDialog() then { default: ShareLocationDialog }}
         <ShareLocationDialog />
@@ -3828,21 +3806,6 @@
             onClose={closeModal}
             onCustomize={() => openAppSettingsTab("keybinds")}
         />
-    {/await}
-{/if}
-
-{#if interfaceState.modal === "add-widget" && interfaceState.addWidgetRoomId}
-    {#await loadAddWidgetDialog() then { default: AddWidgetDialog }}
-        <AddWidgetDialog
-            roomId={interfaceState.addWidgetRoomId}
-            onAdded={showWidgetsSidebar}
-        />
-    {/await}
-{/if}
-
-{#if interfaceState.modal === "widget-launch-add"}
-    {#await loadWidgetLaunchAddDialog() then { default: WidgetLaunchAddDialog }}
-        <WidgetLaunchAddDialog />
     {/await}
 {/if}
 
