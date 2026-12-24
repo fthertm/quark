@@ -1092,12 +1092,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "richPresence.viaRpc": "Discord Rich Presence",
     "richPresence.viaMedia": "Medya oynatıcı",
     "richPresence.viaPlugin": "Eklenti",
-    "richPresence.viaWidget": "Matrix widget'ı",
-    "richPresence.widgetsTitle": "Matrix widget'ları",
-    "richPresence.widgetsToggle": "Açık olan widget'ı paylaş",
-    "richPresence.widgetsHint":
-        "Açık bir oda widget'ının adını gösterir, ör. bir oyun veya beyaz tahta. Oda asla paylaşılmaz.",
-    "richPresence.widget.details": "Bir widget kullanılıyor",
     "richPresence.blocked": "Engellendi",
     "richPresence.allowed": "İzin verildi",
     // src/lib/components/ui/RichPresenceCard.svelte
@@ -2080,23 +2074,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/components/settings/PluginsSettings.svelte
     "pluginsSettings.tabPlugins": "Eklentiler",
     "pluginsSettings.tabThemes": "Temalar",
-    "pluginsSettings.noRoomsToAddWidget":
-        "Katıldığın hiçbir odaya widget ekleyemezsin.",
-    "pluginsSettings.addWidgetToRoom": "{name} için oda",
-    "pluginsSettings.chooseRoom": "Bir oda seç",
-    "pluginsSettings.addToRoom": "Odaya ekle",
-    "pluginsSettings.widgetAdded": "{name} odaya eklendi.",
-    "pluginsSettings.widgetAddFailed": "Widget eklenemedi.",
-    "widgetLaunch.open": "Widget'ı aç",
-    "widgetLaunch.notInRoom": "Bu odada bu mesajın açtığı widget yok.",
-    "widgetLaunch.notInRepos":
-        "Bu odada bu mesajın açtığı widget yok ve eklenti depolarında da yok.",
-    "widgetLaunch.addTitle": "{name} eklensin mi?",
-    "widgetLaunch.addBody":
-        "Bu mesaj, bu odada olmayan {name} widget'ını açıyor. {repo} deposundan eklensin mi? Odadaki herkes onu görür.",
-    "widgetLaunch.add": "Ekle ve aç",
-    "widgetLaunch.adding": "Ekleniyor...",
-    "widgetLaunch.addFailed": "Widget eklenemedi.",
     "pluginsSettings.back": "← Geri",
     "pluginsSettings.syncYourEnabledPluginsSettingsTo":
         "Etkin eklentilerini ve ayarlarını Matrix hesabına eşitle (yoksa cihaz başına). Çekme, hiçbir şey çalışmadan önce neyin değişeceğini gösterir.",
@@ -2499,8 +2476,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomMediaPanel.jumpToMessage": "Mesaja git",
     "roomMediaPanel.media": "Medya",
     "roomMediaPanel.closeMediaPanel": "Medya panelini kapat",
-    "roomMediaPanel.hideWidgetInvites": "Widget davetlerini gizle",
-    "roomMediaPanel.showWidgetInvites": "Widget davetlerini göster",
     "roomMediaPanel.media2": "Medya ({length}{value})",
     "roomMediaPanel.files": "Dosyalar ({length}{value})",
     "roomMediaPanel.tryAgain": "Yeniden deneyin",
@@ -2639,7 +2614,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomSettings.perm.spaceChildren": "Bu alandaki odaları yönetin",
     "roomSettings.perm.roleTags": "Rol etiketlerini düzenle",
     "roomSettings.perm.mentionGroups": "Bahsetme gruplarını yönet",
-    "roomSettings.perm.widgets": "Widget'ları yönet",
     "roomSettings.perm.emotes": "İfadeleri ve çıkartmaları yönet",
     "roomSettings.perm.soundboard": "Ses panosunu yönet",
     "roomSettings.perm.upgrade": "Odayı güncelle",

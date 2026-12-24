@@ -103,21 +103,7 @@ export type ModalId =
     | "call-stats"
     // Every version of an edited message (EditHistoryDialog, MessageItem).
     | "edit-history"
-    // Approve a room widget's requested capabilities or OpenID access
-    // (WidgetCapabilityDialog, mounted by WidgetFrame). Escape denies.
-    | "widget-capabilities"
-    // A modal widget a room widget opened over the app (MSC2790,
-    // WidgetModalDialog, rendered by the opening WidgetFrame). Escape and
-    // backdrop dismiss it as m.exited through the slot's close handler.
-    | "widget-modal"
-    // Add a widget to the room by URL (AddWidgetDialog, WidgetsPanel).
-    | "add-widget"
-    // What a room widget was allowed and denied, with a reset (WidgetPermissionsDialog,
-    // WidgetsPanel).
-    | "widget-permissions"
-    // Offer to add the repo widget a widget launch message opens, in a room
-    // without it (WidgetLaunchAddDialog, AppShell; widgetLaunch.svelte.ts).
-    | "widget-launch-add";
+    | "edit-history";
 
 export type SidebarId =
     | "members"
@@ -126,8 +112,6 @@ export type SidebarId =
     | "search"
     | "threads"
     | "media"
-    // The room's widgets list, and an open widget (WidgetsPanel).
-    | "widgets"
     // A plugin's room-header panel (quark.room.addHeaderButton). Shares the
     // single sidebar slot so Escape/back dismiss it via AppShell like every
     // core panel; MessageArea renders pluginPanel.current into it.
@@ -155,9 +139,6 @@ export const interfaceState = $state({
      *  semantics as composerPickerOwner: prevents both main and thread menus
      *  from rendering when only one composer's slot is claimed. */
     composerActionsOwner: null as string | null,
-    /** The room the "add-widget" modal adds to. Set alongside that modal by
-     *  openAddWidgetDialog, cleared by its close handler. */
-    addWidgetRoomId: null as string | null,
     /** Focuses the message composer, if one is mounted (set by MessageInput). */
     focusComposer: null as null | (() => void),
     /** Opens the main composer's file picker (set by MessageInput). */
@@ -268,16 +249,6 @@ export function releaseComposerActions(owner: string): void {
     ) {
         closeModal();
     }
-}
-
-/** Open the "Add widget" dialog for `roomId`. Claims the "add-widget" modal
- *  slot first, then sets the room, per the openModal ordering contract. Callers
- *  anywhere (widgets sidebar, composer "+" menu) share this one path. */
-export function openAddWidgetDialog(roomId: string): void {
-    openModal("add-widget", () => {
-        interfaceState.addWidgetRoomId = null;
-    });
-    interfaceState.addWidgetRoomId = roomId;
 }
 
 /**

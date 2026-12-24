@@ -1110,12 +1110,6 @@ export const en = {
     "richPresence.viaRpc": "Discord Rich Presence",
     "richPresence.viaMedia": "Media player",
     "richPresence.viaPlugin": "Plugin",
-    "richPresence.viaWidget": "Matrix widget",
-    "richPresence.widgetsTitle": "Matrix widgets",
-    "richPresence.widgetsToggle": "Share the widget you have open",
-    "richPresence.widgetsHint":
-        "Shows the name of an open room widget, such as a game or whiteboard. The room is never shared.",
-    "richPresence.widget.details": "Using a widget",
     "richPresence.blocked": "Blocked",
     "richPresence.allowed": "Allowed",
 
@@ -2127,24 +2121,6 @@ export const en = {
     // src/lib/components/settings/PluginsSettings.svelte
     "pluginsSettings.tabPlugins": "Plugins",
     "pluginsSettings.tabThemes": "Themes",
-    "pluginsSettings.noRoomsToAddWidget":
-        "You can't add widgets to any room you have joined.",
-    "pluginsSettings.addWidgetToRoom": "Room for {name}",
-    "pluginsSettings.chooseRoom": "Choose a room",
-    "pluginsSettings.addToRoom": "Add to room",
-    "pluginsSettings.widgetAdded": "Added {name} to the room.",
-    "pluginsSettings.widgetAddFailed": "Couldn't add the widget.",
-    "widgetLaunch.open": "Open widget",
-    "widgetLaunch.notInRoom":
-        "This room doesn't have the widget this message opens.",
-    "widgetLaunch.notInRepos":
-        "This room doesn't have the widget this message opens, and it isn't in your plugin repositories.",
-    "widgetLaunch.addTitle": "Add {name}?",
-    "widgetLaunch.addBody":
-        "This message opens the {name} widget, which this room doesn't have. Add it from {repo}? Everyone in the room will see it.",
-    "widgetLaunch.add": "Add and open",
-    "widgetLaunch.adding": "Adding...",
-    "widgetLaunch.addFailed": "Couldn't add the widget.",
     "pluginsSettings.back": "← Back",
     "pluginsSettings.syncYourEnabledPluginsSettingsTo":
         "Sync your enabled plugins + settings to your Matrix account (per-device otherwise). Pulling shows what will change before anything runs.",
@@ -2565,8 +2541,6 @@ export const en = {
     "roomMediaPanel.jumpToMessage": "Jump to message",
     "roomMediaPanel.media": "Media",
     "roomMediaPanel.closeMediaPanel": "Close media panel",
-    "roomMediaPanel.hideWidgetInvites": "Hide widget invites",
-    "roomMediaPanel.showWidgetInvites": "Show widget invites",
     "roomMediaPanel.media2": "Media ({length}{value})",
     "roomMediaPanel.files": "Files ({length}{value})",
     "roomMediaPanel.tryAgain": "Try again",
@@ -2704,7 +2678,6 @@ export const en = {
     "roomSettings.perm.spaceChildren": "Manage rooms in this space",
     "roomSettings.perm.roleTags": "Edit role tags",
     "roomSettings.perm.mentionGroups": "Manage mention groups",
-    "roomSettings.perm.widgets": "Manage widgets",
     "roomSettings.perm.emotes": "Manage emotes and stickers",
     "roomSettings.perm.soundboard": "Manage soundboard",
     "roomSettings.perm.upgrade": "Upgrade the room",

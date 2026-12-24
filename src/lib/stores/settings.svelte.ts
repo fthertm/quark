@@ -582,9 +582,6 @@ export const settingsState = $state({
      *  its rich presence line, read through Steam's local debugging port.
      *  Needs richPresenceEnabled. Default OFF. */
     richPresenceSteam: readBool("richPresenceSteam", false),
-    /** Matrix widgets: show the name of an open room widget in rich presence.
-     *  Default ON. Needs no desktop app; the room is never shared. */
-    richPresenceWidgets: readBool("richPresenceWidgets", true),
     /** Device-global: render the read-receipt avatars under messages. Default
      *  ON (existing behaviour). Display only — it does not change whether we
      *  SEND receipts; that is `privateReadReceipts`. */
@@ -789,9 +786,6 @@ export const settingsState = $state({
         "keepSidebarOpen",
         appearance.keepSidebarOpen ?? false,
     ),
-    /** Hide widget launch messages (game and widget invites) from the room
-     *  media browser. Device-local: readBool/writeBool, never customization sync. */
-    hideWidgetLaunchesInMedia: readBool("hideWidgetLaunchesInMedia", false),
     /** Send private read receipts (m.read.private): the server still tracks
      *  what you've read, but other users can't see it. Default is public. */
     privateReadReceipts: readAccountBool("privateReadReceipts", false),
@@ -1768,11 +1762,6 @@ export function setRichPresenceMedia(value: boolean): void {
     writeBool("richPresenceMedia", value);
 }
 
-export function setRichPresenceWidgets(value: boolean): void {
-    settingsState.richPresenceWidgets = value;
-    writeBool("richPresenceWidgets", value);
-}
-
 export function setRichPresenceSteam(value: boolean): void {
     settingsState.richPresenceSteam = value;
     writeBool("richPresenceSteam", value);
@@ -2110,11 +2099,6 @@ export function setKeepSidebarOpen(value: boolean): void {
     settingsState.keepSidebarOpen = value;
     writeBool("keepSidebarOpen", value);
     customizationChanged();
-}
-
-export function setHideWidgetLaunchesInMedia(value: boolean): void {
-    settingsState.hideWidgetLaunchesInMedia = value;
-    writeBool("hideWidgetLaunchesInMedia", value);
 }
 
 export function setPrivateReadReceipts(value: boolean): void {

@@ -251,16 +251,6 @@ export const PERMISSION_CATALOG: readonly PermEntry[] = [
         types: [["com.fatihertem.quark.mention_group", "state"]],
     },
     {
-        id: "widgets",
-        group: "room",
-        labelKey: "roomSettings.perm.widgets",
-        types: [
-            ["im.vector.modular.widgets", "state"],
-            ["m.widget", "state"],
-        ],
-        scope: "room",
-    },
-    {
         id: "emotes",
         group: "room",
         labelKey: "roomSettings.perm.emotes",
