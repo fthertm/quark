@@ -14,9 +14,6 @@ import { isOversizedImage, type ImageLimits } from "./oversizedImage";
 import { galleryItems, isGalleryContent } from "./gallery";
 import { isGifVideoInfo } from "./gifVideo";
 import { displayMsgtype } from "./attachmentMime";
-export function parseWidgetLaunch(_content: unknown): null {
-    return null;
-}
 
 export type MediaKind = "image" | "video" | "file" | "audio";
 
@@ -81,9 +78,6 @@ export interface RoomMediaItem {
     /** A video sent as a GIF (fi.mau.gif / fi.mau.autoplay): opens muted and
      *  looping, like the timeline plays it. */
     gif?: boolean;
-    /** A widget launch message (com.fatihertem.quark.widget_launch): a game or widget
-     *  invite, hidden from the media browser when the user opts out. */
-    widgetLaunch?: boolean;
 }
 
 /** The minimum an event has to expose to be considered. Deliberately loose so
@@ -367,7 +361,6 @@ function mediaItemFromContent(
         ...(typeof info.w === "number" ? { w: info.w } : {}),
         ...(typeof info.h === "number" ? { h: info.h } : {}),
         ...(kind === "video" && isGifVideoInfo(info) ? { gif: true } : {}),
-        ...(parseWidgetLaunch(content) !== null ? { widgetLaunch: true } : {}),
     };
 }
 
@@ -543,39 +536,6 @@ export function mergeMediaPages(
         out.push(candidate);
     }
     return out;
-}
-
-/** The items without widget launch messages (game and widget invites). */
-export function withoutWidgetLaunches(items: RoomMediaItem[]): RoomMediaItem[] {
-    return items.filter((i) => !i.widgetLaunch);
-}
-
-/** Widget launch messages only exist from 2026-12-09; the repair starts a day
- *  earlier, for slack. */
-export const WIDGET_LAUNCH_REPAIR_SINCE_TS = Date.UTC(2026, 11, 8);
-
-/** The fields of a stored media row (eventIndex) that the repair reads. */
-export interface StoredMediaRepairRow {
-    eventId: string;
-    ts: number;
-    kind?: string;
-    gallery?: unknown;
-    widgetLaunch?: boolean;
-}
-
-/** Whether a stored media row needs its event checked for the widget launch
- *  flag: a single-media image from the repair window that lacks the flag.
- *  Gallery rows are skipped. */
-export function needsWidgetLaunchCheck(
-    row: StoredMediaRepairRow,
-    sinceTs: number = WIDGET_LAUNCH_REPAIR_SINCE_TS,
-): boolean {
-    return (
-        !row.gallery &&
-        row.kind === "image" &&
-        row.widgetLaunch !== true &&
-        row.ts >= sinceTs
-    );
 }
 
 /** Split into the two tabs: a thumbnail grid and a file list. */

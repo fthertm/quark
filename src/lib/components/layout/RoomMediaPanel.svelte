@@ -1,10 +1,9 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
-    import { Image as ImageIcon, MessageSquare, Puzzle } from "lucide-svelte";
+    import { Image as ImageIcon, MessageSquare } from "lucide-svelte";
     import {
         currentImageLimits,
         settingsState,
-        setHideWidgetLaunchesInMedia,
     } from "$lib/stores/settings.svelte";
     import { untrack } from "svelte";
     import type { Room } from "matrix-js-sdk";
@@ -40,7 +39,6 @@
         imageTooLargeForTile,
         mediaViewerItem,
         mediaItemKey,
-        withoutWidgetLaunches,
         type RoomMediaItem,
     } from "$lib/utils/roomMedia";
     import { galleryPositionLabel } from "$lib/utils/mediaGallery";
@@ -218,17 +216,8 @@
         }
     }
 
-    /** The items the panel shows: widget launches dropped when the user has
-     *  hidden them. Reads the setting, so call it inside a $derived or untracked
-     *  code path. */
-    function visibleItems(list: RoomMediaItem[]): RoomMediaItem[] {
-        return settingsState.hideWidgetLaunchesInMedia
-            ? withoutWidgetLaunches(list)
-            : list;
-    }
-
     function tabCount(): number {
-        const s = splitMediaItems(visibleItems(items));
+        const s = splitMediaItems(items);
         return (tab === "media" ? s.visual : s.files).length;
     }
 
@@ -711,25 +700,6 @@
                 })}
             </button>
         </div>
-        <button
-            type="button"
-            onclick={() =>
-                setHideWidgetLaunchesInMedia(
-                    !settingsState.hideWidgetLaunchesInMedia,
-                )}
-            aria-pressed={settingsState.hideWidgetLaunchesInMedia}
-            title={settingsState.hideWidgetLaunchesInMedia
-                ? t("roomMediaPanel.showWidgetInvites")
-                : t("roomMediaPanel.hideWidgetInvites")}
-            aria-label={settingsState.hideWidgetLaunchesInMedia
-                ? t("roomMediaPanel.showWidgetInvites")
-                : t("roomMediaPanel.hideWidgetInvites")}
-            class="flex-shrink-0 p-1 rounded transition-colors {settingsState.hideWidgetLaunchesInMedia
-                ? 'bg-quark-messageHover text-quark-textPrimary'
-                : 'text-quark-textMuted hover:text-quark-textPrimary'}"
-        >
-            <Puzzle class="w-4 h-4" />
-        </button>
     </div>
 
     <div
