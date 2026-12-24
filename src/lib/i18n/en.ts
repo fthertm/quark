@@ -4188,6 +4188,11 @@ export const en = {
     "emojiStealer.noCustomFound":
         "No custom emoji or sticker found in that message.",
 
+    // src/lib/plugins/builtins/member-presence/index.ts
+    "memberPresence.name": "Member Presence",
+    "memberPresence.description":
+        "Shows Discord-style presence in the member list: a Playing/Listening badge and second line from rich presence, the custom status message otherwise, and a hover tooltip with presence and last-active time. Read-only, nothing is uploaded.",
+
     // src/lib/plugins/pluginBoot.ts
     "pluginBoot.noPluginSyncDataOnYour":
         "No plugin sync data on your account yet.",

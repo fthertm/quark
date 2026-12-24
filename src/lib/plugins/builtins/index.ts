@@ -28,6 +28,10 @@ import {
     manifest as emojiStealerManifest,
     plugin as emojiStealerPlugin,
 } from "./emoji-stealer/index";
+import {
+    manifest as memberPresenceManifest,
+    plugin as memberPresencePlugin,
+} from "./member-presence/index";
 
 export interface BuiltinPlugin {
     manifest: Manifest;
@@ -64,6 +68,11 @@ export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
     {
         manifest: emojiStealerManifest,
         module: emojiStealerPlugin,
+        defaultEnabled: true,
+    },
+    {
+        manifest: memberPresenceManifest,
+        module: memberPresencePlugin,
         defaultEnabled: true,
     },
 ];
