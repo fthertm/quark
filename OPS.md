@@ -84,8 +84,7 @@ Report vulnerabilities via GitHub Issues or to the authors privately.
 - **Threat Model:** Quark protects against remote homeservers and other users.
   It does not protect against a compromised local machine or a malicious
   homeserver admin who can modify the client's static files.
-- **Sandboxing:** Room widgets run in sandboxed iframes. Electron main-process
-  access is gated by `isMainSender` checks.
+- **Sandboxing:** Electron main-process access is gated by `isMainSender` checks.
 - **Privacy:** No telemetry or third-party analytics. Push is only enabled if
   explicitly configured.
 

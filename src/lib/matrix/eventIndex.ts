@@ -75,10 +75,10 @@ import {
     mediaFilterDefinition,
     mediaItemsFromEvent,
     needsWidgetLaunchCheck,
+    parseWidgetLaunch,
     type RoomMediaItem,
     type StoredMediaRepairRow,
 } from "$lib/utils/roomMedia";
-import { parseWidgetLaunch } from "$lib/utils/widgetLaunch";
 import type { ParsedSearchQuery } from "$lib/utils/messageSearch";
 import {
     raceWithTimeout,

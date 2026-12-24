@@ -14,7 +14,9 @@ import { isOversizedImage, type ImageLimits } from "./oversizedImage";
 import { galleryItems, isGalleryContent } from "./gallery";
 import { isGifVideoInfo } from "./gifVideo";
 import { displayMsgtype } from "./attachmentMime";
-import { parseWidgetLaunch } from "./widgetLaunch";
+export function parseWidgetLaunch(_content: unknown): null {
+    return null;
+}
 
 export type MediaKind = "image" | "video" | "file" | "audio";
 

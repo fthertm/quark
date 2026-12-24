@@ -12,7 +12,7 @@ import type { HeaderButton } from "$lib/plugins/types";
 
 /** The panels that move off the header and into the overflow menu. */
 export type RoomHeaderMenuKey =
-    "threads" | "pinned" | "notifications" | "media" | "members" | "widgets";
+    "threads" | "pinned" | "notifications" | "media" | "members";
 
 export interface RoomHeaderMenuInput {
     /** `interfaceState.sidebar` — may name a panel that stays in the header. */
@@ -22,14 +22,6 @@ export interface RoomHeaderMenuInput {
     /** Any unread thread activity at all (the quiet signal). */
     threadAnyUnread: boolean;
     pinnedCount: number;
-    /**
-     * The room has widgets, or the user may add one. Only then is the
-     * Widgets row offered. Optional, so callers that predate widgets are
-     * unchanged.
-     */
-    hasWidgets?: boolean;
-    /** Live games in the room (their count badges the Widgets row). */
-    liveGames?: number;
 }
 
 export interface RoomHeaderMenuRow {
@@ -97,15 +89,6 @@ export function roomHeaderMenuRows(
             dot: false,
         },
     ];
-    if (input.hasWidgets) {
-        rows.push({
-            key: "widgets",
-            label: t("roomHeaderMenu.widgets"),
-            active: active("widgets"),
-            badge: badgeFor(input.liveGames ?? 0),
-            dot: false,
-        });
-    }
     return rows;
 }
 

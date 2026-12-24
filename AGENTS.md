@@ -28,11 +28,14 @@ npx cap sync android   # then build in Android Studio
 Single test files: `npx vitest run src/lib/utils/foo.test.ts`; one test:
 `npx vitest run -t "test name"`.
 
+CI (`.github/workflows/release.yml`) runs `check`, `test` and `lint` in a `verify` job that gates
+the Android and desktop builds. Run `npm run lint` (or `format`) before committing.
+
 The build runs two checks: `scripts/check-no-emdash.mjs` rejects a literal em
 dash (U+2014) in user-facing `src/` strings, and
 `scripts/check-active-session-sync.mjs` checks the `MAX_FUTURE_SKEW_MS` /
 `MAX_GRACE_MS` constants match across `src/lib/utils/activeSession.ts`,
-`static/sw.js` and the Android service. Change all three together.
+`static/sw.js` and the Android service (`MatrixMessagingService.java`). Change all three together.
 
 The production CSP is in `svelte.config.js` and only applies to the build; the
 dev server does not prove CSP behaviour. Test against the built output.
@@ -47,9 +50,8 @@ dev server does not prove CSP behaviour. Test against the built output.
   re-exports the LiveKit engine. Everywhere else, import SDK types only.
   Sanctioned exceptions: `runtime.ts`, `crypto.ts`, `media.ts`,
   `livekitCall.ts`, `slidingSync.ts`, `roomHealing.ts`, `pluginHost.ts`,
-  `widgetHost.ts`, `pushRules.ts`/`notifications.ts` and
-  `privateAccountData.svelte.ts`. Add new SDK features as thin wrappers in
-  `client.ts` first.
+  `pushRules.ts`/`notifications.ts` and `privateAccountData.svelte.ts`. Add new
+  SDK features as thin wrappers in `client.ts` first.
 - **Data flow and ticks.** SDK events go through `client.ts` `on*` helpers
   (they return an unsubscribe; always call it) into `$state` stores in
   `src/lib/stores/*.svelte.ts`, then into components. Do not use
@@ -143,10 +145,6 @@ Fork changes upstream does not have:
   window's top frame.
 - `src/lib/push.ts` / `webPush.ts`: no default push gateway or VAPID key. Push
   stays off unless `VITE_PUSH_GATEWAY_URL` / `config.json` sets it.
-- `src/lib/utils/widgets.ts`: `isUnsafeWidgetUrl` refuses loopback, private,
-  link-local and `.local` hosts (including trailing-dot forms);
-  `buildWidgetUrl` returns null for non-http(s). Widget iframes never get
-  same-origin plus allow-scripts.
 - `src/lib/utils/twemoji.ts`: `renderEmoji` escapes anything that is not pure
   emoji.
 - Windows, Android and web/PWA only. iOS, apns-pwa, AltStore, Flatpak, F-Droid,

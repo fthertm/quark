@@ -235,8 +235,6 @@
     import { isPollStartEventType } from "$lib/utils/pollContent";
     import { isFileOfferEventType } from "$lib/utils/fileTransfer";
     import { gameInviteOf } from "$lib/utils/gameInvite";
-    import { parseWidgetLaunch } from "$lib/utils/widgetLaunch";
-    import { openWidgetLaunch } from "$lib/stores/widgetLaunch.svelte";
     import { isCallEventType, type CallSummary } from "$lib/utils/callSummary";
     import { mayRedactEvent } from "$lib/utils/redaction";
     import { messageSelection } from "$lib/stores/messageSelection.svelte";
@@ -374,11 +372,6 @@
         type PowerLevelTag,
     } from "$lib/utils/powerLevelTags";
     import { showErrorToast, showToast } from "$lib/stores/toasts.svelte";
-    import {
-        addBundleWidgetFromFileContent,
-        canManageWidgets,
-    } from "$lib/matrix/widgetState";
-    import { isWidgetHtmlFile } from "$lib/utils/widgetBundle";
     import type { EncryptedFileInfo } from "$lib/utils/decryptAttachment";
     import {
         publishMessageMenu,
@@ -1001,11 +994,6 @@
     // upload has ≥2 same-burst sibling uploads; otherwise the unchanged
     // single-image lightbox (which also covers encrypted images).
     function openImageUpload() {
-        // A widget launch image opens its widget instead of the lightbox.
-        if (widgetLaunch) {
-            launchWidget();
-            return;
-        }
         const events = timelineEvents;
         const idx = timelineIndex;
         if (events && idx != null && idx >= 0 && idx < events.length) {
@@ -1963,20 +1951,6 @@
             ? gameInviteOf(event.getOriginalContent())
             : null,
     );
-    // A message that opens a room widget (com.fatihertem.quark.widget_launch): a
-    // captioned image or text for other clients, plus an Open control here.
-    // Read from the original content, like the game invite: an edit cannot
-    // add or change it.
-    const widgetLaunch = $derived(
-        eventType === "m.room.message" &&
-            event.getRelation()?.rel_type !== "m.replace" &&
-            !event.isRedacted()
-            ? parseWidgetLaunch(event.getOriginalContent())
-            : null,
-    );
-    function launchWidget() {
-        if (widgetLaunch) void openWidgetLaunch(room.roomId, widgetLaunch);
-    }
     // A plugin's message renderer for this event (first registered wins).
     const pluginRenderer = $derived.by(() => {
         void pluginRegistry.tick;
@@ -2900,29 +2874,6 @@
      * player's own download can't stand in: for MIDI and tracker modules it
      * holds a WAV rendered here, and for streamed audio a MediaSource.
      */
-    // "Add as widget" on an HTML file message. One add at a time.
-    let addingWidget = $state(false);
-    async function addFileAsWidget() {
-        if (addingWidget) return;
-        addingWidget = true;
-        try {
-            await addBundleWidgetFromFileContent(room.roomId, {
-                body: content?.body as string | undefined,
-                filename: mediaFilename,
-                url: content?.url as string | undefined,
-                file: content?.file as
-                    (EncryptedFileInfo & { url: string }) | undefined,
-            });
-            showToast(t("widgets.bundle.added"), { tone: "accent" });
-            openSidebar("widgets", () => {});
-        } catch (err) {
-            console.error("Failed to add file as widget", err);
-            showErrorToast(t("widgets.bundle.addFailed"));
-        } finally {
-            addingWidget = false;
-        }
-    }
-
     async function downloadAttachment(e: MouseEvent) {
         const quiet = e.shiftKey;
         const file = content?.file as EncryptedFile | undefined;
@@ -4795,17 +4746,6 @@
                                     </button>
                                 {/if}
                             </div>
-                            {#if isWidgetHtmlFile(fileName, (content?.info as { mimetype?: string } | undefined)?.mimetype) && canManageWidgets(room.roomId)}
-                                <button
-                                    type="button"
-                                    onclick={addFileAsWidget}
-                                    disabled={addingWidget}
-                                    class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-quark-accent bg-quark-backgroundTertiary hover:bg-quark-messageHover transition-colors disabled:opacity-50"
-                                >
-                                    <LayoutGrid size={14} aria-hidden="true" />
-                                    {t("widgets.bundle.addAsWidget")}
-                                </button>
-                            {/if}
                         {:else}
                             <div
                                 use:spoilers
@@ -4939,16 +4879,6 @@
                     {t("stickerAttachment.showCount", {
                         count: attachedStickers.length,
                     })}
-                </button>
-            {/if}
-            {#if widgetLaunch && !decryptionPending && !isUtd}
-                <button
-                    type="button"
-                    onclick={launchWidget}
-                    class="mt-1 flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium text-quark-accent bg-quark-backgroundTertiary hover:bg-quark-messageHover transition-colors"
-                >
-                    <LayoutGrid size={14} aria-hidden="true" />
-                    {t("widgetLaunch.open")}
                 </button>
             {/if}
 

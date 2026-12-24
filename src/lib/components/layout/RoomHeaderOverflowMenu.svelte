@@ -17,7 +17,6 @@
         Image,
         Users,
         AppWindow,
-        LayoutGrid,
     } from "lucide-svelte";
 
     interface Props {
@@ -26,10 +25,6 @@
         threadMentions: number;
         threadAnyUnread: boolean;
         pinnedCount: number;
-        /** The room has widgets, or the user may add one (adds the row). */
-        hasWidgets?: boolean;
-        /** Live games in the room: a count badge on the Widgets row. */
-        liveGames?: number;
         pluginRows?: PluginHeaderMenuRow[];
         onChoose: (key: RoomHeaderMenuKey) => void;
         onChoosePlugin?: (key: string) => void;
@@ -47,8 +42,6 @@
         threadMentions,
         threadAnyUnread,
         pinnedCount,
-        hasWidgets = false,
-        liveGames = 0,
         pluginRows = [],
         onChoose,
         onChoosePlugin,
@@ -63,8 +56,6 @@
             threadMentions,
             threadAnyUnread,
             pinnedCount,
-            hasWidgets,
-            liveGames,
         }).filter((r) => !keys || keys.has(r.key)),
     );
     const plugins = $derived(
@@ -79,7 +70,6 @@
         notifications: Bell,
         media: Image,
         members: Users,
-        widgets: LayoutGrid,
     };
 
     // What each row's badge is counting, for screen readers. The visible pill
@@ -99,9 +89,6 @@
     // keeps "99+" out of Number() (which would yield NaN) without needing to
     // parse anything.
     function badgeAnnouncement(key: RoomHeaderMenuKey, badge: string): string {
-        if (key === "widgets") {
-            return t("widgets.liveGamesCount", { count: liveGames });
-        }
         const noun = BADGE_NOUNS[key];
         if (!noun) return badge;
         // The plural form is picked from the count; `badge` is shown as-is so
@@ -124,8 +111,6 @@
         notifications: "bg-quark-divider text-quark-textPrimary",
         media: "bg-quark-divider text-quark-textPrimary",
         members: "bg-quark-divider text-quark-textPrimary",
-        // Live games: the accent marks them as something happening now.
-        widgets: "bg-quark-accent text-white",
     };
 
     function choose(key: RoomHeaderMenuKey) {
