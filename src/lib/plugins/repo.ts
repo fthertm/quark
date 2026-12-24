@@ -6,8 +6,6 @@
  */
 
 import { t } from "$lib/i18n";
-import { BUNDLE_MAX_BYTES } from "$lib/utils/widgetBundle";
-import { MAX_ICON_BYTES } from "$lib/utils/widgetPresence";
 import { sanitizeThemeColors, type ThemeColors } from "$lib/utils/themePalette";
 import type { ThemeBase } from "$lib/utils/themePreset";
 import { isValidSemver } from "./semver";
@@ -67,37 +65,9 @@ export interface ThemeIndexEntry {
     colors: ThemeColors;
 }
 
-/** A single-file room widget published in a repo's index.json `widgets` list. */
-export interface WidgetIndexEntry {
-    id: string;
-    name: string;
-    version: string;
-    description: string;
-    author: string;
-    /** Repo-relative path, always ending in ".html". */
-    path: string;
-    /** Lowercase hex SHA-256 of the file bytes at the pinned commit. */
-    sha256: string;
-    /** Exact byte length of the file. */
-    size: number;
-    /** Optional PNG icon at the same pinned commit, used as the widget's avatar. */
-    icon?: WidgetIconEntry;
-}
-
-/** The icon of a widget index entry: a PNG file, verified like the widget. */
-export interface WidgetIconEntry {
-    /** Repo-relative path, always ending in ".png". */
-    path: string;
-    /** Lowercase hex SHA-256 of the icon bytes at the pinned commit. */
-    sha256: string;
-    /** Exact byte length of the icon, at most MAX_ICON_BYTES. */
-    size: number;
-}
-
 /** The validated contents of a repo's index.json. */
 export interface ParsedIndex {
     plugins: PluginIndexEntry[];
-    widgets: WidgetIndexEntry[];
     themes: ThemeIndexEntry[];
 }
 
@@ -319,13 +289,6 @@ export function parseIndex(input: unknown): ParsedIndex {
 
     // Widgets and themes are optional; when present they must be arrays.
     if (
-        "widgets" in obj &&
-        obj.widgets !== undefined &&
-        !Array.isArray(obj.widgets)
-    ) {
-        throw new Error("Index 'widgets' must be an array");
-    }
-    if (
         "themes" in obj &&
         obj.themes !== undefined &&
         !Array.isArray(obj.themes)
@@ -389,9 +352,6 @@ export function parseIndex(input: unknown): ParsedIndex {
 
     return {
         plugins: result,
-        widgets: Array.isArray(obj.widgets)
-            ? parseWidgetEntries(obj.widgets)
-            : [],
         themes: Array.isArray(obj.themes) ? parseThemeEntries(obj.themes) : [],
     };
 }
@@ -464,93 +424,3 @@ function parseThemeEntries(list: unknown[]): ThemeIndexEntry[] {
 }
 
 const SHA256_HEX = /^[0-9a-f]{64}$/;
-
-/**
- * Validate the `widgets` array of a repo index. Invalid entries are dropped.
- * Same id/semver/path rules as plugins, plus: path ends in ".html", sha256 is
- * 64 lowercase hex, and size is a positive integer within BUNDLE_MAX_BYTES.
- */
-function parseWidgetEntries(list: unknown[]): WidgetIndexEntry[] {
-    const out: WidgetIndexEntry[] = [];
-    for (const entry of list) {
-        if (
-            typeof entry !== "object" ||
-            entry === null ||
-            Array.isArray(entry)
-        ) {
-            continue;
-        }
-        const e = entry as Record<string, unknown>;
-        const strs = [
-            e.id,
-            e.name,
-            e.version,
-            e.description,
-            e.author,
-            e.path,
-            e.sha256,
-        ];
-        if (strs.some((v) => typeof v !== "string" || v.trim() === "")) {
-            continue;
-        }
-        const id = e.id as string;
-        const name = e.name as string;
-        const version = e.version as string;
-        const description = e.description as string;
-        const author = e.author as string;
-        const path = e.path as string;
-        const sha256 = e.sha256 as string;
-        const size = e.size;
-
-        if (!isValidSemver(version)) continue;
-        if (!isSafeRelPath(path) || !path.endsWith(".html")) continue;
-        if (!SHA256_HEX.test(sha256)) continue;
-        if (
-            typeof size !== "number" ||
-            !Number.isInteger(size) ||
-            size <= 0 ||
-            size > BUNDLE_MAX_BYTES
-        ) {
-            continue;
-        }
-
-        const widget: WidgetIndexEntry = {
-            id,
-            name,
-            version,
-            description,
-            author,
-            path,
-            sha256,
-            size,
-        };
-        const icon = parseWidgetIcon(e.icon);
-        if (icon) widget.icon = icon;
-        out.push(widget);
-    }
-    return out;
-}
-
-/**
- * Validate a widget's optional `icon`. Returns null when it is absent or
- * invalid: a bad icon only drops the icon, never the widget.
- */
-function parseWidgetIcon(raw: unknown): WidgetIconEntry | null {
-    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-        return null;
-    }
-    const i = raw as Record<string, unknown>;
-    const { path, sha256, size } = i;
-    if (typeof path !== "string" || !isSafeRelPath(path)) return null;
-    if (!path.endsWith(".png")) return null;
-    if (typeof sha256 !== "string" || !SHA256_HEX.test(sha256)) return null;
-    if (
-        typeof size !== "number" ||
-        !Number.isInteger(size) ||
-        size <= 0 ||
-        size > MAX_ICON_BYTES
-    ) {
-        return null;
-    }
-    return { path, sha256, size };
-}

@@ -126,9 +126,6 @@ const SLIDING_ROOM_STATE: string[][] = [
     // name). Members are sticky messages, so they are not listed here.
     ["m.rtc.slot", "*"],
     ["org.matrix.msc4143.rtc.slot", "*"],
-    // Room widgets (the open room only): the app bar and widget panel list them.
-    ["im.vector.modular.widgets", "*"],
-    ["m.widget", "*"],
     ["m.room.member", MSC3575_STATE_KEY_ME],
     ["m.room.member", MSC3575_STATE_KEY_LAZY],
 ];

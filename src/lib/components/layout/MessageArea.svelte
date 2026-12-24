@@ -40,9 +40,6 @@
     const loadRoomMediaPanel = lazy(
         () => import("$lib/components/layout/RoomMediaPanel.svelte"),
     );
-    const loadWidgetsPanel = lazy(
-        () => import("$lib/components/layout/WidgetsPanel.svelte"),
-    );
     import { settingsState } from "$lib/stores/settings.svelte";
     import {
         getTimelineMessages,
@@ -133,16 +130,6 @@
     } from "$lib/utils/editableMessage";
     import { sedEditLastMessage } from "$lib/matrix/editMessage";
     import ThreadPanel from "$lib/components/layout/ThreadPanel.svelte";
-    import {
-        canManageWidgets,
-        listRoomWidgets,
-        onRoomWidgetsChange,
-    } from "$lib/matrix/widgetState";
-    import { widgetsState, bumpWidgetsTick } from "$lib/stores/widgets.svelte";
-    import {
-        watchRoomGames,
-        readLiveGames,
-    } from "$lib/stores/liveGames.svelte";
     import { searchState } from "$lib/stores/search.svelte";
     import UserProfileCard from "$lib/components/ui/UserProfileCard.svelte";
     import { openProfileCard } from "$lib/stores/profileCard.svelte";
@@ -535,42 +522,13 @@
     const showSearchPanel = $derived(interfaceState.sidebar === "search");
     const showThreadsPanel = $derived(interfaceState.sidebar === "threads");
     const showMediaPanel = $derived(interfaceState.sidebar === "media");
-    const showWidgetsPanel = $derived(interfaceState.sidebar === "widgets");
     const showRightPanel = $derived(
         showPinnedPanel ||
             showNotificationsPanel ||
             showSearchPanel ||
             showThreadsPanel ||
-            showMediaPanel ||
-            showWidgetsPanel,
+            showMediaPanel,
     );
-
-    // Whether the room has any widgets, or the user may add one: decides
-    // whether the Widgets header button (desktop) and overflow row (mobile)
-    // show. Re-derived on widget-state changes and power-level changes.
-    const hasWidgets = $derived.by(() => {
-        void widgetsState.tick;
-        void roomsState.roomsTick;
-        return (
-            listRoomWidgets(room.roomId).length > 0 ||
-            canManageWidgets(room.roomId)
-        );
-    });
-    // Live games in this room (their count shows on the Widgets button).
-    $effect(() => watchRoomGames(room.roomId));
-    const liveGameCount = $derived.by(() => {
-        void widgetsState.tick;
-        return readLiveGames(room.roomId, listRoomWidgets(room.roomId)).length;
-    });
-    const widgetsButtonLabel = $derived(
-        liveGameCount > 0
-            ? `${t("messageArea.widgets")}, ${t("widgets.liveGamesCount", { count: liveGameCount })}`
-            : t("messageArea.widgets"),
-    );
-    $effect(() => {
-        const rid = room.roomId;
-        return onRoomWidgetsChange(rid, bumpWidgetsTick);
-    });
 
     // Room-level thread unread rollup for the threads-toggle badge. Keyed off
     // unreadTick so it refreshes on sync/receipts (live Room mutates in place).
@@ -670,7 +628,6 @@
         "notifications",
         "media",
         "members",
-        ...(hasWidgets ? ["widgets"] : []),
         ...pluginHeaderBtns.map((b) => b.key),
     ]);
     const headerInline = $derived.by(() => {
@@ -692,18 +649,6 @@
     );
     const headerHiddenKeys = $derived(new Set(headerKeys.slice(headerInline)));
     const showHeaderMore = $derived(headerHiddenKeys.size > 0);
-    // Live games behind the "⋯" button: its dot and label show them when the
-    // Widgets button is not in the header (phones always, and desktop when
-    // the header folds it away).
-    const moreLiveGames = $derived(
-        headerInlineKeys.has("widgets") ? 0 : liveGameCount,
-    );
-    const moreButtonLabel = $derived(
-        moreLiveGames > 0
-            ? `${t("messageArea.moreRoomOptions")}, ${t("widgets.liveGamesCount", { count: moreLiveGames })}`
-            : t("messageArea.moreRoomOptions"),
-    );
-
     // Each header button colours itself accent while its own panel is open.
     // The "⋯" trigger stands in for the folded ones, so it has to carry that
     // signal too: otherwise opening the member list from it leaves the header
@@ -720,6 +665,7 @@
         if (interfaceState.modal === "room-header-overflow") closeModal();
         else openModal("room-header-overflow", () => {});
     }
+    const moreButtonLabel = $derived(t("messageArea.moreRoomOptions"));
 
     function chooseOverflowItem(key: RoomHeaderMenuKey) {
         toggleSidebar(key);
@@ -2390,7 +2336,6 @@
     // decrypt. Re-read the timeline when an event in this room finishes
     // decrypting so new encrypted messages appear live instead of only after a
     // manual reload. Coalesce bursts per microtask and skip no-op rewrites
-    // when an invisible event (e.g. a widget custom event) decrypted.
     $effect(() => {
         const currentRoomId = roomId;
         const currentRoom = room;
@@ -2874,7 +2819,7 @@
     });
 
     // This room's recent share of history events that render as a message
-    // (low in rooms full of joins or widget events); sizes the next page
+    // (low in rooms full of joins); sizes the next page
     // (utils/backfillSizing). Plain non-reactive state so async updates don't
     // retrigger Svelte effects.
     let visibleRatio = INITIAL_VISIBLE_RATIO;
@@ -3956,25 +3901,6 @@
                         <Users size={20} />
                     </button>
                 {/if}
-                {#if headerInlineKeys.has("widgets")}
-                    <!-- Room widgets (desktop only; mobile has a row in the "⋯" sheet) -->
-                    <button
-                        onclick={() => toggleSidebar("widgets")}
-                        class="relative p-1.5 rounded transition-colors {showWidgetsPanel
-                            ? 'text-quark-accent bg-quark-messageHover'
-                            : 'text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover'}"
-                        title={widgetsButtonLabel}
-                        aria-label={widgetsButtonLabel}
-                    >
-                        <LayoutGrid size={20} />
-                        {#if liveGameCount > 0}
-                            <span
-                                class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 rounded-full bg-quark-accent text-white text-[10px] font-semibold leading-4 text-center"
-                                >{liveGameCount}</span
-                            >
-                        {/if}
-                    </button>
-                {/if}
                 {#each pluginHeaderBtns.filter( (b) => headerInlineKeys.has(b.key) ) as btn (btn.entryId)}
                     <button
                         onclick={() => openPluginHeaderPanel(btn)}
@@ -4012,11 +3938,6 @@
                     aria-expanded={overflowOpen}
                 >
                     <MoreHorizontal size={20} />
-                    {#if moreLiveGames > 0}
-                        <span
-                            class="absolute bottom-0.5 end-0.5 w-2 h-2 rounded-full bg-quark-accent ring-2 ring-quark-backgroundSecondary"
-                        ></span>
-                    {/if}
                     <!-- Only while the threads button is folded away; otherwise
                          it badges itself. -->
                     {#if headerHiddenKeys.has("threads") && threadRollup.mentions > 0}
@@ -4452,18 +4373,7 @@
         <UserProfileCard {room} />
 
         <!-- Right panel (pinned or notifications inbox) -->
-        {#if isMobile && showWidgetsPanel}
-            <!-- Widgets take the whole room view on mobile: the 280px drawer
-                 below is too narrow for a widget. -->
-            <div
-                class="absolute inset-0 z-40 flex flex-col bg-quark-backgroundSecondary"
-                style="padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);"
-            >
-                {#await loadWidgetsPanel() then { default: WidgetsPanel }}
-                    <WidgetsPanel {room} onClose={closeSidebar} />
-                {/await}
-            </div>
-        {:else if isMobile}
+        {#if isMobile}
             <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
             <div
                 class="absolute inset-0 z-30"
@@ -4558,10 +4468,6 @@
                     onClose={closeSidebar}
                     onJumpTo={scrollToMessage}
                 />
-            {/await}
-        {:else if showWidgetsPanel}
-            {#await loadWidgetsPanel() then { default: WidgetsPanel }}
-                <WidgetsPanel {room} onClose={closeSidebar} />
             {/await}
         {:else if showPinnedPanel}
             {#await loadPinnedMessagesPanel() then { default: PinnedMessagesPanel }}
@@ -4718,8 +4624,6 @@
         threadMentions={threadRollup.mentions}
         threadAnyUnread={threadRollup.anyUnread}
         {pinnedCount}
-        {hasWidgets}
-        liveGames={liveGameCount}
         pluginRows={pluginOverflowRows}
         onChoose={chooseOverflowItem}
         onChoosePlugin={choosePluginOverflow}

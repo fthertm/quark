@@ -36,8 +36,6 @@
     import ScreenShareQualityPopover from "$lib/components/layout/ScreenShareQualityPopover.svelte";
     import VoiceCallOverflowMenu from "$lib/components/layout/VoiceCallOverflowMenu.svelte";
     import SoundboardButton from "$lib/components/layout/SoundboardButton.svelte";
-    import CallWidgetsButton from "$lib/components/layout/CallWidgetsButton.svelte";
-    import CallWidgetLayer from "$lib/components/layout/CallWidgetLayer.svelte";
     import { pluginMount } from "$lib/plugins/pluginMount";
     import {
         callControlItems,
@@ -96,13 +94,6 @@
         assignCameras,
         screenShareSupportedHere,
     } from "$lib/utils/videoTiles";
-    import { widgetIdFromTileKey } from "$lib/utils/callWidgets";
-    import {
-        canManageWidgets,
-        listRoomWidgets,
-        onRoomWidgetsChange,
-    } from "$lib/matrix/widgetHost";
-    import type { RoomWidget } from "$lib/utils/widgets";
     import {
         callPopoutSupported,
         openCallPopout,
@@ -240,64 +231,11 @@
             : undefined) ?? null),
     );
 
-    // Open call widgets, shown as tiles. The room's widget entries are read
-    // from state; widgetTick bumps when one changes. Only this room's call
-    // shows them. The pop-out window cannot reach the widget API, so there it
-    // only knows the ids and the tiles say to open the widget in the main window.
-    let widgetTick = $state(0);
-    $effect(() => {
-        const rid = room.roomId;
-        return onRoomWidgetsChange(rid, () => {
-            widgetTick++;
-        });
-    });
-    const openWidgets = $derived.by((): RoomWidget[] => {
-        void widgetTick;
-        const ids = voiceCallState.callWidgetIds;
-        if (!inThisCall || popout || ids.length === 0) return [];
-        return listRoomWidgets(room.roomId).filter((w) => ids.includes(w.id));
-    });
-    // Before joining, the call controls (and their widgets button) are not
-    // shown, so the header offers the room's widgets instead: it switches to
-    // the chat with the widgets panel open. Same visibility rule as the chat
-    // header's button: the room has widgets or the user may add one.
-    const showHeaderWidgets = $derived.by(() => {
-        void widgetTick;
-        void roomsState.roomsTick;
-        if (inThisCall) return false;
-        return (
-            listRoomWidgets(room.roomId).length > 0 ||
-            canManageWidgets(room.roomId)
-        );
-    });
-    function openWidgetsInChat(): void {
-        showChatView();
-        openSidebar("widgets", () => {});
-    }
-    // Every widget tile in this call's layout, in grid and filmstrip order.
-    const tileWidgetIds = $derived(
-        popout
-            ? inThisCall
-                ? voiceCallState.callWidgetIds
-                : []
-            : openWidgets.map((w) => w.id),
-    );
-    const focusedWidgetId = $derived.by(() => {
-        const id = widgetIdFromTileKey(voiceCallState.focusedTileKey);
-        return id !== null && tileWidgetIds.includes(id) ? id : null;
-    });
-    // Filmstrip shows every open widget but the one on the stage.
-    const stripWidgetIds = $derived(
-        tileWidgetIds.filter((id) => id !== focusedWidgetId),
-    );
-    const spotlightShown = $derived(
-        focusedTile !== null || focusedWidgetId !== null,
-    );
+    const spotlightShown = $derived(focusedTile !== null);
     // Anything that moves a slot. The layer re-measures when this changes.
     const layoutKey = $derived(
         [
             voiceCallState.focusedTileKey ?? "",
-            tileWidgetIds.join(","),
             screenTiles.length,
             participants.length,
             spotlightShown,
@@ -531,14 +469,6 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-{#snippet widgetSlotNote()}
-    {#if popout}
-        <p class="px-3 text-sm text-quark-textMuted text-center">
-            {t("callView.widgetInMainWindow")}
-        </p>
-    {/if}
-{/snippet}
-
 <div
     data-quark-region="call"
     class="flex-1 flex flex-col min-w-0 bg-quark-backgroundTertiary"
@@ -592,16 +522,6 @@
                     <ExternalLink size={20} />
                 </button>
             {/if}
-            {#if showHeaderWidgets}
-                <button
-                    onclick={openWidgetsInChat}
-                    class="p-1.5 rounded transition-colors text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover"
-                    title={t("messageArea.widgets")}
-                    aria-label={t("messageArea.widgets")}
-                >
-                    <LayoutGrid size={20} />
-                </button>
-            {/if}
             <!-- Back to the chat. The call (if any) keeps running in the
                  banner; this only closes the call screen. -->
             <button
@@ -625,7 +545,7 @@
         tabindex="-1"
         class="relative flex-1 min-h-0 p-4 flex flex-col gap-3"
     >
-        {#if participants.length === 0 && screenTiles.length === 0 && tileWidgetIds.length === 0}
+        {#if participants.length === 0 && screenTiles.length === 0}
             <div
                 class="flex-1 flex flex-col items-center justify-center gap-3 text-quark-textMuted"
             >
@@ -677,14 +597,6 @@
                             backToGrid();
                         }}
                     ></button>
-                </div>
-            {:else if focusedWidgetId}
-                <!-- A widget on the stage: its frame sits over this slot. -->
-                <div
-                    data-call-widget-slot={focusedWidgetId}
-                    class="relative flex-1 min-h-0 rounded-lg overflow-hidden bg-black flex items-center justify-center"
-                >
-                    {@render widgetSlotNote()}
                 </div>
             {/if}
             <!-- Filmstrip: everyone else, small, along the bottom -->
@@ -749,17 +661,6 @@
                                 spotlightTile(tile.key);
                             }}
                         ></button>
-                    </div>
-                {/each}
-                {#each stripWidgetIds as wid (wid)}
-                    <div
-                        data-call-widget-slot={wid}
-                        animate:flip={tileFlip()}
-                        in:scale={tileIn()}
-                        out:scale={tileOut()}
-                        class="relative h-20 aspect-video flex-shrink-0 rounded-md overflow-hidden bg-black border-2 border-transparent flex items-center justify-center"
-                    >
-                        {@render widgetSlotNote()}
                     </div>
                 {/each}
                 {#each participants as p (p.userId)}
@@ -913,18 +814,6 @@
                                 spotlightTile(tile.key);
                             }}
                         ></button>
-                    </div>
-                {/each}
-
-                {#each tileWidgetIds as wid (wid)}
-                    <div
-                        data-call-widget-slot={wid}
-                        animate:flip={tileFlip()}
-                        in:scale={tileIn()}
-                        out:scale={tileOut()}
-                        class="relative aspect-video rounded-lg overflow-hidden bg-black border-2 border-transparent flex items-center justify-center"
-                    >
-                        {@render widgetSlotNote()}
                     </div>
                 {/each}
 
@@ -1134,15 +1023,6 @@
                 {/each}
             </div>
         {/if}
-        {#if !popout && openWidgets.length > 0}
-            <CallWidgetLayer
-                {room}
-                {openWidgets}
-                {focusedWidgetId}
-                spotlight={spotlightShown}
-                {layoutKey}
-            />
-        {/if}
     </div>
 
     <!-- Plugin panels (open ones only; each scrolls within its own cap) -->
@@ -1320,13 +1200,6 @@
                     buttonClass="p-3 rounded-full hover:bg-quark-messageHover"
                     idleClass="text-quark-textPrimary"
                 />
-                {#if !popout}
-                    <CallWidgetsButton
-                        {room}
-                        buttonClass="p-3 rounded-full hover:bg-quark-messageHover"
-                        idleClass="text-quark-textPrimary"
-                    />
-                {/if}
                 {#each callControlItems(room.roomId) as c (c.key)}
                     <button
                         onclick={(e) => c.click(e.currentTarget)}

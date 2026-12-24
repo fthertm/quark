@@ -9,24 +9,11 @@ import { sanitizeMatrixHtml } from "./sanitizeHtml";
 import { escapeHtml, parseMarkdown } from "./markdown";
 import { parseMxc, isSameOrigin } from "./mxcUri";
 import { isAuthorisedMediaTarget } from "./mediaAuthOrigin";
-import { buildWidgetUrl, isUnsafeWidgetUrl, widgetOrigin } from "./widgets";
-import { parseWidgetState } from "./widgetStateParse";
 
 const require = createRequire(import.meta.url);
 const guards = require(join(__dirname, "../../../electron/serverGuards.cjs"));
 
 const APP = "https://app.example";
-const CTX = {
-    userId: "@bob:hs.example",
-    displayName: "Bob",
-    avatarUrl: "mxc://hs.example/abc",
-    roomId: "!r:hs.example",
-    deviceId: "DEV",
-    baseUrl: "https://hs.example",
-    theme: "dark" as const,
-    language: "en",
-    clientId: "com.fatihertem.quark.quark",
-};
 const resolveMxc = (mxc: string) => {
     const parsed = parseMxc(mxc);
     return parsed
@@ -219,131 +206,7 @@ describe("hostile message HTML stays inert", () => {
     });
 });
 
-describe("hostile widget URLs", () => {
-    const refused = [
-        "javascript:alert(1)",
-        "data:text/html,<script>alert(1)</script>",
-        "file:///etc/passwd",
-        "blob:https://app.example/uuid",
-        "http://127.0.0.1/",
-        "http://127.0.0.1:8080/w",
-        "http://localhost./",
-        "http://127.0.0.1./",
-        "http://192.168.1.1./",
-        "http://router.local./",
-        "http://foo.localhost/",
-        "http://0.0.0.0/",
-        "http://10.1.2.3/",
-        "http://172.20.0.1/",
-        "http://192.168.1.1/",
-        "http://169.254.169.254/latest/meta-data/",
-        "http://100.100.100.100/",
-        "http://[::1]/",
-        "http://[fe80::1]/",
-        "http://[fd00::1]/",
-        "http://router.local/",
-        "http://box.internal/",
-        "https://app.example/",
-        "https://APP.EXAMPLE/",
-        "https://app.example:443/",
-        "not a url",
-        "",
-    ];
-    const allowed = [
-        "https://widget.example/w",
-        "http://widget.example/w",
-        "https://app.example.evil.com/",
-        "https://app.example@evil.com/",
-        "https://evil.com\\@app.example/",
-        "https://evil.com#@app.example/",
-    ];
 
-    it("refuses local, non-web and same-origin targets", () => {
-        for (const url of refused)
-            expect(
-                isUnsafeWidgetUrl(url, APP),
-                `${url} should be refused`,
-            ).toBe(true);
-    });
-
-    it("allows other public origins, including lookalikes", () => {
-        for (const url of allowed)
-            expect(
-                isUnsafeWidgetUrl(url, APP),
-                `${url} should be allowed`,
-            ).toBe(false);
-        expect(widgetOrigin("https://widget.example:8443/w")).toBe(
-            "https://widget.example:8443",
-        );
-    });
-
-    it("buildWidgetUrl returns null for anything that is not http(s)", () => {
-        const w = { id: "w", url: "javascript:alert(1)", data: {} };
-        expect(buildWidgetUrl(w, CTX, APP)).toBeNull();
-        for (const url of [
-            "data:text/html,x",
-            "file:///etc/passwd",
-            "mailto:a@b.example",
-            "not a url",
-        ]) {
-            expect(
-                buildWidgetUrl({ id: "w", url, data: {} }, CTX, APP),
-            ).toBeNull();
-        }
-    });
-
-    it("encodes template values so they cannot rewrite the URL", () => {
-        const built = buildWidgetUrl(
-            {
-                id: "w",
-                url: "https://widget.example/w?u=$matrix_user_id",
-                data: {},
-            },
-            { ...CTX, userId: "https://evil.example/" },
-            APP,
-        );
-        expect(built).not.toBeNull();
-        const parsed = new URL(built!);
-        expect(parsed.origin).toBe("https://widget.example");
-        expect(parsed.searchParams.get("u")).toBe("https://evil.example/");
-        expect(parsed.searchParams.get("widgetId")).toBe("w");
-    });
-
-    it("parses hostile widget state as unusable", () => {
-        expect(
-            parseWidgetState(
-                "m.widget",
-                "id",
-                { type: "m.custom", url: "javascript:alert(1)" },
-                "@evil:hs",
-            ),
-        ).toBeNull();
-        expect(
-            parseWidgetState(
-                "m.widget",
-                "",
-                { type: "x", url: "https://a/" },
-                "@e:h",
-            ),
-        ).toBeNull();
-        expect(parseWidgetState("m.widget", "id", "x", "@e:h")).toBeNull();
-        expect(parseWidgetState("m.widget", "id", [], "@e:h")).toBeNull();
-        expect(parseWidgetState("m.widget", "id", {}, "@e:h")).toBeNull();
-        // A forged creator id is kept as data, never trusted as approval.
-        const parsed = parseWidgetState(
-            "m.widget",
-            " id ",
-            {
-                type: "m.custom",
-                url: "https://w.example/",
-                creatorUserId: "@victim:hs",
-            },
-            "@evil:hs",
-        );
-        expect(parsed?.senderId).toBe("@evil:hs");
-        expect(parsed?.id).toBe("id");
-    });
-});
 
 describe("hostile mxc URIs and token gates", () => {
     it("refuses traversal, credentials and extra segments", () => {

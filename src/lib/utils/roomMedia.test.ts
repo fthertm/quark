@@ -1267,7 +1267,7 @@ describe("widget launch messages", () => {
         data: {},
     };
 
-    it("flags an m.image carrying a valid launch request", () => {
+    it("never flags an m.image as a widget launch", () => {
         const img = mediaItemFromEvent(
             ev({
                 content: {
@@ -1278,7 +1278,7 @@ describe("widget launch messages", () => {
                 },
             }),
         );
-        expect(img?.widgetLaunch).toBe(true);
+        expect(img?.widgetLaunch).toBeUndefined();
     });
 
     it("leaves a plain m.image unflagged", () => {

@@ -33,8 +33,8 @@ import {
     findRepoThemePreset,
     installRepoTheme,
     updateRepoTheme,
+    sha256Hex,
 } from "./themeRepo";
-import { sha256Hex } from "./widgetRepo";
 import type { ThemeIndexEntry } from "./repo";
 
 const COMMIT = "a".repeat(40);

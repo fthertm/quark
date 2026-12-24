@@ -24,7 +24,87 @@ import {
     THEME_MAX_BYTES,
     type ThemeIndexEntry,
 } from "./repo";
-import { readVerifiedFile } from "./widgetRepo";
+
+/** Lowercase hex SHA-256 of `bytes`. */
+export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (b) =>
+        b.toString(16).padStart(2, "0"),
+    ).join("");
+}
+
+/**
+ * Throws unless `bytes` has exactly the index's size and SHA-256.
+ */
+async function verifyThemeBytes(
+    bytes: ArrayBuffer,
+    entry: Pick<ThemeIndexEntry, "size" | "sha256">,
+): Promise<void> {
+    if (bytes.byteLength !== entry.size) {
+        throw new Error(t("widgetRepo.sizeMismatch"));
+    }
+    if ((await sha256Hex(bytes)) !== entry.sha256) {
+        throw new Error(t("widgetRepo.checksumMismatch"));
+    }
+}
+
+/**
+ * Reads a response body, stopping as soon as more than `max` bytes arrive.
+ */
+export async function readCapped(
+    res: Response,
+    max: number,
+): Promise<ArrayBuffer> {
+    const tooBig = () => new Error(t("widgetRepo.sizeMismatch"));
+    if (!res.body) {
+        const buf = await res.arrayBuffer();
+        if (buf.byteLength > max) throw tooBig();
+        return buf;
+    }
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > max) {
+            await reader.cancel().catch(() => {});
+            throw tooBig();
+        }
+        chunks.push(value);
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+        out.set(c, offset);
+        offset += c.byteLength;
+    }
+    return out.buffer;
+}
+
+/**
+ * Reads a response and verifies it against the index entry's size and SHA-256.
+ */
+export async function readVerifiedFile(
+    res: Response,
+    entry: Pick<ThemeIndexEntry, "size" | "sha256">,
+): Promise<ArrayBuffer> {
+    const encoding = (res.headers.get("content-encoding") ?? "identity")
+        .trim()
+        .toLowerCase();
+    const declared = res.headers.get("content-length");
+    if (
+        declared !== null &&
+        (encoding === "identity" || encoding === "") &&
+        Number(declared) > entry.size
+    ) {
+        throw new Error(t("widgetRepo.sizeMismatch"));
+    }
+    const bytes = await readCapped(res, entry.size);
+    await verifyThemeBytes(bytes, entry);
+    return bytes;
+}
 
 /** A theme file, sanitised, with the provenance its preset will carry. */
 export interface FetchedTheme {

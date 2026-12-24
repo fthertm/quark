@@ -43,19 +43,13 @@ Quark build metadata.
 - **The dependencies that guard the app are current.** `ws` is 8.23.4 (a local process could
   exhaust the desktop app's memory through its loopback servers) and DOMPurify is 3.5.2, above the
   advisory range.
-- **Widget URLs are gated where they are built.** `buildWidgetUrl` returns null unless the result
-  is http(s), and `isUnsafeWidgetUrl` also refuses the trailing-dot forms of loopback and private
-  addresses (`http://localhost./`, `http://127.0.0.1./`), which the host check used to miss.
-- The 0.1.0 fixes stay in place: no third-party push gateway fallback, widget URLs refused on
-  loopback and private addresses, the sign-in window refuses cloud metadata addresses, and saved
-  files carry the Windows Mark-of-the-Web or the macOS quarantine attribute.
-- Upstream's own hardening is included: per-widget media consent, no forged-creator bypass,
-  data-aware widget approvals, and no automatic grant of every web permission to widget frames.
 
 🔧 **Changed**
 
 - **Version 0.2.0.** `package.json` and the Android `versionName` are `0.2.0`. The Android
   `versionCode` keeps its base of 17000, so the update installs over 0.1.0.
+- **Widgets integration removed.** Room widgets, widget iframe frames, `matrix-widget-api`, and
+  plugin repo widget support have been completely removed from the client.
 - **The 0.1.0 removals are maintained.** Discord and Telegram integrations, Docker files, the
   F-Droid metadata, the Flatpak packaging, the iOS app and its push companion app, and the extra UI
   languages remain removed to keep the codebase focused. Turkish was added as the only other
@@ -63,14 +57,6 @@ Quark build metadata.
 - **Release workflow** is limited to Windows and Android. The macOS and iOS jobs from upstream are
   removed.
 - **Dead script.** `scripts/scroll-smoothness.js`, which nothing called, is deleted again.
-
-📄 **Licence and attribution**
-
-- The licence stays GPL-3.0-only. `NOTICE` names the upstream project and its authors.
-
-⚠️ **Known limits of this release**
-
-- The room-switch performance work from the review notes is still open.
 
 ---
 
@@ -115,17 +101,3 @@ Matrix client, with a smaller build and without the parts that belonged to the u
 - The iOS push companion app and its setup notes.
 - The release workflow is limited to Windows, Android and manual dispatch.
 - `scripts/scroll-smoothness.js`, which nothing called.
-
-📄 **Licence and attribution**
-
-- The fork keeps the upstream licence, GNU GPL v3. `NOTICE` records the upstream project and the
-  copyright of its authors. `LICENSE` is unchanged.
-- `THIRD_PARTY_NOTICES.md` now says that Quark is a fork of Zam.
-
-📚 **Docs**
-
-- `README.md` no longer points at an upstream Flatpak repository that does not exist, and has a
-  copyright and licence section.
-- `OPS.md` (replaces `SELF_HOSTING.md`, `NETWORK.md`, `SECURITY.md`) contains the runbook for
-  hosting, push configuration, and the threat model.
-
