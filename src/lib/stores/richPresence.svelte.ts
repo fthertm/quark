@@ -127,9 +127,7 @@ function loadApps(): Record<string, KnownApp> {
             out[key] = {
                 name: a.name,
                 source:
-                    a.source === "arrpc" ||
-                    a.source === "plugin" ||
-                    a.source === "widget"
+                    a.source === "arrpc" || a.source === "plugin"
                         ? a.source
                         : "msc4544",
                 allowed: a.allowed === true,
@@ -239,10 +237,10 @@ export function richPresenceAvailable(): boolean {
     return bridge() != null;
 }
 
-/** Whether a plugin or widget has published here, so its switch has a page to be on. */
+/** Whether a plugin has published here, so its switch has a page to be on. */
 export function clientPresenceKnown(): boolean {
     return Object.values(richPresenceState.apps).some(
-        (a) => a.source === "plugin" || a.source === "widget",
+        (a) => a.source === "plugin",
     );
 }
 
@@ -742,12 +740,6 @@ export function clearPluginPresence(pluginId: string, id?: string): void {
 }
 
 /** A widget was mounted in `roomId`. Publishes on the first open of it. */
-export function widgetOpened(_roomId: string, _widget: unknown): void {}
-
-export function widgetClosed(_roomId: string, _widgetId: string): void {}
-
-export function syncWidgetPresence(): void {}
-
 function handleEvent(ev: DesktopRichPresenceEvent): void {
     if (!settingsState.richPresenceEnabled) return;
     if (ev?.source !== "msc4544" && ev?.source !== "arrpc") return;

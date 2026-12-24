@@ -8,7 +8,6 @@
         setRichPresenceEnabled,
         setRichPresenceFakeDiscord,
         setRichPresenceMedia,
-        setRichPresenceWidgets,
         setRichPresenceScan,
         settingsState,
     } from "$lib/stores/settings.svelte";
@@ -24,7 +23,6 @@
         richPresenceState,
         setAppAllowed,
         syncRichPresence,
-        syncWidgetPresence,
         type SteamDebugOutcome,
     } from "$lib/stores/richPresence.svelte";
 
@@ -53,11 +51,6 @@
     function onToggleScan(next: boolean): void {
         setRichPresenceScan(next);
         void syncRichPresence();
-    }
-
-    function onToggleWidgets(next: boolean): void {
-        setRichPresenceWidgets(next);
-        syncWidgetPresence();
     }
 
     function onToggleMedia(next: boolean): void {
@@ -243,29 +236,6 @@
         return t("richPresence.lastPlayed", { when });
     };
 </script>
-
-<section data-setting-anchor="cust-rich-presence-widgets">
-    <p
-        class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
-    >
-        {t("richPresence.widgetsTitle")}
-    </p>
-    <div class="flex items-center gap-3 py-2 border-b border-quark-divider">
-        <div class="flex-1 min-w-0">
-            <p class="text-sm text-quark-textPrimary">
-                {t("richPresence.widgetsToggle")}
-            </p>
-            <p class="text-xs text-quark-textMuted">
-                {t("richPresence.widgetsHint")}
-            </p>
-        </div>
-        <ToggleSwitch
-            checked={settingsState.richPresenceWidgets}
-            onChange={onToggleWidgets}
-            label={t("richPresence.widgetsToggle")}
-        />
-    </div>
-</section>
 
 {#if desktop || hasClientApps}
     <section data-setting-anchor="cust-rich-presence">
@@ -662,32 +632,30 @@
                                 <p class="text-xs text-quark-textMuted">
                                     {app.source === "plugin"
                                         ? t("richPresence.viaPlugin")
-                                        : app.source === "widget"
-                                          ? t("richPresence.viaWidget")
-                                          : app.source !== "arrpc"
-                                            ? t("richPresence.viaMatrix")
-                                            : app.viaMedia
-                                              ? t("richPresence.viaMedia")
-                                              : app.viaScan ||
-                                                  app.viaRpc ||
-                                                  app.viaSteam
-                                                ? [
-                                                      app.viaRpc &&
-                                                          t(
-                                                              "richPresence.viaRpc",
-                                                          ),
-                                                      app.viaScan &&
-                                                          t(
-                                                              "richPresence.viaScan",
-                                                          ),
-                                                      app.viaSteam &&
-                                                          t(
-                                                              "richPresence.viaSteam",
-                                                          ),
-                                                  ]
-                                                      .filter(Boolean)
-                                                      .join(" + ")
-                                                : t("richPresence.viaDiscord")}
+                                        : app.source !== "arrpc"
+                                          ? t("richPresence.viaMatrix")
+                                          : app.viaMedia
+                                            ? t("richPresence.viaMedia")
+                                            : app.viaScan ||
+                                                app.viaRpc ||
+                                                app.viaSteam
+                                              ? [
+                                                    app.viaRpc &&
+                                                        t(
+                                                            "richPresence.viaRpc",
+                                                        ),
+                                                    app.viaScan &&
+                                                        t(
+                                                            "richPresence.viaScan",
+                                                        ),
+                                                    app.viaSteam &&
+                                                        t(
+                                                            "richPresence.viaSteam",
+                                                        ),
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(" + ")
+                                              : t("richPresence.viaDiscord")}
                                     · {lastPlayed(app.lastSeen)}
                                 </p>
                             {/if}
