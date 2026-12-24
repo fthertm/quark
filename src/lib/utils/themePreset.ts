@@ -63,13 +63,54 @@ export interface BuiltinPreset {
 }
 
 /**
- * The 3 built-in presets, ordered: Dark, Light, AMOLED.
- * Read-only, undeletable, base-only (no color overrides).
+ * The built-in presets, ordered: Dark, Light, AMOLED, then the curated
+ * themes ported from the plugin repo (Forest, Midnight, Rose).
+ * Read-only, undeletable. The first three are base-only (no color
+ * overrides); the curated ones carry color overrides.
  */
 export const BUILTIN_PRESETS: readonly BuiltinPreset[] = [
     { name: "Default Dark", base: "dark", colors: {} },
     { name: "Default Light", base: "light", colors: {} },
     { name: "Default AMOLED", base: "amoled", colors: {} },
+    {
+        name: "Forest",
+        base: "dark",
+        colors: {
+            accent: "#4fbf7f",
+            background: "#16211b",
+            backgroundSecondary: "#101a15",
+            backgroundTertiary: "#0b120e",
+            backgroundHover: "#1d2c24",
+            backgroundSelected: "#25382d",
+            divider: "#2f4538",
+        },
+    },
+    {
+        name: "Midnight",
+        base: "dark",
+        colors: {
+            accent: "#7c8cff",
+            background: "#0f1220",
+            backgroundSecondary: "#0b0e1a",
+            backgroundTertiary: "#070914",
+            backgroundHover: "#171b30",
+            backgroundSelected: "#1e2340",
+            divider: "#262b47",
+        },
+    },
+    {
+        name: "Rose",
+        base: "dark",
+        colors: {
+            accent: "#ff6b9a",
+            background: "#261a20",
+            backgroundSecondary: "#1e1419",
+            backgroundTertiary: "#150d11",
+            backgroundHover: "#31222a",
+            backgroundSelected: "#3b2a33",
+            divider: "#4a3540",
+        },
+    },
 ] as const;
 
 /** The preset used until the user picks one. A deployment can change it. */

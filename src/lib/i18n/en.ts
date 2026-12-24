@@ -4144,6 +4144,50 @@ export const en = {
     "messageLinkPill.viewMessageIn": "View quoted message in {room}",
     "messageLinkPill.viewQuotedMessage": "View quoted message",
 
+    // src/lib/plugins/builtins/emoji-stealer/index.ts
+    "emojiStealer.name": "Emoji stealer",
+    "emojiStealer.description":
+        "Right-click or long-press a custom emoji, reaction or sticker to copy it into your emoji pack or a room pack you can edit.",
+    "emojiStealer.rightClickToSteal": "Right-click to steal",
+    "emojiStealer.rightClickToStealDesc":
+        "Right-clicking a custom emoji or sticker opens the steal popover instead of the browser menu.",
+    "emojiStealer.longPressToSteal": "Long-press to steal",
+    "emojiStealer.longPressToStealDesc":
+        "Long-pressing a custom emoji or sticker on touch screens opens the steal popover.",
+    "emojiStealer.includeReactions": "Include reactions",
+    "emojiStealer.includeReactionsDesc":
+        "Also steal from custom emoji reactions.",
+    "emojiStealer.stealEmojiMessageAction": '"Steal emoji" message action',
+    "emojiStealer.stealEmojiMessageActionDesc":
+        "Add a Steal emoji / sticker entry to the menu of messages that contain custom emoji or stickers.",
+    "emojiStealer.myEmojis": "My Emojis",
+    "emojiStealer.personalPack": "Personal pack",
+    "emojiStealer.space": "Space",
+    "emojiStealer.room": "Room",
+    "emojiStealer.newPack": "{kind} · new pack",
+    "emojiStealer.defaultPackName": "{roomName} Emojis",
+    "emojiStealer.packIn": "{kind} · {packName}",
+    "emojiStealer.shortcode": "Shortcode",
+    "emojiStealer.addTo": "Add to",
+    "emojiStealer.searchRooms": "Search rooms and spaces",
+    "emojiStealer.cancel": "Cancel",
+    "emojiStealer.steal": "Steal",
+    "emojiStealer.replace": "Replace",
+    "emojiStealer.noMatches": "No matches",
+    "emojiStealer.invalidShortcode":
+        "Use only letters, numbers, dots, underscores, pluses, and hyphens.",
+    "emojiStealer.alreadyInPack": ":{name}: is already in that pack.",
+    "emojiStealer.alreadyExists":
+        ":{name}: already exists there. Press Replace to overwrite it, or pick another name.",
+    "emojiStealer.addedTo": "Added :{name}: to {destLabel}.",
+    "emojiStealer.yourEmojis": "your emojis",
+    "emojiStealer.previewUnavailable": "Preview unavailable",
+    "emojiStealer.noPermission": "You don't have permission to edit that pack.",
+    "emojiStealer.couldntAdd": "Couldn't add emoji: {error}.",
+    "emojiStealer.stealEmojiSticker": "Steal emoji / sticker",
+    "emojiStealer.noCustomFound":
+        "No custom emoji or sticker found in that message.",
+
     // src/lib/plugins/pluginBoot.ts
     "pluginBoot.noPluginSyncDataOnYour":
         "No plugin sync data on your account yet.",

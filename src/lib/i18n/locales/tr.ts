@@ -4035,6 +4035,49 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageLinkPill.viewMessageIn":
         "Alıntılanan mesajı {room} odasında görüntüle",
     "messageLinkPill.viewQuotedMessage": "Alıntılanan mesajı görüntüle",
+    // src/lib/plugins/builtins/emoji-stealer/index.ts
+    "emojiStealer.name": "Emoji Kopyalayıcı",
+    "emojiStealer.description":
+        "Özel bir emojiye, tepkiye veya çıkartmaya sağ tıklayın ya da basılı tutun ve kişisel paketinize veya düzenleme yetkiniz olan bir oda paketine kopyalayın.",
+    "emojiStealer.rightClickToSteal": "Sağ tıklayarak kopyala",
+    "emojiStealer.rightClickToStealDesc":
+        "Özel bir emojiye veya çıkartmaya sağ tıkladığınızda tarayıcı menüsü yerine emoji kopyalama penceresi açılır.",
+    "emojiStealer.longPressToSteal": "Basılı tutarak kopyala",
+    "emojiStealer.longPressToStealDesc":
+        "Dokunmatik ekranlarda özel bir emojiye veya çıkartmaya basılı tuttuğunuzda emoji kopyalama penceresi açılır.",
+    "emojiStealer.includeReactions": "Tepkileri dahil et",
+    "emojiStealer.includeReactionsDesc":
+        "Mesajlara bırakılan özel emoji tepkilerini de kopyalamanızı sağlar.",
+    "emojiStealer.stealEmojiMessageAction": '"Emojiyi Kopyala" mesaj eylemi',
+    "emojiStealer.stealEmojiMessageActionDesc":
+        "Özel emoji veya çıkartma içeren mesajların menüsüne Emoji/Çıkartma Kopyala seçeneği ekler.",
+    "emojiStealer.myEmojis": "Emojilerim",
+    "emojiStealer.personalPack": "Kişisel paket",
+    "emojiStealer.space": "Alan",
+    "emojiStealer.room": "Oda",
+    "emojiStealer.newPack": "{kind} · yeni paket",
+    "emojiStealer.defaultPackName": "{roomName} Emojileri",
+    "emojiStealer.packIn": "{kind} · {packName}",
+    "emojiStealer.shortcode": "Kısa kod",
+    "emojiStealer.addTo": "Hedef paket",
+    "emojiStealer.searchRooms": "Oda ve alanlarda ara",
+    "emojiStealer.cancel": "İptal",
+    "emojiStealer.steal": "Kopyala",
+    "emojiStealer.replace": "Değiştir",
+    "emojiStealer.noMatches": "Eşleşme bulunamadı",
+    "emojiStealer.invalidShortcode":
+        "Yalnızca harf, rakam, nokta, alt çizgi, artı ve tire kullanın.",
+    "emojiStealer.alreadyInPack": ":{name}: zaten bu pakette mevcut.",
+    "emojiStealer.alreadyExists":
+        ":{name}: bu konumda zaten mevcut. Üzerine yazmak için Değiştir'e tıklayın veya farklı bir ad girin.",
+    "emojiStealer.addedTo": ":{name}:, {destLabel} hedefine eklendi.",
+    "emojiStealer.yourEmojis": "emojilerinize",
+    "emojiStealer.previewUnavailable": "Önizleme kullanılamıyor",
+    "emojiStealer.noPermission": "Bu paketi düzenleme izniniz yok.",
+    "emojiStealer.couldntAdd": "Emoji eklenemedi: {error}.",
+    "emojiStealer.stealEmojiSticker": "Emoji / Çıkartma Kopyala",
+    "emojiStealer.noCustomFound":
+        "Bu mesajda özel emoji veya çıkartma bulunamadı.",
     // src/lib/plugins/pluginBoot.ts
     "pluginBoot.noPluginSyncDataOnYour":
         "Hesabında henüz eklenti eşitleme verisi yok.",

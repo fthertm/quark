@@ -24,6 +24,10 @@ import {
     manifest as messageLinkPillManifest,
     plugin as messageLinkPillPlugin,
 } from "./message-link-pill/index";
+import {
+    manifest as emojiStealerManifest,
+    plugin as emojiStealerPlugin,
+} from "./emoji-stealer/index";
 
 export interface BuiltinPlugin {
     manifest: Manifest;
@@ -55,6 +59,11 @@ export const BUILTIN_PLUGINS: BuiltinPlugin[] = [
     {
         manifest: messageLinkPillManifest,
         module: messageLinkPillPlugin,
+        defaultEnabled: true,
+    },
+    {
+        manifest: emojiStealerManifest,
+        module: emojiStealerPlugin,
         defaultEnabled: true,
     },
 ];
