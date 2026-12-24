@@ -4078,6 +4078,10 @@ const messages: Partial<Record<MessageKey, string>> = {
     "emojiStealer.stealEmojiSticker": "Emoji / Çıkartma Kopyala",
     "emojiStealer.noCustomFound":
         "Bu mesajda özel emoji veya çıkartma bulunamadı.",
+    // src/lib/plugins/builtins/member-presence/index.ts
+    "memberPresence.name": "Üye Etkinlik Durumu",
+    "memberPresence.description":
+        "Üye listesinde Discord tarzı etkinlik (Oynuyor/Dinliyor), özel durum ve son görülme bilgisi gösterir.",
     // src/lib/plugins/pluginBoot.ts
     "pluginBoot.noPluginSyncDataOnYour":
         "Hesabında henüz eklenti eşitleme verisi yok.",
