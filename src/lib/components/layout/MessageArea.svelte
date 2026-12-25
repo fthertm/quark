@@ -452,6 +452,10 @@
     let intervalId: NodeJS.Timeout | undefined = $state();
     let scrollStopTimeout: NodeJS.Timeout | undefined = $state();
     let stopScrollListeners: (() => void) | null = null;
+    // A jump to a message has positioned the room since it was opened, so the
+    // room-open positioning (unread divider or bottom), which may still be
+    // waiting for its rows or a context window, must leave the view alone.
+    let jumpLanded = false;
 
     // Stop any in-flight "keep scrolling into view" loop (started by
     // scrollToMessage). Safe to call repeatedly.
@@ -849,6 +853,7 @@
         // Cancel any previous scroll loop so we never leak an interval that
         // would keep yanking the scroll position and block the user.
         stopScrollIntoView();
+        jumpLanded = true;
         // Smooth-scroll only to a message that is nearly on screen. Further
         // away, the animation ran through spacer where no rows are mounted
         // (window updates wait for the jump), so it showed blank space for
@@ -868,6 +873,10 @@
                 if (again) target = again;
             }
         }
+        // Another jump can have started its own loop during the tick.
+        // Overwriting intervalId would orphan that loop, and nothing
+        // could stop it pulling the view back from then on.
+        stopScrollIntoView();
         target.scrollIntoView({
             behavior: far ? "instant" : scrollBehavior(),
             block: "center",
@@ -1771,6 +1780,9 @@
         const userTookOver = () => finish();
         const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
         const finish = () => {
+            // Always its own timer first: this hold must end here even if
+            // intervalId no longer points at it.
+            clearInterval(hold);
             for (const type of inputs)
                 el.removeEventListener(type, userTookOver);
             // Something else (a jump, a room switch) already took over.
@@ -1972,8 +1984,12 @@
         unreadReadTs = readTs;
         unreadFromFirst = fromFirst;
         keepUnreadHere = false;
+        jumpLanded = false;
         tick().then(async () => {
-            if (readUpTo) {
+            // A jump (a notification tap) that landed first owns the view.
+            if (jumpLanded) {
+                // Nothing to position.
+            } else if (readUpTo) {
                 // The read position isn't loaded (under sliding sync a room
                 // opens with only its newest event). Open a window AT it, as
                 // a jump to that message would, instead of paging back from
@@ -1994,7 +2010,7 @@
                         jumpingToEventId = null;
                     }
                     if (room.roomId !== id) return;
-                    if (win) {
+                    if (win && !jumpLanded) {
                         contextWindow = win;
                         resetContextBackfill();
                         contextMessages = getContextWindowEvents(win);
@@ -2006,11 +2022,14 @@
                 // Scroll so the first unread message is visible near the top
                 const firstUnreadId =
                     dividerIndex >= 0 ? messages[dividerIndex].getId() : null;
-                const markerEl = firstUnreadId
-                    ? await revealRow(firstUnreadId)
-                    : null;
+                const markerEl =
+                    firstUnreadId && !jumpLanded
+                        ? await revealRow(firstUnreadId)
+                        : null;
                 if (room.roomId !== id) return;
-                if (markerEl && scrollEl) {
+                if (jumpLanded) {
+                    // The jump landed while this was loading.
+                } else if (markerEl && scrollEl) {
                     const divider = scrollEl.querySelector<HTMLElement>(
                         "[data-unread-divider]",
                     );
