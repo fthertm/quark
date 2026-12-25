@@ -1,18 +1,15 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
-    import { onMount } from "svelte";
     import {
         installedPlugins,
         pluginRegistry,
         pluginPrefs,
         pluginUpdates,
         pluginNeedsUpdate,
-        markPluginError,
     } from "$lib/stores/plugins.svelte";
     import {
         enablePlugin,
         disablePlugin,
-        uninstallPlugin,
         disableAllPlugins,
         pushPluginSync,
         getPullSummary,
@@ -21,13 +18,6 @@
         setPluginAutoUpdate,
     } from "$lib/plugins/pluginBoot";
     import { sortInstalledPlugins } from "$lib/plugins/repoList";
-    import {
-        settingsState,
-        setActivePreset,
-        deleteCustomPreset,
-    } from "$lib/stores/settings.svelte";
-    import { matrixErrorMessage } from "$lib/utils/knock";
-    import { showErrorToast, showToast } from "$lib/stores/toasts.svelte";
     import {
         failedPullSubset,
         type PullSummary,
@@ -66,6 +56,13 @@
 
     // The plugin whose settings form is open in place (null = manager list).
     let settingsForPluginId = $state<string | null>(null);
+
+    // Stable identity: it is the sub-page ownership token, so it must not be
+    // recreated per render. Resets local state only (it runs from the store's own
+    // close/supersede paths, so reaching back into the store here is wrong).
+    function closeSettingsForm() {
+        settingsForPluginId = null;
+    }
 
     // Sync sub-view state
     let syncView = $state(false);
@@ -197,9 +194,6 @@
             busy[id] = false;
         }
     }
-
-    // Remove is irreversible, so the trash button only arms an inline
-    // Cancel/Remove step (audit UX-10); the second click uninstalls.
 
     async function disableAll() {
         await disableAllPlugins();
@@ -422,14 +416,6 @@
                                             {t("pluginsSettings.enable")}
                                         </button>
                                     </div>
-                                {/if}
-                                {#if removeError[p.id]}
-                                    <p
-                                        class="text-xs text-quark-danger mt-1"
-                                        role="alert"
-                                    >
-                                        {removeError[p.id]}
-                                    </p>
                                 {/if}
                             </div>
                             <div class="flex items-center gap-2 flex-shrink-0">

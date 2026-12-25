@@ -2080,6 +2080,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.pushToAccount": "Hesaba gönder",
     "pluginsSettings.pullFromAccount": "Hesaptan çek",
     "pluginsSettings.thisPullWill": "Bu çekme şunları yapacak:",
+    "pluginsSettings.couldNotInstall":
+        "Uygulandı, ama bu eklentiler yüklenemedi: {join}",
     "pluginsSettings.enable": "Etkinleştir: {join}",
     "pluginsSettings.disable": "Devre dışı bırak: {join}",
     "pluginsSettings.updateSettingsFor": "Ayarları güncelle: {join}",

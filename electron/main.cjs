@@ -1637,15 +1637,6 @@ ipcMain.handle("link-page:fetch", (e, url, mode) => {
     });
 });
 
-// Plugin branch -> SHA lookups (gitRefs.cjs): the git ref advertisement, read
-// with the git User-Agent through the same proxy-aware net fetch. Null on failure.
-const gitRefsFetch = netRequestFetch(net);
-ipcMain.handle("git-refs:fetch", (e, owner, repo) => {
-    if (!isMainSender(e, mainWindow)) return null;
-    const { fetchGitRefs } = require("./gitRefs.cjs");
-    return fetchGitRefs(owner, repo, { fetch: gitRefsFetch });
-});
-
 // --- Call priority -------------------------------------------------------
 
 // Raised while a call is connected (callPriority.cjs); the page says when.

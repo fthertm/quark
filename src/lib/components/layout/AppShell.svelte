@@ -40,6 +40,9 @@
     const loadCreatePollDialog = lazy(
         () => import("$lib/components/messages/CreatePollDialog.svelte"),
     );
+    const loadGameInviteDialog = lazy(
+        () => import("$lib/components/messages/GameInviteDialog.svelte"),
+    );
     const loadShareLocationDialog = lazy(
         () => import("$lib/components/messages/ShareLocationDialog.svelte"),
     );
@@ -159,6 +162,7 @@
     import { messageSelection } from "$lib/stores/messageSelection.svelte";
     import { inviteDialogState } from "$lib/stores/inviteDialog.svelte";
     import { pollDialogState } from "$lib/stores/pollDialog.svelte";
+    import { gameInviteDialogState } from "$lib/stores/gameInviteDialog.svelte";
     import { locationDialogState } from "$lib/stores/locationDialog.svelte";
     import {
         shareInboxState,
@@ -3735,6 +3739,12 @@
 {#if interfaceState.modal === "create-poll" && pollDialogState.roomId}
     {#await loadCreatePollDialog() then { default: CreatePollDialog }}
         <CreatePollDialog />
+    {/await}
+{/if}
+
+{#if interfaceState.modal === "game-invite" && gameInviteDialogState.roomId}
+    {#await loadGameInviteDialog() then { default: GameInviteDialog }}
+        <GameInviteDialog />
     {/await}
 {/if}
 
