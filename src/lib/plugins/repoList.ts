@@ -7,20 +7,18 @@
  * remain.
  */
 export interface InstalledPluginSummary {
-    source: "builtin" | "local";
+    source: "builtin";
     name: string;
     id: string;
 }
 
-/** Stable display order for the Installed list: built-ins first, then local
- *  plugins, each group alphabetized by name (case-insensitive), id as tiebreak.
- *  Returns a new array (does not mutate the input). */
+/** Stable display order for the Installed list: alphabetized by name
+ *  (case-insensitive), id as tiebreak. Returns a new array (does not mutate
+ *  the input). */
 export function sortInstalledPlugins<T extends InstalledPluginSummary>(
     items: readonly T[],
 ): T[] {
-    const rank = { builtin: 0, local: 1 } as const;
     return [...items].sort((a, b) => {
-        if (a.source !== b.source) return rank[a.source] - rank[b.source];
         const byName = a.name.localeCompare(b.name, undefined, {
             sensitivity: "base",
         });
