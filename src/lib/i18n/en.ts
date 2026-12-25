@@ -2147,17 +2147,6 @@ export const en = {
     "pluginsSettings.pluginSettings": "Plugin settings",
     "pluginsSettings.enable2": "Enable {name}",
     "pluginsSettings.working": "Working...",
-    "pluginsSettings.confirmRemove": "Confirm remove {name}",
-    "pluginsSettings.removePlugin": "Remove plugin",
-    "pluginsSettings.remove": "Remove {name}",
-    "pluginsSettings.localFolder": "Local folder",
-    "pluginsSettings.loadFromFolder": "Load a plugin from a folder",
-    "pluginsSettings.loadFromFolderHint":
-        "For developing a plugin: pick the folder with its manifest.json and bundle. Quark keeps a copy and runs it like any plugin; use Reload after you rebuild. It runs full-trust code, so only load folders you wrote or trust.",
-    "pluginsSettings.chooseFolder": "Choose folder",
-    "pluginsSettings.reload": "Reload",
-    "pluginsSettings.reloading": "Reloading…",
-    "pluginsSettings.reloadFromFolder": "Reload from folder",
     "pluginsSettings.syncPlugins": "Sync plugins",
     "pluginsSettings.disableAllPlugins": "Disable all plugins",
     "pluginsSettings.autoUpdatePlugins": "Auto-update plugins",
@@ -2170,9 +2159,6 @@ export const en = {
     "pluginsSettings.appliedTheSyncedPluginSet":
         "Applied the synced plugin set.",
     "pluginsSettings.updateFailed": "Update failed.",
-    "pluginsSettings.couldnTRemovePlugin": "Couldn't remove plugin: {message}",
-    "pluginsSettings.couldnTRemovePlugin2": "Couldn't remove plugin.",
-    "pluginsSettings.installFailed": "Install failed.",
 
     // src/lib/components/messages/PollBody.svelte
     "pollBody.finalResults": "Final results",

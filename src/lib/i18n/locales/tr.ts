@@ -2100,17 +2100,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.pluginSettings": "Eklenti ayarları",
     "pluginsSettings.enable2": "{name} eklentisini etkinleştir",
     "pluginsSettings.working": "Çalışıyor...",
-    "pluginsSettings.confirmRemove": "{name} kaldırmayı doğrula",
-    "pluginsSettings.removePlugin": "Eklentiyi kaldır",
-    "pluginsSettings.remove": "{name} kaldır",
-    "pluginsSettings.localFolder": "Yerel klasör",
-    "pluginsSettings.loadFromFolder": "Bir klasörden eklenti yükle",
-    "pluginsSettings.loadFromFolderHint":
-        "Eklenti geliştirmek için: manifest.json ve paketini içeren klasörü seç. Quark bir kopyasını tutar ve diğer eklentiler gibi çalıştırır; yeniden oluşturduktan sonra Yeniden Yükle'yi kullan. Tam güvenli kod çalıştırır, bu yüzden yalnızca kendi yazdığın veya güvendiğin klasörleri yükle.",
-    "pluginsSettings.chooseFolder": "Klasör seç",
-    "pluginsSettings.reload": "Tekrar yükle",
-    "pluginsSettings.reloading": "Yeniden yükleniyor…",
-    "pluginsSettings.reloadFromFolder": "Klasörden yeniden yükle",
     "pluginsSettings.syncPlugins": "Eklentileri eşitle",
     "pluginsSettings.disableAllPlugins": "Tüm eklentileri devre dışı bırak",
     "pluginsSettings.autoUpdatePlugins": "Eklentileri otomatik güncelle",
@@ -2123,9 +2112,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "pluginsSettings.appliedTheSyncedPluginSet":
         "Eşitlenmiş eklenti kümesi uygulandı.",
     "pluginsSettings.updateFailed": "Güncelleme başarısız.",
-    "pluginsSettings.couldnTRemovePlugin": "Eklenti kaldırılamadı: {message}",
-    "pluginsSettings.couldnTRemovePlugin2": "Eklenti kaldırılamadı.",
-    "pluginsSettings.installFailed": "Yükleme başarısız.",
+
     // src/lib/components/messages/PollBody.svelte
     "pollBody.finalResults": "Son sonuçlar",
     "pollBody.livePoll": "Canlı anket",

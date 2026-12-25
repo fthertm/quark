@@ -21,7 +21,7 @@ describe("parsePersistedState", () => {
             version: 1,
             plugins: {
                 "quark.slash-fun": { enabled: true, source: "builtin" },
-                "com.x.y": { enabled: false, source: "local" },
+                "com.x.y": { enabled: false, source: "builtin" },
             },
         });
         const parsed = parsePersistedState(raw);
@@ -31,7 +31,7 @@ describe("parsePersistedState", () => {
         });
         expect(parsed.plugins["com.x.y"]).toEqual({
             enabled: false,
-            source: "local",
+            source: "builtin",
         });
     });
     it("skips malformed entries but keeps valid ones", () => {
@@ -103,7 +103,7 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {
-                "a.b": { enabled: true, source: "local", autoUpdate: true },
+                "a.b": { enabled: true, source: "builtin", autoUpdate: true },
             },
         });
         expect(parsePersistedState(raw).plugins["a.b"].autoUpdate).toBe(true);
@@ -113,7 +113,7 @@ describe("autoUpdate persistence", () => {
         const raw = JSON.stringify({
             version: 1,
             plugins: {
-                "a.b": { enabled: true, source: "local", autoUpdate: "on" },
+                "a.b": { enabled: true, source: "builtin", autoUpdate: "on" },
             },
         });
         expect(
@@ -126,7 +126,7 @@ describe("autoUpdate persistence", () => {
         state.autoUpdate = true;
         state.plugins["a.b"] = {
             enabled: false,
-            source: "local",
+            source: "builtin",
             autoUpdate: false,
         };
         const back = parsePersistedState(serializePersistedState(state));

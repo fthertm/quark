@@ -24,8 +24,8 @@ import { setMicFilterSource } from "$lib/audio/micFilters";
 import type { Manifest } from "$lib/plugins/manifest";
 import type { MentionBadgeSpec } from "$lib/plugins/types";
 
-/** `local`: loaded from a folder on this device (plugin development). */
-export type PluginSource = "builtin" | "local";
+/** `builtin`: bundled with Quark. */
+export type PluginSource = "builtin";
 
 export interface InstalledPluginRecord {
     manifest: Manifest;
@@ -72,7 +72,7 @@ export function createPluginHost(
         manifest,
         registry: pluginRegistry,
         appVersion: APP_VERSION,
-        source: rec?.source === "local" ? { local: true } : null,
+        source: null,
     });
     hosts.set(pluginId, host);
     return host;

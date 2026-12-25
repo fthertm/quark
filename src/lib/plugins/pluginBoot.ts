@@ -3,8 +3,7 @@
  * consumer (via the store); wires the pure loader's injected ops to the item-2
  * store; persists the per-device enabled set to localStorage["quark_plugins"].
  *
- * The remote plugin repo feature was removed; only built-ins and local
- * (folder-loaded) plugins remain.
+ * The remote plugin repo feature was removed; only built-in plugins remain.
  */
 import { t } from "$lib/i18n";
 import {
@@ -13,7 +12,6 @@ import {
     type LoaderHostOps,
 } from "./loader";
 import { BUILTIN_PLUGINS } from "./builtins/index";
-import { getCachedBundle, putCachedBundle } from "./bundleCache";
 import {
     parsePersistedState,
     serializePersistedState,
@@ -28,30 +26,10 @@ import {
     setInstalledPlugin,
     markPluginEnabled,
     markPluginError,
-    removeInstalledPlugin,
     enabledPluginIds,
 } from "$lib/stores/plugins.svelte";
 import { parseManifest } from "./manifest";
 import { satisfiesMinAppVersion } from "./semver";
-import { deleteCachedBundle } from "./bundleCache";
-import { deletePluginFiles, putLocalPluginFiles } from "./pluginAssets";
-import {
-    directoryUnder,
-    filesFromDirectory,
-    filesUnder,
-    findPluginDirs,
-    readLocalPlugin,
-} from "./localPlugin";
-import {
-    canPickDirectory,
-    deleteLocalHandle,
-    ensureReadable,
-    getLocalHandle,
-    saveLocalHandle,
-    type LocalFolderRef,
-} from "./localHandles";
-import { readAndroidFolder } from "./androidFolder";
-import { removePluginNative } from "./pluginNative";
 import { APP_VERSION } from "$lib/update";
 import { hostBridge } from "./hostBridge";
 import { openPluginPopover } from "./pluginPopover.svelte";
@@ -117,10 +95,9 @@ function setEnabledFlag(pluginId: string, enabled: boolean): void {
     const existing = state.plugins[pluginId];
     if (existing) existing.enabled = enabled;
     else {
-        const b = BUILTIN_PLUGINS.find((p) => p.manifest.id === pluginId);
         state.plugins[pluginId] = {
             enabled,
-            source: b ? "builtin" : "local",
+            source: "builtin",
         };
     }
     writeState(state);
@@ -163,7 +140,7 @@ const ops: LoaderHostOps = {
 };
 const loader = createPluginLoader(ops);
 
-// --- module import: built-in (direct) + local (blob-import) ---
+// --- module import: built-in (direct) ---
 async function blobImport(code: string): Promise<PluginModule> {
     const url = URL.createObjectURL(
         new Blob([code], { type: "text/javascript" }),
@@ -187,21 +164,6 @@ function builtinLoadable(
     module: PluginModule,
 ): LoadablePlugin {
     return { manifest, source: "builtin", load: () => Promise.resolve(module) };
-}
-
-function localLoadable(manifest: Manifest): LoadablePlugin {
-    return {
-        manifest,
-        source: "local",
-        async load() {
-            const cached = await getCachedBundle(manifest.id);
-            if (!cached?.code)
-                throw new Error(
-                    "The plugin's files are gone from this device. Reload its folder.",
-                );
-            return blobImport(cached.code);
-        },
-    };
 }
 
 // Cache the loadable per installed plugin so enablePlugin (item-4 UI) can
@@ -395,26 +357,7 @@ export function initPlugins(): () => void {
         if (enabled) toBoot.push(l);
     }
 
-    // 2) Register persisted local installs (forward-safe).
-    const builtinIds = BUILTIN_PLUGINS.map((p) => p.manifest.id);
-    for (const [id, entry] of Object.entries(state.plugins)) {
-        if (builtinIds.includes(id)) continue;
-        if (entry.source === "local" && entry.manifest) {
-            setInstalledPlugin({
-                manifest: entry.manifest,
-                source: "local",
-                enabled: entry.enabled,
-                error: null,
-            });
-            const l = localLoadable(entry.manifest);
-            loadables.set(id, l);
-            if (entry.enabled) toBoot.push(l);
-        }
-        // Persisted "repo" entries from before the remote-repo removal are
-        // ignored — nothing loads from a remote repo anymore.
-    }
-
-    // 3) Boot-load enabled plugins (built-ins first, each error-isolated).
+    // 2) Boot-load enabled plugins (each error-isolated).
     void loader.bootLoad(toBoot);
 
     // Disposer: unsubscribe the event bus + disable every loaded plugin.
@@ -439,22 +382,10 @@ export async function disablePlugin(pluginId: string): Promise<void> {
     setEnabledFlag(pluginId, false);
 }
 
-/** Uninstall a local plugin: disable it, drop its loadable + cached bundle,
- *  remove its installed record, and delete its persisted entry. Built-ins
- *  cannot be uninstalled. Never throws. */
-export async function uninstallPlugin(pluginId: string): Promise<void> {
-    const record = installedPlugins[pluginId];
-    if (!record || record.source === "builtin") return;
-    if (loader.isLoaded(pluginId)) await loader.disable(pluginId);
-    loadables.delete(pluginId);
-    await deleteCachedBundle(pluginId);
-    await deletePluginFiles(pluginId);
-    await deleteLocalHandle(pluginId);
-    removePluginNative();
-    removeInstalledPlugin(pluginId);
-    const state = readState();
-    delete state.plugins[pluginId];
-    writeState(state);
+/** Uninstall a plugin: built-ins cannot be uninstalled. Never throws. */
+export async function uninstallPlugin(_pluginId: string): Promise<void> {
+    // Built-in plugins are bundled with Quark and cannot be removed.
+    return;
 }
 
 /** Kill switch (spec §3.4): disable every currently-enabled plugin. */
@@ -466,13 +397,11 @@ export async function disableAllPlugins(): Promise<void> {
 
 // --- sync + update orchestration ---
 
-/** Build the local plugin snapshot from persisted state + live settings. */
+/** Build the plugin snapshot from persisted state + live settings. */
 function localSnapshot(): LocalSyncSnapshot {
     const state = readState();
     const plugins: LocalSyncSnapshot["plugins"] = {};
     for (const [id, record] of Object.entries(installedPlugins)) {
-        // A folder on this device can't be installed from elsewhere.
-        if (record.source === "local") continue;
         const persisted = state.plugins[id];
         const schema = record.manifest.settings;
         const settings = schema ? readPluginSettings(id, schema) : undefined;

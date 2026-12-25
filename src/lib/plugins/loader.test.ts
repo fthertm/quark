@@ -34,7 +34,7 @@ const manifest = (id: string): Manifest => ({
 
 function loadable(
     id: string,
-    source: "builtin" | "local",
+    source: "builtin",
     mod: PluginModule | (() => Promise<PluginModule>),
 ): LoadablePlugin {
     return {
@@ -78,7 +78,7 @@ describe("createPluginLoader", () => {
         const f = fakeOps();
         const loader = createPluginLoader(f.ops);
         const ok = await loader.enable(
-            loadable("badimport", "local", () =>
+            loadable("badimport", "builtin", () =>
                 Promise.reject(new Error("network")),
             ),
         );
@@ -127,30 +127,6 @@ describe("createPluginLoader", () => {
         expect(f.ops.createHost).toHaveBeenCalledTimes(2);
     });
 
-    it("bootLoad loads built-ins before local and isolates failures", async () => {
-        const f = fakeOps();
-        const loader = createPluginLoader(f.ops);
-        const order: string[] = [];
-        const mk = (id: string, source: "builtin" | "local", fail = false) =>
-            loadable(id, source, {
-                onload() {
-                    order.push(id);
-                    if (fail) throw new Error("x");
-                },
-            });
-        await loader.bootLoad([
-            mk("local1", "local"),
-            mk("builtinBad", "builtin", true),
-            mk("builtin1", "builtin"),
-        ]);
-        // built-ins first (order among built-ins is stable input order)
-        expect(order.slice(0, 2)).toEqual(["builtinBad", "builtin1"]);
-        expect(order[2]).toBe("local1");
-        expect(loader.isLoaded("builtin1")).toBe(true);
-        expect(loader.isLoaded("builtinBad")).toBe(false);
-        expect(loader.isLoaded("local1")).toBe(true);
-    });
-
     it("does not re-throw when a cleanup op throws during a failed enable", async () => {
         const f = fakeOps();
         f.ops.markError = vi.fn(() => {
@@ -172,7 +148,7 @@ describe("createPluginLoader", () => {
         const f = fakeOps();
         const loader = createPluginLoader(f.ops);
         const ok = await loader.enable(
-            loadable("nofn", "local", () =>
+            loadable("nofn", "builtin", () =>
                 Promise.resolve({} as unknown as PluginModule),
             ),
         );
@@ -209,7 +185,7 @@ describe("createPluginLoader", () => {
         const f = fakeOps();
         const loader = createPluginLoader(f.ops);
         const input = [
-            loadable("localX", "local", { onload() {} }),
+            loadable("localX", "builtin", { onload() {} }),
             loadable("builtinY", "builtin", { onload() {} }),
         ];
         const before = input.map((p) => p.manifest.id);

@@ -18,7 +18,7 @@ const snap = (): LocalSyncSnapshot => ({
         },
         "x.y": {
             enabled: false,
-            source: "local",
+            source: "builtin",
             version: "2.0.0",
             autoUpdate: false,
         },
@@ -72,8 +72,8 @@ describe("parseSyncPayload", () => {
             version: 1,
             autoUpdate: false,
             plugins: {
-                good: { enabled: true, source: "local" },
-                badEnabled: { enabled: "yes", source: "local" },
+                good: { enabled: true, source: "builtin" },
+                badEnabled: { enabled: "yes", source: "builtin" },
                 badSource: { enabled: true, source: "nope" },
             },
         });
@@ -184,12 +184,12 @@ describe("summarizePull", () => {
                 plugins: {
                     turnOn: {
                         enabled: true,
-                        source: "local",
+                        source: "builtin",
                         autoUpdate: true,
                     },
                     turnOff: {
                         enabled: true,
-                        source: "local",
+                        source: "builtin",
                         autoUpdate: false,
                     },
                 },
@@ -197,10 +197,10 @@ describe("summarizePull", () => {
             {
                 autoUpdate: false,
                 plugins: {
-                    turnOn: { enabled: true, source: "local" },
+                    turnOn: { enabled: true, source: "builtin" },
                     turnOff: {
                         enabled: true,
-                        source: "local",
+                        source: "builtin",
                         autoUpdate: true,
                     },
                 },

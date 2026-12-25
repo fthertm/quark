@@ -1,8 +1,6 @@
 /**
- * Files a local plugin ships beside its bundle (manifest `assets`): copied
- * into Cache Storage when the plugin's folder is loaded, and kept on the
- * device so the plugin boots without the folder. Uninstall drops the
- * plugin's files (deletePluginFiles).
+ * Files a plugin ships beside its bundle (manifest `assets`): checked against
+ * their SHA-256 before use. Built-in plugins have no asset files.
  */
 
 import type { ManifestFile } from "./manifest";
@@ -10,23 +8,8 @@ import type { ManifestFile } from "./manifest";
 export const PLUGIN_FILES_CACHE = "quark-plugin-files-v1";
 const OWNER_HEADER = "x-quark-plugin";
 
-/** A plugin loaded from a folder on this device (development). Its files were
- *  copied into the file cache when the folder was loaded; nothing is fetched
- *  or checksummed. */
-export interface LocalFileSource {
-    local: true;
-}
-
-export type PluginFileSource = LocalFileSource;
-
-export function isLocalSource(src: PluginFileSource): src is LocalFileSource {
-    return "local" in src;
-}
-
-/** Cache key for a local plugin's file (never a real URL). */
-export function localFileUrl(pluginId: string, rel: string): string {
-    return `https://local-plugin.invalid/${encodeURIComponent(pluginId)}/${rel}`;
-}
+/** A plugin's file source: built-ins have none (null). */
+export type PluginFileSource = null;
 
 export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
     const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
@@ -58,43 +41,8 @@ async function openCache(): Promise<Cache | null> {
     }
 }
 
-async function readLocalPluginFile(
-    pluginId: string,
-    rel: string,
-): Promise<ArrayBuffer> {
-    const cache = await openCache();
-    const hit = await cache?.match(localFileUrl(pluginId, rel));
-    if (!hit)
-        throw new Error(`${rel}: not in the loaded plugin folder (reload it)`);
-    return hit.arrayBuffer();
-}
-
-/** Replace a local plugin's stored files with `files` (path → bytes). */
-export async function putLocalPluginFiles(
-    pluginId: string,
-    files: Map<string, ArrayBuffer>,
-): Promise<void> {
-    await deletePluginFiles(pluginId);
-    const cache = await openCache();
-    if (!cache) {
-        if (files.size)
-            throw new Error("file storage is blocked, can't keep asset files");
-        return;
-    }
-    for (const [rel, bytes] of files) {
-        await cache.put(
-            localFileUrl(pluginId, rel),
-            new Response(bytes.slice(0), {
-                headers: {
-                    "Content-Type": "application/octet-stream",
-                    [OWNER_HEADER]: pluginId,
-                },
-            }),
-        );
-    }
-}
-
-/** Drop every cached file of a plugin (uninstall). */
+/** Drop every cached file of a plugin (uninstall). Built-in plugins have no
+ *  cached files, so this is a no-op for them. */
 export async function deletePluginFiles(pluginId: string): Promise<void> {
     const cache = await openCache();
     if (!cache) return;
@@ -109,34 +57,25 @@ export async function deletePluginFiles(pluginId: string): Promise<void> {
     }
 }
 
-/** quark.assets for one plugin. `source` is null for built-ins (no files). */
+/** quark.assets for one plugin. Built-in plugins have no asset files, so every
+ *  access throws. */
 export function createAssetAccess(
     pluginId: string,
-    files: ManifestFile[] | undefined,
-    source: PluginFileSource | null,
+    _files: ManifestFile[] | undefined,
+    _source: PluginFileSource | null,
 ) {
     const find = (path: string): ManifestFile => {
-        const f = files?.find((x) => x.path === path);
-        if (!f)
-            throw new Error(`"${path}" isn't in the plugin's manifest assets`);
-        if (!source) throw new Error("built-in plugins have no asset files");
-        return f;
+        throw new Error(`"${path}" isn't in the plugin's manifest assets`);
     };
     return {
-        get: async (path: string) => {
-            const bytes = await readLocalPluginFile(pluginId, find(path).path);
-            return bytes;
+        get: async (_path: string) => {
+            const f = find(_path);
+            throw new Error("built-in plugins have no asset files");
         },
-        url: async (path: string, type = "application/octet-stream") => {
-            const bytes = await readLocalPluginFile(pluginId, find(path).path);
-            return URL.createObjectURL(new Blob([bytes], { type }));
+        url: async (_path: string, _type = "application/octet-stream") => {
+            const f = find(_path);
+            throw new Error("built-in plugins have no asset files");
         },
-        cached: async (path: string) => {
-            const cache = await openCache();
-            if (!cache) return false;
-            return !!(await cache.match(
-                localFileUrl(pluginId, find(path).path),
-            ));
-        },
+        cached: async (_path: string) => false,
     };
 }

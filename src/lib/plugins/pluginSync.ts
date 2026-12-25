@@ -3,8 +3,7 @@
  * (com.fatihertem.quark.plugins). No SDK/DOM/localStorage imports — the boot
  * glue feeds it a plain snapshot and hands the parsed result to the manager UI.
  *
- * The remote plugin repo feature was removed; sync now only covers built-ins
- * and local plugins.
+ * The remote plugin repo feature was removed; sync now only covers built-ins.
  */
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
@@ -13,7 +12,7 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 
 export interface PluginSyncEntry {
     enabled: boolean;
-    source: "builtin" | "local";
+    source: "builtin";
     version?: string;
     autoUpdate?: boolean;
     settings?: Record<string, unknown>;
@@ -63,8 +62,7 @@ export function parseSyncPayload(raw: unknown): PluginSyncPayload | null {
         for (const [id, rawEntry] of Object.entries(raw.plugins)) {
             if (!isPlainObject(rawEntry)) continue;
             if (typeof rawEntry.enabled !== "boolean") continue;
-            if (rawEntry.source !== "builtin" && rawEntry.source !== "local")
-                continue;
+            if (rawEntry.source !== "builtin") continue;
             const entry: PluginSyncEntry = {
                 enabled: rawEntry.enabled,
                 source: rawEntry.source,
@@ -85,10 +83,10 @@ export interface PullSummary {
     toEnable: string[];
     toDisable: string[];
     settingsChanges: string[];
-    /** Plugins the pull can't bring here (no local source to install from). */
+    /** Plugins the pull can't bring here (none — built-ins are always installed). */
     notInstalledHere: {
         id: string;
-        source: "builtin" | "local";
+        source: "builtin";
     }[];
     autoUpdateChange: boolean | null;
     autoUpdateOverrides: { id: string; value: boolean }[];
