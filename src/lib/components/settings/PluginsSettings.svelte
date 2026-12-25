@@ -13,8 +13,6 @@
         enablePlugin,
         disablePlugin,
         uninstallPlugin,
-        loadLocalFolder,
-        reloadLocalPlugin,
         disableAllPlugins,
         pushPluginSync,
         getPullSummary,
@@ -35,23 +33,8 @@
         type PullSummary,
         type PluginSyncPayload,
     } from "$lib/plugins/pluginSync";
-    import {
-        filesFromDirectory,
-        filesFromList,
-    } from "$lib/plugins/localPlugin";
-    import { canPickDirectory, pickDirectory } from "$lib/plugins/localHandles";
-    import {
-        canPickAndroidFolder,
-        pickAndroidFolder,
-    } from "$lib/plugins/androidFolder";
     import ToggleSwitch from "$lib/components/ui/ToggleSwitch.svelte";
-    import {
-        Settings,
-        Trash2,
-        RefreshCw,
-        Power,
-        TriangleAlert,
-    } from "lucide-svelte";
+    import { Settings, RefreshCw, Power, TriangleAlert } from "lucide-svelte";
     import PluginSettingsForm from "$lib/components/settings/PluginSettingsForm.svelte";
     import {
         interfaceState,
@@ -217,111 +200,6 @@
 
     // Remove is irreversible, so the trash button only arms an inline
     // Cancel/Remove step (audit UX-10); the second click uninstalls.
-    let removePending = $state<string | null>(null);
-    let removeError = $state<Record<string, string>>({});
-    async function remove(id: string) {
-        removePending = null;
-        busy[id] = true;
-        delete removeError[id];
-        try {
-            await uninstallPlugin(id);
-        } catch (err) {
-            removeError[id] =
-                err instanceof Error && err.message
-                    ? t("pluginsSettings.couldnTRemovePlugin", {
-                          message: err.message,
-                      })
-                    : t("pluginsSettings.couldnTRemovePlugin2");
-        } finally {
-            busy[id] = false;
-        }
-    }
-
-    // Local-folder plugins (development)
-    let localError = $state("");
-    let localBusy = $state<string | null>(null); // plugin id, or "" while picking
-    let folderInput: HTMLInputElement | undefined = $state();
-    // The plugin a folder pick is for (a reload), or undefined for a new load.
-    let pickFor: string | undefined;
-
-    async function loadFolder(
-        files: Map<string, Blob>,
-        handle?: FileSystemDirectoryHandle,
-        androidTree?: string,
-    ) {
-        const res = await loadLocalFolder(files, {
-            handle,
-            androidTree,
-            expectedId: pickFor,
-        });
-        if (res.error) localError = res.error;
-    }
-
-    /** Ask for the plugin's folder (or a folder holding several). Where the browser can keep a handle to it,
-     *  later reloads need no picking. */
-    async function chooseFolder(forId?: string) {
-        localError = "";
-        pickFor = forId;
-        if (canPickAndroidFolder()) {
-            localBusy = forId ?? "";
-            try {
-                const picked = await pickAndroidFolder();
-                if (picked)
-                    await loadFolder(picked.files, undefined, picked.uri);
-            } catch (e) {
-                localError = (e as Error).message;
-            } finally {
-                localBusy = null;
-            }
-            return;
-        }
-        if (!canPickDirectory()) {
-            folderInput?.click();
-            return;
-        }
-        localBusy = forId ?? "";
-        try {
-            const handle = await pickDirectory();
-            await loadFolder(await filesFromDirectory(handle), handle);
-        } catch (e) {
-            if ((e as Error).name !== "AbortError")
-                localError = (e as Error).message;
-        } finally {
-            localBusy = null;
-        }
-    }
-
-    async function onFolderInput(
-        e: Event & { currentTarget: HTMLInputElement },
-    ) {
-        const input = e.currentTarget;
-        const list = input.files;
-        if (list?.length) {
-            localBusy = pickFor ?? "";
-            try {
-                await loadFolder(filesFromList(list));
-            } finally {
-                localBusy = null;
-            }
-        }
-        input.value = ""; // picking the same folder again must still fire
-    }
-
-    async function reloadLocal(id: string) {
-        localError = "";
-        localBusy = id;
-        try {
-            const res = await reloadLocalPlugin(id);
-            if (res.needsPick) {
-                localBusy = null;
-                await chooseFolder(id);
-            } else if (!res.ok) {
-                localError = res.error ?? t("pluginsSettings.installFailed");
-            }
-        } finally {
-            localBusy = null;
-        }
-    }
 
     async function disableAll() {
         await disableAllPlugins();
@@ -495,9 +373,6 @@
                                 </p>
                                 <p class="text-xs text-quark-textMuted">
                                     v{p.version} · {p.author}
-                                    {#if p.source === "local"}
-                                        · {t("pluginsSettings.localFolder")}
-                                    {/if}
                                 </p>
                                 {#if p.error}
                                     <div
@@ -581,102 +456,11 @@
                                         ? t("pluginsSettings.working")
                                         : undefined}
                                 />
-                                {#if p.source === "local"}
-                                    <button
-                                        type="button"
-                                        onclick={() => reloadLocal(p.id)}
-                                        disabled={localBusy !== null}
-                                        title={t(
-                                            "pluginsSettings.reloadFromFolder",
-                                        )}
-                                        class="px-2 py-1 rounded text-xs font-semibold text-quark-accent hover:bg-quark-messageHover transition-colors disabled:opacity-50"
-                                    >
-                                        {localBusy === p.id
-                                            ? t("pluginsSettings.reloading")
-                                            : t("pluginsSettings.reload")}
-                                    </button>
-                                {:else if p.source !== "builtin"}
-                                    {#if removePending === p.id}
-                                        <button
-                                            type="button"
-                                            onclick={() =>
-                                                (removePending = null)}
-                                            class="px-2 py-1 rounded text-xs text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-messageHover transition-colors"
-                                        >
-                                            {t("common.cancel")}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onclick={() => remove(p.id)}
-                                            aria-label={t(
-                                                "pluginsSettings.confirmRemove",
-                                                { name: p.name },
-                                            )}
-                                            class="px-2 py-1 rounded text-xs text-white bg-quark-danger hover:bg-quark-dangerHover transition-colors"
-                                        >
-                                            {t("common.remove")}
-                                        </button>
-                                    {:else}
-                                        <button
-                                            type="button"
-                                            onclick={() =>
-                                                (removePending = p.id)}
-                                            disabled={busy[p.id]}
-                                            title={t(
-                                                "pluginsSettings.removePlugin",
-                                            )}
-                                            aria-label={t(
-                                                "pluginsSettings.remove",
-                                                { name: p.name },
-                                            )}
-                                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-danger hover:bg-quark-messageHover transition-colors disabled:opacity-50"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    {/if}
-                                {/if}
                             </div>
                         </div>
                     {/each}
                 </div>
             {/if}
-        </section>
-
-        <!-- Local folder (plugin development) -->
-        <section>
-            <p
-                class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-3"
-            >
-                {t("pluginsSettings.localFolder")}
-            </p>
-            <div class="p-3 rounded bg-quark-backgroundTertiary space-y-3">
-                <p class="text-xs text-quark-textPrimary font-medium">
-                    {t("pluginsSettings.loadFromFolder")}
-                </p>
-                <p class="text-xs text-quark-textMuted">
-                    {t("pluginsSettings.loadFromFolderHint")}
-                </p>
-                <input
-                    bind:this={folderInput}
-                    type="file"
-                    webkitdirectory
-                    multiple
-                    class="hidden"
-                    onchange={onFolderInput}
-                />
-                <button
-                    type="button"
-                    onclick={() => chooseFolder()}
-                    disabled={localBusy !== null}
-                    class="px-3 py-1.5 rounded text-sm font-semibold bg-quark-accent hover:bg-quark-accentHover text-white transition-colors disabled:opacity-50"
-                    >{t("pluginsSettings.chooseFolder")}</button
-                >
-                {#if localError}
-                    <p class="text-xs text-quark-danger" role="alert">
-                        {localError}
-                    </p>
-                {/if}
-            </div>
         </section>
 
         <!-- Actions -->

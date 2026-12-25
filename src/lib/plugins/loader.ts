@@ -19,10 +19,9 @@ export interface LoaderHostOps {
 
 export interface LoadablePlugin {
     manifest: Manifest;
-    source: "builtin" | "local";
-    /** Resolve the plugin's module. Built-in: the bundled module. Local: the
-     *  stored copy of the picked folder → blob-import. Injected so tests
-     *  supply a fake. */
+    source: "builtin";
+    /** Resolve the plugin's module. Built-in: the bundled module. Injected so
+     *  tests supply a fake. */
     load(): Promise<PluginModule>;
 }
 
@@ -92,11 +91,7 @@ export function createPluginLoader(ops: LoaderHostOps): PluginLoader {
     }
 
     async function bootLoad(plugins: LoadablePlugin[]): Promise<void> {
-        const ordered = [...plugins].sort((a, b) => {
-            const rank = (s: string) => (s === "builtin" ? 0 : 1);
-            return rank(a.source) - rank(b.source);
-        });
-        for (const p of ordered) {
+        for (const p of plugins) {
             await enable(p);
         }
     }

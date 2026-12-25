@@ -2,7 +2,7 @@ import type { Manifest } from "./manifest";
 
 export interface PersistedPluginEntry {
     enabled: boolean;
-    source: "builtin" | "local";
+    source: "builtin";
     manifest?: Manifest;
     autoUpdate?: boolean;
 }
@@ -40,7 +40,7 @@ export function parsePersistedState(raw: string | null): PersistedPluginState {
         const enabled = rawEntry.enabled;
         const source = rawEntry.source;
         if (typeof enabled !== "boolean") continue;
-        if (source !== "builtin" && source !== "local") continue;
+        if (source !== "builtin") continue;
         const entry: PersistedPluginEntry = { enabled, source };
         if (isPlainObject(rawEntry.manifest))
             entry.manifest = rawEntry.manifest as unknown as Manifest;

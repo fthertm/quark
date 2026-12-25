@@ -76,7 +76,8 @@ dev server does not prove CSP behaviour. Test against the built output.
   injecting state out of band, call `ensureRoomCryptoConfigured(room)`; gate on
   the encryptor map, not `isEncryptionEnabledInRoom()`.
 - **Plugins.** `src/lib/plugins/` extends the app but never gates rendering of
-  inbound events. They use the `quark` host API; only `hostApi.ts` and
+  inbound events. Only built-in plugins ship (local/folder-loaded support
+  removed); they use the `quark` host API; only `hostApi.ts` and
   `pluginBoot.ts` touch `client.ts`.
 - **Runtime config.** The web/PWA build fetches `/config.json` at startup (see
   `OPS.md`). Electron and Android never read it. One static build, SPA fallback
