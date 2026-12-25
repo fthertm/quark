@@ -13,8 +13,8 @@ import {
 
 describe("themePreset", () => {
     describe("BUILTIN_PRESETS", () => {
-        it("has exactly 6 built-in presets", () => {
-            expect(BUILTIN_PRESETS).toHaveLength(6);
+        it("has exactly 5 built-in presets", () => {
+            expect(BUILTIN_PRESETS).toHaveLength(5);
         });
 
         it("includes Default Dark with base dark and empty colors", () => {
@@ -74,13 +74,12 @@ describe("themePreset", () => {
     describe("orderedPresetNames", () => {
         it("returns only built-in names when no custom presets exist", () => {
             const names = orderedPresetNames({});
-            expect(names).toHaveLength(6);
+            expect(names).toHaveLength(5);
             expect(names[0]).toBe("Default Dark");
             expect(names[1]).toBe("Default Light");
             expect(names[2]).toBe("Default AMOLED");
-            expect(names[3]).toBe("Forest");
-            expect(names[4]).toBe("Midnight");
-            expect(names[5]).toBe("Rose");
+            expect(names[3]).toBe("Catppuccin Mocha");
+            expect(names[4]).toBe("Catppuccin Latte");
         });
 
         it("returns built-ins first, then custom presets in alphabetical order", () => {
@@ -90,16 +89,15 @@ describe("themePreset", () => {
                 Beta: { base: "amoled" as const, colors: {} },
             };
             const names = orderedPresetNames(customs);
-            expect(names).toHaveLength(9);
+            expect(names).toHaveLength(8);
             expect(names[0]).toBe("Default Dark");
             expect(names[1]).toBe("Default Light");
             expect(names[2]).toBe("Default AMOLED");
-            expect(names[3]).toBe("Forest");
-            expect(names[4]).toBe("Midnight");
-            expect(names[5]).toBe("Rose");
-            expect(names[6]).toBe("Alpha");
-            expect(names[7]).toBe("Beta");
-            expect(names[8]).toBe("Zulu");
+            expect(names[3]).toBe("Catppuccin Mocha");
+            expect(names[4]).toBe("Catppuccin Latte");
+            expect(names[5]).toBe("Alpha");
+            expect(names[6]).toBe("Beta");
+            expect(names[7]).toBe("Zulu");
         });
     });
 
