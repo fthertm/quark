@@ -890,7 +890,7 @@
         if (scrollEl) {
             const abortPin = () => {
                 stopScrollIntoView();
-                catchUpContextView();
+                settleAtPosition();
             };
             const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
             const elRef = scrollEl;
@@ -913,10 +913,19 @@
         scrollStopTimeout = setTimeout(() => {
             target.classList.remove("message-highlight");
             stopScrollIntoView();
-            // A short context window can sit near the bottom without ever
-            // scrolling, so onScroll would never page it forward.
-            catchUpContextView();
+            settleAtPosition();
         }, 2000);
+    }
+
+    // A jump or the unread divider's hold has let go of the view. No scroll
+    // event need follow, so do here what onScroll would: page a window that
+    // ends on screen towards the present, and read the room if its newest
+    // message is showing. Otherwise it stayed unread until the user scrolled.
+    function settleAtPosition() {
+        isAtBottom = measureAtBottom();
+        captureScrollAnchor();
+        if (isAtBottom && atLiveEdge()) markAsReadIfDisplayable();
+        catchUpContextView();
     }
 
     /** Where `el` sits in the scrolled content, independent of scrolling. */
@@ -1788,9 +1797,7 @@
             // Something else (a jump, a room switch) already took over.
             if (intervalId !== hold) return;
             stopScrollIntoView();
-            isAtBottom = measureAtBottom();
-            captureScrollAnchor();
-            if (isAtBottom && atLiveEdge()) markAsReadIfDisplayable();
+            settleAtPosition();
         };
         for (const type of inputs)
             el.addEventListener(type, userTookOver, { passive: true });
