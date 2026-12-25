@@ -32,7 +32,7 @@
         "build:app-audio": "node scripts/build-app-audio.mjs",
         "build:share-capture": "node scripts/build-share-capture.mjs",
         "build:media-session": "node scripts/build-media-session.mjs",
-        "test:electron": "node --test electron/nativeShare.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/idleCollect.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs electron/restartWindowState.test.cjs",
+        "test:electron": "node --test electron/installerScript.test.cjs electron/nativeShare.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/idleCollect.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs electron/restartWindowState.test.cjs",
         "test": "vitest run",
         "test:watch": "vitest",
         "dev:https": "vite dev --mode https --port 5443 --strictPort"
