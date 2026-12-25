@@ -3972,6 +3972,7 @@
                         use:bodyImageGallery={{ onOpen: openBodyGallery }}
                         dir="auto"
                         class="message-body text-sm text-quark-textPrimary leading-relaxed break-words"
+                        class:emoji-only={emojiOnly}
                         class:opacity-50={isPending}
                         class:text-quark-textMuted={awaitingHiddenEdit}
                         aria-label={awaitingHiddenEdit
