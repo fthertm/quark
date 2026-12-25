@@ -63,53 +63,57 @@ export interface BuiltinPreset {
 }
 
 /**
- * The built-in presets, ordered: Dark, Light, AMOLED, then the curated
- * themes ported from the plugin repo (Forest, Midnight, Rose).
- * Read-only, undeletable. The first three are base-only (no color
- * overrides); the curated ones carry color overrides.
+ * The built-in presets, ordered: Dark, Light, AMOLED, then Catppuccin
+ * Mocha and Catppuccin Latte. Read-only, undeletable. The first three are
+ * base-only (no color overrides); the curated ones carry color overrides.
  */
 export const BUILTIN_PRESETS: readonly BuiltinPreset[] = [
     { name: "Default Dark", base: "dark", colors: {} },
     { name: "Default Light", base: "light", colors: {} },
     { name: "Default AMOLED", base: "amoled", colors: {} },
     {
-        name: "Forest",
+        name: "Catppuccin Mocha",
         base: "dark",
         colors: {
-            accent: "#4fbf7f",
-            background: "#16211b",
-            backgroundSecondary: "#101a15",
-            backgroundTertiary: "#0b120e",
-            backgroundHover: "#1d2c24",
-            backgroundSelected: "#25382d",
-            divider: "#2f4538",
+            accent: "#cba6f7",
+            background: "#181825",
+            backgroundSecondary: "#1e1e2e",
+            backgroundTertiary: "#11111b",
+            backgroundHover: "#1e1e2e",
+            backgroundSelected: "#cba6f7",
+            textPrimary: "#cdd6f4",
+            textSecondary: "#bac2de",
+            textMuted: "#bac2de",
+            danger: "#f38ba8",
+            positive: "#a6e3a1",
+            mention: "#cba6f7",
+            link: "#cba6f7",
+            warning: "#fab387",
+            divider: "#45475a",
         },
+        author: "Catppuccin / Shea",
     },
     {
-        name: "Midnight",
-        base: "dark",
+        name: "Catppuccin Latte",
+        base: "light",
         colors: {
-            accent: "#7c8cff",
-            background: "#0f1220",
-            backgroundSecondary: "#0b0e1a",
-            backgroundTertiary: "#070914",
-            backgroundHover: "#171b30",
-            backgroundSelected: "#1e2340",
-            divider: "#262b47",
+            accent: "#8839ef",
+            background: "#e6e9ef",
+            backgroundSecondary: "#eff1f5",
+            backgroundTertiary: "#e6e9ef",
+            backgroundHover: "#eff1f5",
+            backgroundSelected: "#8839ef",
+            textPrimary: "#4c4f69",
+            textSecondary: "#5c5f77",
+            textMuted: "#5c5f77",
+            danger: "#d20f39",
+            positive: "#40a02b",
+            mention: "#8839ef",
+            link: "#8839ef",
+            warning: "#fe640b",
+            divider: "#bcc0cc",
         },
-    },
-    {
-        name: "Rose",
-        base: "dark",
-        colors: {
-            accent: "#ff6b9a",
-            background: "#261a20",
-            backgroundSecondary: "#1e1419",
-            backgroundTertiary: "#150d11",
-            backgroundHover: "#31222a",
-            backgroundSelected: "#3b2a33",
-            divider: "#4a3540",
-        },
+        author: "Catppuccin / Shea",
     },
 ] as const;
 

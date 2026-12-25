@@ -54,6 +54,8 @@ describe("a deployment's theme as the default preset", () => {
             "Default Dark",
             "Default Light",
             "Default AMOLED",
+            "Catppuccin Mocha",
+            "Catppuccin Latte",
         ]);
     });
 });
