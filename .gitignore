@@ -57,6 +57,7 @@ Thumbs.db
 .claude/
 .pi-subagents
 .omp/
+opencode.json
 scripts/fastenhancer/target/
 
 # Local secrets (web bundle signing key)
