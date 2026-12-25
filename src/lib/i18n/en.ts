@@ -2127,6 +2127,8 @@ export const en = {
     "pluginsSettings.pushToAccount": "Push to account",
     "pluginsSettings.pullFromAccount": "Pull from account",
     "pluginsSettings.thisPullWill": "This pull will:",
+    "pluginsSettings.couldNotInstall":
+        "Applied, but these plugins could not be installed: {join}",
     "pluginsSettings.enable": "Enable: {join}",
     "pluginsSettings.disable": "Disable: {join}",
     "pluginsSettings.updateSettingsFor": "Update settings for: {join}",

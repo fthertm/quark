@@ -60,6 +60,8 @@ export interface BuiltinPreset {
     /** Only a deployment's own theme has these. */
     font?: ThemeFont;
     css?: string;
+    /** Attribution for bundled curated presets. */
+    author?: string;
 }
 
 /**
