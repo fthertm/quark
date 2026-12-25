@@ -1,10 +1,7 @@
 <script lang="ts">
     import { t } from "$lib/i18n";
     import { Image as ImageIcon, MessageSquare } from "lucide-svelte";
-    import {
-        currentImageLimits,
-        settingsState,
-    } from "$lib/stores/settings.svelte";
+    import { currentImageLimits } from "$lib/stores/settings.svelte";
     import { untrack } from "svelte";
     import type { Room } from "matrix-js-sdk";
     import {
@@ -98,9 +95,8 @@
     // other item lets go of it at once.
     let liveIds = new Set<string>();
 
-    // Every count, grid and empty state below reads the visible set, so
-    // hiding widget invites shrinks them all at once.
-    const split = $derived(splitMediaItems(visibleItems(items)));
+    // Every count, grid and empty state below reads the same split.
+    const split = $derived(splitMediaItems(items));
     const visible = $derived(tab === "media" ? split.visual : split.files);
     const hasMore = $derived(!exhausted);
 

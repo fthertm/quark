@@ -83,11 +83,6 @@ contextBridge.exposeInMainWorld("desktop", {
         fetch: (url, mode) =>
             ipcRenderer.invoke("link-page:fetch", String(url), String(mode)),
     },
-    // Plugin branch -> SHA through the git ref advertisement (gitRefs.cjs).
-    gitRefs: {
-        fetch: (owner, repo) =>
-            ipcRenderer.invoke("git-refs:fetch", String(owner), String(repo)),
-    },
     // Room widget surfaces (widgetSurfaces.cjs): views the page places over
     // a slot in this window or in a widget pop-out / PiP window.
     widgetSurface: {
