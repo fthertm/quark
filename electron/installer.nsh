@@ -8,8 +8,18 @@
 ; encode-crash locks.
 ;
 ; Instead, signal the running instance to quit cleanly via --quit-for-update,
-; wait up to ~5s for it to exit on its own, and only then fall back to force-
-; killing the process tree and any native capture/audio helper executables.
+; wait for it to exit on its own, and only then fall back to force-killing it
+; and any native capture/audio helper executables.
+;
+; Never pass /T to taskkill here. An in-app update starts this installer from
+; Quark.exe, so the installer is part of Quark's process tree and /T kills it too
+; (the PID filter only applies to the /IM matches, not to their children): Quark
+; closed, nothing was installed, and the next launch was the old version again.
+; /IM already matches every Quark.exe process, children included.
+;
+; Run taskkill through cmd: nsExec starts it directly, without expanding
+; %USERNAME%, and a filter on that literal text matches nothing (and still exits
+; 0), so the installer went on with Quark running and its files in use.
 
 !ifndef QUARK_FIND_APP_DEFINED
 !define QUARK_FIND_APP_DEFINED
@@ -29,12 +39,14 @@
   !insertmacro QUARK_FIND_APP $R0
   ${If} $R0 == 0
     DetailPrint "$(appClosing)"
-    ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+    ; An in-app update (--updated) is started by a Quark that is already quitting.
+    ${IfNot} ${isUpdated}
+    ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --quit-for-update'
       Pop $0
     ${EndIf}
 
-    ; Wait up to 5 seconds (20 x 250ms) for Quark to flush and exit cleanly.
+    ; Wait at least 5 seconds (20 x 250ms, plus tasklist) for a clean exit.
     StrCpy $R1 0
     ${Do}
       Sleep 250
@@ -45,32 +57,41 @@
       IntOp $R1 $R1 + 1
     ${LoopWhile} $R1 < 20
 
-    ; Still running (hung or elevated): force-terminate the process tree.
+    ; Still running (hung or elevated): force-terminate every Quark.exe.
     ${If} $R0 == 0
       !ifdef INSTALL_MODE_PER_ALL_USERS
-        nsExec::Exec 'taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $9"'
+        nsExec::Exec 'taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $9"'
       !else
-        nsExec::Exec 'taskkill /F /T /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $9" /FI "USERNAME eq %USERNAME%"'
+        nsExec::Exec '"$CmdPath" /C taskkill /F /IM "${APP_EXECUTABLE_FILENAME}" /FI "PID ne $9" /FI "USERNAME eq %USERNAME%"'
       !endIf
       Pop $0
-      Sleep 500
+      ; Let Windows release the files of the processes just killed.
+      StrCpy $R1 0
+      ${Do}
+        Sleep 250
+        !insertmacro QUARK_FIND_APP $R0
+        ${If} $R0 != 0
+          ${Break}
+        ${EndIf}
+        IntOp $R1 $R1 + 1
+      ${LoopWhile} $R1 < 20
     ${EndIf}
   ${EndIf}
 
   ; Ensure native capture/audio helper binaries are not holding file locks.
   !ifdef INSTALL_MODE_PER_ALL_USERS
-    nsExec::Exec 'taskkill /F /IM quark-share.exe'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-share.exe'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM quark-app-audio.exe'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-app-audio.exe'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM quark-media.exe'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-media.exe'
     Pop $0
   !else
-    nsExec::Exec 'taskkill /F /IM quark-share.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-share.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM quark-app-audio.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-app-audio.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
-    nsExec::Exec 'taskkill /F /IM quark-media.exe /FI "USERNAME eq %USERNAME%"'
+    nsExec::Exec '"$CmdPath" /C taskkill /F /IM quark-media.exe /FI "USERNAME eq %USERNAME%"'
     Pop $0
   !endIf
 !macroend
