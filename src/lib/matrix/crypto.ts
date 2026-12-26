@@ -1130,7 +1130,25 @@ export function isRoomEncrypted(room: Room | null | undefined): boolean {
  */
 export async function isRoomEncryptedForSend(roomId: string): Promise<boolean> {
     const client = getClient();
-    if (isRoomEncrypted(client?.getRoom(roomId))) return true;
+    const room = client?.getRoom(roomId);
+    if (isRoomEncrypted(room)) return true;
+    const crypto = client?.getCrypto();
+    if (room && crypto) {
+        // Build this session's encryptor map from any locally available state
+        // (state event, persisted crypto-store settings, server) before
+        // deciding. isEncryptionEnabledInRoom reads only the persisted
+        // algorithm: it can miss an encrypted room whose m.room.encryption the
+        // server omitted from sync, so gate on the encryptor map instead
+        // (AGENTS.md). A room that still can't be configured fails closed at
+        // send time.
+        await ensureRoomCryptoConfigured(room);
+        if (
+            (crypto as { roomEncryptors?: Record<string, unknown> })
+                .roomEncryptors?.[roomId]
+        ) {
+            return true;
+        }
+    }
     try {
         return (
             (await client?.getCrypto()?.isEncryptionEnabledInRoom(roomId)) ===

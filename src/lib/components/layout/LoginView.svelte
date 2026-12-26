@@ -538,7 +538,7 @@
     }
 
     function handleLoginCallback(rawUrl: string) {
-        const oauthResult = readOAuthCallback(rawUrl);
+        const oauthResult = readOAuthCallback(rawUrl, auth.userId);
         if (oauthResult) {
             stripSsoParamsFromUrl();
             void handleOAuthResult(oauthResult);
