@@ -157,53 +157,6 @@ declare global {
          *  arbitrates screen-share source selection. */
         desktop?: {
             showWindow?: () => void;
-            /** Settings > Messages > GIFs: the GIFs favourited in the Discord
-             *  desktop app on this machine (electron, read-only). Discord's
-             *  links are unverified: the renderer checks each one. */
-            discordFavourites?: {
-                read: () => Promise<
-                    import("$lib/utils/discordFavourites").DiscordFavouritesResult
-                >;
-                /** Fresh signed links for Discord attachment links, from the
-                 *  user's refresh service (electron/discordAttachments.cjs). */
-                refresh?: (
-                    serviceUrl: string,
-                    urls: string[],
-                    /** Shared key sent as `k`. Empty means none. */
-                    key?: string,
-                ) => Promise<
-                    | { ok: true; refreshed: Record<string, string> }
-                    | {
-                          ok: false;
-                          error:
-                              | "bad-proxy-url"
-                              | "unreachable"
-                              | "forbidden"
-                              | "rate-limited"
-                              | "http-error"
-                              | "bad-response";
-                          status?: number;
-                      }
-                >;
-                /** Downloads one refreshed Discord attachment in main. */
-                download?: (url: string) => Promise<
-                    | {
-                          ok: true;
-                          data: Uint8Array;
-                          contentType: string;
-                          name: string;
-                      }
-                    | {
-                          ok: false;
-                          error:
-                              | "bad-url"
-                              | "unreachable"
-                              | "http-error"
-                              | "too-large";
-                          status?: number;
-                      }
-                >;
-            };
             /** Link previews, fetched in main with a bot-style User-Agent
              *  (electron/linkPage.cjs). Null on any failure or non-public host. */
             linkPage?: {

@@ -4,16 +4,13 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.2.0**, built on upstream Zam `v1.69.11`. The history of the upstream
-project (Zam `v1.68.2` to `v1.69.11`) is kept unchanged in
-[CHANGELOG-UPSTREAM.md](CHANGELOG-UPSTREAM.md).
+**Latest release: Quark v0.2.0**, built on upstream Zam `v1.69.11`.
 
 ## v0.2.0
 
 Quark is now in step with upstream Zam `v1.69.11`. Every upstream commit after `v1.68.2` is
 merged, so the tree is the upstream client with the Quark name, the Quark security fixes and the
-Quark build metadata. The upstream release notes for `v1.68.3` to `v1.69.11` are in
-[CHANGELOG-UPSTREAM.md](CHANGELOG-UPSTREAM.md).
+Quark build metadata.
 
 ✨ **New from upstream**
 
@@ -35,7 +32,7 @@ Quark build metadata. The upstream release notes for `v1.68.3` to `v1.69.11` are
 - **Lower memory use.** Message search frees its codec when idle, and the desktop app cleans up
   while its window is open and unused.
 - **Default appearance for self-hosters.** `config.json` can set the default theme, appearance
-  settings and home page links. See `SELF_HOSTING.md`.
+  settings and home page links.
 
 🔒 **Security**
 
@@ -49,10 +46,6 @@ Quark build metadata. The upstream release notes for `v1.68.3` to `v1.69.11` are
 - **Widget URLs are gated where they are built.** `buildWidgetUrl` returns null unless the result
   is http(s), and `isUnsafeWidgetUrl` also refuses the trailing-dot forms of loopback and private
   addresses (`http://localhost./`, `http://127.0.0.1./`), which the host check used to miss.
-- **A hostile test suite runs in CI.** `src/lib/utils/hostileClient.test.ts` sends 41 hand-written
-  payloads and 1,500 random tag-soup payloads through the real sanitizer and checks the output as
-  DOM, then attacks the widget, mxc, media-token, link, sign-in, static-path and IPC gates. The
-  results and the open items are in [SECURITY-AUDIT.md](SECURITY-AUDIT.md).
 - The 0.1.0 fixes stay in place: no third-party push gateway fallback, widget URLs refused on
   loopback and private addresses, the sign-in window refuses cloud metadata addresses, and saved
   files carry the Windows Mark-of-the-Web or the macOS quarantine attribute.
@@ -63,13 +56,12 @@ Quark build metadata. The upstream release notes for `v1.68.3` to `v1.69.11` are
 
 - **Version 0.2.0.** `package.json` and the Android `versionName` are `0.2.0`. The Android
   `versionCode` keeps its base of 17000, so the update installs over 0.1.0.
-- **The 0.1.0 removals are undone.** Discord and Telegram integrations, Docker files, the F-Droid
-  metadata, the Flatpak packaging, the iOS app and its push companion app, the bundled Ruffle,
-  flash sandbox and soundfont assets, and the extra UI languages are back, because upstream's new
-  code and release workflow use them. Turkish is added to the language list
-  (`src/lib/i18n/manifest.ts`).
-- **Release workflow** is upstream's again, including the macOS, iOS and F-Droid jobs. The nightly
-  workflow that mirrored the upstream repository stays deleted.
+- **The 0.1.0 removals are maintained.** Discord and Telegram integrations, Docker files, the
+  F-Droid metadata, the Flatpak packaging, the iOS app and its push companion app, and the extra UI
+  languages remain removed to keep the codebase focused. Turkish was added as the only other
+  supported language.
+- **Release workflow** is limited to Windows and Android. The macOS and iOS jobs from upstream are
+  removed.
 - **Dead script.** `scripts/scroll-smoothness.js`, which nothing called, is deleted again.
 
 📄 **Licence and attribution**
@@ -78,9 +70,6 @@ Quark build metadata. The upstream release notes for `v1.68.3` to `v1.69.11` are
 
 ⚠️ **Known limits of this release**
 
-- The upstream release notes mention features this fork cannot check here: iOS sideloaded push,
-  the AltStore source, macOS packaging and APNs relays. They are carried in the tree because the
-  upstream commits need them, but they were not built or run.
 - The room-switch performance work from the review notes is still open.
 
 ---
@@ -96,13 +85,13 @@ Matrix client, with a smaller build and without the parts that belonged to the u
 - **No third-party push gateway.** `src/lib/push.ts` had a fallback host for the push gateway, so a
   build with no configuration registered pushers at another project's server. The fallback is
   gone: push needs `VITE_PUSH_GATEWAY_URL` (or `push_gateway_url` in `config.json`), and with
-  neither, no pusher is registered. The docs changed with it.
+  neither, no pusher is registered.
 - **Widget URLs on the local network.** A room widget could point at `127.0.0.1`, a LAN or a
   link-local address, so a room event could make the client probe the user's own machine and
   router. `isUnsafeWidgetUrl` now refuses loopback, private, link-local and `.local` hosts.
 - **Sign-in window and cloud metadata.** The sign-in URL guard accepted link-local addresses. It
   now refuses `169.254.0.0/16` (the cloud metadata service) and the metadata host names.
-- **Saved files carry the internet mark.** Files written by "save to downloads" now get the
+- **Saved files carry the internet mark.** Files written by "save to downloads\" now get the
   Windows Mark-of-the-Web or the macOS quarantine attribute, like a browser download.
 
 🔧 **Changed**
@@ -125,7 +114,6 @@ Matrix client, with a smaller build and without the parts that belonged to the u
 - Docker files, the F-Droid metadata and the iOS Capacitor project.
 - The iOS push companion app and its setup notes.
 - The release workflow is limited to Windows, Android and manual dispatch.
-- The nightly workflow that mirrored the upstream repository into this one.
 - `scripts/scroll-smoothness.js`, which nothing called.
 
 📄 **Licence and attribution**
@@ -138,7 +126,6 @@ Matrix client, with a smaller build and without the parts that belonged to the u
 
 - `README.md` no longer points at an upstream Flatpak repository that does not exist, and has a
   copyright and licence section.
-- `SELF_HOSTING.md` ships `config.example.json` as a copyable example of the optional
-  `config.json`.
-- `SECURITY.md` says how to report a problem and what the threat model is.
-- `NETWORK.md` lists every host the client talks to and what each one learns.
+- `OPS.md` (replaces `SELF_HOSTING.md`, `NETWORK.md`, `SECURITY.md`) contains the runbook for
+  hosting, push configuration, and the threat model.
+

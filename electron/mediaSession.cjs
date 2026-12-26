@@ -457,8 +457,7 @@ const PROPS_IFACE = "org.freedesktop.DBus.Properties";
 // macOS: ungive/mediaremote-adapter streams the system's now-playing info,
 // which is the only way to see players without a scripting dictionary. It
 // loads the private MediaRemote framework through /usr/bin/perl, a platform
-// binary that mediaremoted still lets read now playing data. The script and
-// framework are built by scripts/build-mediaremote-adapter.mjs.
+// binary that mediaremoted still lets read now playing data.
 const MACOS_PLAYERS = new Map([
     ["com.spotify.client", { id: "spotify", name: "Spotify" }],
     ["com.apple.Music", { id: "music", name: "Music" }],
@@ -766,8 +765,7 @@ function startMacos({ diff, status, log, mediaDir }) {
  * manifest must grant org.mpris.MediaPlayer2.* for players to be visible. `fetch` (net.fetch in
  * the app) is what cover art from i.scdn.co is downloaded with; without it only
  * file:// art is read. `mediaDir` is the folder holding quark-media.exe on
- * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter
- * (scripts/build-mediaremote-adapter.mjs).
+ * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter.
  */
 function createMediaSession({
     onTrack,

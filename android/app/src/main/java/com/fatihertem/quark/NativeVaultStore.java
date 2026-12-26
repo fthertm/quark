@@ -17,7 +17,7 @@ import org.json.JSONObject;
  * live here instead. Only "Clear storage" or an uninstall removes this file.
  *
  * The web layer reaches it through call(), one JSON-in, JSON-out dispatch shared
- * with Electron (see ARCHITECTURE.md / the vault contract). Native code treats
+ * with Electron (the vault contract). Native code treats
  * every string as opaque; the TS side encodes keys and values.
  */
 final class NativeVaultStore {

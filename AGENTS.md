@@ -1,177 +1,169 @@
 # AGENTS.md
 
-This file provides guidance to coding agents working with code in this repository.
+Notes for anyone working on Quark. Keep it simple: this is a private client for
+a small friend group, not a public upstream.
 
-**Quark** is a Discord-like Matrix client: SvelteKit (adapter-static, no SSR) + Svelte 5 runes +
-TypeScript + Tailwind, built on matrix-js-sdk (rust-crypto) and livekit-client. One static build
-ships to the web/PWA, Electron (`electron/`), and Android and iOS via Capacitor (`android/`, `ios/`).
-
-**Read [ARCHITECTURE.md](ARCHITECTURE.md) before non-trivial work.** It is the authoritative
-design document (data flow, SDK boundary, stores, UI slot system, subsystems such as E2EE, calls,
-push, service worker, plugins, updates). This file only summarises what you need most often.
-
-## This fork
-
-Quark is a fork of [az4521/zam](https://github.com/az4521/zam) by fatihertem. Upstream is still the
-source of features; this fork adds branding and a small set of security fixes.
-
-- Version **0.2.0**, built on upstream **v1.69.11** (`352bd0d2`). The last pre-sync base was
-  upstream v1.68.2 (`5e54c07d`); 168 upstream commits were merged. Check upstream tags, not the
-  fork's version, to see what is new.
-- `CHANGELOG.md` is the fork's own history. `CHANGELOG-UPSTREAM.md` holds upstream's history and
-  starts where this fork's last sync ends. Do not brand either upstream file's text.
-- Upstream has no idea this fork exists. Sync by hand: `git fetch zam`, merge `zam/master`, take
-  branded upstream for conflicts, then re-apply the fork fixes below and run `npm run check` and
-  `npm run test`.
-
-Rebrand (keep it if you touch these strings):
-
-| upstream                                                 | this fork                                        |
-| -------------------------------------------------------- | ------------------------------------------------ |
-| Zam / zam / ZAM_                                         | Quark / quark / QUARK_                           |
-| `moe.crafty.matrix`, `moe.crafty.`                       | `com.fatihertem.quark`, `com.fatihertem.quark.`  |
-| `moe/crafty/matrix` (paths, Java packages)               | `com/fatihertem/quark`                           |
-| `crafty.moe`, `matrix.crafty.moe`, `zam.crafty.moe`      | `fatihertem.com`, `quark.fatihertem.com`         |
-| `az4521/Zam`, `az4521/zam`, `az4521`, `AZ4521`, `Az4521` | `fthertm/quark`, `fthertm`, `FTHERTM`, `Fthertm` |
-
-Never run the brand substitution over `package-lock.json` (it corrupts sha512 hashes), `LICENSE`,
-`NOTICE`, `CHANGELOG-UPSTREAM.md`, `unsubmitted-mscs/`, or the ruffle and soundfont assets. Keep
-the base logo mark; only the colours and the name change.
-
-Fork fixes that upstream does not have (do not lose them in a sync):
-
-- `electron/serverGuards.cjs` `isMainSender`: IPC handlers that open links, write downloads, call
-  the updater or restart the app check the sender is the main window's top frame.
-- `src/lib/push.ts`: no default push gateway. `PUSH_GATEWAY_URL` is empty unless configured, so
-  push stays off instead of registering pushers at someone else's server.
-- `src/lib/utils/widgets.ts`: `isUnsafeWidgetUrl` refuses loopback, private, link-local and `.local`
-  hosts (with the trailing-dot forms), and `buildWidgetUrl` returns null for anything that is not
-  http(s).
-- `src/lib/utils/twemoji.ts` `renderEmoji` escapes a string that is not emoji-only.
-- Restored in 0.2.0 (they were removed in 0.1.0 and upstream needs them): iOS app and
-  `apns-pwa`, AltStore, all locales, flash support (ruffle, soundfonts, flash sandbox), Flatpak,
-  F-Droid and Docker packaging, `services/discord-refresh-proxy`. Turkish is kept as an extra
-  locale.
-
-Commits use the fork's identity, passed per command (no identity is stored in the repo):
-`git -c user.name="fthertmg" -c user.email="326047246+fthertm@users.noreply.github.com" commit ...`.
-
-`SECURITY-AUDIT.md` records the last hostile review and the items still open. `NETWORK.md` lists
-every host the client contacts. Read those before you change a URL gate, the sanitizer or the push
-path.
-
-## Comments
-
-Write a comment only for a reason the code cannot show: a spec rule, a security boundary, a
-platform quirk, a bug that was fixed. Do not narrate what the next line does. Keep doc blocks on
-exported helpers short.
+**Quark** is a Discord-like Matrix client: SvelteKit (static, no SSR) + Svelte 5
+runes + TypeScript + Tailwind, using matrix-js-sdk and livekit-client. It ships
+as a web/PWA app, a Windows desktop app (Electron) and an Android app
+(Capacitor). The UI is English and Turkish only. If a question is not answered
+here, read the relevant module.
 
 ## Commands
 
 ```bash
-npm run dev            # Vite dev server on :5173
-npm run dev:https      # HTTPS on :5443 (needed for service worker / web push work)
-npm run check          # svelte-kit sync + svelte-check (types)
-npm run test           # Vitest, run once (jsdom)
-npx vitest run src/lib/utils/foo.test.ts   # single test file
-npx vitest run -t "name of test"           # single test by name
-npm run lint           # prettier --check . (no ESLint); CI fails on this
+npm run dev            # local dev server on :5173
+npm run dev:https      # :5443, needed for service worker / web push work
+npm run check          # svelte-kit sync + svelte-check
+npm run test           # vitest once (jsdom)
+npm run test:electron  # electron main-process tests
+npm run lint           # prettier --check .
 npm run format         # prettier --write .
 npm run build          # static output in build/
-npm run i18n:missing   # strings each locale lacks (optionally: -- ja)
-npm run electron:build # desktop package (electron-builder)
+npm run i18n:missing   # strings Turkish still lacks
+npm run electron:build # Windows desktop package
 npx cap sync android   # then build in Android Studio
-npx cap sync ios       # then open ios/App/App.xcodeproj in Xcode
 ```
 
-CI (`.github/workflows/release.yml`) runs `check`, `test` and `lint` in a `verify` job that gates
-the Android and desktop builds. Run `npm run lint` (or `format`) before committing.
+Single test files: `npx vitest run src/lib/utils/foo.test.ts`; one test:
+`npx vitest run -t "test name"`.
 
-`npm run build` also runs guard scripts that fail the build:
+The build runs two checks: `scripts/check-no-emdash.mjs` rejects a literal em
+dash (U+2014) in user-facing `src/` strings, and
+`scripts/check-active-session-sync.mjs` checks the `MAX_FUTURE_SKEW_MS` /
+`MAX_GRACE_MS` constants match across `src/lib/utils/activeSession.ts`,
+`static/sw.js` and the Android service. Change all three together.
 
-- `scripts/check-no-emdash.mjs`: no em dash (U+2014) in any user-facing string under `src/`
-  (comments are fine).
-- `scripts/check-active-session-sync.mjs`: `MAX_FUTURE_SKEW_MS` / `MAX_GRACE_MS` in
-  `src/lib/utils/activeSession.ts` are hand-mirrored in `static/sw.js`,
-  `android/.../MatrixMessagingService.java` and `ios/App/NotificationService/NotificationService.swift`;
-  change all four together.
+The production CSP is in `svelte.config.js` and only applies to the build; the
+dev server does not prove CSP behaviour. Test against the built output.
 
-The production CSP lives in `svelte.config.js` and is applied only at build time, so the dev server
-proves nothing about CSP (test with the built output, e.g. the `static-build` entry in
-`.claude/launch.json`).
+## How the app is put together
 
-## Architecture essentials
-
-- **One route.** `src/routes/+page.svelte` switches between Splash / LoginView / AppShell and owns
-  session restore. `/app` is only a redirect stub. The app itself is
-  `src/lib/components/layout/AppShell.svelte`, which registers all SDK subscribers and owns global
-  keyboard and back-button handling (`onWindowKeydown`).
-- **SDK boundary.** `src/lib/matrix/client.ts` wraps matrix-js-sdk and re-exports the LiveKit call
-  engine. Everything else imports SDK _types_ only. Sanctioned exceptions: `runtime.ts` (client
-  slot + generation counter), `crypto.ts` (all E2EE), `media.ts`, `livekitCall.ts`,
-  `slidingSync.ts`, `roomHealing.ts`, `pluginHost.ts`, `widgetHost.ts` (the widget API
-  driver), `pushRules.ts`/`notifications.ts`,
-  `privateAccountData.svelte.ts` (the encrypted account data key and gossip). Add new
-  SDK capabilities as thin wrappers in `client.ts`.
-- **Data flow.** SDK events → `client.ts` `on*` helpers (return an unsubscribe; always call it) →
-  `$state` stores in `src/lib/stores/*.svelte.ts` → components. No `svelte/store`.
-- **Tick pattern.** SDK objects mutate in place, so stores expose monotonic counters
-  (`roomsTick`, `timelineTick`, ...). Handlers bump a tick; components read it inside `$derived`
-  so it re-runs. Load-bearing; a missing tick read means a stale UI.
-- **Async ownership.** Multi-await code must re-check it still owns the client:
-  `const owner = captureClient()`, then `ownedClient(owner)` / `ownedClientOrThrow(owner)` after
-  each await (`runtime.ts`).
+- **One route.** `src/routes/+page.svelte` switches Splash / LoginView / AppShell
+  and handles session restore. `AppShell` (`components/layout/AppShell.svelte`)
+  registers SDK subscribers and owns global keyboard and back-button handling
+  (`onWindowKeydown`). Put shortcuts there, not in individual components.
+- **SDK boundary.** `src/lib/matrix/client.ts` wraps matrix-js-sdk and
+  re-exports the LiveKit engine. Everywhere else, import SDK types only.
+  Sanctioned exceptions: `runtime.ts`, `crypto.ts`, `media.ts`,
+  `livekitCall.ts`, `slidingSync.ts`, `roomHealing.ts`, `pluginHost.ts`,
+  `widgetHost.ts`, `pushRules.ts`/`notifications.ts` and
+  `privateAccountData.svelte.ts`. Add new SDK features as thin wrappers in
+  `client.ts` first.
+- **Data flow and ticks.** SDK events go through `client.ts` `on*` helpers
+  (they return an unsubscribe; always call it) into `$state` stores in
+  `src/lib/stores/*.svelte.ts`, then into components. Do not use
+  `svelte/store`. SDK objects mutate in place, so stores expose counters
+  (`roomsTick`, `timelineTick`, ...); handlers bump them and components read
+  them in `$derived`. A missing tick read means stale UI.
+- **Async ownership.** After any await in multi-await code, re-check the client
+  with `captureClient()` / `ownedClient(owner)` / `ownedClientOrThrow(owner)`
+  from `runtime.ts`.
 - **UI slots.** Modals, sidebars and sub-pages go through `interfaceState`
-  (`interface.svelte.ts`): `openModal`/`openSidebar` return a token, release with
-  `clear*IfOwner(token)`, render from the slot. No ad-hoc `showX` booleans. Escape/back walk
-  sub-page → modal → sidebar.
-- **Sessions.** Accounts live in the registry (`accounts.svelte.ts`); per-account localStorage
-  keys go through `src/lib/utils/scopedStorage.ts`. Never persist session data by hand.
-- **Sliding sync.** The main homeserver target is tuwunel; it matches `required_state` types
-  literally (no `*` wildcard), so every state type the app needs must be listed in
+  (`interface.svelte.ts`): `openModal`/`openSidebar` return a token, and
+  `clear*IfOwner(token)` releases it. Do not add ad-hoc `showX` booleans.
+  Escape/back walks sub-page -> modal -> sidebar. Clippable overlays use
+  `<Portal>`.
+- **Sessions.** Accounts live in `accounts.svelte.ts`; per-account browser
+  storage goes through `utils/scopedStorage.ts`. Never persist session data by
+  hand.
+- **Sliding sync.** The target homeserver is tuwunel, which matches
+  `required_state` types literally (no `*`), so list every needed type in
   `SLIDING_ROOM_STATE` / `SLIDING_LIST_STATE`.
-- **Plugins** (`src/lib/plugins/`) extend but never gate rendering of any inbound event; they use
-  the `quark` host API, and only `hostApi.ts` / `pluginBoot.ts` reach `client.ts`.
+- **E2EE.** The SDK only configures room encryption from the sync loop. After
+  injecting state out of band, call `ensureRoomCryptoConfigured(room)`; gate on
+  the encryptor map, not `isEncryptionEnabledInRoom()`.
+- **Plugins.** `src/lib/plugins/` extends the app but never gates rendering of
+  inbound events. They use the `quark` host API; only `hostApi.ts` and
+  `pluginBoot.ts` touch `client.ts`.
+- **Runtime config.** The web/PWA build fetches `/config.json` at startup (see
+  `OPS.md`). Electron and Android never read it. One static build, SPA fallback
+  `index.html`.
 
-## Rules that bite
+## Things that bite
 
-- Never call an SDK send/receipt function unguarded inside a tracked `$effect` (it causes
-  `effect_update_depth_exceeded`); wrap in `untrack()` and make it idempotent.
-- Untrusted HTML goes through `sanitizeMatrixHtml()` before `{@html}`; never `{@html}` a raw
-  reaction key or interpolate remote content into a style string.
-- Failures surface through the toast store (`toasts.svelte.ts`); optimistic updates roll back.
-- The timeline is a plain chronological flex column; do not reintroduce `flex-col-reverse`.
+- Never call an SDK send/receipt function unguarded inside a tracked `$effect`
+  (causes `effect_update_depth_exceeded`). Wrap in `untrack()` and make it
+  idempotent.
+- Pass untrusted HTML through `sanitizeMatrixHtml()` before `{@html}`. Never
+  `{@html}` a raw reaction key or interpolate remote content into a style
+  string.
+- Report failures with the toast store (`toasts.svelte.ts`), and roll back any
+  optimistic update.
+- The timeline is a plain chronological flex column. Do not use
+  `flex-col-reverse`.
 - `{@const}` must be an immediate child of a block, not a plain element.
-- Some targets are old WebViews / iOS Safari: see `src/lib/polyfills.ts`; avoid regex lookbehind
-  and anything needing `unsafe-eval`.
+- Old WebViews are still targets (`src/lib/polyfills.ts`): avoid regex
+  lookbehind and anything needing `unsafe-eval`.
+- Comment only what code cannot show: spec rules, security boundaries, platform
+  quirks, fixed bugs. Keep exported helper docs short.
 
-## Testing
+## Testing and translations
 
-Vitest + jsdom with the Svelte plugin, so `.svelte.ts` rune stores are testable. Tests are
-colocated as `<name>.test.ts`. There are no component tests: extract logic from components and
-`client.ts` into pure modules in `src/lib/utils/` with a test, and verify UI/SDK wiring live in the
-browser (a green suite does not prove `.svelte` wiring).
+Vitest + jsdom with the Svelte plugin, so `.svelte.ts` rune stores are testable.
+Colocate tests as `<name>.test.ts`. There are no component tests: extract logic
+from components and `client.ts` into pure `src/lib/utils/` modules, test those,
+and check the UI wiring in the browser.
 
-## i18n
+UI strings live in `src/lib/i18n/en.ts` and are used with
+`t("area.key", params)`; do not hardcode text. Turkish is the only other
+language (`src/lib/i18n/locales/tr.ts`), and it falls back to English for
+missing strings. Add new strings to English and Turkish in the same change;
+`npm run i18n:missing` shows any Turkish gaps. Older locales were removed on
+purpose; do not bring them back in an upstream sync.
 
-User-facing strings live in `src/lib/i18n/en.ts` and are used via `t("area.key", params)`; never
-hardcode UI text. When adding a string, add translations to every catalogue in
-`src/lib/i18n/locales/` (de, es, fr, ja, pt, ru, uk, zh) in the same change; skip `aii.ts`.
+## Fork notes
+
+Quark forks [az4521/zam](https://github.com/az4521/zam). Upstream is the feature
+source; this fork adds branding and security fixes. Version 0.2.0 is based on
+upstream v1.69.11, so check upstream tags rather than the fork version.
+
+Sync by hand: `git fetch zam`, merge `zam/master`, take branded upstream on
+conflicts, then re-apply the fork changes below and run `npm run check`,
+`npm run test` and `npm run lint`.
+
+Keep our branding when touching these strings:
+
+| Upstream                                            | Quark                                            |
+| --------------------------------------------------- | ------------------------------------------------ |
+| Zam / zam / ZAM_                                    | Quark / quark / QUARK_                           |
+| `moe.crafty.matrix`, `moe.crafty.`                  | `com.fatihertem.quark`, `com.fatihertem.quark.`  |
+| `moe/crafty/matrix` (paths, packages)               | `com/fatihertem/quark`                           |
+| `crafty.moe`, `matrix.crafty.moe`, `zam.crafty.moe` | `fatihertem.com`, `quark.fatihertem.com`         |
+| `az4521/Zam`, `az4521`, `AZ4521`, `Az4521`          | `fthertm/quark`, `fthertm`, `FTHERTM`, `Fthertm` |
+
+Do not brand-substitute `package-lock.json` (it breaks sha512 checks),
+`LICENSE`, `NOTICE`, or the ruffle/soundfont assets. Keep the logo mark; only
+name and colours change.
+
+Fork changes upstream does not have:
+
+- `electron/serverGuards.cjs` `isMainSender`: IPC that opens links, writes
+  downloads, calls the updater or restarts checks must come from the main
+  window's top frame.
+- `src/lib/push.ts` / `webPush.ts`: no default push gateway or VAPID key. Push
+  stays off unless `VITE_PUSH_GATEWAY_URL` / `config.json` sets it.
+- `src/lib/utils/widgets.ts`: `isUnsafeWidgetUrl` refuses loopback, private,
+  link-local and `.local` hosts (including trailing-dot forms);
+  `buildWidgetUrl` returns null for non-http(s). Widget iframes never get
+  same-origin plus allow-scripts.
+- `src/lib/utils/twemoji.ts`: `renderEmoji` escapes anything that is not pure
+  emoji.
+- Windows, Android and web/PWA only. iOS, apns-pwa, AltStore, Flatpak, F-Droid,
+  Docker, macOS and Linux builds were removed; do not re-add them. Identity
+  server support and email/3PID invites were also removed, and only English and
+  Turkish UI languages ship. Flash support (ruffle, soundfonts, sandbox) stays.
 
 ## Commits and releases
 
-Conventional commit subjects (`feat(scope): ...`, `fix: ...`). A release is a separate
-`chore(release): X.Y.Z - <summary>` commit that bumps the version
-(`npm version X.Y.Z --no-git-tag-version`) and adds a `## vX.Y.Z` section at the top of
-`CHANGELOG.md` (emoji headings like `✨ **New**` / `🐛 **Fixed**`, user-facing bullets). The section must cover
-every user-facing commit since the previous release: run `git log --oneline <last release>..HEAD`
-and give each feat/fix a bullet, not just the latest commit.
+Use Conventional Commit subjects (`feat(scope): ...`, `fix: ...`). Do not commit
+or push to `main`; work on `dev` or a `feat/...` / `fix/...` branch. Commits use
+the `fthertm` identity (set per command, nothing stored in the repo):
 
-Branch and push rules for this fork:
+```bash
+git -c user.name="fthertm" -c user.email="326047246+fthertm@users.noreply.github.com" commit ...
+```
 
-- Never push to `main` and never commit on it. Work on a feature branch (`dev`, `feat/...`,
-  `fix/...`) and push that branch.
-- Author and committer: `fthertm <326047246+fthertm@users.noreply.github.com>`.
-- No AI or tool trailers in the message. Conventional Commits subjects only.
-
-Never commit personal names, emails or home-directory paths; use placeholders.
+No AI/tool trailers, and keep personal names, emails and home paths out of
+commit messages. `CHANGELOG.md` is history; update it when cutting a release if
+you want, but `git log` is the source of truth.
