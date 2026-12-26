@@ -24,16 +24,97 @@ Fetched at start (cached copy first, refreshed in background; edits apply on
 second reload). All keys optional; invalid values ignored. See
 `config.example.json` and `src/lib/runtimeConfig.ts` for the full list.
 
-| Key                         | Default                        | Notes                                                                      |
-| --------------------------- | ------------------------------ | -------------------------------------------------------------------------- |
-| `default_homeserver`        | `https://matrix.org`           | Pre-filled on sign-in; `.well-known` delegation works                      |
-| `disable_custom_homeserver` | `false`                        | Locks homeserver field (convenience, not security)                         |
-| `push_gateway_url`          | unset = off                    | Sygnal notify endpoint, must be `https://`                                 |
-| `webpush_vapid_public_key`  | unset = off                    | `""` also off                                                              |
-| `webpush_app_id`            | `com.fatihertem.quark.webpush` | Must match Sygnal `webpush` app id                                         |
-| `update_check`              | `true`                         | Web update banner vs GitHub releases                                       |
-| `klipy_api_key`             | built-in public key            | GIF picker                                                                 |
-| `appearance`, `home_links`  | none                           | Defaults until user picks own in Settings; keys in `appearanceDefaults.ts` |
+| Key                         | Default                        | Notes                                                                                  |
+| --------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| `default_homeserver`        | `https://matrix.org`           | Pre-filled on sign-in; `.well-known` delegation works                                  |
+| `disable_custom_homeserver` | `false`                        | Locks homeserver field (convenience, not security)                                     |
+| `push_gateway_url`          | unset = off                    | Sygnal notify endpoint, must be `https://`                                             |
+| `webpush_vapid_public_key`  | unset = off                    | `""` also off                                                                          |
+| `webpush_app_id`            | `com.fatihertem.quark.webpush` | Must match Sygnal `webpush` app id                                                     |
+| `update_check`              | `true`                         | Web update banner vs GitHub releases                                                   |
+| `klipy_api_key`             | built-in public key            | GIF picker                                                                             |
+| `appearance`                | none                           | Default theme/appearance until the user picks their own; see [Appearance](#appearance) |
+| `home_links`                | none                           | Links shown on the home page; see [Home page links](#home-page-links)                  |
+
+### Appearance
+
+`appearance` sets what users see until they choose something else in Settings.
+Their own choice always wins, on every device their settings sync to, and
+changing a default later only affects users who never touched that setting.
+
+```json
+{
+    "appearance": {
+        "theme": "dark",
+        "language": "en",
+        "right_align_own_messages": true,
+        "bubble_all_messages": false,
+        "highlight_mentions": true,
+        "show_name_colors": true,
+        "keep_room_list_open": false,
+        "room_list_style": "classic",
+        "split_home_dms": false,
+        "open_overview_on_click": false,
+        "interface_scale": 100,
+        "message_text_scale": 100,
+        "message_font": "system",
+        "time_format": "12h",
+        "date_format": "default",
+        "custom_date_pattern": "yyyy-MM-dd",
+        "always_absolute_dates": false,
+        "reduce_motion": false
+    }
+}
+```
+
+| Key                        | Values                                                   | Without it             |
+| -------------------------- | -------------------------------------------------------- | ---------------------- |
+| `theme`                    | `"dark"`, `"light"`, `"amoled"` or a `quark-theme:` code | `"dark"`               |
+| `language`                 | a language code such as `"en"` or `"tr"`                 | the browser's language |
+| `right_align_own_messages` | `true`/`false`                                           | `false`                |
+| `bubble_all_messages`      | `true`/`false`                                           | `false`                |
+| `highlight_mentions`       | `true`/`false`                                           | `true`                 |
+| `show_name_colors`         | `true`/`false`                                           | `true`                 |
+| `keep_room_list_open`      | `true`/`false`                                           | `false`                |
+| `room_list_style`          | `"channels"` or `"classic"`                              | `"classic"`            |
+| `split_home_dms`           | `true`/`false`                                           | `false`                |
+| `open_overview_on_click`   | `true`/`false`                                           | `false`                |
+| `interface_scale`          | percent, 75 to 150                                       | `100`                  |
+| `message_text_scale`       | percent, 80 to 200                                       | `100`                  |
+| `message_font`             | `"system"`, `"inter"` or `"atkinson"`                    | `"system"`             |
+| `time_format`              | `"12h"` or `"24h"`                                       | `"12h"`                |
+| `date_format`              | `"default"`, `"iso"`, `"dmy"`, `"mdy"` or `"custom"`     | `"default"`            |
+| `custom_date_pattern`      | a pattern such as `"d MMM yyyy"`, for `"custom"`         | `"yyyy-MM-dd"`         |
+| `always_absolute_dates`    | `true`/`false`                                           | `false`                |
+| `reduce_motion`            | `true`/`false`                                           | `false`                |
+
+Invalid values are ignored (that key keeps its default) rather than breaking
+the client. The full validation is in `src/lib/appearanceDefaults.ts`.
+
+### Home page links
+
+`home_links` adds a Links section to the home page (shown when no room is
+open), for your website, webmail or anything else you host:
+
+```json
+{
+    "home_links": [
+        { "name": "Website", "url": "https://example.org", "icon": "🌐" },
+        { "name": "Mail", "url": "https://mail.example.org", "icon": "✉️" }
+    ]
+}
+```
+
+`url` must be a full `http://` or `https://` address. `icon` is an emoji and
+can be left out. Up to 24 links are shown, in the order given, and they open
+in a new tab. Validation is in `src/lib/homeLinks.ts`.
+
+### When changes apply
+
+The client fetches `config.json` at start. The first visit waits for it;
+after that the last copy applies immediately and a fresh one is fetched in the
+background, so an edit takes effect on the second reload. Offline starts use
+the last copy.
 
 Push is **off by default** in this fork: no gateway URL or VAPID key is baked
 into `src/lib/push.ts`/`webPush.ts`. Set them via `config.json` above or at
