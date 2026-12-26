@@ -413,9 +413,6 @@ contextBridge.exposeInMainWorld("desktop", {
     idle: {
         get: () => ipcRenderer.invoke("idle:get"),
     },
-    // The OS's General MIDI sound bank bytes, or null (see main.cjs).
-    readSystemSoundBank: () => ipcRenderer.invoke("soundbank:system"),
-    hasSystemSoundBank: () => ipcRenderer.invoke("soundbank:has-system"),
     // Shift+click on a download button: save straight to the Downloads folder.
     saveToDownloads: (name, data) =>
         ipcRenderer.invoke("save-to-downloads", name, data),

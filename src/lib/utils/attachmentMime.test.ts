@@ -6,7 +6,6 @@ import {
     imageMimeHint,
     isAvif,
     isHeif,
-    isJxl,
     isSvg,
     isSvgMimeType,
     isTextOrJsonMime,
@@ -466,20 +465,9 @@ describe("isAvif / isJxl / shouldSkipServerThumbnail / imageMimeHint", () => {
         expect(isAvif("image/png", "photo.png")).toBe(false);
     });
 
-    it("recognises JPEG XL by mimetype (case-insensitive, with parameters) or .jxl filename", () => {
-        expect(isJxl("image/jxl")).toBe(true);
-        expect(isJxl("Image/JXL; charset=utf-8")).toBe(true);
-        expect(isJxl(undefined, "photo.jxl")).toBe(true);
-        expect(isJxl("application/octet-stream", " art.JXL ")).toBe(true);
-        expect(isJxl(undefined, "jxl.png")).toBe(false);
-        expect(isJxl("image/webp", "photo.jxl.webp")).toBe(false);
-    });
-
-    it("skips server thumbnails for AVIF, JXL, and SVG only", () => {
+    it("skips server thumbnails for AVIF, HEIF, and SVG only", () => {
         expect(shouldSkipServerThumbnail("image/avif", null)).toBe(true);
         expect(shouldSkipServerThumbnail(undefined, "pic.avif")).toBe(true);
-        expect(shouldSkipServerThumbnail("image/jxl", null)).toBe(true);
-        expect(shouldSkipServerThumbnail(undefined, "pic.jxl")).toBe(true);
         expect(shouldSkipServerThumbnail("image/heic", null)).toBe(true);
         expect(shouldSkipServerThumbnail(undefined, "pic.heic")).toBe(true);
         expect(shouldSkipServerThumbnail("image/heif", null)).toBe(true);
@@ -512,7 +500,6 @@ describe("isAvif / isJxl / shouldSkipServerThumbnail / imageMimeHint", () => {
         expect(imageMimeHint("application/octet-stream", "pic.AVIF")).toBe(
             "image/avif",
         );
-        expect(imageMimeHint("", "pic.jxl")).toBe("image/jxl");
         expect(imageMimeHint("", "pic.heic")).toBe("image/heic");
         expect(imageMimeHint("", "pic.heif")).toBe("image/heif");
         expect(imageMimeHint("application/octet-stream", "pic.hif")).toBe(

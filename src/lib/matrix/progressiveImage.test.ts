@@ -56,7 +56,6 @@ describe("canPreviewImage", () => {
             isTypeSupported: async (t: string) => t === "image/jpeg",
         });
         expect(await canPreviewImage("image/jpeg")).toBe(true);
-        expect(await canPreviewImage("image/jxl")).toBe(false);
     });
 
     it("is false for a missing MIME type", async () => {

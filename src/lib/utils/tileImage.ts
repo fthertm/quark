@@ -17,7 +17,6 @@
  */
 import { shrinkAnimatedImage } from "./gifToWebp";
 import { isHeifBytes, maybeDecodeHeif } from "./heif";
-import { isJxlBytes } from "./jxl";
 
 /** Tile bounds (CSS max-w-lg / max-h-96) at 2× for high-DPI screens. */
 export const TILE_MAX_W = 1024;
@@ -99,7 +98,7 @@ export function isAnimatedImage(b: Uint8Array): boolean {
         }
         return false;
     }
-    // JPEG and BMP are single-frame; JPEG XL and anything unknown may not be.
+    // JPEG and BMP are single-frame; anything unknown may not be.
     if (b[0] === 0xff && b[1] === 0xd8) return false;
     if (ascii(b, 0, "BM")) return false;
     return true;
@@ -111,9 +110,6 @@ export function animatedMime(b: Uint8Array): string | null {
     if (b[0] === 0x89 && ascii(b, 1, "PNG")) return "image/png";
     if (ascii(b, 0, "RIFF") && ascii(b, 8, "WEBP")) return "image/webp";
     if (ascii(b, 4, "ftyp")) return "image/avif";
-    // Whether a JXL animates is deep in its bit-packed header; the decoder
-    // settles it (a still comes back from shrinkAnimatedImage as "still").
-    if (isJxlBytes(b)) return "image/jxl";
     return null;
 }
 

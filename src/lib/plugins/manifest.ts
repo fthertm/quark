@@ -38,9 +38,6 @@ export const KNOWN_CAPABILITIES = [
     /** quark.network: raw TCP/UDP sockets to the endpoints the manifest's
      *  `sockets` lists (desktop only). */
     "sockets",
-    /** quark.midi: Quark's MIDI synth (the sound bank), for playing songs and
-     *  live notes. */
-    "midi",
 ] as const;
 
 export type Capability = (typeof KNOWN_CAPABILITIES)[number];

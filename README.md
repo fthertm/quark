@@ -21,7 +21,7 @@ v1.69.11. UI in English and Turkish.
 - Pinned messages, per-room message search (encrypted rooms too, from an index
   kept on your device), media/files browser, link previews, read receipts and
   typing indicators
-- Per-room drafts, JPEG XL images, MIDI attachments, and an offline outbox that
+- Per-room drafts and an offline outbox that
   queues messages sent while disconnected
 
 **Rooms & spaces**

@@ -1,6 +1,6 @@
 /**
  * Tracker music playback (MOD, XM, S3M, IT and friends). Browsers can't
- * decode modules in `<audio>`, so, like MIDI (./midi.ts), the file is
+ * decode modules in `<audio>`, so the file is
  * rendered to a WAV blob with libopenmpt and the player gets that instead.
  * The rendering happens in $lib/workers/trackerRender.worker.ts.
  */

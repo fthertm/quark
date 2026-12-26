@@ -3,9 +3,6 @@
     import { isPendingSendStatus } from "$lib/utils/pendingSend";
     import { lazyOnce } from "$lib/utils/lazyOnce";
 
-    const loadMidiPlayer = lazyOnce(
-        () => import("$lib/components/ui/MidiPlayer.svelte"),
-    );
     const loadLocationBody = lazyOnce(
         () => import("$lib/components/messages/LocationBody.svelte"),
     );
@@ -60,7 +57,6 @@
         TILE_MAX_H,
         TILE_MAX_W,
     } from "$lib/utils/tileImage";
-    import { hasNativeJxl, isJxlMedia } from "$lib/utils/jxl";
     import { isAnimatedImageInfo } from "$lib/utils/imageThumbnail";
     import {
         cacheDecryptedImage,
@@ -243,7 +239,6 @@
     import { stripFormattedFallback } from "$lib/utils/replyFallback";
     import { parseVoiceContent } from "$lib/utils/voiceMessage";
     import { parseSoundMessage } from "$lib/utils/soundMessage";
-    import { isMidiAttachment } from "$lib/utils/midi";
     import {
         isTrackerAttachment,
         trackerUrlToWavUrl,
@@ -2349,64 +2344,9 @@
     // re-fetches with the token and swaps to a blob URL so it heals without a
     // manual reload. A message is image XOR sticker, so one src is null and a
     // single instance covers both. See mediaAuth.svelte.
-    // An unencrypted JPEG XL tile loads the original (servers can't thumbnail
-    // it), and Chromium decodes every frame of an animated one at full canvas
-    // size on each loop: several times the CPU of the same animation as WebP.
-    // Show a tile-sized copy instead (animated WebP for an animation, see
-    // utils/tileImage), as encrypted tiles get. The tile waits for it rather
-    // than download the original twice; where the engine has no JXL decoder
-    // nothing could be shrunk, so the original goes straight to the <img>.
-    const jxlTileSource = $derived.by(() => {
-        if (
-            msgtype !== "m.image" ||
-            content?.file ||
-            oversizedTile ||
-            mediaHidden
-        )
-            return null;
-        const full = imageFullUrl();
-        if (!full || imageThumbUrl() !== full) return null;
-        const info = content?.info as { mimetype?: unknown } | undefined;
-        return isJxlMedia(
-            info?.mimetype,
-            mediaFilename,
-            content?.body as string | undefined,
-        )
-            ? full
-            : null;
-    });
-    let jxlTileUrl = $state<string | null>(null);
-    let jxlTilePending = $state(false);
-    $effect(() => {
-        const src = jxlTileSource;
-        jxlTileUrl = null;
-        jxlTilePending = !!src;
-        if (!src) return;
-        let live = true;
-        let release = () => {};
-        void (async () => {
-            const url = (await hasNativeJxl())
-                ? await shrunkMediaUrl(src, TILE_MAX_W, TILE_MAX_H)
-                : null;
-            if (!live) return;
-            if (url) {
-                release = holdMediaUrl(url);
-                jxlTileUrl = url;
-            }
-            jxlTilePending = false;
-        })();
-        return () => {
-            live = false;
-            release();
-        };
-    });
-
     const mediaImgSrc = $derived.by(() => {
         if (mediaHidden) return null;
         if (encryptedImageThumbUrl) return encryptedImageThumbUrl;
-        if (jxlTileSource) {
-            return jxlTilePending ? null : (jxlTileUrl ?? jxlTileSource);
-        }
         return imageThumbUrl() ?? stickerHttpUrl();
     });
     const mediaImgRetry = createMediaRetry(
@@ -2848,16 +2788,9 @@
     // audioStreamFailed, which hands the file to the download path below.
     let audioStreamFailed = $state(false);
     let audioStreamReady = $state(false);
-    const audioIsMidi = $derived(
-        isMidiAttachment(
-            (content?.info as { mimetype?: string } | undefined)?.mimetype,
-            mediaFilename,
-        ),
-    );
     // Tracker modules (MOD/XM/S3M/IT...) are rendered like MIDI. Browsers
     // don't give them an audio/ type, so they usually arrive as m.file and
-    // get the player alongside the download card. MIDI sent as m.file (from
-    // before a .MID was typed as audio) gets the same player.
+    // get the player alongside the download card.
     const audioIsTracker = $derived(
         isTrackerAttachment(
             (content?.info as { mimetype?: string } | undefined)?.mimetype,
@@ -2865,8 +2798,7 @@
         ),
     );
     const audioPlayable = $derived(
-        msgtype === "m.audio" ||
-            (msgtype === "m.file" && (audioIsTracker || audioIsMidi)),
+        msgtype === "m.audio" || (msgtype === "m.file" && audioIsTracker),
     );
 
     /**
@@ -2896,8 +2828,7 @@
     }
     const audioStreamUrl = $derived.by(() => {
         if (!audioClicked || !audioPlayable) return null;
-        if (voiceMsg || audioIsMidi || audioIsTracker || audioStreamFailed)
-            return null;
+        if (voiceMsg || audioIsTracker || audioStreamFailed) return null;
         if (typeof MediaSource === "undefined") return null;
         const file = content?.file as EncryptedFile | undefined;
         return mxcToHttp(file ? file.url : (content?.url as string));
@@ -2911,8 +2842,6 @@
         const isTracker = audioIsTracker;
         let cancelled = false;
         // <audio> can't decode tracker modules, so render those to WAV first.
-        // MIDI goes to MidiPlayer as downloaded: it plays live, or renders
-        // to WAV itself when there is no sound bank.
         const toPlayableAudio = (url: string) =>
             isTracker ? trackerUrlToWavUrl(url) : url;
         if (file) {
@@ -3804,45 +3733,42 @@
                 <div
                     class="flex items-center gap-3 p-3 bg-quark-backgroundTertiary rounded-lg mt-1 max-w-sm w-full"
                 >
-                    <!-- MIDI's own player below takes over the play button. -->
-                    {#if !(audioIsMidi && audioBlobUrl)}
-                        <!-- svelte-ignore a11y_consider_explicit_label -->
-                        <button
-                            onclick={() => {
-                                if (audioBlobUrl) return;
-                                if (audioFailed) {
-                                    audioFailed = false;
-                                    audioAttempt++;
-                                } else {
-                                    audioClicked = true;
-                                }
-                            }}
-                            class="w-8 h-8 rounded-full bg-quark-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
-                            disabled={audioLoading}
-                        >
-                            {#if audioLoading || (audioStreamUrl && !audioStreamReady)}
-                                <div
-                                    class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
-                                ></div>
-                            {:else if !audioBlobUrl && !audioStreamUrl}
-                                <svg
-                                    class="w-4 h-4 text-white ms-0.5"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                    ><path d="M8 5v14l11-7z" /></svg
-                                >
-                            {:else}
-                                <svg
-                                    class="w-4 h-4 text-white"
-                                    fill="currentColor"
-                                    viewBox="0 0 24 24"
-                                    ><path
-                                        d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
-                                    /></svg
-                                >
-                            {/if}
-                        </button>
-                    {/if}
+                    <!-- svelte-ignore a11y_consider_explicit_label -->
+                    <button
+                        onclick={() => {
+                            if (audioBlobUrl) return;
+                            if (audioFailed) {
+                                audioFailed = false;
+                                audioAttempt++;
+                            } else {
+                                audioClicked = true;
+                            }
+                        }}
+                        class="w-8 h-8 rounded-full bg-quark-accent flex-shrink-0 flex items-center justify-center disabled:opacity-50"
+                        disabled={audioLoading}
+                    >
+                        {#if audioLoading || (audioStreamUrl && !audioStreamReady)}
+                            <div
+                                class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"
+                            ></div>
+                        {:else if !audioBlobUrl && !audioStreamUrl}
+                            <svg
+                                class="w-4 h-4 text-white ms-0.5"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                ><path d="M8 5v14l11-7z" /></svg
+                            >
+                        {:else}
+                            <svg
+                                class="w-4 h-4 text-white"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                ><path
+                                    d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
+                                /></svg
+                            >
+                        {/if}
+                    </button>
                     <div class="flex-1 min-w-0">
                         <p
                             class="text-quark-textPrimary text-xs font-medium truncate mb-1"
@@ -3902,16 +3828,6 @@
                                 class="w-full h-8"
                             ></audio>
                             {#if !audioStreamReady}{@render audioBar()}{/if}
-                        {:else if audioIsMidi && audioBlobUrl}
-                            {#await loadMidiPlayer() then { default: MidiPlayer }}
-                                <MidiPlayer
-                                    midiUrl={audioBlobUrl}
-                                    onfail={() => {
-                                        audioBlobUrl = null;
-                                        audioFailed = true;
-                                    }}
-                                />
-                            {/await}
                         {:else if audioBlobUrl}
                             <!-- For trackers, this <audio>'s own
                              download saves the rendered WAV; the button
@@ -4691,7 +4607,7 @@
                                     />
                                 {/await}
                             {/if}
-                            {#if audioIsTracker || audioIsMidi}
+                            {#if audioIsTracker}
                                 {@render audioCard()}
                             {/if}
                             <!-- svelte-ignore a11y_no_static_element_interactions -->

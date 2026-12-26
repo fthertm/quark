@@ -23,7 +23,6 @@ import { stripLocationMetadata } from "$lib/utils/stripMetadata";
 import type { ReusableMedia } from "$lib/matrix/favouriteFile";
 import { withRandomFileName } from "$lib/utils/randomFileName";
 import { gifToGifv } from "$lib/utils/gifToGifv";
-import { isMidiAttachment, midiSendMimetype } from "$lib/utils/midi";
 import { createImageThumbnail } from "$lib/utils/imageThumbnail";
 import { buildGalleryContent, toGalleryItem } from "$lib/utils/gallery";
 import { isRoomEncrypted, isRoomEncryptedForSend } from "$lib/matrix/crypto";
@@ -382,10 +381,7 @@ export async function prepareMediaUpload(
     const isImage =
         file.type.startsWith("image/") || inferredImageMime !== undefined;
     const isVideo = file.type.startsWith("video/");
-    // A .mid the browser typed as nothing (or octet-stream) still goes as audio.
-    const isAudio =
-        file.type.startsWith("audio/") ||
-        isMidiAttachment(file.type, file.name);
+    const isAudio = file.type.startsWith("audio/");
     const msgtype = isImage
         ? "m.image"
         : isVideo
@@ -433,10 +429,7 @@ export async function prepareMediaUpload(
     });
 
     const info: Record<string, unknown> = {
-        mimetype: midiSendMimetype(
-            uploadType || toUpload.type || file.type,
-            file.name,
-        ),
+        mimetype: uploadType || toUpload.type || file.type,
         size: toUpload.size,
     };
     if (imageThumb) {

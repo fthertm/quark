@@ -60,8 +60,8 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P4, P1
 - input: user credentials, per-account session blob, device storage
 - invariants:
-  - I1 Per-account key isolation; no account's keys under another's prefix. Enforced: `scopedStorage.ts`.
-  - I2 Login/session restore only via the SDK client after successful auth; session blob stored per-account in scopedStorage. Enforced: `accounts.svelte.ts`, `client.ts`.
+    - I1 Per-account key isolation; no account's keys under another's prefix. Enforced: `scopedStorage.ts`.
+    - I2 Login/session restore only via the SDK client after successful auth; session blob stored per-account in scopedStorage. Enforced: `accounts.svelte.ts`, `client.ts`.
 - sinks: session blob / crypto keys read/write; login.
 
 ### S2 Timeline / message rendering
@@ -70,7 +70,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P3, P2
 - input: formatted_body HTML, reaction keys, mxc:// attachments from remote contacts and the homeserver
 - invariants:
-  - I3 Untrusted HTML passes `sanitizeMatrixHtml` before `{@html}`; reaction keys never interpolated into style strings. Enforced: `sanitizeHtml.ts`, AGENTS.md.
+    - I3 Untrusted HTML passes `sanitizeMatrixHtml` before `{@html}`; reaction keys never interpolated into style strings. Enforced: `sanitizeHtml.ts`, AGENTS.md.
 - sinks: `{@html}` / `innerHTML`.
 
 ### S3 Sliding sync
@@ -79,7 +79,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P2
 - input: room/list state and `required_state` from the homeserver
 - invariants:
-  - I4 `required_state` types listed literally, with one `*` exception for `m.space.child` (space rooms). Enforced: `slidingSync.ts`.
+    - I4 `required_state` types listed literally, with one `*` exception for `m.space.child` (space rooms). Enforced: `slidingSync.ts`.
 - sinks: room state application.
 
 ### S4 Media / mxc
@@ -88,7 +88,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P3, P2
 - input: mxc:// media URLs from remote contacts and the homeserver
 - invariants:
-  - I5 Image requests deferred/validated via `mediaAuth` deferSrc before fetch. Enforced: `mediaAuth.svelte.ts`.
+    - I5 Image requests deferred/validated via `mediaAuth` deferSrc before fetch. Enforced: `mediaAuth.svelte.ts`.
 - sinks: media fetch.
 
 ### S5 Active session / heartbeat
@@ -97,7 +97,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P4, P2
 - input: device timestamps and clock-skew parameters from the homeserver
 - invariants:
-  - I6 `MAX_FUTURE_SKEW_MS = 300000`, `MAX_GRACE_MS = 7200000` match across all three copies; broken-clock heartbeat (`ts > now + MAX_FUTURE_SKEW_MS`) rejected; `graceMs` clamped to `MAX_GRACE_MS`. Enforced: `activeSession.ts`, `scripts/check-active-session-sync.mjs`.
+    - I6 `MAX_FUTURE_SKEW_MS = 300000`, `MAX_GRACE_MS = 7200000` match across all three copies; broken-clock heartbeat (`ts > now + MAX_FUTURE_SKEW_MS`) rejected; `graceMs` clamped to `MAX_GRACE_MS`. Enforced: `activeSession.ts`, `scripts/check-active-session-sync.mjs`.
 - sinks: active/silent device decisions.
 
 ### S6 E2EE crypto
@@ -106,7 +106,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P4, P2
 - input: room encryption state and out-of-band state from the homeserver/sync
 - invariants:
-  - I7 Out-of-band state injection calls `ensureRoomCryptoConfigured(room)`; encryption gated on the encryptor map, not `isEncryptionEnabledInRoom()`. Enforced: `crypto.ts`, `roomHealing.ts`, `client.ts`, AGENTS.md.
+    - I7 Out-of-band state injection calls `ensureRoomCryptoConfigured(room)`; encryption gated on the encryptor map, not `isEncryptionEnabledInRoom()`. Enforced: `crypto.ts`, `roomHealing.ts`, `client.ts`, AGENTS.md.
 - sinks: encryptor map, key storage, send.
 
 ### S7 Plugin host
@@ -115,7 +115,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P4
 - input: plugin enablement and built-in plugin code shipped with the app
 - invariants:
-  - I8 Only `hostApi.ts`/`pluginBoot.ts` (plugin side) and `pluginHost.ts` (matrix SDK boundary) touch `client.ts`; plugins never gate rendering; built-ins only, reviewed with code. Enforced: `hostApi.ts`, `pluginBoot.ts`, `pluginHost.ts`, AGENTS.md.
+    - I8 Only `hostApi.ts`/`pluginBoot.ts` (plugin side) and `pluginHost.ts` (matrix SDK boundary) touch `client.ts`; plugins never gate rendering; built-ins only, reviewed with code. Enforced: `hostApi.ts`, `pluginBoot.ts`, `pluginHost.ts`, AGENTS.md.
 - sinks: host API calls, timeline rendering decisions.
 
 ### S8 LiveKit calls
@@ -124,7 +124,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P4, P3
 - input: call initiation by the user; LiveKit credentials from the homeserver
 - invariants:
-  - I9 Calls only placed by the user; LiveKit credentials come from the homeserver. Enforced: `livekitCall.ts`.
+    - I9 Calls only placed by the user; LiveKit credentials come from the homeserver. Enforced: `livekitCall.ts`.
 - sinks: call placement, device media access.
 
 ### S9 Push
@@ -133,7 +133,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P3, P2 + gateway
 - input: push subscription and payloads from the (optional) push gateway
 - invariants:
-  - I10 No default gateway/VAPID key; push off unless configured via `VITE_PUSH_GATEWAY_URL`/`config.json`. Enforced: `push.ts`, `webPush.ts`, AGENTS.md.
+    - I10 No default gateway/VAPID key; push off unless configured via `VITE_PUSH_GATEWAY_URL`/`config.json`. Enforced: `push.ts`, `webPush.ts`, AGENTS.md.
 - sinks: push registration/delivery.
 
 ### S10 Electron / Android local IPC
@@ -142,7 +142,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P1, app
 - input: IPC messages from the main window frame
 - invariants:
-  - I1 Link/download/updater/restart IPC runs only from the main window top frame (`isMainSender`). Enforced: `serverGuards.cjs`, AGENTS.md.
+    - I1 Link/download/updater/restart IPC runs only from the main window top frame (`isMainSender`). Enforced: `serverGuards.cjs`, AGENTS.md.
 - sinks: file write, link open, updater, restart.
 
 ## Global invariants

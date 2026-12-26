@@ -3,7 +3,7 @@
 // Electron grants every web permission to every frame when no request or
 // check handler is set. The app's page is not the only frame in the window:
 // room widgets and embeds are third-party iframes, and so are the pages a
-// widget navigates to. Those must not get notifications, geolocation, MIDI,
+// widget navigates to. Those must not get notifications, geolocation,
 // HID/USB/serial devices, clipboard reads, pointer lock and the rest.
 //
 // App origins: the page is always served by the loopback static server in

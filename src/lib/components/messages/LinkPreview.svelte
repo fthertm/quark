@@ -892,7 +892,7 @@
     const likelyMedia = $derived.by(() => {
         if (isGifSite) return true;
         try {
-            return /\.(png|jpe?g|gif|webp|avif|heic|heif|jxl|mp4|webm|mov)$/i.test(
+            return /\.(png|jpe?g|gif|webp|avif|heic|heif|mp4|webm|mov)$/i.test(
                 new URL(url).pathname,
             );
         } catch {

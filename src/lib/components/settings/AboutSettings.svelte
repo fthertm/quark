@@ -585,37 +585,6 @@
         >
             {t("aboutSettings.credits")}
         </summary>
-        <div class="py-2 space-y-1">
-            <p class="text-sm text-quark-textPrimary">
-                {t("aboutSettings.creditsMidiInstruments")}:
-                <a
-                    href="https://musical-artifacts.com/artifacts/1481"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-quark-accent hover:underline">Phoenix MT-32</a
-                >
-            </p>
-            <p class="text-xs text-quark-textMuted">
-                {t("aboutSettings.creditsSoundFont", {
-                    author: "W.D. Tharinda Perera",
-                    original: "Jexu",
-                })}
-            </p>
-            <p class="text-xs text-quark-textMuted">
-                {t("aboutSettings.creditsSoundFontGaps", {
-                    microgm: "microgm",
-                    microgmAuthor: "michael",
-                    generalUser: "GeneralUser GS",
-                    generalUserAuthor: "S. Christian Collins",
-                })}
-                <a
-                    href="https://github.com/mrbumpy409/GeneralUser-GS"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-quark-accent hover:underline"
-                    >github.com/mrbumpy409/GeneralUser-GS</a
-                >
-            </p>
-        </div>
+        <div class="py-2 space-y-1"></div>
     </details>
 </div>
