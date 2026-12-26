@@ -11528,24 +11528,6 @@ export async function inviteUser(
     await matrixClient.invite(roomId, userId, reason);
 }
 
-/**
- * Invite someone to a room by email (3PID). Requires the homeserver to have a
- * configured identity server (see {@link getIdentityServer}); rejects with the
- * server's error otherwise. Throws on failure (caller surfaces).
- */
-export async function inviteEmailToRoom(
-    roomId: string,
-    address: string,
-): Promise<void> {
-    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
-    await matrixClient.inviteByThreePid(roomId, "email", address);
-}
-
-/** The client's configured identity-server base URL, or undefined if none is set. */
-export function getIdentityServer(): string | undefined {
-    return matrixClient?.getIdentityServerUrl();
-}
-
 /** User ids currently in the room with any of the given memberships (default join+invite). */
 export function getRoomMemberIds(
     roomId: string,
@@ -13023,9 +13005,8 @@ function userEmotesPath(client: MatrixClient): string {
 
 /**
  * The user's pack as the server has it, for read-modify-write. The local copy
- * only catches up when sync echoes a write back, so back-to-back writes (the
- * Telegram importer adds one sticker at a time) would each start from stale
- * content and drop the stickers written just before.
+ * only catches up when sync echoes a write back, so back-to-back writes would
+ * each start from stale content and drop the stickers written just before.
  */
 async function fetchUserEmoteContent(): Promise<RoomEmoteContent> {
     const client = matrixClient;
@@ -13046,8 +13027,7 @@ async function fetchUserEmoteContent(): Promise<RoomEmoteContent> {
 /**
  * Writes the user's pack and applies it locally at once. The SDK's
  * setAccountData instead waits, with no timeout, for the write to come back
- * over sync; when that echo is late or missed the write never resolves, and
- * the Telegram importer, whose writes are serial, stalled for good.
+ * over sync; when that echo is late or missed the write never resolves.
  */
 async function writeUserEmoteContent(content: RoomEmoteContent): Promise<void> {
     const client = matrixClient;

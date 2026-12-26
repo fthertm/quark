@@ -1,6 +1,6 @@
 /**
  * The app icon badge in the iOS shell. WKWebView has no Badging API, so the
- * native AppBadge plugin (ios/App/App/Plugins/AppBadgePlugin.swift) stands in
+ * native AppBadge plugin stands in
  * for navigator.setAppBadge / clearAppBadge in `syncAppBadge`.
  */
 import { registerPlugin } from "@capacitor/core";

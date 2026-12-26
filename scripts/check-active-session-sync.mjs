@@ -5,9 +5,8 @@
  *
  * MAX_FUTURE_SKEW_MS and MAX_GRACE_MS live in src/lib/utils/activeSession.ts
  * and are hand-mirrored in static/sw.js and
- * android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java and
- * ios/App/NotificationService/NotificationService.swift (the service worker
- * and native services can't import TypeScript). This
+ * android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java
+ * (the service worker and native service can't import TypeScript). This
  * guard asserts they stay equal. Any drift breaks active-session push
  * suppression silently, which is worse than a build failure.
  *
@@ -26,10 +25,6 @@ const FILES = {
     "MatrixMessagingService.java": join(
         ROOT,
         "android/app/src/main/java/com/fatihertem/quark/MatrixMessagingService.java",
-    ),
-    "NotificationService.swift": join(
-        ROOT,
-        "ios/App/NotificationService/NotificationService.swift",
     ),
 };
 
@@ -57,9 +52,7 @@ if (!result.ok) {
     console.error(
         "\nThese constants must be identical across all of these files.",
     );
-    console.error(
-        'See ARCHITECTURE.md, section "Service worker (`static/sw.js`)", for context.',
-    );
+    console.error("See AGENTS.md build guards for context.");
     process.exit(1);
 }
 

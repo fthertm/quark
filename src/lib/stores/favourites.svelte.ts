@@ -25,7 +25,6 @@ import { captureClient, ownedClient } from "$lib/matrix/runtime";
 import { matrixMediaMxc } from "$lib/matrix/favouriteFile";
 import { disableStep, enableStep } from "$lib/utils/favouritesMode";
 import { safeDimension } from "$lib/utils/mediaDimensions";
-import { mergeImportedFavourites } from "$lib/utils/discordFavourites";
 import {
     applyFavouriteMediaRefresh,
     type FavouriteMediaRefresh,
@@ -423,21 +422,6 @@ export function refreshFavouriteGifMedia(
     )
         return Promise.resolve();
     return mutate((gifs) => applyFavouriteMediaRefresh(gifs, refreshes));
-}
-
-/**
- * Add favourites imported from another app (Discord). Entries already in the
- * list are skipped (and give an older copy its Discord link). Resolves to how
- * many were new here.
- */
-export function importFavouriteGifs(entries: FavouriteGif[]): Promise<number> {
-    const current = favouritesState.gifs;
-    const merged = mergeImportedFavourites(current, entries);
-    if (merged === current) return Promise.resolve(0);
-    const added = merged.length - current.length;
-    return mutate((gifs) => mergeImportedFavourites(gifs, entries)).then(
-        () => added,
-    );
 }
 
 export function removeFavouriteGif(url: string): Promise<void> {
