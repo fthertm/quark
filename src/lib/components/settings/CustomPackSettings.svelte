@@ -23,7 +23,6 @@
     import RenameInline from "$lib/components/ui/RenameInline.svelte";
     import { normalizeImageShortcodeName } from "$lib/utils/packRename";
     import PackUploadForm from "$lib/components/ui/PackUploadForm.svelte";
-    import TelegramImport from "./TelegramImport.svelte";
 
     type PackKind = "emotes" | "emojis" | "stickers";
     interface Props {
@@ -260,10 +259,6 @@
             {/snippet}
         </PackUploadForm>
     </section>
-
-    {#if kind !== "emojis"}
-        <TelegramImport onImported={load} />
-    {/if}
 
     {#if error}<p class="text-sm text-quark-danger">{error}</p>{/if}
     <div class="space-y-1.5">
