@@ -26,7 +26,8 @@ path to the Worker script while the rest stays static assets. The gateway
 fails closed until `PUSH_ALLOWED_IPS` or `PUSH_TOKEN` is configured. See
 [Push](#push-cloudflare-worker-gateway).
 
-GitHub repository secrets and variables for builds:
+GitHub repository secrets and variables (source of truth; `release.yml`
+uploads the Worker secrets listed below to Cloudflare before deploying):
 
 - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEY_PASSWORD`: Android signing (already needed for APKs)
@@ -38,21 +39,22 @@ GitHub repository secrets and variables for builds:
 - `CLOUDFLARE_ACCOUNT_ID`
 - `WEB_CONFIG_JSON`: optional `config.json` contents, written into `build/`
   before deploy
+- `FCM_SERVICE_ACCOUNT_JSON`: Firebase service account JSON for FCM HTTP v1
+- `VAPID_PRIVATE_KEY`: raw base64url VAPID private key
+- `VAPID_CONTACT_EMAIL`: required for Web Push (becomes `mailto:` if bare email)
+- `PUSH_TOKEN`: optional query token for the notify endpoint
+- `PUSH_ALLOWED_IPS`: optional comma-separated homeserver egress IPs; both
+  mechanisms apply when both token and IPs are configured
+- `PUSH_ALLOWED_ENDPOINT_HOSTS`: optional extra Web Push hosts, comma-separated;
+  a leading `*.` matches subdomains
+- `FCM_APP_ID` / `WEBPUSH_APP_ID`: optional app id overrides
 - repository variables `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY`: baked into
   the web build and APK by `release.yml`
 
-Cloudflare Worker secrets (set in the Cloudflare dashboard or with
-`npx wrangler secret put`, not in GitHub):
-
-- `FCM_SERVICE_ACCOUNT_JSON`: Firebase service account JSON for FCM HTTP v1
-- `VAPID_PRIVATE_KEY`: raw base64url VAPID private key
-- `PUSH_TOKEN`: optional query token for the notify endpoint
-- Worker variables: `VAPID_CONTACT_EMAIL` (required for web push),
-  `PUSH_ALLOWED_IPS` (optional comma-separated homeserver egress IPs; both
-  mechanisms apply when both are configured),
-  `PUSH_ALLOWED_ENDPOINT_HOSTS` (optional extra Web Push hosts, comma-separated;
-  a leading `*.` matches subdomains), and optional `FCM_APP_ID` /
-  `WEBPUSH_APP_ID` overrides
+Unset optional Worker secrets are skipped, leaving any existing Worker value
+unchanged. No Cloudflare dashboard or `wrangler secret put` setup is needed:
+the `deploy` job syncs them from GitHub Actions secrets to the `quark` Worker
+with `wrangler secret put` before `wrangler deploy`.
 
 The deploy runs before the GitHub release is created, so a failed deploy blocks
 the release and is retried by the next push. To deploy manually, run
@@ -185,36 +187,31 @@ Setup:
    `base64 -w0 android/app/google-services.json` (release APK only enables FCM
    when this file is present).
 2. Firebase project settings -> service accounts -> generate a private key
-   JSON; set Worker secret `FCM_SERVICE_ACCOUNT_JSON` to its contents
-   (`project_id` is read from the JSON; FCM API v1 must be enabled).
-3. Web Push: `npx web-push generate-vapid-keys`. Set Worker secret
-   `VAPID_PRIVATE_KEY` to the private key, Worker variable
-   `VAPID_CONTACT_EMAIL` to your contact email, and GitHub repository variable
-   `VAPID_PUBLIC_KEY` to the public key. `node scripts/gen-vapid.mjs
-<private-key>` prints the derived public key to verify they match; the
-   Worker derives the same public key from the secret and uses it in VAPID
-   `k=`.
+   JSON; set GitHub repository secret `FCM_SERVICE_ACCOUNT_JSON` to its
+   contents (`project_id` is read from the JSON; FCM API v1 must be enabled).
+3. Web Push: `npx web-push generate-vapid-keys`. Set GitHub repository secrets
+   `VAPID_PRIVATE_KEY` to the private key and `VAPID_CONTACT_EMAIL` to your
+   contact email, and GitHub repository variable `VAPID_PUBLIC_KEY` to the
+   public key. `node scripts/gen-vapid.mjs <private-key>` prints the derived
+   public key to verify they match; the Worker derives the same public key
+   from the secret and uses it in VAPID `k=`.
 4. Set GitHub repository variable `PUSH_GATEWAY_URL` to
    `https://quark.fatihertem.com/_matrix/push/v1/notify?token=<PUSH_TOKEN>`
    (or without the query when using `PUSH_ALLOWED_IPS`).
-5. Lock down the Worker notify endpoint: set Worker secret `PUSH_TOKEN` to a
-   random value and include the same value in the gateway URL, or set
-   `PUSH_ALLOWED_IPS` to the homeserver's egress IPs (comma-separated). If
-   both are set, both must match; with neither, the Worker returns 503.
-   The endpoint is unauthenticated per the Matrix spec, so also consider a
-   Cloudflare WAF rate-limit rule. A query token is visible in the public web
-   bundle / APK; the IP allowlist is stronger when the homeserver has fixed
-   egress IPs.
-6. Set Worker secrets/variables with the Cloudflare dashboard or:
-    ```bash
-    npx wrangler secret put FCM_SERVICE_ACCOUNT_JSON
-    npx wrangler secret put VAPID_PRIVATE_KEY
-    npx wrangler secret put PUSH_TOKEN
-    ```
-    `PUSH_ALLOWED_IPS` and `VAPID_CONTACT_EMAIL` can be set as Worker secrets
-    or dashboard variables. Then build/deploy as usual; `release.yml` passes
-    `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY` to `VITE_PUSH_GATEWAY_URL` and
-    `VITE_VAPID_PUBLIC_KEY`.
+5. Lock down the Worker notify endpoint: set GitHub repository secret
+   `PUSH_TOKEN` to a random value and include the same value in the gateway
+   URL, or set GitHub repository secret `PUSH_ALLOWED_IPS` to the homeserver's
+   egress IPs (comma-separated). If both are set, both must match; with
+   neither, the Worker returns 503. The endpoint is unauthenticated per the
+   Matrix spec, so also consider a Cloudflare WAF rate-limit rule. A query
+   token is visible in the public web bundle / APK; the IP allowlist is
+   stronger when the homeserver has fixed egress IPs.
+6. Store all Worker configuration in GitHub repository secrets as listed under
+   Cloudflare Workers above. The `deploy` job runs `wrangler secret put` for
+   each non-empty value, then deploys the Worker; `release.yml` also passes
+   `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY` to `VITE_PUSH_GATEWAY_URL` and
+   `VITE_VAPID_PUBLIC_KEY`. Updating a secret after the release needs a new
+   release/tag or a manual `wrangler deploy` run.
 
 For manual local builds use
 `VITE_PUSH_GATEWAY_URL="https://quark.fatihertem.com/_matrix/push/v1/notify?token=..." VITE_VAPID_PUBLIC_KEY=... npm run build`.
