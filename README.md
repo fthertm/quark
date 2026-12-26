@@ -2,8 +2,8 @@
 
 Private Discord-like Matrix client for our friend group. Web/PWA, Windows
 (Electron) and Android (Capacitor). Fork of
-[az4521/zam](https://github.com/az4521/zam), currently v0.2.0 on upstream
-v1.69.11. UI in English and Turkish.
+[az4521/zam](https://github.com/az4521/zam), based on upstream v1.69.11,
+now at v1.0.0. UI in English and Turkish.
 
 - Web app (installable PWA): https://quark.fatihertem.com/
 - Windows and Android downloads: https://github.com/fthertm/quark/releases
