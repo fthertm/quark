@@ -6,6 +6,7 @@ import {
     updateTokens,
 } from "$lib/stores/accounts.svelte";
 import type { OAuthSessionInfo, StoredAccount } from "$lib/utils/accounts";
+import { clearPendingOAuth } from "$lib/matrix/oauth";
 
 const LAST_HOMESERVER_KEY = "matrix_last_homeserver";
 
@@ -97,9 +98,13 @@ export function clearSession(): void {
  */
 export function expireActiveSession(): void {
     const active: StoredAccount | null = getActiveAccount();
+    const userId = active?.userId ?? null;
     if (active) removeAccountById(active.userId);
     clearActiveAccount();
     resetAuthState();
+    // A pending OAuth attempt started under the expiring account must not
+    // survive into the login view the next account signs into.
+    if (userId) clearPendingOAuth(userId);
 }
 
 /** Last homeserver a login/registration succeeded against on this device. */

@@ -27,6 +27,8 @@ import {
 } from "./settings.svelte";
 import { auth } from "$lib/stores/auth.svelte";
 import * as themeModule from "$lib/utils/theme";
+import { scopedKey } from "$lib/utils/scopedStorage";
+import { THEME_BASE_KEY } from "$lib/utils/themeStorage";
 
 const KEY = "settings:showReadReceiptAvatars";
 
@@ -305,13 +307,17 @@ const ENCRYPT_SCOPED_USER = "@precedence:example.org";
 const SCOPED_ENCRYPT_DMS_KEY = `${ENCRYPT_DMS_KEY}:${ENCRYPT_SCOPED_USER}`;
 
 /**
- * Same trick as bootWith above, for the account-scoped encryption setting. In a
- * unit test auth.userId is null, so scopedKey() collapses to the bare key.
+ * Boot with an account established and seed its scoped encryptNewDms key.
+ * The bare key is never read with a null user id (see scopedStorage), so the
+ * account-scoped key is what survives a boot read.
  */
 async function bootWithEncryptDms(stored: string | null) {
-    if (stored === null) localStorage.removeItem(ENCRYPT_DMS_KEY);
-    else localStorage.setItem(ENCRYPT_DMS_KEY, stored);
+    localStorage.removeItem(ENCRYPT_DMS_KEY);
+    localStorage.removeItem(SCOPED_ENCRYPT_DMS_KEY);
+    if (stored !== null) localStorage.setItem(SCOPED_ENCRYPT_DMS_KEY, stored);
     vi.resetModules();
+    const { auth: a } = await import("./auth.svelte");
+    a.userId = ENCRYPT_SCOPED_USER;
     return await import("./settings.svelte");
 }
 
@@ -352,7 +358,7 @@ describe("encryptNewDms", () => {
     it("persists an explicit off through the setter", async () => {
         const fresh = await bootWithEncryptDms(null);
         fresh.setEncryptNewDms(false);
-        expect(localStorage.getItem(ENCRYPT_DMS_KEY)).toBe("false");
+        expect(localStorage.getItem(SCOPED_ENCRYPT_DMS_KEY)).toBe("false");
         expect(fresh.settingsState.encryptNewDms).toBe(false);
     });
 
@@ -459,19 +465,25 @@ describe("unified theming (base + overlay)", () => {
     });
 
     it("setActivePreset with a built-in applies its base and writes themeBase", () => {
+        auth.userId = SCOPED_USER;
         const applyPresetSpy = vi.spyOn(themeModule, "applyPreset");
         setActivePreset("Default AMOLED");
         expect(settingsState.activePreset).toBe("Default AMOLED");
-        expect(localStorage.getItem("settings:themeBase")).toBe("amoled");
+        expect(
+            localStorage.getItem(scopedKey(THEME_BASE_KEY, SCOPED_USER)),
+        ).toBe("amoled");
         expect(applyPresetSpy).toHaveBeenCalledWith("amoled", null);
     });
 
     it("setActivePreset with a custom preset applies its base and colors", () => {
+        auth.userId = SCOPED_USER;
         const applyPresetSpy = vi.spyOn(themeModule, "applyPreset");
         saveCustomPreset("MyTheme", "light", { accent: "#123456" });
         setActivePreset("MyTheme");
         expect(settingsState.activePreset).toBe("MyTheme");
-        expect(localStorage.getItem("settings:themeBase")).toBe("light");
+        expect(
+            localStorage.getItem(scopedKey(THEME_BASE_KEY, SCOPED_USER)),
+        ).toBe("light");
         expect(applyPresetSpy).toHaveBeenCalledWith("light", {
             accent: "#123456",
         });
@@ -558,20 +570,24 @@ describe("unified theming (base + overlay)", () => {
         expect(settingsState.theme).toBe("amoled");
     });
 
-    it("migration: legacy settings:theme migrates to activePreset on boot", async () => {
+    it("legacy bare settings:theme is not migrated on boot", async () => {
         localStorage.setItem("settings:theme", "light");
         localStorage.removeItem("settings:activePreset");
         vi.resetModules();
         const fresh = await import("./settings.svelte");
-        expect(fresh.settingsState.activePreset).toBe("Default Light");
+        // Bare keys are not read with a null user id: no legacy migration.
+        expect(fresh.settingsState.activePreset).toBe("");
+        expect(localStorage.getItem("settings:theme")).toBe("light");
     });
 
     it("readThemePresets back-compat: wraps old colors-only shape as {base:dark, colors}", async () => {
         localStorage.setItem(
-            "settings:themePresets",
+            scopedKey("settings:themePresets", SCOPED_USER),
             JSON.stringify({ OldPreset: { accent: "#123456" } }),
         );
         vi.resetModules();
+        const { auth: a } = await import("./auth.svelte");
+        a.userId = SCOPED_USER;
         const fresh = await import("./settings.svelte");
         expect(fresh.settingsState.themePresets.OldPreset).toMatchObject({
             base: "dark",
@@ -1335,7 +1351,7 @@ describe("per-account theme scoping", () => {
         ).toBe("");
     });
 
-    it("adopts legacy bare activePreset and theme once for the first account only", async () => {
+    it("ignores legacy bare keys: no adoption into any account scope", async () => {
         const { scopedKey } = await import("$lib/utils/scopedStorage");
         const { ACTIVE_PRESET_KEY, LEGACY_THEME_KEY } =
             await import("$lib/utils/themeStorage");
@@ -1344,12 +1360,13 @@ describe("per-account theme scoping", () => {
         localStorage.setItem(LEGACY_THEME_KEY, "light");
 
         const aliceBoot = await bootAs(ALICE, [ALICE, BOB]);
-        expect(aliceBoot.fresh.settingsState.activePreset).toBe("LegacyPreset");
-        expect(localStorage.getItem(ACTIVE_PRESET_KEY)).toBeNull();
-        expect(localStorage.getItem(LEGACY_THEME_KEY)).toBeNull();
-        expect(localStorage.getItem(scopedKey(ACTIVE_PRESET_KEY, ALICE))).toBe(
-            "LegacyPreset",
-        );
+        // Bare keys are not adopted: null user id at boot reads nothing.
+        expect(aliceBoot.fresh.settingsState.activePreset).toBe("");
+        expect(localStorage.getItem(ACTIVE_PRESET_KEY)).toBe("LegacyPreset");
+        expect(localStorage.getItem(LEGACY_THEME_KEY)).toBe("light");
+        expect(
+            localStorage.getItem(scopedKey(ACTIVE_PRESET_KEY, ALICE)),
+        ).toBeNull();
 
         const bobBoot = await bootAs(BOB, [ALICE, BOB]);
         expect(bobBoot.fresh.settingsState.activePreset).toBe("");
@@ -1358,7 +1375,7 @@ describe("per-account theme scoping", () => {
         ).toBeNull();
     });
 
-    it("migrates legacy bare theme when bare activePreset is absent", async () => {
+    it("legacy bare theme alone is not migrated to an account preset", async () => {
         const { scopedKey } = await import("$lib/utils/scopedStorage");
         const { ACTIVE_PRESET_KEY, LEGACY_THEME_KEY } =
             await import("$lib/utils/themeStorage");
@@ -1366,13 +1383,11 @@ describe("per-account theme scoping", () => {
         localStorage.setItem(LEGACY_THEME_KEY, "amoled");
 
         const aliceBoot = await bootAs(ALICE, [ALICE, BOB]);
-        expect(aliceBoot.fresh.settingsState.activePreset).toBe(
-            "Default AMOLED",
-        );
-        expect(localStorage.getItem(LEGACY_THEME_KEY)).toBeNull();
-        expect(localStorage.getItem(scopedKey(ACTIVE_PRESET_KEY, ALICE))).toBe(
-            "Default AMOLED",
-        );
+        expect(aliceBoot.fresh.settingsState.activePreset).toBe("");
+        expect(localStorage.getItem(LEGACY_THEME_KEY)).toBe("amoled");
+        expect(
+            localStorage.getItem(scopedKey(ACTIVE_PRESET_KEY, ALICE)),
+        ).toBeNull();
 
         const bobBoot = await bootAs(BOB, [ALICE, BOB]);
         expect(bobBoot.fresh.settingsState.activePreset).toBe("");

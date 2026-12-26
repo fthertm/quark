@@ -28,6 +28,7 @@ import {
     isValidAuthMetadata,
     type ValidatedAuthMetadata,
 } from "matrix-js-sdk";
+import { auth } from "$lib/stores/auth.svelte";
 import {
     NATIVE_SCHEME,
     isElectronWithSso,
@@ -55,6 +56,8 @@ export interface PendingOAuth {
     redirectUri: string;
     slidingSync: boolean;
     createdAt: number;
+    /** The account that started the attempt, when one is signed in. */
+    userId?: string;
 }
 
 export type OAuthCallback =
@@ -399,26 +402,37 @@ function randomState(): string {
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** The pending key for `userId`, or the origin-wide bare key when none. */
+function pendingKey(userId?: string | null): string {
+    return userId ? `${PENDING_KEY}:${userId}` : PENDING_KEY;
+}
+
 function savePending(p: PendingOAuth): void {
     try {
-        localStorage.setItem(PENDING_KEY, JSON.stringify(p));
+        localStorage.setItem(pendingKey(p.userId), JSON.stringify(p));
     } catch {
         // Storage blocked: the callback will be rejected as unknown.
     }
 }
 
-function clearPending(): void {
+/** Drop any pending OAuth attempt: the bare key plus the scoped key for `userId`. Call on account switch, session expiry, and logout. */
+export function clearPendingOAuth(userId?: string | null): void {
     try {
         localStorage.removeItem(PENDING_KEY);
+        if (userId) localStorage.removeItem(`${PENDING_KEY}:${userId}`);
     } catch {
         // ignore storage errors
     }
 }
 
-/** The pending attempt, if any and not expired. Does not consume it. */
-function readPending(): PendingOAuth | null {
+function clearPending(userId?: string | null): void {
+    clearPendingOAuth(userId);
+}
+
+/** The pending attempt, if any and not expired for `userId`. Does not consume it. */
+function readPending(userId?: string | null): PendingOAuth | null {
     try {
-        const raw = localStorage.getItem(PENDING_KEY);
+        const raw = localStorage.getItem(pendingKey(userId));
         if (!raw) return null;
         const p = JSON.parse(raw) as Partial<PendingOAuth> | null;
         if (
@@ -432,7 +446,7 @@ function readPending(): PendingOAuth | null {
             typeof p.createdAt !== "number" ||
             Date.now() - p.createdAt > PENDING_TTL_MS
         ) {
-            clearPending();
+            clearPending(userId);
             return null;
         }
         return p as PendingOAuth;
@@ -474,6 +488,7 @@ export async function beginOAuthLogin(opts: {
         redirectUri: target.redirectUri,
         slidingSync: opts.slidingSync,
         createdAt: Date.now(),
+        userId: auth.userId ?? undefined,
     });
     openLoginUrl(url);
 }
@@ -487,8 +502,15 @@ const seenCallbacks = new Set<string>();
  * "invalid" when the state does not match the pending attempt (which stays
  * pending) or the response names a different issuer (RFC 9207 mix-up
  * defence; that attempt is burned). A matching state consumes the attempt.
+ *
+ * `userId` scopes the pending lookup to the account that started it, so a
+ * callback arriving after an account switch cannot consume another account's
+ * attempt.
  */
-export function readOAuthCallback(rawUrl: string): OAuthCallback | null {
+export function readOAuthCallback(
+    rawUrl: string,
+    userId?: string | null,
+): OAuthCallback | null {
     let url: URL;
     try {
         url = new URL(rawUrl, window.location.origin);
@@ -498,11 +520,11 @@ export function readOAuthCallback(rawUrl: string): OAuthCallback | null {
     if (!hasOAuthParams(url)) return null;
     if (seenCallbacks.has(url.href)) return null;
     seenCallbacks.add(url.href);
-    const pending = readPending();
+    const pending = readPending(userId);
     if (!pending) return null;
     if (url.searchParams.get("state") !== pending.state)
         return { kind: "invalid" };
-    clearPending();
+    clearPending(userId);
     const iss = url.searchParams.get("iss");
     if (iss !== null && iss !== pending.issuer) return { kind: "invalid" };
     const error = url.searchParams.get("error");
@@ -527,12 +549,15 @@ export function hasOAuthParams(url: URL): boolean {
     );
 }
 
-/**
- * Whether `rawUrl` is the return of the attempt saved here. Read-only: the
+/** Whether `url` is the return of the attempt saved here. Read-only: the
  * boot path uses it to skip session restore so the sign-in form can finish
  * the exchange instead of the previous account being restored over it.
- */
-export function isPendingOAuthCallback(rawUrl: string): boolean {
+ *
+ * `userId` scopes the lookup to the account that started the attempt. */
+export function isPendingOAuthCallback(
+    rawUrl: string,
+    userId?: string | null,
+): boolean {
     let url: URL;
     try {
         url = new URL(rawUrl, window.location.origin);
@@ -540,7 +565,7 @@ export function isPendingOAuthCallback(rawUrl: string): boolean {
         return false;
     }
     if (!hasOAuthParams(url)) return false;
-    const pending = readPending();
+    const pending = readPending(userId);
     return !!pending && url.searchParams.get("state") === pending.state;
 }
 

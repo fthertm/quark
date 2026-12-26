@@ -19,6 +19,7 @@ import {
     registerOAuthClient,
     registeredRedirectUri,
     withoutOAuthParams,
+    clearPendingOAuth,
 } from "./oauth";
 import { pickSignInMethod } from "$lib/utils/loginFlows";
 
@@ -608,5 +609,61 @@ describe("callback URL helpers", () => {
             new URL("https://x.example/?add&state=a&code=b&iss=i"),
         );
         expect(clean.search).toBe("?add");
+    });
+});
+
+describe("per-account pending scoping", () => {
+    async function startAttemptAs(userId: string): Promise<URL> {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = userId;
+        return startAttempt();
+    }
+
+    it("stores the attempt under the signed-in account's scoped key, not the bare key", async () => {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = "@alice:example.org";
+        const url = await startAttempt();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(
+            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+        ).not.toBeNull();
+        a.userId = null;
+    });
+
+    it("does not consume another account's pending attempt", async () => {
+        const aliceUrl = await startAttemptAs("@alice:example.org");
+        // Alice's own lookup consumes her attempt.
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = "@alice:example.org";
+        expect(
+            readOAuthCallback(
+                returnUrl(aliceUrl, { code: "abc" }),
+                "@alice:example.org",
+            )?.kind,
+        ).toBe("ok");
+        // A fresh attempt for Alice must not be consumable by Bob.
+        const aliceUrl2 = await startAttemptAs("@alice:example.org");
+        a.userId = "@bob:example.org";
+        expect(
+            readOAuthCallback(
+                returnUrl(aliceUrl2, { code: "xyz" }),
+                "@bob:example.org",
+            ),
+        ).toBeNull();
+        a.userId = null;
+    });
+
+    it("clearPendingOAuth removes the scoped key for the account", async () => {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = "@alice:example.org";
+        await startAttempt();
+        expect(
+            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+        ).not.toBeNull();
+        clearPendingOAuth("@alice:example.org");
+        expect(
+            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+        ).toBeNull();
+        a.userId = null;
     });
 });
