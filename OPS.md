@@ -20,15 +20,39 @@ stricter server CSP header on top — both apply.
 
 ### Cloudflare Workers
 
-`release.yml` deploys `web-build` to the `quark` Worker, configured by
-`wrangler.jsonc` (SPA fallback, custom domain) and `static/_headers` (cache
-headers). Repository secrets:
+The Worker also serves the Matrix push gateway at
+`/_matrix/push/v1/notify` (`src/push-gateway.ts`); `wrangler.jsonc` routes that
+path to the Worker script while the rest stays static assets. The gateway
+fails closed until `PUSH_ALLOWED_IPS` or `PUSH_TOKEN` is configured. See
+[Push](#push-cloudflare-worker-gateway).
 
+GitHub repository secrets and variables for builds:
+
+- `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`: Android signing (already needed for APKs)
+- `QUARK_BUNDLE_SIGNING_KEY`: signed web bundle for Electron updates
+- `GOOGLE_SERVICES_JSON_BASE64`: base64 of `android/app/google-services.json`
+  (Android FCM)
 - `CLOUDFLARE_API_TOKEN`: Workers Scripts edit, plus Workers Routes and DNS
   edit for the custom domain
 - `CLOUDFLARE_ACCOUNT_ID`
 - `WEB_CONFIG_JSON`: optional `config.json` contents, written into `build/`
   before deploy
+- repository variables `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY`: baked into
+  the web build and APK by `release.yml`
+
+Cloudflare Worker secrets (set in the Cloudflare dashboard or with
+`npx wrangler secret put`, not in GitHub):
+
+- `FCM_SERVICE_ACCOUNT_JSON`: Firebase service account JSON for FCM HTTP v1
+- `VAPID_PRIVATE_KEY`: raw base64url VAPID private key
+- `PUSH_TOKEN`: optional query token for the notify endpoint
+- Worker variables: `VAPID_CONTACT_EMAIL` (required for web push),
+  `PUSH_ALLOWED_IPS` (optional comma-separated homeserver egress IPs; both
+  mechanisms apply when both are configured),
+  `PUSH_ALLOWED_ENDPOINT_HOSTS` (optional extra Web Push hosts, comma-separated;
+  a leading `*.` matches subdomains), and optional `FCM_APP_ID` /
+  `WEBPUSH_APP_ID` overrides
 
 The deploy runs before the GitHub release is created, so a failed deploy blocks
 the release and is retried by the next push. To deploy manually, run
@@ -48,9 +72,9 @@ second reload). All keys optional; invalid values ignored. See
 | --------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
 | `default_homeserver`        | `https://matrix.org`           | Pre-filled on sign-in; `.well-known` delegation works                                  |
 | `disable_custom_homeserver` | `false`                        | Locks homeserver field (convenience, not security)                                     |
-| `push_gateway_url`          | unset = off                    | Sygnal notify endpoint, must be `https://`                                             |
+| `push_gateway_url`          | unset = off                    | Push gateway notify endpoint (Cloudflare Worker or Sygnal), must be `https://`         |
 | `webpush_vapid_public_key`  | unset = off                    | `""` also off                                                                          |
-| `webpush_app_id`            | `com.fatihertem.quark.webpush` | Must match Sygnal `webpush` app id                                                     |
+| `webpush_app_id`            | `com.fatihertem.quark.webpush` | Must match the gateway's web push app id                                               |
 | `update_check`              | `true`                         | Web update banner vs GitHub releases                                                   |
 | `klipy_api_key`             | built-in public key            | GIF picker                                                                             |
 | `appearance`                | none                           | Default theme/appearance until the user picks their own; see [Appearance](#appearance) |
@@ -140,40 +164,68 @@ Push is **off by default** in this fork: no gateway URL or VAPID key is baked
 into `src/lib/push.ts`/`webPush.ts`. Set them via `config.json` above or at
 build time with `VITE_PUSH_GATEWAY_URL` / `VITE_VAPID_PUBLIC_KEY`.
 
-## Push (Sygnal)
+## Push (Cloudflare Worker gateway)
 
-Three paths: foreground (in-app, no gateway), background PWA (Sygnal
-`webpush`), background/killed Android (Sygnal `gcm`/`fcm_v1` via FCM; or
-UnifiedPush via a distributor app like ntfy, no Sygnal/Firebase needed).
+Three paths: foreground (in-app, no gateway), background PWA (Web Push with
+VAPID), and background/killed Android (FCM). Android can alternatively use a
+UnifiedPush distributor such as ntfy, which needs no gateway or Firebase.
 Verify any path in Settings > Debug Info (shows compiled gateway, permission,
 and pushers the homeserver actually has). Logout deletes pushers; per-user off
 = never grant notification permission.
 
-Web push:
+The `quark` Worker handles `POST /_matrix/push/v1/notify` (`src/push-gateway.ts`):
+FCM HTTP v1 for app id `com.fatihertem.quark`, Web Push (RFC 8291 `aes128gcm` +
+VAPID) for `com.fatihertem.quark.webpush`. It accepts only configured HTTPS push
+service hosts for Web Push subscriptions and rejects stale pushkeys.
 
-```bash
-npx web-push generate-vapid-keys
-node scripts/gen-vapid.mjs <private-key>   # -> vapid_private_key.pem for Sygnal
-```
+Setup:
 
-Sygnal `sygnal.yaml` (webpush app id must match `webpush_app_id`; coexist with
-the Android `gcm` app):
+1. Firebase project -> add Android app `com.fatihertem.quark`; download
+   `google-services.json`, set GitHub secret `GOOGLE_SERVICES_JSON_BASE64` to
+   `base64 -w0 android/app/google-services.json` (release APK only enables FCM
+   when this file is present).
+2. Firebase project settings -> service accounts -> generate a private key
+   JSON; set Worker secret `FCM_SERVICE_ACCOUNT_JSON` to its contents
+   (`project_id` is read from the JSON; FCM API v1 must be enabled).
+3. Web Push: `npx web-push generate-vapid-keys`. Set Worker secret
+   `VAPID_PRIVATE_KEY` to the private key, Worker variable
+   `VAPID_CONTACT_EMAIL` to your contact email, and GitHub repository variable
+   `VAPID_PUBLIC_KEY` to the public key. `node scripts/gen-vapid.mjs
+<private-key>` prints the derived public key to verify they match; the
+   Worker derives the same public key from the secret and uses it in VAPID
+   `k=`.
+4. Set GitHub repository variable `PUSH_GATEWAY_URL` to
+   `https://quark.fatihertem.com/_matrix/push/v1/notify?token=<PUSH_TOKEN>`
+   (or without the query when using `PUSH_ALLOWED_IPS`).
+5. Lock down the Worker notify endpoint: set Worker secret `PUSH_TOKEN` to a
+   random value and include the same value in the gateway URL, or set
+   `PUSH_ALLOWED_IPS` to the homeserver's egress IPs (comma-separated). If
+   both are set, both must match; with neither, the Worker returns 503.
+   The endpoint is unauthenticated per the Matrix spec, so also consider a
+   Cloudflare WAF rate-limit rule. A query token is visible in the public web
+   bundle / APK; the IP allowlist is stronger when the homeserver has fixed
+   egress IPs.
+6. Set Worker secrets/variables with the Cloudflare dashboard or:
+    ```bash
+    npx wrangler secret put FCM_SERVICE_ACCOUNT_JSON
+    npx wrangler secret put VAPID_PRIVATE_KEY
+    npx wrangler secret put PUSH_TOKEN
+    ```
+    `PUSH_ALLOWED_IPS` and `VAPID_CONTACT_EMAIL` can be set as Worker secrets
+    or dashboard variables. Then build/deploy as usual; `release.yml` passes
+    `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY` to `VITE_PUSH_GATEWAY_URL` and
+    `VITE_VAPID_PUBLIC_KEY`.
 
-```yaml
-apps:
-    com.fatihertem.quark.webpush:
-        type: webpush
-        vapid_private_key: /etc/sygnal/vapid_private_key.pem
-        vapid_contact_email: admin@example.org
-```
+For manual local builds use
+`VITE_PUSH_GATEWAY_URL="https://quark.fatihertem.com/_matrix/push/v1/notify?token=..." VITE_VAPID_PUBLIC_KEY=... npm run build`.
+A gateway URL containing `sygnal.example.com` is treated as "not configured"
+(push off sentinel). `config.json` overrides `push_gateway_url`,
+`webpush_vapid_public_key` and `webpush_app_id` for the web/PWA only; Android
+and Electron ignore it, so keep the build-time values set for APKs.
 
-Android FCM: create Firebase project, add Android app
-`com.fatihertem.quark`, put `google-services.json` in
-`android/app/google-services.json` (build enables FCM only if present), give
-Sygnal a `gcm` app (`api_version: v1`, service account file), build with
-`VITE_PUSH_GATEWAY_URL="https://<sygnal>/_matrix/push/v1/notify"`, then
-`npm run build && npx cap sync android`. Note: a gateway URL containing
-`sygnal.example.com` is treated as "not configured" (push off sentinel).
+Sygnal remains an alternative if you already run it; configure its `gcm` app
+(`api_version: v1`, service account) and `webpush` app (VAPID key) instead of
+this Worker.
 
 Calls need no Quark config: LiveKit SFU is discovered from the homeserver's
 `.well-known` (`org.matrix.msc4143.rtc_foci`).
@@ -196,5 +248,5 @@ Quark only connects to:
 - Your **Homeserver** (and any homeserver it federates with for media).
 - **GitHub** (`api.github.com`) for update checks (optional).
 - **Klipy** (`api.klipy.co`) for the GIF picker (optional).
-- Your **Push Gateway** (Sygnal) if configured.
+- Your **Push Gateway** (Cloudflare Worker or Sygnal) if configured.
 - **LiveKit** SFU for calls (discovered via homeserver).

@@ -30,7 +30,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 
 - Single-tenant per device; multiple accounts may be stored on one device. (assumed)
 - Web/PWA browser, Electron desktop, Android app; homeserver is user-configurable and the repository's notes target tuwunel.
-- The web client is hosted on Cloudflare Workers. Worker configuration is in `wrangler.jsonc`; response headers are in `static/_headers`. The release workflow deploys the web build with the `CLOUDFLARE_API_TOKEN` secret. (owner)
+- The web client is hosted on Cloudflare Workers. Worker configuration is in `wrangler.jsonc`; response headers are in `static/_headers`. The release workflow deploys the web build with the `CLOUDFLARE_API_TOKEN` secret. The same Worker serves `/_matrix/push/v1/notify` (`src/push-gateway.ts`) using Cloudflare secrets; it fails closed unless `PUSH_ALLOWED_IPS` or `PUSH_TOKEN` is configured. (owner)
 - The owner runs no homeserver and uses unredacted.org, which offers public sign-up. Federation is on. (owner; unredacted.org)
 - Releases are tagged in GitHub; `release.yml` runs on `v*` tags and manual dispatch. It deploys the web build to Cloudflare Workers before creating the GitHub release.
 - No default push gateway or VAPID key; push off unless `VITE_PUSH_GATEWAY_URL`/`config.json`. `config.json` is web/PWA only; Electron and Android never read it.
@@ -141,11 +141,11 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 
 ### S9 Push
 
-- paths: `src/lib/push.ts`, `src/lib/webPush.ts`
+- paths: `src/lib/push.ts`, `src/lib/webPush.ts`, `src/lib/utils/pushGateway.ts`, `src/push-gateway.ts`
 - reached by: P3, P2 + gateway
 - input: push subscription and payloads from the (optional) push gateway
 - invariants:
-    - I10 No default gateway/VAPID key; push off unless configured via `VITE_PUSH_GATEWAY_URL`/`config.json`. Enforced: `push.ts`, `webPush.ts`, AGENTS.md.
+    - I10 No default gateway/VAPID key; push off unless configured via `VITE_PUSH_GATEWAY_URL`/`config.json`. Gateway notify requires `PUSH_ALLOWED_IPS` and/or `PUSH_TOKEN`, validates app ids and allowlists Web Push endpoint hosts. Enforced: `push.ts`, `webPush.ts`, `pushGateway.ts`, AGENTS.md.
 - sinks: push registration/delivery.
 
 ### S10 Electron / Android local IPC

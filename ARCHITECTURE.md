@@ -65,11 +65,13 @@ src/
     audio/                           -- device enumeration, mic/output meters, speaker test
     plugins/                         -- the plugin subsystem: quark host API, loader, registry,
                                         built-in plugins (see "Plugin system")
+  push-gateway.ts                    -- Cloudflare Worker entry: Matrix push gateway
+                                        (FCM HTTP v1 + Web Push VAPID)
 static/                              -- sw.js, manifest.webmanifest, icons, sounds/,
                                         twemoji/
 electron/                            -- main.cjs, preload.cjs, serverGuards.cjs
 android/                             -- Capacitor shell + custom Java classes
-scripts/                             -- gen-vapid.mjs (VAPID private key -> PKCS#8 PEM for Sygnal)
+scripts/                             -- gen-vapid.mjs (VAPID key format helper), build/release scripts
 svelte.config.js                     -- adapter-static, fallback index.html, prod-only CSP
 capacitor.config.ts                  -- appId com.fatihertem.quark, appName Quark, webDir build
 ```
