@@ -20,6 +20,7 @@
         removeAccountById,
     } from "$lib/stores/accounts.svelte";
     import { auth } from "$lib/stores/auth.svelte";
+    import { showErrorToast } from "$lib/stores/toasts.svelte";
     import {
         interfaceState,
         closeModal,
@@ -209,9 +210,18 @@
         if (!account) return;
         // Best-effort server-side token invalidation (spec-compliant
         // servers drop the token's pushers with it; OAuth accounts are
-        // revoked at their provider). Local removal happens regardless:
-        // the account leaves this device either way.
-        await signOutStoredAccount(account);
+        // revoked at their provider). A confirmed failure is surfaced, but
+        // local removal happens regardless: the account leaves this device
+        // either way.
+        try {
+            await signOutStoredAccount(account);
+        } catch (err) {
+            showErrorToast(
+                err instanceof Error
+                    ? err.message
+                    : t("accountSwitcher.signOutFailed"),
+            );
+        }
         // Wipe this account's rust-crypto store on its way off the device — it
         // has no live client, so we delete the IndexedDB directly (keyed to
         // this account, so it can't touch the active session's keys).

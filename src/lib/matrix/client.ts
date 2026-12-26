@@ -82,7 +82,11 @@ import {
     isSlidingSyncKnownSupported,
     setSlidingSyncEnabled,
 } from "$lib/matrix/slidingSyncPref";
-import { discoverOAuthMetadata, type PendingOAuth } from "$lib/matrix/oauth";
+import {
+    discoverOAuthMetadata,
+    type PendingOAuth,
+    clearPendingOAuth,
+} from "$lib/matrix/oauth";
 import type { OAuthSessionInfo, StoredAccount } from "$lib/utils/accounts";
 import { plainExpiresAt, plainOauth } from "$lib/utils/swAuthMessage";
 import {
@@ -557,6 +561,7 @@ import {
     SessionInUseError,
     getCryptoCallbacks,
     ensureRoomCryptoConfigured,
+    isRoomEncryptedForSend,
     releaseCryptoStoreLocks,
     restartCrypto,
     waitForCryptoEngineIdle,
@@ -1173,6 +1178,20 @@ export async function resolveHomeserver(
     if (!versionsOk) {
         throw new Error(t("client.discoveredHomeserverFailedValidation"));
     }
+    // A compromised or malicious homeserver must not be able to redirect
+    // credentials to a different origin via m.homeserver.base_url. Only follow
+    // the discovered base when it shares the typed address's origin (scheme +
+    // host + port); otherwise fall back to the address the user typed.
+    try {
+        if (new URL(base).origin !== new URL(withProtocol).origin) {
+            if (!quiet)
+                showErrorToast(t("client.discoveredHomeserverWrongOrigin"));
+            return withProtocol;
+        }
+    } catch {
+        // Unparseable discovered base: fall back to the typed address.
+        return withProtocol;
+    }
     return base;
 }
 
@@ -1380,12 +1399,18 @@ export async function getAccountManagementUrl(
  * Best-effort server-side sign-out of a stored account that has no live client
  * (the switcher's "sign out" on a dormant account). OAuth sessions are revoked
  * at the provider (refresh token first: it still works when the access token
- * has lapsed); the rest use POST /logout. Never throws: the account leaves this
- * device either way.
+ * has lapsed); the rest use POST /logout. Local removal happens regardless:
+ * the account leaves this device either way. Rejects when a revocation or
+ * logout definitively failed (response not OK), so the caller can warn the
+ * user that tokens may still be valid server-side. Network failures are
+ * reported too, since they cannot be distinguished from success.
  */
 export async function signOutStoredAccount(
     account: StoredAccount,
 ): Promise<void> {
+    // An OAuth attempt started under this account must not survive logout:
+    // the next account to sign in must not consume it.
+    clearPendingOAuth(account.userId);
     try {
         if (account.oauth) {
             const metadata = await discoverOAuthMetadata(account.homeserverUrl);
@@ -1394,23 +1419,36 @@ export async function signOutStoredAccount(
                 clientId: account.oauth.clientId,
                 deviceId: account.deviceId,
             });
-            await Promise.allSettled([
+            const results = await Promise.allSettled([
                 account.refreshToken
                     ? oauth2.revokeToken(account.refreshToken, "refresh_token")
                     : undefined,
                 oauth2.revokeToken(account.accessToken, "access_token"),
             ]);
+            const failed = results.some(
+                (r) =>
+                    r.status === "rejected" ||
+                    (r.status === "fulfilled" &&
+                        (r.value as Response | undefined)?.ok === false),
+            );
+            if (failed) {
+                throw new Error(t("client.signOutRevocationFailed"));
+            }
             return;
         }
-        await fetch(
+        const res = await fetch(
             `${account.homeserverUrl.replace(/\/$/, "")}/_matrix/client/v3/logout`,
             {
                 method: "POST",
                 headers: { Authorization: `Bearer ${account.accessToken}` },
             },
         );
-    } catch {
-        // ignore: server unreachable; the token stays valid server-side
+        if (!res.ok) {
+            throw new Error(t("client.signOutLogoutFailed"));
+        }
+    } catch (err) {
+        if (err instanceof Error) throw err;
+        throw new Error(t("client.signOutNetworkFailed"));
     }
 }
 
@@ -7095,7 +7133,13 @@ export async function scheduleRoomMessage(
     const crypto = client.getCrypto();
     let type = "m.room.message";
     let wire = content;
-    if (crypto && (await crypto.isEncryptionEnabledInRoom(roomId))) {
+    // Gate the encrypt decision on the encryptor map (populated from sync by
+    // ensureRoomCryptoConfigured inside isRoomEncryptedForSend), not on
+    // isEncryptionEnabledInRoom, which reads only the persisted algorithm and
+    // can miss an encrypted room whose m.room.encryption the server omitted
+    // from sync — sending plaintext into what the user believes is an
+    // encrypted room (PRIV-E1).
+    if (crypto && (await isRoomEncryptedForSend(roomId))) {
         if (!room) throw new Error(t("scheduledMessages.cannotEncrypt"));
         const backend = (
             client as unknown as {

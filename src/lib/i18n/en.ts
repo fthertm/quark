@@ -223,6 +223,7 @@ export const en = {
     "accountSwitcher.editProfile": "Edit Profile",
     "accountSwitcher.switchAccounts": "Switch Accounts",
     "accountSwitcher.couldNotSetPresence": "Could not set presence",
+    "accountSwitcher.signOutFailed": "Could not confirm server-side sign-out",
 
     // src/lib/components/layout/ActiveCallBanner.svelte
     "activeCallBanner.openCall": "Open call",
@@ -3840,6 +3841,14 @@ export const en = {
         "Server auto-discovery failed - using the address as typed",
     "client.discoveredHomeserverFailedValidation":
         "Discovered homeserver failed validation",
+    "client.discoveredHomeserverWrongOrigin":
+        "Discovered homeserver points to a different server - using the address as typed",
+    "client.signOutRevocationFailed":
+        "Server-side sign-out failed - your tokens may still be valid",
+    "client.signOutLogoutFailed":
+        "Server-side sign-out failed - your tokens may still be valid",
+    "client.signOutNetworkFailed":
+        "Could not confirm server-side sign-out - your tokens may still be valid",
     "client.thisHomeserverDoesnTSupportSliding":
         "This homeserver doesn't support sliding sync, so classic sync is being used instead.",
     "client.notLoggedIn": "Not logged in",

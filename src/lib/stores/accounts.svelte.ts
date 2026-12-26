@@ -28,6 +28,7 @@ import {
     writeRegistryBackup,
 } from "$lib/utils/registryBackup";
 import { kvGet, kvSet, vaultAvailable } from "$lib/nativeVault";
+import { clearPendingOAuth } from "$lib/matrix/oauth";
 
 const REGISTRY_KEY = "matrix_accounts";
 const LEGACY_KEY = "matrix_session";
@@ -166,6 +167,7 @@ export function upsertAndActivate(account: StoredAccount): void {
 }
 
 export function switchActive(userId: string): void {
+    const previous = accountsState.registry.activeUserId;
     const fresh = loadRegistry();
     const base =
         fresh.accounts.length > 0 &&
@@ -177,6 +179,9 @@ export function switchActive(userId: string): void {
             : accountsState.registry;
     accountsState.registry = setActive(base, userId);
     persist();
+    // An OAuth attempt started under the previous account must not survive
+    // the switch: the incoming account's LoginView must not consume it.
+    if (previous && previous !== userId) clearPendingOAuth(previous);
 }
 
 /** Write a refreshed OAuth token pair onto an account (no-op if it is gone). */

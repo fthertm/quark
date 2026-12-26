@@ -173,9 +173,14 @@ export function slidingRequestTimeoutMs(): number {
 function adoptUnknownRoom(roomId: string, roomData: MSC3575RoomData): void {
     if (roomData.initial) return;
     const membership = (roomData as { membership?: string }).membership;
-    if (membership === "leave" || membership === "ban") return;
+    // Only a room the server lists as joined may be marked `initial`: a
+    // compromised homeserver must not be able to inject a spoofed room by
+    // sending it without `initial` and a non-join membership (invite, knock,
+    // or absent). Leaves and bans are skipped because the SDK would mark them
+    // joined. Anything that isn't an explicit "join" is not adopted.
+    if (membership !== "join") return;
     roomData.initial = true;
-    logSync(`adopted ${roomId}: sent without initial for a room we lacked`);
+    logSync(`adopted ${roomId}: joined room sent without initial`);
 }
 
 let slidingActiveRoomId: string | null = null;

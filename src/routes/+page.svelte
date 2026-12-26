@@ -127,7 +127,10 @@
     // Returning from an OAuth provider lands on "/" with the sign-in result in
     // the URL. Restoring the stored account over it would swallow that result
     // (add-account sign-ins come back here too), so it is treated like add mode.
-    const oauthReturnAtInit = isPendingOAuthCallback(window.location.href);
+    const oauthReturnAtInit = isPendingOAuthCallback(
+        window.location.href,
+        auth.userId,
+    );
     // An empty registry may mean the browser wiped localStorage (it does on a
     // full disk) while the IndexedDB copy still holds the accounts. Checking
     // that is async, so show the splash instead of the login card until it

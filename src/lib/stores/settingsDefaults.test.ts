@@ -1,16 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RuntimeConfig } from "$lib/runtimeConfig";
+import { scopedKey } from "$lib/utils/scopedStorage";
 
 // The settings store reads its defaults when it is imported, so each case
-// loads it afresh.
-async function loadStore(appearance: RuntimeConfig["appearance"]) {
+// loads it afresh. `userId` boots the store as that account so account-scoped
+// storage is observable (a null user id reads nothing — see scopedStorage).
+async function loadStore(
+    appearance: RuntimeConfig["appearance"],
+    userId: string | null = null,
+) {
     vi.resetModules();
+    if (userId) {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = userId;
+    }
     const { setRuntimeConfig } = await import("$lib/runtimeConfig");
     setRuntimeConfig({ appearance });
     return import("./settings.svelte");
 }
 
 beforeEach(() => localStorage.clear());
+
+const SCOPED_USER = "@alice:example.org";
 
 // Importing the store is slow while the whole suite runs in parallel.
 describe("deployment appearance defaults", { timeout: 30_000 }, () => {
@@ -34,14 +45,25 @@ describe("deployment appearance defaults", { timeout: 30_000 }, () => {
     });
 
     it("lose to what the user chose", async () => {
+        // bubbleAllMessages is device-global (readBool), roomListStyle and
+        // activePreset are account-scoped (readAccountString → scoped).
         localStorage.setItem("settings:bubbleAllMessages", "false");
-        localStorage.setItem("settings:roomListStyle", "channels");
-        localStorage.setItem("settings:activePreset", "Default Dark");
-        const { settingsState, activeBase } = await loadStore({
-            theme: "light",
-            bubbleAllMessages: true,
-            roomListStyle: "classic",
-        });
+        localStorage.setItem(
+            scopedKey("settings:roomListStyle", SCOPED_USER),
+            "channels",
+        );
+        localStorage.setItem(
+            scopedKey("settings:activePreset", SCOPED_USER),
+            "Default Dark",
+        );
+        const { settingsState, activeBase } = await loadStore(
+            {
+                theme: "light",
+                bubbleAllMessages: true,
+                roomListStyle: "classic",
+            },
+            SCOPED_USER,
+        );
         expect(settingsState.bubbleAllMessages).toBe(false);
         expect(settingsState.roomListStyle).toBe("channels");
         expect(activeBase()).toBe("dark");

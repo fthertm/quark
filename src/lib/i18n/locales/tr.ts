@@ -224,6 +224,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "accountSwitcher.editProfile": "Profili düzenle",
     "accountSwitcher.switchAccounts": "Hesapları değiştir",
     "accountSwitcher.couldNotSetPresence": "Durum ayarlanamadı",
+    "accountSwitcher.signOutFailed":
+        "Sunucu tarafında oturum sonlandırma onaylanamadı",
     // src/lib/components/layout/ActiveCallBanner.svelte
     "activeCallBanner.openCall": "Aramayı aç",
     "activeCallBanner.open": "Aç",
@@ -3748,6 +3750,14 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Sunucu otomatik keşfi başarısız - adres yazıldığı gibi kullanılıyor",
     "client.discoveredHomeserverFailedValidation":
         "Keşfedilen ana sunucu doğrulamadan geçemedi",
+    "client.discoveredHomeserverWrongOrigin":
+        "Keşfedilen ana sunucu farklı bir sunucu işaret ediyor - adres yazıldığı gibi kullanılıyor",
+    "client.signOutRevocationFailed":
+        "Sunucu tarafında oturum sonlandırma başarısız - belirteçleriniz hala geçerli olabilir",
+    "client.signOutLogoutFailed":
+        "Sunucu tarafında oturum sonlandırma başarısız - belirteçleriniz hala geçerli olabilir",
+    "client.signOutNetworkFailed":
+        "Sunucu tarafında oturum sonlandırma onaylanamadı - belirteçleriniz hala geçerli olabilir",
     "client.thisHomeserverDoesnTSupportSliding":
         "Bu ana sunucu kayan eşitlemeyi desteklemiyor, bu yüzden bunun yerine klasik eşitleme kullanılıyor.",
     "client.notLoggedIn": "Oturum açık değil",
