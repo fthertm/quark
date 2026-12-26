@@ -18,6 +18,22 @@ send `Cache-Control: no-cache` for `sw.js`, `index.html`,
 CSP is a build-time `<meta>` in `index.html` (`svelte.config.js`); don't add a
 stricter server CSP header on top — both apply.
 
+### Cloudflare Workers
+
+`release.yml` deploys `web-build` to the `quark` Worker, configured by
+`wrangler.jsonc` (SPA fallback, custom domain) and `static/_headers` (cache
+headers). Repository secrets:
+
+- `CLOUDFLARE_API_TOKEN`: Workers Scripts edit, plus Workers Routes and DNS
+  edit for the custom domain
+- `CLOUDFLARE_ACCOUNT_ID`
+- `WEB_CONFIG_JSON`: optional `config.json` contents, written into `build/`
+  before deploy
+
+The deploy runs before the GitHub release is created, so a failed deploy blocks
+the release and is retried by the next push. To deploy manually, run
+`npm run build`, add `build/config.json` if needed, then run `wrangler deploy`.
+
 ## config.json
 
 Fetched at start (cached copy first, refreshed in background; edits apply on

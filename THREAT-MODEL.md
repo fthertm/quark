@@ -30,9 +30,9 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 
 - Single-tenant per device; multiple accounts may be stored on one device. (assumed)
 - Web/PWA browser, Electron desktop, Android app; homeserver is user-configurable and the repository's notes target tuwunel.
-- The web client is hosted on Cloudflare Workers. Worker configuration and response headers are not in the repository. (owner)
+- The web client is hosted on Cloudflare Workers. Worker configuration is in `wrangler.jsonc`; response headers are in `static/_headers`. The release workflow deploys the web build with the `CLOUDFLARE_API_TOKEN` secret. (owner)
 - The owner runs no homeserver and uses unredacted.org, which offers public sign-up. Federation is on. (owner; unredacted.org)
-- Releases are tagged in GitHub; `release.yml` runs on `v*` tags and manual dispatch.
+- Releases are tagged in GitHub; `release.yml` runs on `v*` tags and manual dispatch. It deploys the web build to Cloudflare Workers before creating the GitHub release.
 - No default push gateway or VAPID key; push off unless `VITE_PUSH_GATEWAY_URL`/`config.json`. `config.json` is web/PWA only; Electron and Android never read it.
 - Production CSP in `svelte.config.js`, build-only; dev server does not prove CSP.
 
