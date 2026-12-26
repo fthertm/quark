@@ -1,6 +1,6 @@
 /**
- * Maps an iOS notification response (category actions registered in
- * ios/App/App/NotificationActions.swift) to the window bridge hook the
+ * Maps an iOS notification response (category actions registered natively)
+ * to the window bridge hook the
  * Android MainActivity calls for the same action. Mark-as-read and invite
  * decline run natively on iOS and never reach JS; a plain tap arrives with
  * actionId "tap".
