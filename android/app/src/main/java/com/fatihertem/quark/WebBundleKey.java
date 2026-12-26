@@ -9,7 +9,7 @@ package com.fatihertem.quark;
  */
 final class WebBundleKey {
     static final String PUBLIC_KEY =
-        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEU30IJ5LRu3L85Dg64AKcn0RCOSzgYHw0bjpEDAXh9TPqmir2RB4q/4L9RvtLf84mG0Ib+VmOrR/u/8QWt7Dk5Q==";
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEyM+PkZuD+n8/mHDVY4+ojWOgWkcpISvu5mVMOrBOdAMKHmHhnmmxEomWUyplTids8JhnAI8Kv2+579x3cTW9iQ==";
 
     private WebBundleKey() {}
 }
