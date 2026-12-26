@@ -4,14 +4,17 @@
 
 ## System
 
-Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 + TypeScript, matrix-js-sdk + livekit-client. Ships as web/PWA, Windows desktop (Electron), Android (Capacitor). iOS, macOS, Linux, Flatpak, F-Droid, Docker, apns-pwa, AltStore do not ship. Identity server and email/3PID invites removed; English and Turkish UI only. `scripts/`, `static/` service worker, `android/`, `electron/` ship. Only built-in plugins ship. The web/PWA build fetches `/config.json` at startup; Electron and Android never read it.
+Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 + TypeScript, matrix-js-sdk + livekit-client. Ships as web/PWA, Windows desktop (Electron), Android (Capacitor). iOS, macOS, Linux, Flatpak, F-Droid, Docker, apns-pwa, AltStore do not ship. Identity server and email/3PID invites removed; English and Turkish UI only. `scripts/`, `static/` service worker, `android/`, `electron/` ship. Only built-in plugins ship; the shells also register the native, socket and frame bridges of the plugin host API (S12). The web/PWA build fetches `/config.json` at startup; Electron and Android never read it.
 
 ## Principals
 
-- P1 Local attacker with device/app access: reads scopedStorage/IndexedDB, session, crypto keys. Trusted for nothing.
-- P2 Homeserver (tuwunel, user-configurable): controls sliding sync/room state; may reorder/delay/suppress. Trusted for spec-compliant delivery/auth only.
-- P3 Remote Matrix contact: sends events, reactions, formatted_body HTML, mxc:// attachments. Trusted for nothing beyond own sent events.
+- P1 (retired) Someone with access to a member's device: out of scope (N5).
+- P2 Homeserver (user-configurable; the owner uses homeserver run by a third party): controls sliding sync/room state; may reorder/delay/suppress. Trusted for spec-compliant delivery/auth only.
+- P3 Remote Matrix contact, including anyone on a federated server: sends invites, events, reactions, formatted_body HTML, mxc:// attachments. Trusted for nothing beyond own sent events.
 - P4 User/account owner: controls login, rooms, messages, plugin enablement, local device. Trusted for own account/device only.
+- P5 Release publisher: whoever can push to the repository, publish to `fthertm/quark` releases, or use the signing secrets. Can ship code to members.
+- P6 Third-party services (embed, GIF, map, push and LiveKit hosts): serve content, not app code.
+- P7 Websites and other apps on a member's device, without access to Quark's storage: may send intents or reach local listeners.
 
 ## Assets
 
@@ -20,29 +23,38 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - A3 Message history, room membership, profile, contacts (stores, sliding sync).
 - A4 Send messages/calls as the user (client send, livekit).
 - A5 Local device/app privileges (Electron writes, Android notifications, service worker).
+- A6 Release integrity: web-bundle signing key, Android keystore, GitHub releases, the Cloudflare account serving the web client.
+- A7 Member IP address and location.
 
 ## Deployment facts
 
 - Single-tenant per device; multiple accounts may be stored on one device. (assumed)
-- Web/PWA browser, Electron desktop, Android app; target homeserver tuwunel but user-configurable. (assumed)
+- Web/PWA browser, Electron desktop, Android app; homeserver is user-configurable and the repository's notes target tuwunel.
+- The web client is hosted on Cloudflare Workers. Worker configuration and response headers are not in the repository. (owner)
+- The owner runs no homeserver and uses unredacted.org, which offers public sign-up. Federation is on. (owner; unredacted.org)
+- Releases are tagged in GitHub; `release.yml` runs on `v*` tags and manual dispatch.
 - No default push gateway or VAPID key; push off unless `VITE_PUSH_GATEWAY_URL`/`config.json`. `config.json` is web/PWA only; Electron and Android never read it.
 - Production CSP in `svelte.config.js`, build-only; dev server does not prove CSP.
 
 ## Wanted
 
-- W1 Remote contact/homeserver causes script execution or E2EE exfiltration via crafted event/HTML (formatted_body, mxc:// image). Where: S2, S4.
-- W2 Lower-trust principal reads/modifies another account's session/keys/scoped storage on a shared device. Where: S1, S6.
+- W1 Remote contact/homeserver causes script execution or E2EE exfiltration via crafted event/HTML/file (formatted_body, mxc:// image, attachment, theme CSS). Where: S2, S4, S13.
+- W2 A remote party of one account reaches another account's session/keys/scoped storage on the same install. Where: S1, S4, S7.
 - W3 Compromised homeserver makes the client accept stale/replayed session state or ignore clock-skew bounds. Where: S3, S5.
 - W4 (retired) — local plugin loading removed; only built-in plugins ship, reviewed with the code.
 - W5 Unauthenticated network attacker influences push delivery/payloads where a gateway is configured. Where: S9.
-- W6 Local device compromise reads the owner's own session/E2EE keys. Where: S1, S5, S6.
+- W6 (retired) — device compromise is out of scope (N5).
+- W7 Code outside a release, or script in the app page or a frame, uses the plugin bridges to run native code, open sockets or script another origin. Where: S12.
+- W8 A party other than the owner gets code onto members' devices through an update or the release workflow. Where: S11.
 
 ## Not wanted
 
 - N1 DoS needing an authenticated admin or the user's own repeated action. Reason: accepted risk; private client, no shared server. Source: AGENTS.md.
 - N2 Timing difference on a non-secret value. Reason: not a boundary violation. Source: review practice (assumed).
-- N3 Defects in `scripts/` and tests. Reason: does not ship. Source: repo layout (assumed).
+- N3 Defects in tests and in developer-only scripts. Reason: not shipped. Scripts that run in a release or shape what ships (for example `scripts/build-bundle.mjs`) are in scope.
 - N4 Missing CSP/hardening on the dev server. Reason: dev-only, not shipped; production CSP is build-only. Source: AGENTS.md (assumed).
+- N5 Attacks needing access to a member's device or a compromised machine. Source: OPS.md; owner.
+- N6 Attacks needing control of the web client's host. Reason: the client cannot defend against its own server. Source: OPS.md.
 
 ## Validation
 
@@ -57,7 +69,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 ### S1 Session & scoped storage (+ login/restore)
 
 - paths: `src/lib/stores/accounts.svelte.ts`, `src/lib/utils/scopedStorage.ts`, `src/routes/+page.svelte`, `src/lib/components/layout/AppShell.svelte`
-- reached by: P4, P1
+- reached by: P4, P2
 - input: user credentials, per-account session blob, device storage
 - invariants:
     - I1 Per-account key isolation; no account's keys under another's prefix. Enforced: `scopedStorage.ts`.
@@ -79,7 +91,7 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 - reached by: P2
 - input: room/list state and `required_state` from the homeserver
 - invariants:
-    - I4 `required_state` types listed literally, with one `*` exception for `m.space.child` (space rooms). Enforced: `slidingSync.ts`.
+    - I4 Every state type the app reads is named in `required_state`. The open room also asks `["*","*"]`, which tuwunel matches literally, so no type may depend on it. `*` in other entries is the state key. Enforced: `slidingSync.ts`.
 - sinks: room state application.
 
 ### S4 Media / mxc
@@ -139,11 +151,51 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 ### S10 Electron / Android local IPC
 
 - paths: `electron/serverGuards.cjs`, `electron/main.cjs`
-- reached by: P1, app
+- reached by: app
 - input: IPC messages from the main window frame
 - invariants:
-    - I1 Link/download/updater/restart IPC runs only from the main window top frame (`isMainSender`). Enforced: `serverGuards.cjs`, AGENTS.md.
+    - I11 `isMainSender` guards update check, download, auto-update and bundle-ready, save-to-downloads, vault, link-page fetch and native-share relaunch. Enforced: `serverGuards.cjs`, `main.cjs`.
 - sinks: file write, link open, updater, restart.
+
+### S11 Updates and releases
+
+- paths: `electron/bundleUpdater.cjs`, `electron/bundleFormat.cjs`, `electron/main.cjs`, `android/app/src/main/java/com/fatihertem/quark/WebBundleStore.java`, `android/app/src/main/java/com/fatihertem/quark/ApkUpdaterPlugin.java`, `scripts/build-bundle.mjs`, `.github/workflows/release.yml`
+- reached by: P5
+- input: release metadata, web bundles, installers, APKs
+- invariants:
+    - I12 A web bundle applies only if its manifest signature, version, shell hash, size and SHA-512 check out, and unpacking stays inside its folder. Enforced: `bundleFormat.cjs`, `bundleUpdater.cjs`, `WebBundleStore.java`, `WebBundleFormat.java`.
+    - I13 In-app APK install requires the same package, a higher versionCode and the same signer. Enforced: `ApkUpdaterPlugin.java`.
+- facts: Windows builds are not code-signed; installer updates come from GitHub releases through `electron-updater`.
+- sinks: code run by the app, installer launch.
+
+### S12 Plugin native, socket and frame bridges
+
+- paths: `electron/pluginNative.cjs`, `electron/pluginSockets.cjs`, `electron/pluginFrames.cjs`, `electron/preload.cjs`, `android/app/src/main/java/com/fatihertem/quark/PluginNativePlugin.java`, `android/app/src/main/java/com/fatihertem/quark/PluginSocketsPlugin.java`
+- reached by: script in the app page
+- input: repository, commit and path of native files; socket endpoints; frame URL rules and scripts
+- facts: native code is fetched from GitHub after a consent dialog (desktop: Node utility process; Android: loaded into the app process). Socket endpoint rules are checked in the page. Frame rules are desktop only.
+- sinks: native code execution, TCP/UDP, script in other origins.
+
+### S13 Untrusted files, themes and links
+
+- paths: `src/lib/utils/attachmentMime.ts`, `src/lib/components/ui/FlashEmbed.svelte`, `static/flash-sandbox/`, `src/lib/utils/themeCss.ts`, `src/lib/utils/linkPreviewPolicy.ts`, `electron/linkPage.cjs`, `android/app/src/main/java/com/fatihertem/quark/LinkPagePlugin.java`
+- reached by: P3, P2, P6
+- input: attachment types, SWF files, shared theme CSS, link URLs and preview data
+- invariants:
+    - I14 Flash runs in an `allow-scripts` sandbox with `connect-src 'none'` and Ruffle networking off. Enforced: `FlashEmbed.svelte`, `static/flash-sandbox/`.
+    - I15 Shared theme CSS passes `sanitizeThemeCss`. Enforced: `themeCss.ts`, `themeShare.ts`.
+- facts: the default link-preview media policy is `all` (direct embeds load from the hosts the code names).
+- sinks: blob URLs, stylesheets, outbound requests.
+
+### S14 Sign-in callbacks and intents
+
+- paths: `src/lib/matrix/sso.ts`, `src/lib/matrix/oauth.ts`, `electron/main.cjs`, `android/app/src/main/java/com/fatihertem/quark/TrustedIntent.java`
+- reached by: P7, P2
+- input: SSO/OAuth callbacks, deep links, intents
+- invariants:
+    - I16 An SSO callback must carry the pending `sso_state` nonce. Enforced: `sso.ts`.
+    - I17 Privileged intent extras require the app's own trust token. Enforced: `TrustedIntent.java`, `MainActivity.java`.
+- sinks: session creation, app navigation.
 
 ## Global invariants
 
