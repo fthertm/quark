@@ -206,8 +206,6 @@ describe("hostile message HTML stays inert", () => {
     });
 });
 
-
-
 describe("hostile mxc URIs and token gates", () => {
     it("refuses traversal, credentials and extra segments", () => {
         for (const bad of [

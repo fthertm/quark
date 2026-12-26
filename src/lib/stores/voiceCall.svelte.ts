@@ -1276,8 +1276,6 @@ export function clearFocus(): void {
     voiceCallState.focusedTileKey = null;
 }
 
-
-
 export function setCallVideoInputDevice(deviceId: string | null): void {
     void setVideoInputDevice(deviceId);
 }
