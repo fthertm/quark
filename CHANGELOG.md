@@ -4,7 +4,11 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.6.0**.
+**Latest release: Quark v0.6.1**.
+
+## v0.6.1
+
+- Replace old home logo with favicon.svg
 
 ## v0.6.0
 
