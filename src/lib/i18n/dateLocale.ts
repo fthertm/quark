@@ -1,9 +1,8 @@
 // date-fns locale for the active UI language. A catalogue for a language
-// date-fns ships (French, German, ...) hands over that locale as
-// `dateLocale`. One for a language date-fns lacks, like Suret, supplies
-// `dates` (month, weekday and day-period names) instead, and gets a locale
-// built from en-US's format-length tables with those names swapped in.
-// English uses date-fns' default.
+// date-fns ships hands over that locale as `dateLocale`. One for a language
+// date-fns lacks supplies `dates` (month, weekday and day-period names)
+// instead, and gets a locale built from en-US's format-length tables with
+// those names swapped in. English uses date-fns' default.
 
 import type { Locale } from "date-fns";
 import { enUS } from "date-fns/locale/en-US";
@@ -33,8 +32,8 @@ export function buildDateLocale(code: string, names: DateNames): Locale {
 
 /**
  * The same locale with AM/PM in place of dotted Latin-script day periods
- * (German "vorm."/"nachm.", Spanish-style "a. m."/"p. m."), which read badly
- * next to a time. Day periods in another script (午前, Suret's) are kept.
+ * (e.g. "a. m."/"p. m."), which read badly next to a time. Day periods in
+ * another script are kept.
  */
 export function withPlainDayPeriods(locale: Locale): Locale {
     const dayPeriod = locale.localize.dayPeriod;
