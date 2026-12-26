@@ -12,12 +12,6 @@ describe("without WebCodecs", () => {
             })),
         ).toBeNull();
     });
-    it("leaves JPEG XL alone where nothing can decode it", async () => {
-        const blob = new Blob(["x"], { type: "image/jxl" });
-        expect(await shrinkAnimatedImage(blob, "image/jxl", () => null)).toBe(
-            null,
-        );
-    });
     it("ignores types that cannot animate", async () => {
         const blob = new Blob(["x"], { type: "image/bmp" });
         expect(await shrinkAnimatedImage(blob, "image/bmp", () => null)).toBe(

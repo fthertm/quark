@@ -42,10 +42,6 @@ import {
 } from "$lib/utils/timeFormat";
 import { normalizeGifTab, type GifTab } from "$lib/utils/klipy";
 import {
-    normalizeMidiSoundBank,
-    type MidiSoundBankChoice,
-} from "$lib/utils/midiSoundBankChoice";
-import {
     parseAudioMap,
     serializeAudioMap,
     type ParticipantAudio,
@@ -679,11 +675,6 @@ export const settingsState = $state({
      *  it answers (adds them to `m.mentions`). The reply bar's toggle
      *  overrides it per reply. Default ON, like Discord. */
     replyPingDefault: readBool("replyPingDefault", true),
-    /** Device-global: which sound bank plays MIDI attachments (see
-     *  utils/midiSoundBank). Default "bundled", the SoundFont Quark ships, so
-     *  MIDI sounds the same everywhere. Local-only: a custom bank lives in
-     *  this device's IndexedDB. */
-    midiSoundBank: normalizeMidiSoundBank(readString("midiSoundBank")),
     /** Device-global: minimise animations and transitions (battery-saver /
      *  accessibility). Default OFF (motion on). Additive to the OS
      *  `prefers-reduced-motion` query — the OS preference is still honoured
@@ -1929,11 +1920,6 @@ export function setLightboxFitToScreen(value: boolean): void {
 export function setReplyPingDefault(value: boolean): void {
     settingsState.replyPingDefault = value;
     writeBool("replyPingDefault", value);
-}
-
-export function setMidiSoundBank(value: MidiSoundBankChoice): void {
-    settingsState.midiSoundBank = value;
-    writeString("midiSoundBank", value);
 }
 
 export function setReduceMotion(value: boolean): void {

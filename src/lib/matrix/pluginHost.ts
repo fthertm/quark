@@ -27,7 +27,6 @@ import {
     type PluginTimelineRecord,
 } from "../plugins/pluginTimeline";
 import { exceedsUploadLimit, FileTooLargeError } from "$lib/utils/uploadLimits";
-import { isMidiAttachment, midiSendMimetype } from "$lib/utils/midi";
 import { withThreadRelation } from "$lib/utils/threadContent";
 import {
     createMediaOwnership,
@@ -443,14 +442,10 @@ export async function sendPluginMedia(
             maxUploadSize as number,
         );
     }
-    const fileType = midiSendMimetype(
-        opts.type || blob.type || "application/octet-stream",
-        fileName,
-    );
+    const fileType = opts.type || blob.type || "application/octet-stream";
     const isImage = fileType.startsWith("image/");
     const isVideo = fileType.startsWith("video/");
-    const isAudio =
-        fileType.startsWith("audio/") || isMidiAttachment(fileType, fileName);
+    const isAudio = fileType.startsWith("audio/");
     if (
         opts.msgtype &&
         !["m.image", "m.video", "m.audio", "m.file"].includes(opts.msgtype)
@@ -532,10 +527,6 @@ export async function sendPluginSticker(
 
 /** The attachment of a media event as a Blob (decrypted when the room is
  *  encrypted), for host API `quark.matrix.getMedia`. */
-// Full-size image URLs for plugins (quark.matrix.getImageUrl), one per mxc. The
-// authed fetch runs the JPEG XL / HEIF decode where the engine needs it, so
-// the URL is a PNG-or-original blob: that is why plugins can't build their
-// own http URL for a JXL. Revoked on account switch and sign-out.
 const pluginImageUrls = new PluginImageUrlCache(PLUGIN_IMAGE_CACHE_MAX);
 onSessionTeardown(() => pluginImageUrls.clear());
 

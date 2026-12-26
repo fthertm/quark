@@ -1,6 +1,5 @@
 import { untrack } from "svelte";
 import { getActiveAccount } from "$lib/stores/accounts.svelte";
-import { jxlFallbackUrl, maybeDecodeJxl } from "$lib/utils/jxl";
 import { heifFallbackUrl, maybeDecodeHeif } from "$lib/utils/heif";
 import { logSync } from "$lib/matrix/syncLog";
 import { safeMediaBlob } from "$lib/utils/attachmentMime";
@@ -276,9 +275,7 @@ async function fetchAuthedOrDownloadFallback(
 }
 
 async function maybeDecodeFallbackImage(blob: Blob): Promise<Blob> {
-    return (
-        (await maybeDecodeJxl(blob)) ?? (await maybeDecodeHeif(blob)) ?? blob
-    );
+    return (await maybeDecodeHeif(blob)) ?? blob;
 }
 
 /**
@@ -289,14 +286,12 @@ export async function fallbackDecodedUrl(
     src: string,
     init?: RequestInit,
 ): Promise<string | null> {
-    return (
-        (await jxlFallbackUrl(src, init)) ?? (await heifFallbackUrl(src, init))
-    );
+    return await heifFallbackUrl(src, init);
 }
 
 /**
  * Fetch authed media with the token → object URL, or why it isn't available.
- * JXL and HEIF/HEIC bytes are transcoded where the engine can't decode them,
+ * HEIF/HEIC bytes are transcoded where the engine can't decode them,
  * since that is also why such an `<img>` errors in the first place.
  */
 export async function authedMediaBlobResult(
@@ -1144,7 +1139,7 @@ export function createMediaRetry(
         async onError() {
             const s = getSrc();
             // A local (decrypted) blob only fails to load if the engine can't
-            // decode it, so the one retry worth making there is JXL.
+            // decode it, so the one retry worth making there is HEIF.
             const local = !!s && isLocalUrl(s);
             if (tried || !s || (!local && !isAuthedMediaUrl(s))) {
                 failed = true;
@@ -1268,7 +1263,7 @@ export function installMediaHealer(): void {
             // element given a NEW authed src must be healable again.
             if (img.dataset.mediaHealed === src) return;
             // Our authed media (no token / SW), or a local blob the engine
-            // couldn't decode (JXL, see utils/jxl).
+            // couldn't decode (HEIF, see utils/heif).
             if (!isAuthedMediaUrl(src) && !isLocalUrl(src)) return;
             img.dataset.mediaHealed = src;
             if (!isLocalUrl(src)) logHeal();

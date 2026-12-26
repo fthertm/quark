@@ -3,7 +3,7 @@
  * decoding.
  *
  * Safari decodes HEIF/HEIC in `<img>` natively; Chromium (Electron, Chrome,
- * Android WebView) and Firefox do not. Like utils/jxl.ts, the image error
+ * Android WebView) and Firefox do not. The image error
  * and authed-fetch paths hand bytes to `maybeDecodeHeif`, which sniffs the
  * ISO-BMFF `ftyp` brands (excluding AVIF) and, only then, lazy-loads the
  * libheif WASM decoder in a worker to transcode to WebP (or PNG fallback).

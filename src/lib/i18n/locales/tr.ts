@@ -137,11 +137,6 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Paylaş'a dokun, sonra Ana Ekrana Ekle'ye dokun.",
     "aboutSettings.install": "Yükle",
     "aboutSettings.credits": "Katkıda Bulunanlar",
-    "aboutSettings.creditsMidiInstruments": "MIDI enstrümanları",
-    "aboutSettings.creditsSoundFont":
-        "{author} tarafından, {original} tarafından yapılan Phoenix'e dayanır. CC BY lisanslı; General MIDI'ye yeniden eşlendi ve Quark için sıkıştırıldı.",
-    "aboutSettings.creditsSoundFontGaps":
-        "MT-32'de olmayan enstrümanlar: {microgm} ({microgmAuthor}, WTFPL) ve {generalUser} ({generalUserAuthor}).",
     "aboutSettings.troubleshooting": "Sorun giderme",
     "aboutSettings.clearCacheAndResync": "Önbelleği temizle ve yeniden eşitle",
     "aboutSettings.reDownloadsYourRoomsFromThe":
@@ -1844,26 +1839,6 @@ const messages: Partial<Record<MessageKey, string>> = {
         "GIF seçicinin hangi sekmede açılacağı.",
     "messagesMediaSettings.defaultGifTab": "Varsayılan GIF sekmesi",
     "messagesMediaSettings.favourites": "Favoriler",
-    "midiSoundBank.midi": "MIDI",
-    "midiSoundBank.soundBank": "Ses bankası",
-    "midiSoundBank.theInstrumentSoundsUsedTo":
-        "MIDI eklerini çalmak için kullanılan enstrüman sesleri.",
-    "midiSoundBank.system": "Sistem",
-    "midiSoundBank.included": "Dahil",
-    "midiSoundBank.custom": "Özel",
-    "midiSoundBank.noSystemSoundBankFound":
-        "Bu cihazda sistem ses bankası bulunamadı, bu yüzden dahil olan kullanılıyor.",
-    "midiSoundBank.chooseFile": "Dosya seç",
-    "midiSoundBank.chooseAnotherFile": "Başka bir dosya seç",
-    "midiSoundBank.saving": "Kaydediliyor...",
-    "midiSoundBank.sf2Sf3OrDlsUpTo":
-        "Özel: en fazla 256 MB boyutunda, bu cihazda tutulan bir SF2, SF3 veya DLS dosyası.",
-    "midiSoundBank.useAnSf2Sf3OrDls": "Bir SF2, SF3 veya DLS dosyası kullan.",
-    "midiSoundBank.thatFileIsEmpty": "Bu dosya boş.",
-    "midiSoundBank.fileIsTooLarge": "Bu dosya çok büyük (en fazla 256 MB).",
-    "midiSoundBank.notASoundBank": "Bu dosya bir ses bankası değil.",
-    "midiSoundBank.couldNotSave":
-        "Ses bankası bu cihaza kaydedilemedi (depolama dolu olabilir).",
     // src/lib/components/ui/ModalDialog.fixture.svelte
     "modalDialog.fixture.fixtureDialog": "Örnek iletişim kutusu",
     // src/lib/components/settings/NotificationSettings.svelte
@@ -3642,10 +3617,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/components/messages/VoiceMessagePlayer.svelte
     "voiceMessagePlayer.seek": "Ara",
     "voiceMessagePlayer.voiceMessage": "Sesli Mesaj",
-    "midiPlayer.play": "Oynat",
-    "midiPlayer.pause": "Duraklat",
-    "midiPlayer.seek": "Konum",
-    "midiPlayer.volume": "Ses düzeyi",
     // src/lib/components/messages/VoiceRecorder.svelte
     "voiceRecorder.cancelRecording": "Kaydı iptal et",
     "voiceRecorder.stop": "Dur",
@@ -4647,7 +4618,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.hideRecentEmoji": "Son kullanılan emoji bölümünü gizle",
     "settingsSearch.recentEmojiCount": "Son kullanılan emoji sayısı",
     "settingsSearch.quickReactions": "Hızlı tepkiler",
-    "settingsSearch.midiSoundBank": "MIDI ses bankası",
     "settingsSearch.holdToOpenMessageMenu":
         "Mesaj menüsünü açmak için bas ve tut",
     "settingsSearch.checkSpelling": "Yazımı denetle",

@@ -32,8 +32,6 @@ test("other origins get only the allow list", () => {
     for (const p of [
         "notifications",
         "geolocation",
-        "midi",
-        "midiSysex",
         "pointerLock",
         "keyboardLock",
         "openExternal",
