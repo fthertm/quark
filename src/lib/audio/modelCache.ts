@@ -35,13 +35,86 @@ export interface ModelAsset {
     isValid: (bytes: ArrayBuffer) => boolean;
 }
 
-async function download(asset: ModelAsset): Promise<ArrayBuffer> {
-    const res = await fetch(asset.url);
-    if (!res.ok) throw new Error(`${asset.label}: HTTP ${res.status}`);
-    const bytes = await res.arrayBuffer();
-    if (!asset.isValid(bytes))
-        throw new Error(`${asset.label}: not the expected file`);
+async function download(
+    asset: ModelAsset,
+    split: boolean,
+): Promise<ArrayBuffer> {
+    const bytes = await fetchModelBytes(asset, { split });
     return bytes;
+}
+
+/**
+ * Fetch the model bytes. On the deployed web build the wasm is split into
+ * sub-25 MiB parts because Cloudflare Workers static assets reject larger
+ * files; a `<wasm>.json` manifest lists the parts. Native builds and dev
+ * fetch the single wasm directly.
+ */
+export async function fetchModelBytes(
+    asset: ModelAsset,
+    opts: { split: boolean; fetchFn?: typeof fetch },
+): Promise<ArrayBuffer> {
+    const fetchFn = opts.fetchFn ?? fetch;
+    const urls = opts.split
+        ? await modelPartUrls(asset.url, fetchFn)
+        : [asset.url];
+    const parts = await Promise.all(
+        urls.map(async (url) => {
+            const res = await fetchFn(url);
+            if (!res.ok) {
+                throw new Error(`${asset.label}: HTTP ${res.status}`);
+            }
+            return res.arrayBuffer();
+        }),
+    );
+    let bytes: ArrayBuffer;
+    if (parts.length === 1) {
+        bytes = parts[0];
+    } else {
+        const total = parts.reduce((n, part) => n + part.byteLength, 0);
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const part of parts) {
+            merged.set(new Uint8Array(part), offset);
+            offset += part.byteLength;
+        }
+        bytes = merged.buffer;
+    }
+    if (!asset.isValid(bytes)) {
+        throw new Error(`${asset.label}: not the expected file`);
+    }
+    return bytes;
+}
+
+function parseModelParts(data: unknown): string[] | null {
+    if (!data || typeof data !== "object") return null;
+    const parts = (data as { parts?: unknown }).parts;
+    if (!Array.isArray(parts) || parts.length === 0) return null;
+    const names = parts.filter(
+        (part): part is string =>
+            typeof part === "string" &&
+            /^[A-Za-z0-9._-]+$/.test(part) &&
+            part !== "." &&
+            part !== "..",
+    );
+    return names.length === parts.length ? names : null;
+}
+
+async function modelPartUrls(
+    url: string,
+    fetchFn: typeof fetch,
+): Promise<string[]> {
+    const manifestUrl = `${url}.json`;
+    const res = await fetchFn(manifestUrl);
+    if (!res.ok) return [url];
+    let data: unknown;
+    try {
+        data = await res.json();
+    } catch {
+        return [url];
+    }
+    const names = parseModelParts(data);
+    if (!names) return [url];
+    return names.map((name) => new URL(name, manifestUrl).href);
 }
 
 async function openModelCache(useCache: boolean): Promise<Cache | null> {
@@ -59,14 +132,15 @@ export async function modelAssetBytes(
     asset: ModelAsset,
     useCache: boolean,
 ): Promise<ArrayBuffer> {
+    const split = useCache && !import.meta.env.DEV;
     const cache = await openModelCache(useCache);
-    if (!cache) return download(asset);
+    if (!cache) return download(asset, split);
     const hit = await cache.match(asset.url).catch(() => undefined);
     if (hit?.ok) {
         const bytes = await hit.arrayBuffer();
         if (asset.isValid(bytes)) return bytes;
     }
-    const bytes = await download(asset);
+    const bytes = await download(asset, split);
     try {
         await cache.put(
             asset.url,

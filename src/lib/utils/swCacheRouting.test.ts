@@ -93,6 +93,20 @@ export const CLASSIFY_CASES: Array<{
         expected: "bypass",
     },
     {
+        name: "split noise filter model parts are left to the app's model cache",
+        input: req({
+            url: `${ORIGIN}/_app/immutable/assets/df_bg.DnsUDD-k.part0.wasm`,
+        }),
+        expected: "bypass",
+    },
+    {
+        name: "the noise filter part manifest is left to the app's model cache",
+        input: req({
+            url: `${ORIGIN}/_app/immutable/assets/df_bg.DnsUDD-k.wasm.json`,
+        }),
+        expected: "bypass",
+    },
+    {
         name: "other build wasm is still cached like any asset",
         input: req({
             url: `${ORIGIN}/_app/immutable/assets/matrix_sdk_crypto_wasm_bg.DQQaknxI.wasm`,
