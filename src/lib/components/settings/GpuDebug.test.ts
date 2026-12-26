@@ -10,7 +10,7 @@ const report = {
     hardwareAccelerationAtLaunch: true,
     featureStatus: { video_decode: "enabled", gpu_compositing: "enabled" },
     info: { gpuDevice: [{ vendorId: 4318, deviceId: 8072, active: true }] },
-    switches: { "enable-features": "JXLImageFormat,VaapiOnNvidiaGPUs" },
+    switches: { "enable-features": "VaapiOnNvidiaGPUs" },
     env: { XDG_SESSION_TYPE: "x11", LIBVA_DRIVER_NAME: "nvidia" },
 };
 

@@ -33,7 +33,6 @@ const EXT_BY_MIME: Record<string, string> = {
     "image/avif": "avif",
     "image/heic": "heic",
     "image/heif": "heif",
-    "image/jxl": "jxl",
     "image/svg+xml": "svg",
     "image/bmp": "bmp",
     "video/mp4": "mp4",

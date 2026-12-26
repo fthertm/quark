@@ -681,7 +681,7 @@ describe("buildHostApi — UI and message extension points", () => {
     });
 });
 
-describe("buildHostApi — call and midi capabilities", () => {
+describe("buildHostApi — call capability", () => {
     const build = (capabilities?: string[]) =>
         buildHostApi({
             pluginId: "p",
@@ -700,16 +700,6 @@ describe("buildHostApi — call and midi capabilities", () => {
         );
         expect(() => quark.call.onData("t", () => {})).toThrow(/capability/);
         expect(() => quark.call.onDataTrack(() => {})).toThrow(/capability/);
-    });
-
-    it("midi needs the midi capability", async () => {
-        const { quark } = build();
-        await expect(quark.midi.openSynth()).rejects.toThrow(
-            /"midi" capability/,
-        );
-        await expect(quark.midi.play(new ArrayBuffer(1))).rejects.toThrow(
-            /"midi" capability/,
-        );
     });
 });
 
