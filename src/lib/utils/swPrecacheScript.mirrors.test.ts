@@ -53,7 +53,7 @@ function htmlWithAssets(count: number): string {
 const HEAVY_HTML = `
 <link rel="preload" href="/_app/immutable/assets/matrix_sdk_crypto_wasm_bg.DwIieW7K.wasm" as="fetch">
 <link rel="preload" href="/twemoji/1f600.svg" as="image">
-<script src="/ruffle/ruffle.js"></script>
+
 <link href="/_app/immutableX/evil.js" rel="modulepreload">
 <link href="//evil.com/_app/immutable/chunks/x.js" rel="modulepreload">
 ${HTML}`;

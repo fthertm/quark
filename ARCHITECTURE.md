@@ -20,12 +20,11 @@ desktop app (Windows), and an **Android** app via Capacitor.
 - **matrix-js-sdk** with the **rust-crypto** E2EE stack
 - **livekit-client** for MatrixRTC voice/video
 - **marked** + a hand-rolled Discord-flavoured markdown layer, **DOMPurify** for sanitization,
-  **@twemoji/api**, **leaflet** (location), **@ruffle-rs/ruffle** (legacy Flash embeds)
+  **@twemoji/api**, **leaflet** (location)
 - **Capacitor** (Android) + **electron-builder** (desktop)
 
 iOS, macOS, Linux, Flatpak, F-Droid, Docker, apns-pwa and AltStore builds do not ship. Identity
-server and email/3PID invites were removed. UI languages are English and Turkish only. Flash
-support (ruffle, soundfonts, sandbox) stays.
+server and email/3PID invites were removed. UI languages are English and Turkish only.
 
 ## Top-level layout
 
@@ -66,7 +65,7 @@ src/
     audio/                           -- device enumeration, mic/output meters, speaker test
     plugins/                         -- the plugin subsystem: quark host API, loader, registry,
                                         built-in plugins (see "Plugin system")
-static/                              -- sw.js, manifest.webmanifest, icons, ruffle/, sounds/,
+static/                              -- sw.js, manifest.webmanifest, icons, sounds/,
                                         twemoji/
 electron/                            -- main.cjs, preload.cjs, serverGuards.cjs
 android/                             -- Capacitor shell + custom Java classes
