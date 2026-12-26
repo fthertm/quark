@@ -2,7 +2,7 @@
     "name": "quark",
     "version": "0.2.0",
     "private": true,
-    "description": "Everyday Matrix chat client for desktop, web and Android",
+    "description": "Everyday Matrix chat client for Windows, web and Android",
     "author": "fatihertem",
     "license": "GPL-3.0-only",
     "repository": {
@@ -22,20 +22,17 @@
         "check:active-session": "node scripts/check-active-session-sync.mjs",
         "check:emdash": "node scripts/check-no-emdash.mjs",
         "build:ppmd-wasm": "node scripts/build-ppmd-wasm.mjs",
-        "build:apns-pwa": "node scripts/build-apns-pwa.mjs",
         "i18n:missing": "node scripts/i18n-missing.mjs",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check .",
         "format": "prettier --write .",
         "electron": "electron .",
         "electron:dev": "npm run build && electron .",
-        "electron:build": "npm run build && npm run build:app-audio && npm run build:share-capture && npm run build:media-session && npm run build:mediaremote && node scripts/gen-shell-hash.mjs && electron-builder",
+        "electron:build": "npm run build && npm run build:app-audio && npm run build:share-capture && npm run build:media-session && node scripts/gen-shell-hash.mjs && electron-builder",
         "build:app-audio": "node scripts/build-app-audio.mjs",
         "build:share-capture": "node scripts/build-share-capture.mjs",
         "build:media-session": "node scripts/build-media-session.mjs",
-        "test:electron": "node --test electron/nativeShare.test.cjs electron/discordFavourites.test.cjs electron/discordAttachments.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/idleCollect.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs electron/restartWindowState.test.cjs",
-        "build:mac-on-linux": "node scripts/build-mac-on-linux.mjs",
-        "build:mediaremote": "node scripts/build-mediaremote-adapter.mjs",
+        "test:electron": "node --test electron/nativeShare.test.cjs electron/encodeCrash.test.cjs electron/gpuMemoryGuard.test.cjs electron/idleCollect.test.cjs electron/callPriority.test.cjs electron/gitRefs.test.cjs electron/permissions.test.cjs electron/restartWindowState.test.cjs",
         "test": "vitest run",
         "test:watch": "vitest",
         "dev:https": "vite dev --mode https --port 5443 --strictPort"
@@ -91,32 +88,6 @@
         },
         "portable": {
             "artifactName": "${productName}-Portable-${version}.${ext}"
-        },
-        "linux": {
-            "target": [
-                "AppImage"
-            ],
-            "category": "Network",
-            "icon": "electron/icons/icon.png"
-        },
-        "mac": {
-            "target": [
-                "dmg"
-            ],
-            "icon": "static/favicon.png",
-            "extendInfo": {
-                "NSAudioCaptureUsageDescription": "Quark shares your computer's sound when you share your screen in a call."
-            },
-            "extraResources": [
-                {
-                    "from": "native/mediaremote-adapter/MediaRemoteAdapter.framework",
-                    "to": "mediaremote/MediaRemoteAdapter.framework"
-                },
-                {
-                    "from": "native/mediaremote-adapter/mediaremote-adapter.pl",
-                    "to": "mediaremote/mediaremote-adapter.pl"
-                }
-            ]
         }
     },
     "devDependencies": {
@@ -175,7 +146,6 @@
         "@capacitor/app": "^8.1.0",
         "@capacitor/browser": "^8.0.5",
         "@capacitor/core": "^8.3.0",
-        "@capacitor/ios": "^8.6.2",
         "@capacitor/preferences": "^8.0.1",
         "@capacitor/push-notifications": "^8.0.3",
         "@homebridge/dbus-native": "^0.7.9",

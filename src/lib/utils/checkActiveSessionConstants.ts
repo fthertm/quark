@@ -1,15 +1,14 @@
 /**
  * Pure guard for the active-session constants that are hand-mirrored across
- * TypeScript, JavaScript, Java and Swift. Enforces that MAX_FUTURE_SKEW_MS
+ * TypeScript, JavaScript and Java. Enforces that MAX_FUTURE_SKEW_MS
  * and MAX_GRACE_MS stay in sync across src/lib/utils/activeSession.ts,
- * static/sw.js, MatrixMessagingService.java and (when given) the iOS
- * NotificationService.swift.
+ * static/sw.js and MatrixMessagingService.java.
  */
 
 const CONSTANTS = ["MAX_FUTURE_SKEW_MS", "MAX_GRACE_MS"] as const;
 
 type ConstantName = (typeof CONSTANTS)[number];
-type Format = "typescript" | "javascript" | "java" | "swift";
+type Format = "typescript" | "javascript" | "java";
 
 /**
  * Extract the target constants from source code. Returns a map of constant
@@ -30,10 +29,6 @@ export function extractConstants(
             );
         } else if (format === "javascript") {
             pattern = new RegExp(`const\\s+${name}\\s*=\\s*([0-9_]+)`);
-        } else if (format === "swift") {
-            pattern = new RegExp(
-                `static\\s+let\\s+${name}\\s*(?::\\s*\\w+\\s*)?=\\s*([0-9_]+)`,
-            );
         } else {
             // Java
             pattern = new RegExp(
@@ -68,7 +63,6 @@ export function checkActiveSessionSync(sources: {
     "activeSession.ts": string;
     "sw.js": string;
     "MatrixMessagingService.java": string;
-    "NotificationService.swift"?: string;
 }): CheckResult {
     const extracted: Record<string, Record<string, number>> = {
         "activeSession.ts": extractConstants(
@@ -81,13 +75,6 @@ export function checkActiveSessionSync(sources: {
             "java",
         ),
     };
-    if (sources["NotificationService.swift"] !== undefined) {
-        extracted["NotificationService.swift"] = extractConstants(
-            sources["NotificationService.swift"],
-            "swift",
-        );
-    }
-
     const mismatches: CheckResult["mismatches"] = [];
 
     for (const name of CONSTANTS) {

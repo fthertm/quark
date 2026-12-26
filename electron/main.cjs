@@ -1506,8 +1506,8 @@ const richPresence = createRichPresence({
     // Discord's game list and app names, over net.fetch so the proxy applies.
     fetch: (url, init) => net.fetch(url, init),
     // The now-playing helper: quark-media.exe on Windows
-    // (scripts/build-media-session.mjs), the MediaRemote adapter on macOS
-    // (scripts/build-mediaremote-adapter.mjs). See mediaSession.cjs.
+    // (scripts/build-media-session.mjs), the MediaRemote adapter on macOS.
+    // See mediaSession.cjs.
     mediaDir:
         process.platform === "win32"
             ? app.isPackaged
@@ -1625,40 +1625,6 @@ ipcMain.handle("rich-presence:join-game", (_e, req) =>
     richPresence.joinGame(req),
 );
 app.on("will-quit", () => richPresence.stop());
-
-// --- Discord favourite GIFs ----------------------------------------------
-
-// Read-only read of Discord's synced favourite GIFs (discordFavourites.cjs).
-// The read itself makes no network requests; refresh and download below do.
-ipcMain.handle("discord-favourites:read", () => {
-    const {
-        readDiscordFavouriteGifs,
-        discordFavouriteDirs,
-    } = require("./discordFavourites.cjs");
-    return readDiscordFavouriteGifs({
-        dirs: discordFavouriteDirs(app.getPath("appData")),
-    });
-});
-// Uploaded GIFs: refresh expiring links through the user's proxy and download
-// the bytes here, over net.fetch so the network proxy setting applies.
-ipcMain.handle("discord-favourites:refresh", (_e, proxyBase, urls, key) => {
-    if (typeof proxyBase !== "string") {
-        return { ok: false, error: "bad-proxy-url" };
-    }
-    const { refreshAttachmentUrls } = require("./discordAttachments.cjs");
-    return refreshAttachmentUrls(
-        proxyBase,
-        Array.isArray(urls) ? urls.filter((u) => typeof u === "string") : [],
-        (u, o) => net.fetch(u, o),
-        typeof key === "string" ? key : "",
-    );
-});
-ipcMain.handle("discord-favourites:download", (e, url) => {
-    if (!isMainSender(e, mainWindow)) return { ok: false, error: "bad-sender" };
-    if (typeof url !== "string") return { ok: false, error: "bad-url" };
-    const { downloadAttachment } = require("./discordAttachments.cjs");
-    return downloadAttachment(url, (u, o) => net.fetch(u, o));
-});
 
 // Link previews (linkPage.cjs): fetched here with a bot-style User-Agent and
 // the user's proxy applied. Never throws; any failure is null.

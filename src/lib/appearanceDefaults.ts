@@ -1,6 +1,6 @@
 // Default appearance a deployment can set in config.json ("appearance"). These
 // are only defaults: a value the user has chosen, on this device or synced
-// from another, always wins. See SELF_HOSTING.md for the key reference.
+// from another, always wins. See OPS.md for the key reference.
 //
 // Loaded before the UI language is, so nothing here may import a module that
 // calls t() at module level.

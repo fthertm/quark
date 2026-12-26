@@ -441,7 +441,7 @@ async function initUnifiedPush(
 
 /**
  * iOS: Sygnal sends `default_payload` as the APNs payload base. The
- * notification service extension (ios/App/NotificationService) only runs for
+ * notification service extension only runs for
  * a visible alert with mutable-content, so the pusher carries a placeholder
  * alert that the extension replaces with the real sender and text.
  */

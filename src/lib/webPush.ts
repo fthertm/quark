@@ -13,7 +13,7 @@
  * Server side you need a Sygnal `apps` entry of type `webpush` with a matching
  * `vapid_private_key` / `vapid_contact_email`, and the public key exposed to
  * the client: config.json `webpush_vapid_public_key` at runtime, or
- * VITE_VAPID_PUBLIC_KEY at build time. See SELF_HOSTING.md.
+ * VITE_VAPID_PUBLIC_KEY at build time. See OPS.md.
  *
  * This is the browser/PWA counterpart to push.ts (Capacitor/FCM/Android).
  */
