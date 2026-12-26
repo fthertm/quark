@@ -707,6 +707,7 @@ export {
     sendVoiceMessage,
     mxcToHttp,
     fetchAttachmentBlob,
+    fetchDecryptedAttachment,
     fetchDecryptedAttachmentBlob,
     fetchRawAttachment,
     fetchRawDecryptedAttachment,
