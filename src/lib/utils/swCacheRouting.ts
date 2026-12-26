@@ -21,8 +21,8 @@ export const SHELL_CACHE_PREFIX = "quark-shell-";
 export const BUILD_ASSET_PREFIX = "/_app/immutable/";
 export const NAVIGATION_FALLBACK_URL = "/index.html";
 /** Build assets the app caches itself ($lib/audio/modelCache: the
- *  DeepFilterNet3 wasm). */
-export const MODEL_ASSET_PATTERN = /\/df_bg\.[^/]*\.wasm$/;
+ *  DeepFilterNet3 wasm, its split parts and part manifest). */
+export const MODEL_ASSET_PATTERN = /\/df_bg\.[^/]*\.wasm(?:\.json)?$/;
 
 export type FetchKind = "navigate" | "asset" | "bypass";
 

@@ -32,7 +32,11 @@ headers). Repository secrets:
 
 The deploy runs before the GitHub release is created, so a failed deploy blocks
 the release and is retried by the next push. To deploy manually, run
-`npm run build`, add `build/config.json` if needed, then run `wrangler deploy`.
+`npm run build`, add `build/config.json` if needed, run
+`node scripts/split-deepfilter-wasm.mjs build`, then run `wrangler deploy`.
+The split step is required because the DeepFilterNet3 wasm is larger than the
+25 MiB Cloudflare Workers static-asset limit; the deploy job does it on the
+downloaded artifact before deploying.
 
 ## config.json
 

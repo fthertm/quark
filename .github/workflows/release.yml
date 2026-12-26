@@ -302,6 +302,8 @@ jobs:
                   else
                       echo "WEB_CONFIG_JSON is not set; deploying without config.json."
                   fi
+            - name: Split oversized model for Cloudflare
+              run: node scripts/split-deepfilter-wasm.mjs build
             - name: Deploy to Cloudflare Workers
               shell: bash
               env:
