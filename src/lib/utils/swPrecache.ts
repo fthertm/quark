@@ -26,7 +26,7 @@ export const SHELL_VERSION_TOKEN = "__SW_SHELL_VERSION__";
 /**
  * Hard ceiling on the startup asset count. The point of this whole file is a
  * BOUNDED precache: today's shell is 11 files / ~140 KB, while the full build
- * is 48.7 MB (twemoji, ruffle, a 5.5 MB crypto wasm). If a SvelteKit change
+ * is 48.7 MB (twemoji, a 5.5 MB crypto wasm). If a SvelteKit change
  * ever starts inlining the whole app into the fallback document, the build
  * must break rather than quietly precache tens of megabytes on every install.
  */

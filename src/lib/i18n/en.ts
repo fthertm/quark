@@ -974,12 +974,6 @@ export const en = {
     "extendedProfileDebug.couldNotCopyToClipboard":
         "Could not copy to clipboard",
 
-    // src/lib/components/ui/FlashEmbed.svelte
-    "flashEmbed.suspend": "Suspend",
-    "flashEmbed.resize": "Resize player",
-    "flashEmbed.resizeHint":
-        "Drag or use arrow keys to resize. Double-click to reset.",
-
     // src/lib/components/messages/ForwardMessageDialog.svelte
     "forwardMessageDialog.forwardMessage": "Forward message",
     "forwardMessageDialog.searchRooms": "Search rooms",
@@ -3127,9 +3121,6 @@ export const en = {
     "stickerPicker.myStickers": "My stickers",
     "stickerPicker.myStickers2": "My Stickers",
     "stickerPicker.openEmoteSettings": "Add or create sticker packs",
-
-    // src/lib/components/ui/SwfEmbed.svelte
-    "swfEmbed.adobeFlash": "Adobe Flash",
 
     // src/lib/components/settings/ThemeColorEditor.svelte
     "themeColorEditor.themeColors": "Theme colors",

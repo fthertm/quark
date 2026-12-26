@@ -958,11 +958,6 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Alanlar için sunucu kuralları (m.profile_fields): {value}",
     "extendedProfileDebug.failedToFetchTheProfile": "Profil alınamadı",
     "extendedProfileDebug.couldNotCopyToClipboard": "Panoya kopyalanamadı",
-    // src/lib/components/ui/FlashEmbed.svelte
-    "flashEmbed.suspend": "Askıya al",
-    "flashEmbed.resize": "Oynatıcıyı boyutlandır",
-    "flashEmbed.resizeHint":
-        "Boyutlandırmak için sürükle veya ok tuşlarını kullan. Sıfırlamak için çift tıkla.",
     // src/lib/components/messages/ForwardMessageDialog.svelte
     "forwardMessageDialog.forwardMessage": "Mesajı ilet",
     "forwardMessageDialog.searchRooms": "Odalarda ara",
@@ -3058,8 +3053,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "stickerPicker.myStickers": "Çıkartmalarım",
     "stickerPicker.myStickers2": "Çıkartmalarım",
     "stickerPicker.openEmoteSettings": "Çıkartma paketi ekle veya oluştur",
-    // src/lib/components/ui/SwfEmbed.svelte
-    "swfEmbed.adobeFlash": "Adobe Flash",
     // src/lib/components/settings/ThemeColorEditor.svelte
     "themeColorEditor.themeColors": "Tema renkleri",
     "themeColorEditor.presetName": "Hazır ayar adı",

@@ -178,12 +178,11 @@ Quark is a Discord-like Matrix client: static SvelteKit SPA (no SSR), Svelte 5 +
 
 ### S13 Untrusted files, themes and links
 
-- paths: `src/lib/utils/attachmentMime.ts`, `src/lib/components/ui/FlashEmbed.svelte`, `static/flash-sandbox/`, `src/lib/utils/themeCss.ts`, `src/lib/utils/linkPreviewPolicy.ts`, `electron/linkPage.cjs`, `android/app/src/main/java/com/fatihertem/quark/LinkPagePlugin.java`
+- paths: `src/lib/utils/attachmentMime.ts`, `src/lib/utils/themeCss.ts`, `src/lib/utils/linkPreviewPolicy.ts`, `electron/linkPage.cjs`, `android/app/src/main/java/com/fatihertem/quark/LinkPagePlugin.java`
 - reached by: P3, P2, P6
-- input: attachment types, SWF files, shared theme CSS, link URLs and preview data
+- input: attachment types, shared theme CSS, link URLs and preview data
 - invariants:
-    - I14 Flash runs in an `allow-scripts` sandbox with `connect-src 'none'` and Ruffle networking off. Enforced: `FlashEmbed.svelte`, `static/flash-sandbox/`.
-    - I15 Shared theme CSS passes `sanitizeThemeCss`. Enforced: `themeCss.ts`, `themeShare.ts`.
+    - I14 Shared theme CSS passes `sanitizeThemeCss`. Enforced: `themeCss.ts`, `themeShare.ts`.
 - facts: the default link-preview media policy is `all` (direct embeds load from the hosts the code names).
 - sinks: blob URLs, stylesheets, outbound requests.
 

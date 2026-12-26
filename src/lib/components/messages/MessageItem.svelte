@@ -6,9 +6,6 @@
     const loadLocationBody = lazyOnce(
         () => import("$lib/components/messages/LocationBody.svelte"),
     );
-    const loadSwfEmbed = lazyOnce(
-        () => import("$lib/components/ui/SwfEmbed.svelte"),
-    );
     const loadForwardMessageDialog = lazyOnce(
         () => import("$lib/components/messages/ForwardMessageDialog.svelte"),
     );
@@ -4584,29 +4581,7 @@
                                 : mxcToHttp(content?.url as string)}
                             {@const fileSize = (content?.info as any)?.size}
                             {@const fileName = mediaFilename}
-                            {@const isSwf = fileName
-                                .toLowerCase()
-                                .endsWith(".swf")}
                             {@render mediaCaption()}
-                            {#if isSwf && (file || fileUrl)}
-                                {#await loadSwfEmbed() then { default: SwfEmbed }}
-                                    <SwfEmbed
-                                        getSrc={() =>
-                                            file
-                                                ? fetchDecryptedAttachmentBlob(
-                                                      file,
-                                                      (
-                                                          content?.info as
-                                                              | {
-                                                                    mimetype?: string;
-                                                                }
-                                                              | undefined
-                                                      )?.mimetype,
-                                                  )
-                                                : fetchAttachmentBlob(fileUrl!)}
-                                    />
-                                {/await}
-                            {/if}
                             {#if audioIsTracker}
                                 {@render audioCard()}
                             {/if}
