@@ -1,10 +1,6 @@
 build/
 static/
-.superpowers/
-docs/
-overnight/
-handoffs/
-.playwright-mcp/
+.agents/
 android/app/src/main/assets/
 .omp/
 memory/
@@ -12,6 +8,5 @@ CLAUDE.md
 todo.md
 
 scripts/fastenhancer/target/
-electron/discordGames.json
 # Written by scripts/build-emoji-sheets.mjs
 src/lib/data/emojiSheets.json
