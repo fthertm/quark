@@ -224,7 +224,7 @@
         // It has no live client, so its databases are deleted directly. They
         // are named after this account, so the active session's stay as is.
         await deleteStoredAccountData(account.userId, account.deviceId);
-        removeAccountById(userId);
+        await removeAccountById(userId);
     }
 
     const rowClass =

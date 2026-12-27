@@ -53,7 +53,8 @@ function loadRegistry(): AccountRegistry {
 
 export const accountsState = $state({ registry: loadRegistry() });
 
-function persist(): void {
+/** Save the registry everywhere. Resolves once every copy is written. */
+async function persist(): Promise<void> {
     const raw = JSON.stringify(accountsState.registry);
     try {
         localStorage.setItem(REGISTRY_KEY, raw);
@@ -61,13 +62,14 @@ function persist(): void {
         // ignore (private mode / storage full)
     }
     // The IndexedDB copy survives Chromium wiping localStorage (registryBackup.ts).
-    writeRegistryBackup(raw);
+    const copies: Promise<unknown>[] = [writeRegistryBackup(raw)];
     // The native vault copy survives Chromium wiping both of the above.
-    if (vaultAvailable()) void kvSet("registry", raw).catch(() => {});
+    if (vaultAvailable()) copies.push(kvSet("registry", raw).catch(() => {}));
     // Every account's credentials, for pushes to non-active accounts: the
     // Android push service and the web service worker.
-    void syncNativeAccounts(accountsState.registry.accounts);
+    copies.push(syncNativeAccounts(accountsState.registry.accounts));
     syncServiceWorkerAccounts(accountsState.registry.accounts);
+    await Promise.all(copies);
 }
 
 /**
@@ -101,7 +103,7 @@ export async function syncRefreshedTokensFromStorage(): Promise<void> {
     if (fromVault) merged = fromVault;
     if (merged) {
         accountsState.registry = merged;
-        persist();
+        void persist();
     }
 }
 
@@ -136,7 +138,7 @@ export async function recoverRegistryFromBackup(): Promise<void> {
     if (merged) {
         console.warn("[accounts] took newer tokens from the backup");
         accountsState.registry = merged;
-        persist();
+        void persist();
     } else {
         writeRegistryBackup(JSON.stringify(accountsState.registry));
     }
@@ -147,7 +149,7 @@ export function upsertAndActivate(account: StoredAccount): void {
         upsertAccount(accountsState.registry, account),
         account.userId,
     );
-    persist();
+    void persist();
 }
 
 export function switchActive(userId: string): void {
@@ -162,7 +164,7 @@ export function switchActive(userId: string): void {
               ) ?? fresh)
             : accountsState.registry;
     accountsState.registry = setActive(base, userId);
-    persist();
+    void persist();
     // Sign-in attempts started under the previous account must not survive
     // the switch: the incoming account's LoginView must not consume them.
     if (previous && previous !== userId) {
@@ -181,21 +183,26 @@ export function updateTokens(
         userId,
         tokens,
     );
-    persist();
+    void persist();
 }
 
 /**
  * Remove an account; when it was active, the successor becomes active.
  * `expired`: the server ended the session, the user did not sign out.
  */
-export function removeAccountById(userId: string, expired = false): void {
+export async function removeAccountById(
+    userId: string,
+    expired = false,
+): Promise<void> {
     accountsState.registry = removeAccount(accountsState.registry, userId);
     clearAccountStorage(userId, { expired });
     clearTinyAvatars();
-    // Reading an account's unsent notification replies also deletes them.
-    if (!expired) void takeQuickReplyStashes(userId);
     clearThemeCacheLocal(userId);
-    persist();
+    await Promise.all([
+        persist(),
+        // Reading an account's unsent notification replies also deletes them.
+        expired ? undefined : takeQuickReplyStashes(userId),
+    ]);
 }
 
 /** Expiry path: keep the surviving accounts but activate none of them. */
@@ -204,7 +211,7 @@ export function clearActiveAccount(): void {
         ...accountsState.registry,
         activeUserId: null,
     };
-    persist();
+    void persist();
 }
 
 export function getActiveAccount(): StoredAccount | null {
@@ -231,7 +238,7 @@ export function updateAccountProfile(
                 ? (profile.avatarUrl ?? undefined)
                 : existing.avatarUrl,
     });
-    persist();
+    void persist();
 }
 
 /**
@@ -251,6 +258,6 @@ export function ensurePushTag(userId: string): string | null {
         userId,
         tag,
     );
-    persist();
+    void persist();
     return tag;
 }
