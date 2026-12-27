@@ -2557,6 +2557,8 @@
                     viewerAsked &&
                     httpUrl &&
                     mime &&
+                    typeof info?.size === "number" &&
+                    info.size >= PROGRESSIVE_IMAGE_MIN_BYTES &&
                     (await canPreviewImage(mime))
                 ) {
                     try {
