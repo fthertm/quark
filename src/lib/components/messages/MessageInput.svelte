@@ -3245,7 +3245,7 @@
             <button
                 type="button"
                 onclick={() => onCancelEdit?.()}
-                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors"
+                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors touch:p-2 touch:-m-1.5"
                 title={t("messageInput.cancelEditEsc")}
                 aria-label={t("messageInput.cancelEditEsc")}
             >
@@ -3295,7 +3295,7 @@
             </button>
             <button
                 onclick={onCancelReply}
-                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors"
+                class="flex-shrink-0 p-0.5 rounded text-quark-textMuted hover:text-quark-textPrimary transition-colors touch:p-2 touch:-m-1.5"
                 title={t("messageInput.cancelReplyEsc")}
             >
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
