@@ -151,6 +151,28 @@ describe("legacy blocks", () => {
         );
     });
 
+    it("rejects a deflated block that inflates past the size cap", async () => {
+        const huge: LegacyIndexEntry[] = [
+            {
+                e: "$1",
+                s: "@a:x",
+                t: 1,
+                m: "m.text",
+                b: "a".repeat(17 * 1024 * 1024),
+            },
+        ];
+        await expect(
+            decodeLegacyBlock(await legacyBlock(huge)),
+        ).rejects.toThrow(/too large/);
+    });
+
+    it("rejects an uncompressed block past the size cap", async () => {
+        const data = new Uint8Array(17 * 1024 * 1024);
+        await expect(decodeLegacyBlock({ z: false, data })).rejects.toThrow(
+            /too large/,
+        );
+    });
+
     it("converts a legacy entry to the compact form", () => {
         expect(
             legacyToCompact({
