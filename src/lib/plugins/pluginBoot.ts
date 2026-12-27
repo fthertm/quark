@@ -360,26 +360,68 @@ export function initPlugins(): () => void {
     // 2) Boot-load enabled plugins (each error-isolated).
     void loader.bootLoad(toBoot);
 
-    // Disposer: unsubscribe the event bus + disable every loaded plugin.
+    // Disposer: unsubscribe the event bus + disable every plugin, queued
+    // behind any enable still in flight.
     return () => {
         disposeEventBus();
         for (const id of [...loadables.keys()]) {
-            if (loader.isLoaded(id)) void loader.disable(id);
+            void loader.disable(id);
         }
     };
 }
 
-export async function enablePlugin(pluginId: string): Promise<boolean> {
+// One in-flight lifecycle request per plugin id, including persisted state
+// updates, so enable/disable/applyPull compose in call order.
+const pluginLifecycle = new Map<string, Promise<unknown>>();
+
+function serializePlugin<T>(
+    pluginId: string,
+    run: () => Promise<T>,
+): Promise<T> {
+    const previous = pluginLifecycle.get(pluginId) ?? Promise.resolve();
+    const next = previous.then(run, run);
+    const cleanup = () => {
+        if (pluginLifecycle.get(pluginId) === next)
+            pluginLifecycle.delete(pluginId);
+    };
+    void next.then(cleanup, cleanup);
+    pluginLifecycle.set(pluginId, next);
+    return next;
+}
+
+function setPluginEnabled(
+    pluginId: string,
+    enabled: boolean,
+): Promise<boolean> {
     const l = loadables.get(pluginId);
-    if (!l) return false;
-    const ok = await loader.enable(l);
-    if (ok) setEnabledFlag(pluginId, true);
-    return ok;
+    if (!l) return Promise.resolve(false);
+    return serializePlugin(pluginId, async () => {
+        const loaded = loader.isLoaded(pluginId);
+        if (enabled) {
+            if (loaded && installedPlugins[pluginId]?.enabled) {
+                setEnabledFlag(pluginId, true);
+                return true;
+            }
+            const ok = await loader.enable(l);
+            if (ok) setEnabledFlag(pluginId, true);
+            return ok;
+        }
+        if (!loaded && !installedPlugins[pluginId]?.enabled) {
+            setEnabledFlag(pluginId, false);
+            return false;
+        }
+        await loader.disable(pluginId);
+        setEnabledFlag(pluginId, false);
+        return false;
+    });
+}
+
+export function enablePlugin(pluginId: string): Promise<boolean> {
+    return setPluginEnabled(pluginId, true);
 }
 
 export async function disablePlugin(pluginId: string): Promise<void> {
-    await loader.disable(pluginId);
-    setEnabledFlag(pluginId, false);
+    await setPluginEnabled(pluginId, false);
 }
 
 /** Uninstall a plugin: built-ins cannot be uninstalled. Never throws. */
@@ -404,7 +446,9 @@ function localSnapshot(): LocalSyncSnapshot {
     for (const [id, record] of Object.entries(installedPlugins)) {
         const persisted = state.plugins[id];
         const schema = record.manifest.settings;
-        const settings = schema ? readPluginSettings(id, schema) : undefined;
+        const settings = schema
+            ? readPluginSettings(id, schema, getOwnUserId())
+            : undefined;
         plugins[id] = {
             enabled: record.enabled,
             source: record.source,
@@ -474,12 +518,16 @@ export async function applyPull(
         if (!record) continue; // nothing to install it from
         // Reset settings first so a plugin re-enabled below reads the pulled values.
         if (entry.settings && record.manifest.settings) {
-            writePluginSettings(id, record.manifest.settings, entry.settings);
+            writePluginSettings(
+                id,
+                record.manifest.settings,
+                entry.settings,
+                getOwnUserId(),
+            );
         }
         if (typeof entry.autoUpdate === "boolean")
             setPluginAutoUpdate(id, entry.autoUpdate);
-        if (entry.enabled && !record.enabled) await enablePlugin(id);
-        else if (!entry.enabled && record.enabled) await disablePlugin(id);
+        await setPluginEnabled(id, entry.enabled);
     }
     return { failed };
 }

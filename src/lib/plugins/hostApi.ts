@@ -16,7 +16,7 @@ import {
     coerceValues,
     type SettingsSchema,
 } from "./settingsSchema";
-import { settingsStorageKey } from "./pluginSettingsStore";
+import { readPluginSettings, writePluginSettings } from "./pluginSettingsStore";
 import { hostBridge } from "./hostBridge";
 import { createAssetAccess, type PluginFileSource } from "./pluginAssets";
 import { connectNative, nativeAvailable } from "./pluginNative";
@@ -183,29 +183,15 @@ export function buildHostApi(opts: BuildHostApiOptions): PluginHost {
         },
     };
 
-    // --- settings: schema-driven, namespaced, coerced ---
-    // Key sourced from pluginSettingsStore so the Manager's settings form and
-    // this host read/write the exact same localStorage entry.
-    const settingsKey = settingsStorageKey(pluginId);
+    // --- settings: schema-driven, account-scoped, coerced ---
+    // Read/write through pluginSettingsStore so the Manager's settings form
+    // and this host use the exact same per-account localStorage entry.
     let schema: SettingsSchema = manifest.settings ?? [];
     const changeListeners = new Set<(v: Record<string, unknown>) => void>();
-    const readStored = (): Record<string, unknown> => {
-        try {
-            const raw = localStorage.getItem(settingsKey);
-            const parsed = raw ? JSON.parse(raw) : {};
-            return typeof parsed === "object" && parsed !== null ? parsed : {};
-        } catch {
-            return {};
-        }
-    };
     const currentValues = (): Record<string, unknown> =>
-        coerceValues(schema, readStored());
+        readPluginSettings(pluginId, schema, getOwnUserId());
     const persist = (vals: Record<string, unknown>): void => {
-        try {
-            localStorage.setItem(settingsKey, JSON.stringify(vals));
-        } catch {
-            /* ignore */
-        }
+        writePluginSettings(pluginId, schema, vals, getOwnUserId());
     };
 
     const setSettings = (values: Record<string, unknown>): void => {

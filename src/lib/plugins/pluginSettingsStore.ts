@@ -3,19 +3,28 @@
  * localStorage key. Both hostApi.ts (the plugin's own read/persist) and the
  * Plugin Manager's settings form read/write through this key, so a plugin sees
  * the form's edits and the form seeds/reads the plugin's persisted values.
- * localStorage is touched only inside function bodies (vitest-import-safe).
- * No SDK/DOM-at-module-scope/client.ts imports.
+ * Keys are scoped per account (scopedStorage); a null userId reads/writes
+ * nothing. localStorage is touched only inside function bodies
+ * (vitest-import-safe). No SDK/DOM-at-module-scope/client.ts imports.
  */
+import { readScoped, scopedKey, writeScoped } from "$lib/utils/scopedStorage";
 import { coerceValues, type SettingsSchema } from "./settingsSchema";
 
-/** Stable per-plugin settings key. hostApi.ts sources its key from here too. */
-export function settingsStorageKey(pluginId: string): string {
+function settingsBaseKey(pluginId: string): string {
     return `quark.plugin.${pluginId}.settings`;
 }
 
-function readRaw(pluginId: string): unknown {
+/** Stable per-plugin, per-account settings key. */
+export function settingsStorageKey(
+    pluginId: string,
+    userId: string | null,
+): string {
+    return scopedKey(settingsBaseKey(pluginId), userId);
+}
+
+function readRaw(pluginId: string, userId: string | null): unknown {
     try {
-        const raw = localStorage.getItem(settingsStorageKey(pluginId));
+        const raw = readScoped(settingsBaseKey(pluginId), userId);
         return raw ? JSON.parse(raw) : {};
     } catch {
         return {};
@@ -26,8 +35,9 @@ function readRaw(pluginId: string): unknown {
 export function readPluginSettings(
     pluginId: string,
     schema: SettingsSchema,
+    userId: string | null,
 ): Record<string, unknown> {
-    return coerceValues(schema, readRaw(pluginId));
+    return coerceValues(schema, readRaw(pluginId, userId));
 }
 
 /** Coerce, persist, and return. Best-effort persist (swallows quota errors). */
@@ -35,13 +45,12 @@ export function writePluginSettings(
     pluginId: string,
     schema: SettingsSchema,
     values: unknown,
+    userId: string | null,
 ): Record<string, unknown> {
     const coerced = coerceValues(schema, values);
     try {
-        localStorage.setItem(
-            settingsStorageKey(pluginId),
-            JSON.stringify(coerced),
-        );
+        const raw = JSON.stringify(coerced);
+        if (userId) writeScoped(settingsBaseKey(pluginId), userId, raw);
     } catch {
         /* quota / serialization — best-effort */
     }
