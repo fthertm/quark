@@ -869,7 +869,14 @@ async function getFcmAccessToken(
     return body.access_token;
 }
 
-type SendOutcome = "ok" | "reject" | "temp";
+type SendOutcome = "ok" | "reject" | "retry" | "drop";
+
+/** Only these can succeed on a later attempt; other errors would recur. */
+function failureOutcome(status: number): SendOutcome {
+    return status >= 500 || [401, 403, 408, 429].includes(status)
+        ? "retry"
+        : "drop";
+}
 
 async function sendFcm(
     account: FcmServiceAccount,
@@ -900,7 +907,8 @@ async function sendFcm(
             redirect: "manual",
         });
     } catch {
-        return "temp";
+        console.error("[push-gateway] FCM send failed: network error");
+        return "retry";
     }
     if (res.ok) return "ok";
     if (res.status === 401) {
@@ -936,7 +944,12 @@ async function sendFcm(
     ) {
         return "reject";
     }
-    return "temp";
+    console.error(
+        "[push-gateway] FCM send failed: %s %s",
+        res.status,
+        errorCode ?? errorStatus ?? "",
+    );
+    return failureOutcome(res.status);
 }
 
 async function sendWebPush(
@@ -959,6 +972,7 @@ async function sendWebPush(
     ) {
         return "reject";
     }
+    const host = new URL(endpoint).hostname;
     let body: Uint8Array;
     let authorization: string;
     try {
@@ -982,11 +996,13 @@ async function sendWebPush(
             redirect: "manual",
         });
     } catch {
-        return "temp";
+        console.error("[push-gateway] Web Push to %s: network error", host);
+        return "retry";
     }
     if (res.status === 404 || res.status === 410) return "reject";
     if (res.ok) return "ok";
-    return "temp";
+    console.error("[push-gateway] Web Push to %s: %s", host, res.status);
+    return failureOutcome(res.status);
 }
 
 function jsonResponse(status: number, body: unknown, headers?: HeadersInit) {
@@ -1062,6 +1078,11 @@ export async function handlePushGateway(
     const fcmAppId = env.FCM_APP_ID?.trim() || DEFAULT_FCM_APP_ID;
     const webPushAppId = env.WEBPUSH_APP_ID?.trim() || DEFAULT_WEBPUSH_APP_ID;
     const rejected: string[] = [];
+    let retry = false;
+    const settle = (device: ParsedDevice, outcome: SendOutcome) => {
+        if (outcome === "reject") rejected.push(device.pushkey);
+        if (outcome === "retry") retry = true;
+    };
 
     const fcmJobs: Array<{
         device: ParsedDevice;
@@ -1122,10 +1143,7 @@ export async function handlePushGateway(
                     ),
                 ),
             );
-            for (let i = 0; i < outcomes.length; i++) {
-                if (outcomes[i] === "reject")
-                    rejected.push(fcmJobs[i].device.pushkey);
-            }
+            outcomes.forEach((o, i) => settle(fcmJobs[i].device, o));
         }
 
         if (webPushJobs.length > 0) {
@@ -1153,10 +1171,7 @@ export async function handlePushGateway(
                     ),
                 ),
             );
-            for (let i = 0; i < outcomes.length; i++) {
-                if (outcomes[i] === "reject")
-                    rejected.push(webPushJobs[i].device.pushkey);
-            }
+            outcomes.forEach((o, i) => settle(webPushJobs[i].device, o));
         }
     } catch (err) {
         if (err instanceof PushGatewayConfigError) {
@@ -1175,5 +1190,9 @@ export async function handlePushGateway(
         return jsonResponse(500, { error: "push dispatch failed" });
     }
 
+    // A non-2xx answer makes the homeserver send the notification again.
+    if (retry) {
+        return jsonResponse(502, { error: "push gateway upstream error" });
+    }
     return jsonResponse(200, { rejected });
 }

@@ -1108,6 +1108,54 @@ describe("handlePushGateway", () => {
         expect(res.status).toBe(502);
     });
 
+    function upstream(status: number) {
+        return vi.fn(async (input: RequestInfo | URL) =>
+            String(input) === "https://oauth2.googleapis.com/token"
+                ? new Response(JSON.stringify({ access_token: "fcm-access" }))
+                : new Response("", { status }),
+        ) as unknown as typeof fetch;
+    }
+
+    const fcmDevice = {
+        app_id: "com.fatihertem.quark",
+        pushkey: "fcm-token",
+        data: {},
+    };
+
+    it.each([401, 403, 408, 429, 500, 503])(
+        "returns 502 so the homeserver retries after a %i",
+        async (status) => {
+            for (const device of [fcmDevice, webPushDevice()]) {
+                const res = await handlePushGateway(notify([device]), env(), {
+                    fetchFn: upstream(status),
+                });
+                expect(res.status).toBe(502);
+            }
+            expect(console.error).toHaveBeenCalled();
+        },
+    );
+
+    it("logs and drops a delivery that would fail again", async () => {
+        for (const device of [fcmDevice, webPushDevice()]) {
+            const res = await handlePushGateway(notify([device]), env(), {
+                fetchFn: upstream(400),
+            });
+            expect(res.status).toBe(200);
+            expect(await res.json()).toEqual({ rejected: [] });
+        }
+        expect(console.error).toHaveBeenCalledTimes(2);
+    });
+
+    it("returns 502 when the push service cannot be reached", async () => {
+        const fetchFn = vi.fn(async () => {
+            throw new TypeError("offline");
+        });
+        const res = await handlePushGateway(notify([webPushDevice()]), env(), {
+            fetchFn: fetchFn as unknown as typeof fetch,
+        });
+        expect(res.status).toBe(502);
+    });
+
     it("rejects disallowed Web Push endpoints without fetching them", async () => {
         const fetchFn = vi.fn();
         const badDevice = webPushDevice();
