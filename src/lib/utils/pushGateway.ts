@@ -7,6 +7,7 @@
  */
 
 export const PUSH_NOTIFY_PATH = "/_matrix/push/v1/notify";
+export const PUSH_HEALTH_PATH = "/health";
 export const DEFAULT_FCM_APP_ID = "com.fatihertem.quark";
 export const DEFAULT_WEBPUSH_APP_ID = "com.fatihertem.quark.webpush";
 
@@ -1048,7 +1049,35 @@ async function readBody(request: Request): Promise<string | null> {
     return new TextDecoder().decode(concatBytes(chunks));
 }
 
-/** Handle one `/_matrix/push/v1/notify` request. */
+/** 200 only when notify could deliver: access is set and the keys load. */
+async function gatewayHealth(url: URL, env: PushGatewayEnv): Promise<Response> {
+    const fcm = env.FCM_SERVICE_ACCOUNT_JSON?.trim();
+    const vapid = env.VAPID_PRIVATE_KEY?.trim();
+    let ok =
+        authorizeGatewayRequest(url, null, env) !== "misconfigured" &&
+        Boolean(fcm || vapid);
+    try {
+        if (fcm) {
+            const account = parseFcmServiceAccount(fcm);
+            await createServiceAccountJwt(account, Date.now());
+        }
+        if (vapid) await loadVapidConfig(vapid, env.VAPID_CONTACT_EMAIL);
+    } catch (err) {
+        console.error(
+            "[push-gateway] health: %s",
+            err instanceof Error ? err.message : "invalid key",
+        );
+        ok = false;
+    }
+    // The Android app reads this cross-origin.
+    return jsonResponse(
+        ok ? 200 : 503,
+        { ok },
+        { "Access-Control-Allow-Origin": "*" },
+    );
+}
+
+/** Handle one `/_matrix/push/v1/notify` or `/health` request. */
 export async function handlePushGateway(
     request: Request,
     env: PushGatewayEnv,
@@ -1064,6 +1093,7 @@ export async function handlePushGateway(
     } catch {
         return jsonResponse(400, { error: "invalid request URL" });
     }
+    if (url.pathname === PUSH_HEALTH_PATH) return gatewayHealth(url, env);
     if (url.pathname !== PUSH_NOTIFY_PATH) {
         return jsonResponse(404, { error: "not found" });
     }

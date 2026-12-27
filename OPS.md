@@ -22,9 +22,9 @@ stricter server CSP header on top — both apply.
 
 The Worker also serves the Matrix push gateway at
 `/_matrix/push/v1/notify` (`src/push-gateway.ts`); `wrangler.jsonc` routes that
-path to the Worker script while the rest stays static assets. The gateway
-fails closed until `PUSH_ALLOWED_IPS` or `PUSH_TOKEN` is configured. See
-[Push](#push-cloudflare-worker-gateway).
+path and `/health` to the Worker script while the rest stays static assets. The
+gateway fails closed until `PUSH_ALLOWED_IPS` or `PUSH_TOKEN` is configured.
+See [Push](#push-cloudflare-worker-gateway).
 
 GitHub repository secrets and variables (source of truth; `release.yml`
 uploads the Worker secrets listed below to Cloudflare before deploying):
@@ -216,6 +216,9 @@ Setup:
    `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY` to `VITE_PUSH_GATEWAY_URL` and
    `VITE_VAPID_PUBLIC_KEY`. Updating a secret after the release needs a new
    release/tag or a manual `wrangler deploy` run.
+
+`GET /health` answers 200 when an access rule is set and the configured keys
+load, otherwise 503. Settings -> Debug shows the result.
 
 For manual local builds use
 `VITE_PUSH_GATEWAY_URL="https://quark.fatihertem.com/_matrix/push/v1/notify?token=..." VITE_VAPID_PUBLIC_KEY=... npm run build`.
