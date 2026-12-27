@@ -230,6 +230,7 @@ async function finishNewDeviceLogin(
     const session = await finishOAuthTokens({
         baseUrl: opts.baseUrl,
         issuer: opts.metadata.issuer,
+        tokenEndpoint: opts.metadata.token_endpoint,
         clientId,
         deviceId,
         tokens,

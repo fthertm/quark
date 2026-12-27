@@ -52,6 +52,7 @@ vi.mock("$lib/utils/registryBackup", async (importOriginal) => {
     };
 });
 vi.mock("$lib/matrix/client", () => ({
+    clearActiveSessionHeartbeat: vi.fn().mockResolvedValue(undefined),
     leaveVoiceCall: vi.fn(
         () =>
             new Promise<void>((resolve) => {
@@ -222,6 +223,17 @@ describe("accountSwitch and registry races", () => {
             (acc) => acc.userId === "@a:hs",
         );
         expect(a?.accessToken).toBe("tokA-2");
+    });
+
+    it("recoverRegistryFromBackup never restores an empty registry", async () => {
+        localStorage.removeItem(REGISTRY_KEY);
+        const accountsMod = await import("./accounts.svelte");
+        const recovery = accountsMod.recoverRegistryFromBackup();
+        // No backup read is even needed, but resolve if a test mock waits.
+        mocks.getResolveBackupRead()?.(JSON.stringify(makeRegistry("@a:hs")));
+        await recovery;
+        expect(accountsMod.accountsState.registry.accounts).toEqual([]);
+        expect(localStorage.getItem(REGISTRY_KEY)).toBeNull();
     });
 
     it("switchToAccount activates synchronously and suppresses backgroundRelease reload", async () => {

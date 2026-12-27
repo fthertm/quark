@@ -211,6 +211,7 @@ async function signInWithDeviceCode(
             return finishOAuthTokens({
                 baseUrl: opts.baseUrl,
                 issuer: metadata.issuer,
+                tokenEndpoint: metadata.token_endpoint,
                 clientId,
                 deviceId,
                 tokens: data,

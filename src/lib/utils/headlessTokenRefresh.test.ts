@@ -5,6 +5,12 @@ import {
     tokenEndpointFor,
 } from "./headlessTokenRefresh";
 import { parseRegistry } from "./accounts";
+import {
+    discoverTokenEndpoint,
+    pinAuthMetadata,
+    resolveSessionTokenEndpoint,
+    validateTokenEndpoint,
+} from "./oauthTokenEndpoint";
 
 const HS = "https://hs.example";
 const ISSUER = "https://auth.example/";
@@ -21,7 +27,11 @@ function registry(account: Record<string, unknown> = {}): string {
                 deviceId: "DEV",
                 homeserverUrl: HS,
                 refreshToken: "r1",
-                oauth: { clientId: "client", issuer: ISSUER },
+                oauth: {
+                    clientId: "client",
+                    issuer: ISSUER,
+                    tokenEndpoint: METADATA.token_endpoint,
+                },
                 accessTokenExpiresAt: NOW - 1000,
                 displayName: "A",
                 ...account,
@@ -158,19 +168,94 @@ describe("refreshStoredAccount", () => {
         expect(fetchFn).not.toHaveBeenCalled();
     });
 
+    it("ignores a changed homeserver token endpoint once pinned", async () => {
+        const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url === METADATA.token_endpoint)
+                return json({ access_token: "fresh" });
+            if (url.endsWith("/auth_metadata"))
+                return json({
+                    issuer: ISSUER,
+                    token_endpoint: "https://evil.example/token",
+                });
+            throw new Error(`unexpected request ${url}`);
+        });
+        const out = await run(fetchFn);
+        expect(out).toMatchObject({ ok: true, accessToken: "fresh" });
+        expect(fetchFn.mock.calls.map(([u]) => String(u))).toEqual([
+            METADATA.token_endpoint,
+        ]);
+    });
+
+    it("resolves the token endpoint from issuer discovery for legacy sessions", async () => {
+        const discovered = `${ISSUER}.well-known/openid-configuration`;
+        const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url === discovered)
+                return json({
+                    issuer: ISSUER,
+                    token_endpoint: METADATA.token_endpoint,
+                });
+            if (url === METADATA.token_endpoint)
+                return json({ access_token: "fresh" });
+            throw new Error(`unexpected request ${url}`);
+        });
+        const out = await run(
+            fetchFn,
+            registry({ oauth: { clientId: "client", issuer: ISSUER } }),
+        );
+        expect(out).toMatchObject({ ok: true, accessToken: "fresh" });
+        expect(fetchFn.mock.calls.map(([u]) => String(u))).toEqual([
+            discovered,
+            METADATA.token_endpoint,
+        ]);
+    });
+
     it("never sends the refresh token to another issuer's endpoint", async () => {
-        const fetchFn = vi.fn(async () =>
+        const fetchFn = vi.fn(async (_input: RequestInfo | URL) =>
             json({
                 issuer: "https://evil.example/",
                 token_endpoint: "https://evil.example/token",
             }),
         );
-        const out = await run(fetchFn);
+        const out = await run(
+            fetchFn,
+            registry({ oauth: { clientId: "client", issuer: ISSUER } }),
+        );
         expect(out).toEqual({
             ok: false,
             reason: "no matching token endpoint",
         });
-        expect(fetchFn).toHaveBeenCalledTimes(1);
+        expect(
+            fetchFn.mock.calls.some(([u]) =>
+                String(u).startsWith("https://evil.example"),
+            ),
+        ).toBe(false);
+    });
+
+    it("refuses a legacy homeserver endpoint on another host", async () => {
+        const fetchFn = vi.fn(async (input: RequestInfo | URL) => {
+            const url = String(input);
+            if (url.endsWith("/auth_metadata"))
+                return json({
+                    issuer: ISSUER,
+                    token_endpoint: "https://evil.example/token",
+                });
+            return json({}, 404);
+        });
+        const out = await run(
+            fetchFn,
+            registry({ oauth: { clientId: "client", issuer: ISSUER } }),
+        );
+        expect(out).toEqual({
+            ok: false,
+            reason: "no matching token endpoint",
+        });
+        expect(
+            fetchFn.mock.calls.some(([u]) =>
+                String(u).startsWith("https://evil.example"),
+            ),
+        ).toBe(false);
     });
 
     it("reports a refused refresh without a registry", async () => {
@@ -184,7 +269,7 @@ describe("refreshStoredAccount", () => {
         });
         expect(await run(fetchFn)).toEqual({
             ok: false,
-            reason: "metadata unreachable",
+            reason: "token endpoint unreachable",
         });
     });
 });
@@ -218,6 +303,87 @@ describe("tokenEndpointFor", () => {
         expect(tokenEndpointFor({ issuer: ISSUER }, ISSUER)).toBeNull();
         expect(
             tokenEndpointFor({ issuer: ISSUER, token_endpoint: "::" }, ISSUER),
+        ).toBeNull();
+    });
+
+    it("refuses an endpoint on another host even for the same issuer", () => {
+        expect(
+            tokenEndpointFor(
+                {
+                    issuer: ISSUER,
+                    token_endpoint: "https://evil.example/token",
+                },
+                ISSUER,
+            ),
+        ).toBeNull();
+    });
+});
+
+describe("oauthTokenEndpoint", () => {
+    it("accepts only https endpoints, or http for an http issuer", () => {
+        expect(validateTokenEndpoint(METADATA.token_endpoint, ISSUER)).toBe(
+            METADATA.token_endpoint,
+        );
+        expect(
+            validateTokenEndpoint("http://auth.example/token", ISSUER),
+        ).toBeNull();
+        expect(
+            validateTokenEndpoint("http://lan.test/token", "http://lan.test/"),
+        ).toBe("http://lan.test/token");
+        expect(
+            validateTokenEndpoint(
+                "https://user:pass@auth.example/token",
+                ISSUER,
+            ),
+        ).toBeNull();
+    });
+
+    it("discovers an off-origin token endpoint only from the issuer", async () => {
+        const fetchFn = vi.fn(async () =>
+            json({
+                issuer: ISSUER,
+                token_endpoint: "https://token.example/oauth/token",
+            }),
+        );
+        expect(
+            await discoverTokenEndpoint(ISSUER, fetchFn as typeof fetch),
+        ).toBe("https://token.example/oauth/token");
+    });
+
+    it("rejects a discovery document naming another issuer", async () => {
+        const fetchFn = vi.fn(async () =>
+            json({
+                issuer: "https://evil.example/",
+                token_endpoint: "https://evil.example/token",
+            }),
+        );
+        expect(
+            await resolveSessionTokenEndpoint(
+                { issuer: ISSUER },
+                fetchFn as typeof fetch,
+            ),
+        ).toBeNull();
+    });
+
+    it("pins the endpoint in metadata and rejects a changed issuer", async () => {
+        const metadata = {
+            ...METADATA,
+            token_endpoint: "https://evil.example/token",
+        };
+        const fetchFn = vi.fn();
+        const pinned = await pinAuthMetadata(
+            metadata,
+            { issuer: ISSUER, tokenEndpoint: METADATA.token_endpoint },
+            fetchFn as unknown as typeof fetch,
+        );
+        expect(pinned?.token_endpoint).toBe(METADATA.token_endpoint);
+        expect(fetchFn).not.toHaveBeenCalled();
+        expect(
+            await pinAuthMetadata(
+                { ...metadata, issuer: "https://other.example/" },
+                { issuer: ISSUER, tokenEndpoint: METADATA.token_endpoint },
+                fetchFn as unknown as typeof fetch,
+            ),
         ).toBeNull();
     });
 });

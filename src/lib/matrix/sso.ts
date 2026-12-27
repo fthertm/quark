@@ -14,27 +14,25 @@
 
 import { Capacitor } from "@capacitor/core";
 import { getSsoRedirectUrl } from "$lib/matrix/client";
+import { auth } from "$lib/stores/auth.svelte";
 import {
     NATIVE_SCHEME,
     isElectronWithSso,
     openLoginUrl,
 } from "$lib/matrix/loginRedirect";
+import {
+    clearPendingSso,
+    readPendingSso,
+    savePendingSso,
+    type PendingSso,
+} from "$lib/matrix/ssoPending";
 
-const PENDING_KEY = "quark_sso_pending";
+export { clearPendingSso };
+export type { PendingSso };
+
 const STATE_PARAM = "sso_state";
 const TOKEN_PARAM = "loginToken";
 const NATIVE_CALLBACK = `${NATIVE_SCHEME}://sso`;
-/** An attempt older than this is abandoned (the token itself expires fast). */
-const PENDING_TTL_MS = 30 * 60 * 1000;
-
-export interface PendingSso {
-    state: string;
-    /** Resolved homeserver base URL the flow started on. */
-    baseUrl: string;
-    slidingSync: boolean;
-    addMode: boolean;
-    createdAt: number;
-}
 
 export type SsoCallback =
     | { kind: "ok"; loginToken: string; pending: PendingSso }
@@ -44,42 +42,6 @@ function randomState(): string {
     const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function savePending(p: PendingSso): void {
-    try {
-        localStorage.setItem(PENDING_KEY, JSON.stringify(p));
-    } catch {
-        // Storage blocked: the callback will be rejected as unknown.
-    }
-}
-
-/** The pending attempt, if any and not expired. Does not consume it. */
-function readPending(): PendingSso | null {
-    try {
-        const raw = localStorage.getItem(PENDING_KEY);
-        if (!raw) return null;
-        const p = JSON.parse(raw) as PendingSso;
-        if (
-            typeof p?.state !== "string" ||
-            typeof p.baseUrl !== "string" ||
-            Date.now() - p.createdAt > PENDING_TTL_MS
-        ) {
-            clearPending();
-            return null;
-        }
-        return p;
-    } catch {
-        return null;
-    }
-}
-
-function clearPending(): void {
-    try {
-        localStorage.removeItem(PENDING_KEY);
-    } catch {
-        // ignore storage errors
-    }
 }
 
 // Callback URLs already read in this process. Android keeps handing back the
@@ -111,12 +73,13 @@ export function beginSsoLogin(opts: {
     addMode: boolean;
 }): void {
     const state = randomState();
-    savePending({
+    savePendingSso({
         state,
         baseUrl: opts.baseUrl,
         slidingSync: opts.slidingSync,
         addMode: opts.addMode,
         createdAt: Date.now(),
+        userId: auth.userId ?? undefined,
     });
     const url = getSsoRedirectUrl(
         opts.baseUrl,
@@ -136,7 +99,10 @@ export function beginSsoLogin(opts: {
  * or unrelated URL); "invalid" when the nonce does not match the pending
  * attempt, which stays pending. Only a match consumes the attempt.
  */
-export function readSsoCallback(rawUrl: string): SsoCallback | null {
+export function readSsoCallback(
+    rawUrl: string,
+    userId?: string | null,
+): SsoCallback | null {
     let url: URL;
     try {
         url = new URL(rawUrl, window.location.origin);
@@ -147,13 +113,13 @@ export function readSsoCallback(rawUrl: string): SsoCallback | null {
     if (!loginToken) return null;
     if (seenCallbacks.has(url.href)) return null;
     seenCallbacks.add(url.href);
-    const pending = readPending();
+    const pending = readPendingSso(userId);
     if (!pending) return null;
     // A mismatched nonce leaves the pending attempt untouched: a forged or
     // stale callback must not be able to cancel the real sign-in.
     if (url.searchParams.get(STATE_PARAM) !== pending.state)
         return { kind: "invalid" };
-    clearPending();
+    clearPendingSso(userId);
     return { kind: "ok", loginToken, pending };
 }
 

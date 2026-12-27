@@ -20,7 +20,9 @@ const STORE = "registry";
 const KEY = "matrix_accounts";
 
 /**
- * The registry to restore, or null when there is nothing to do. Only restores
+ * The registry to restore for the headless push page only, or null. The app
+ * must never use this: activating a backup after storage was wiped would sign
+ * the next user of a shared device in without re-authentication. Only restores
  * into an EMPTY registry: a live one is always newer than the backup.
  */
 export function pickRecoveredRegistry(

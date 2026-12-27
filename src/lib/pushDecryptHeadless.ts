@@ -408,6 +408,7 @@ export async function refreshHeadless(
                 }
                 let base = parseRegistry(storedRaw);
                 let tookFromBackup = false;
+                let fromEmptyBackup = false;
                 if (base.accounts.length === 0) {
                     const recovered =
                         pickRecoveredRegistry(base, backupRaw) ??
@@ -415,6 +416,7 @@ export async function refreshHeadless(
                     if (recovered) {
                         base = recovered;
                         tookFromBackup = true;
+                        fromEmptyBackup = true;
                     }
                 } else {
                     const fromBackup = mergeNewerTokens(base, backupRaw);
@@ -430,7 +432,14 @@ export async function refreshHeadless(
                 }
                 const registryRaw =
                     base.accounts.length > 0 ? JSON.stringify(base) : storedRaw;
-                if (tookFromBackup && hasLocalStorage && registryRaw) {
+                // Never repopulate localStorage from an empty-registry backup:
+                // that would resurrect the app session without re-login.
+                if (
+                    tookFromBackup &&
+                    !fromEmptyBackup &&
+                    hasLocalStorage &&
+                    registryRaw
+                ) {
                     trace("refresh: took newer tokens from the backup");
                     try {
                         localStorage.setItem(REGISTRY_STORAGE_KEY, registryRaw);
@@ -453,7 +462,7 @@ export async function refreshHeadless(
                 if (outcome.registryRaw !== null) {
                     // Still under the lock: the rotated refresh token must be
                     // stored before any app page can read the registry.
-                    if (hasLocalStorage) {
+                    if (hasLocalStorage && !fromEmptyBackup) {
                         try {
                             localStorage.setItem(
                                 REGISTRY_STORAGE_KEY,

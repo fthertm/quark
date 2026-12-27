@@ -12,6 +12,8 @@ import { isValidPushTag } from "./pushTag";
 export interface OAuthSessionInfo {
     clientId: string;
     issuer: string;
+    /** Token endpoint pinned when the session signed in. */
+    tokenEndpoint?: string;
 }
 
 export interface StoredAccount {
@@ -63,7 +65,9 @@ export function isOAuthSessionInfo(o: unknown): o is OAuthSessionInfo {
         typeof v.clientId === "string" &&
         v.clientId.length > 0 &&
         typeof v.issuer === "string" &&
-        v.issuer.length > 0
+        v.issuer.length > 0 &&
+        (v.tokenEndpoint === undefined ||
+            (typeof v.tokenEndpoint === "string" && v.tokenEndpoint.length > 0))
     );
 }
 
@@ -80,8 +84,21 @@ function sanitizeOAuthFields(a: StoredAccount): StoredAccount {
     const rest: StoredAccount = isValidPushTag(pushTag)
         ? { ...withTag, pushTag }
         : withTag;
-    if (!isOAuthSessionInfo(oauth)) return rest;
-    const out: StoredAccount = { ...rest, oauth };
+    const rawOauth = oauth as unknown as Record<string, unknown> | null;
+    if (
+        typeof rawOauth?.clientId !== "string" ||
+        !rawOauth.clientId ||
+        typeof rawOauth.issuer !== "string" ||
+        !rawOauth.issuer
+    )
+        return rest;
+    const cleanOauth: OAuthSessionInfo = {
+        clientId: rawOauth.clientId,
+        issuer: rawOauth.issuer,
+    };
+    if (typeof rawOauth.tokenEndpoint === "string" && rawOauth.tokenEndpoint)
+        cleanOauth.tokenEndpoint = rawOauth.tokenEndpoint;
+    const out: StoredAccount = { ...rest, oauth: cleanOauth };
     if (typeof refreshToken === "string" && refreshToken)
         out.refreshToken = refreshToken;
     if (

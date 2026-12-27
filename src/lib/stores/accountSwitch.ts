@@ -1,7 +1,10 @@
 // Switching the active account: shared by the account switcher and by a
 // notification tapped for an account that isn't the active one.
 
-import { leaveVoiceCall } from "$lib/matrix/client";
+import {
+    clearActiveSessionHeartbeat,
+    leaveVoiceCall,
+} from "$lib/matrix/client";
 import { switchActive } from "$lib/stores/accounts.svelte";
 import { clearAllNotificationSurfaces } from "$lib/utils/notificationSurfaces";
 
@@ -32,13 +35,17 @@ export async function switchToAccount(userId: string): Promise<void> {
     // participant (up to 4h — no MSC4140 on continuwuity). Leave first,
     // bounded so a hung leave can't block the switch.
     await Promise.race([
-        // Swallowed deliberately: leaveVoiceCall fans out to component
-        // subscriber callbacks and can re-throw a previous leave's
-        // rejection. A rejection here would skip the reload, stranding the
-        // switch — with the notification latch above already set, so the
-        // session continues with popups dead and no error anywhere. A failed
-        // leave is worth a ghost participant.
-        leaveVoiceCall().catch(() => {}),
+        Promise.all([
+            // Swallowed deliberately: leaveVoiceCall fans out to component
+            // subscriber callbacks and can re-throw a previous leave's
+            // rejection. A rejection here would skip the reload, stranding the
+            // switch — with the notification latch above already set, so the
+            // session continues with popups dead and no error anywhere. A failed
+            // leave is worth a ghost participant.
+            leaveVoiceCall().catch(() => {}),
+            // The outgoing device must not keep other devices quiet.
+            clearActiveSessionHeartbeat().catch(() => {}),
+        ]),
         new Promise((resolve) => setTimeout(resolve, 3000)),
     ]);
     if (switchTarget !== userId) return;

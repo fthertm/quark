@@ -23,12 +23,12 @@ import { syncServiceWorkerAccounts } from "$lib/swAccounts";
 import { isValidPushTag, newPushTag } from "$lib/utils/pushTag";
 import {
     mergeNewerTokens,
-    pickRecoveredRegistry,
     readRegistryBackup,
     writeRegistryBackup,
 } from "$lib/utils/registryBackup";
 import { kvGet, kvSet, vaultAvailable } from "$lib/nativeVault";
 import { clearPendingOAuth } from "$lib/matrix/oauth";
+import { clearPendingSso } from "$lib/matrix/ssoPending";
 
 const REGISTRY_KEY = "matrix_accounts";
 const LEGACY_KEY = "matrix_session";
@@ -114,48 +114,30 @@ async function readVaultRegistry(): Promise<string | null> {
 }
 
 /**
- * Boot step, before session restore: when the registry is empty but the
- * IndexedDB copy has accounts, localStorage was wiped under us (Chromium does
- * that after failed writes on a full disk), so put the accounts back. When the
- * registry is not empty, refresh the copy instead (covers installs from before
- * the copy existed). Resolves true when accounts were restored.
+ * Boot step, before session restore. An empty registry is left empty: a
+ * restored backup would sign the next user of a shared device into a previous
+ * account's session without re-authentication. When accounts are present, the
+ * backup/vault copies are only consulted for newer OAuth token pairs.
  */
-export async function recoverRegistryFromBackup(): Promise<boolean> {
-    if (accountsState.registry.accounts.length > 0) {
-        // The copy may hold a token pair localStorage lost (mergeNewerTokens):
-        // take it before the copy is overwritten with the stale one.
-        const backup = await readRegistryBackup();
-        let merged = mergeNewerTokens(accountsState.registry, backup);
-        // The vault copy is a third source for the same token pair.
-        const fromVault = mergeNewerTokens(
-            merged ?? accountsState.registry,
-            await readVaultRegistry(),
-        );
-        if (fromVault) merged = fromVault;
-        if (merged) {
-            console.warn("[accounts] took newer tokens from the backup");
-            accountsState.registry = merged;
-            persist();
-        } else {
-            writeRegistryBackup(JSON.stringify(accountsState.registry));
-        }
-        return false;
-    }
-    let recovered = pickRecoveredRegistry(
-        accountsState.registry,
-        await readRegistryBackup(),
+export async function recoverRegistryFromBackup(): Promise<void> {
+    if (accountsState.registry.accounts.length === 0) return;
+    // The copy may hold a token pair localStorage lost (mergeNewerTokens):
+    // take it before the copy is overwritten with the stale one.
+    const backup = await readRegistryBackup();
+    let merged = mergeNewerTokens(accountsState.registry, backup);
+    // The vault copy is a third source for the same token pair.
+    const fromVault = mergeNewerTokens(
+        merged ?? accountsState.registry,
+        await readVaultRegistry(),
     );
-    if (!recovered) {
-        recovered = pickRecoveredRegistry(
-            accountsState.registry,
-            await readVaultRegistry(),
-        );
+    if (fromVault) merged = fromVault;
+    if (merged) {
+        console.warn("[accounts] took newer tokens from the backup");
+        accountsState.registry = merged;
+        persist();
+    } else {
+        writeRegistryBackup(JSON.stringify(accountsState.registry));
     }
-    // Something may have signed in while the read was in flight.
-    if (!recovered || accountsState.registry.accounts.length > 0) return false;
-    accountsState.registry = recovered;
-    persist();
-    return true;
 }
 
 export function upsertAndActivate(account: StoredAccount): void {
@@ -179,9 +161,12 @@ export function switchActive(userId: string): void {
             : accountsState.registry;
     accountsState.registry = setActive(base, userId);
     persist();
-    // An OAuth attempt started under the previous account must not survive
-    // the switch: the incoming account's LoginView must not consume it.
-    if (previous && previous !== userId) clearPendingOAuth(previous);
+    // Sign-in attempts started under the previous account must not survive
+    // the switch: the incoming account's LoginView must not consume them.
+    if (previous && previous !== userId) {
+        clearPendingOAuth(previous);
+        clearPendingSso(previous);
+    }
 }
 
 /** Write a refreshed OAuth token pair onto an account (no-op if it is gone). */
