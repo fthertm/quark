@@ -143,7 +143,12 @@ export function createYoutubeMetaResolver(deps: YoutubeMetaDeps) {
             const hsMeta = youtubeMetaFromTitle(hs?.title);
             if (hsMeta) {
                 if (!oembedTransient) {
-                    remember(id, { meta: hsMeta, expiresAt: null });
+                    // Homeserver data gets a short TTL like a miss so a bad
+                    // title cannot stay cached for the session.
+                    remember(id, {
+                        meta: hsMeta,
+                        expiresAt: now() + notFoundTtlMs,
+                    });
                 }
                 return { meta: hsMeta, transientFailure: oembedTransient };
             }

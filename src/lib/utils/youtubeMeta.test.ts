@@ -123,6 +123,42 @@ describe("createYoutubeMetaResolver", () => {
         });
     });
 
+    it("expires homeserver-sourced titles after a short TTL", async () => {
+        let clock = 1000;
+        let hsTitle = "Homeserver Clip";
+        const fetchOembed = vi.fn(async () => ({
+            ok: false,
+            status: 401,
+            json: async () => ({}),
+        }));
+        const fetchHomeserver = vi.fn(async () => ({ title: hsTitle }));
+        const resolver = createYoutubeMetaResolver({
+            fetchOembed,
+            fetchPage: null,
+            fetchHomeserver,
+            now: () => clock,
+            notFoundTtlMs: 5000,
+        });
+
+        await resolver.resolve(ID);
+        expect(resolver.peek(ID)).toEqual({
+            hit: true,
+            meta: { title: "Homeserver Clip", author: null },
+        });
+        clock = 5000;
+        expect(resolver.peek(ID).hit).toBe(true);
+        clock = 6000;
+        expect(resolver.peek(ID)).toEqual({ hit: false });
+
+        hsTitle = "Fresh Title";
+        const again = await resolver.resolve(ID);
+        expect(again).toEqual({
+            meta: { title: "Fresh Title", author: null },
+            transientFailure: false,
+        });
+        expect(fetchOembed).toHaveBeenCalledTimes(2);
+    });
+
     it("does not cache transient failures (network error, 429, 500) and succeeds on retry", async () => {
         const failures: Array<
             () => Promise<
