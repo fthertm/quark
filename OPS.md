@@ -46,7 +46,8 @@ uploads the Worker secrets listed below to Cloudflare before deploying):
 - `PUSH_ALLOWED_IPS`: optional comma-separated homeserver egress IPs; both
   mechanisms apply when both token and IPs are configured
 - `PUSH_ALLOWED_ENDPOINT_HOSTS`: optional extra Web Push hosts, comma-separated;
-  a leading `*.` matches subdomains
+  a leading `*.` matches subdomains. A browser on an unlisted host gets no push
+  until the host is added; the Worker log names it
 - `FCM_APP_ID` / `WEBPUSH_APP_ID`: optional app id overrides
 - repository variables `PUSH_GATEWAY_URL` and `VAPID_PUBLIC_KEY`: baked into
   the web build and APK by `release.yml`

@@ -1156,7 +1156,7 @@ describe("handlePushGateway", () => {
         expect(res.status).toBe(502);
     });
 
-    it("rejects disallowed Web Push endpoints without fetching them", async () => {
+    it("skips disallowed Web Push hosts without rejecting the pusher", async () => {
         const fetchFn = vi.fn();
         const badDevice = webPushDevice();
         badDevice.data.endpoint = "https://fcm.googleapis.com.evil.example/x";
@@ -1164,11 +1164,25 @@ describe("handlePushGateway", () => {
             fetchFn: fetchFn as unknown as typeof fetch,
         });
         expect(res.status).toBe(200);
-        expect(await res.json()).toEqual({
-            rejected: [subscription.p256dh],
-        });
+        expect(await res.json()).toEqual({ rejected: [] });
         expect(fetchFn).not.toHaveBeenCalled();
     });
+
+    it.each(["not a url", "http://fcm.googleapis.com/x"])(
+        "rejects the unusable Web Push endpoint %s",
+        async (endpoint) => {
+            const fetchFn = vi.fn();
+            const device = webPushDevice();
+            device.data.endpoint = endpoint;
+            const res = await handlePushGateway(notify([device]), env(), {
+                fetchFn: fetchFn as unknown as typeof fetch,
+            });
+            expect(await res.json()).toEqual({
+                rejected: [subscription.p256dh],
+            });
+            expect(fetchFn).not.toHaveBeenCalled();
+        },
+    );
 
     it("ignores devices for other apps", async () => {
         const fetchFn = vi.fn();
