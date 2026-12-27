@@ -302,6 +302,9 @@ jobs:
                   fi
             - name: Split oversized model for Cloudflare
               run: node scripts/split-deepfilter-wasm.mjs build
+            # From the lockfile, without running package install scripts.
+            - name: Install the locked wrangler
+              run: npm ci --ignore-scripts
             - name: Sync Worker secrets from GitHub
               shell: bash
               env:
@@ -324,7 +327,7 @@ jobs:
                       echo "$name is not set; skipping."
                       return
                     fi
-                    printf '%s' "$value" | npx --yes wrangler@4.177.0 secret put "$name"
+                    printf '%s' "$value" | npx --no-install wrangler secret put "$name"
                   }
                   put_secret FCM_SERVICE_ACCOUNT_JSON
                   put_secret VAPID_PRIVATE_KEY
@@ -345,7 +348,7 @@ jobs:
                       echo "::error::Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets."
                       exit 1
                   fi
-                  npx --yes wrangler@4.177.0 deploy
+                  npx --no-install wrangler deploy
 
     release:
         needs: [check, android, desktop, bundle, deploy]
