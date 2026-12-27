@@ -3415,7 +3415,13 @@
         // Fire the network teardown in the background — don't let a slow/hung
         // request (common on mobile) block the UI from logging out locally.
         if (client) unregisterPush(client).catch(() => {});
-        if (client) teardownWebPush(client).catch(() => {});
+        if (client) {
+            // Other signed-in accounts share the browser subscription.
+            const keepSubscription = accountsState.registry.accounts.some(
+                (a) => a.userId !== client.getUserId(),
+            );
+            teardownWebPush(client, { keepSubscription }).catch(() => {});
+        }
         clearNativeSession().catch(() => {});
         clearServiceWorkerAuth();
         // Rich presence must come off the profile before the token dies.
