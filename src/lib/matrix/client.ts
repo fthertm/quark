@@ -2727,6 +2727,15 @@ export function loadRecentEmoji(): unknown {
     return event?.getContent()?.items ?? null;
 }
 
+/** The recent-emoji items straight from the homeserver, bypassing the sync
+ *  cache (for read-modify-write). Null when the account data was never set. */
+export async function fetchRecentEmojiFromServer(): Promise<unknown> {
+    const content = await fetchPrivateAccountDataFromServer(RECENT_EMOJI_KEY);
+    if (!content || typeof content !== "object" || Array.isArray(content))
+        return null;
+    return (content as { items?: unknown }).items ?? null;
+}
+
 export async function persistRecentEmoji(items: RecentEmoji[]): Promise<void> {
     if (!matrixClient) return;
     await matrixClient.setAccountData(RECENT_EMOJI_KEY, { items });
