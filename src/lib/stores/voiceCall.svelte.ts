@@ -785,13 +785,14 @@ export function initVoiceCall(): () => void {
     // A soundboard play from a joiner still waiting for their blip is their
     // join sound: it plays only when join sounds are on, else the blip does.
     const unsubGate = onSoundboardPlayGate(({ userId }) => {
+        const enabled = settingsState.callSoundsEnabled;
         const verdict = joinBlips.play(
             userId,
-            settingsState.callSoundsEnabled && settingsState.customJoinSounds,
-            settingsState.callSoundsEnabled,
+            enabled && settingsState.customJoinSounds,
+            enabled,
         );
         if (verdict.blip) playGated("peerJoin");
-        return verdict.play;
+        return enabled && verdict.play;
     });
     const unsubHeard = onSoundboardHeard(
         ({ userId, mxcUrl, shortcode, emoji }) => {
