@@ -493,6 +493,15 @@ function parseEndpointAllowlist(envValue: string | undefined): string[] {
     return [...DEFAULT_ALLOWED_ENDPOINT_HOSTS, ...extra];
 }
 
+function httpsHost(endpoint: string): string | null {
+    try {
+        const url = new URL(endpoint);
+        return url.protocol === "https:" ? url.hostname : null;
+    } catch {
+        return null;
+    }
+}
+
 export function isAllowedWebPushEndpoint(
     endpoint: string,
     allowedHostsEnv?: string,
@@ -964,15 +973,13 @@ async function sendWebPush(
     if (!device.data) return "reject";
     const endpoint = text(device.data.endpoint);
     const auth = text(device.data.auth);
-    if (
-        !endpoint ||
-        !auth ||
-        !device.pushkey ||
-        !isAllowedWebPushEndpoint(endpoint, allowedHostsEnv)
-    ) {
-        return "reject";
+    const host = endpoint ? httpsHost(endpoint) : null;
+    if (!endpoint || !host || !auth || !device.pushkey) return "reject";
+    // Not rejected: the pusher works again once the host is allowlisted.
+    if (!isAllowedWebPushEndpoint(endpoint, allowedHostsEnv)) {
+        console.error("[push-gateway] push host %s is not allowed", host);
+        return "drop";
     }
-    const host = new URL(endpoint).hostname;
     let body: Uint8Array;
     let authorization: string;
     try {
