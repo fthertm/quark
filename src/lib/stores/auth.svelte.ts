@@ -100,7 +100,7 @@ export function clearSession(): void {
 export function expireActiveSession(): void {
     const active: StoredAccount | null = getActiveAccount();
     const userId = active?.userId ?? null;
-    if (active) removeAccountById(active.userId);
+    if (active) removeAccountById(active.userId, true);
     clearActiveAccount();
     resetAuthState();
     // Pending sign-in attempts started under the expiring account must not
