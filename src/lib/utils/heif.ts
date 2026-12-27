@@ -13,6 +13,7 @@ import type {
     HeifDecodeRequest,
     HeifDecodeResponse,
 } from "$lib/workers/heifDecode.worker";
+import { MAX_HEIF_INPUT_BYTES } from "./decodeLimits";
 
 const HEIF_BRANDS = new Set([
     "heic",
@@ -200,6 +201,7 @@ export async function maybeDecodeHeif(
     opts?: { skipNativeCheck?: boolean },
 ): Promise<Blob | null> {
     try {
+        if (blob.size > MAX_HEIF_INPUT_BYTES) return null;
         const head = new Uint8Array(await blob.slice(0, 64).arrayBuffer());
         if (!isHeifBytes(head)) return null;
         if (!opts?.skipNativeCheck && (await canDecodeNatively(blob))) {

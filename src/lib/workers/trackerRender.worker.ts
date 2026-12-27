@@ -7,6 +7,7 @@
  * would otherwise freeze the UI. Driven by $lib/utils/tracker.ts.
  */
 import createLibopenmpt from "chiptune3/libopenmpt.worklet.js";
+import { MAX_TRACKER_MODULE_BYTES } from "$lib/utils/decodeLimits";
 
 export interface TrackerRenderRequest {
     id: number;
@@ -24,6 +25,8 @@ const MAX_SECONDS = 15 * 60;
 let lib: ReturnType<typeof createLibopenmpt> | null = null;
 
 async function render(data: ArrayBuffer): Promise<ArrayBuffer> {
+    if (data.byteLength > MAX_TRACKER_MODULE_BYTES)
+        throw new Error("Module file is too large");
     const m = await (lib ??= createLibopenmpt());
     const bytes = new Uint8Array(data);
     const filePtr = m._malloc(bytes.length);

@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isHeifBytes, maybeDecodeHeif } from "./heif";
+import { MAX_HEIF_INPUT_BYTES } from "./decodeLimits";
 
 function ftyp(
     major: string,
@@ -61,6 +62,13 @@ describe("maybeDecodeHeif", () => {
             type: "image/png",
         });
         expect(await maybeDecodeHeif(png)).toBeNull();
+    });
+
+    it("rejects oversized input before reading or decoding it", async () => {
+        const big = new Blob([new ArrayBuffer(MAX_HEIF_INPUT_BYTES + 1)]);
+        const slice = vi.spyOn(big, "slice");
+        expect(await maybeDecodeHeif(big)).toBeNull();
+        expect(slice).not.toHaveBeenCalled();
     });
 
     it("loads libheif-js WASM bundle cleanly", async () => {
