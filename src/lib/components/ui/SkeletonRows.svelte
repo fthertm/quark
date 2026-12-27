@@ -72,7 +72,7 @@
         {#each Array.from({ length: count }, (_, i) => i) as i (i)}
             {#if variant === "member"}
                 <div
-                    class="flex items-center gap-2 px-2 mx-2"
+                    class="flex items-center gap-2 px-2 mx-2 zam-sk-blur"
                     style="height: 40px"
                 >
                     <div
@@ -87,7 +87,7 @@
                     </div>
                 </div>
             {:else}
-                <div class="flex items-center gap-2 px-2 py-1.5">
+                <div class="flex items-center gap-2 px-2 py-1.5 zam-sk-blur">
                     <div class="w-5 h-5 flex-shrink-0 rounded quark-sk"></div>
                     <div
                         class="h-3 rounded quark-sk {WIDTHS[i % WIDTHS.length]}"
