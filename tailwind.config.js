@@ -101,7 +101,6 @@ export default {
                     "Roboto Mono",
                     "Consolas",
                     "Liberation Mono",
-                    "Courier New",
                     "monospace",
                 ],
             },
