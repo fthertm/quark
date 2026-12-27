@@ -40,6 +40,11 @@ export interface ReadProgressOptions {
  */
 export const MAX_BUFFERED_BYTES = 1024 * 1024 * 1024;
 
+/** Default per-attachment download ceiling: a single attachment must never
+ *  buffer more than this, regardless of what the caller passes. Callers may
+ *  pass a lower maxBytes but never a higher one. */
+export const MAX_ATTACHMENT_DOWNLOAD_BYTES = 50 * 1024 * 1024;
+
 /** Slack allowed past an expected size: the larger of 1 MiB or 5%. */
 const OVERRUN_SLACK_MIN_BYTES = 1024 * 1024;
 const OVERRUN_SLACK_RATIO = 0.05;
