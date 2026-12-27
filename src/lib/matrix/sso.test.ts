@@ -90,6 +90,19 @@ describe("readSsoCallback", () => {
         expect(readSsoCallback(withToken(second, "new"))?.kind).toBe("ok");
     });
 
+    it("rejects a redeemed loginToken even under a new callback URL", () => {
+        const first = startAttempt();
+        expect(readSsoCallback(withToken(first, "single-use"))?.kind).toBe(
+            "ok",
+        );
+
+        const second = startAttempt();
+        const replayed = withToken(second, "single-use");
+        expect(readSsoCallback(replayed)).toBeNull();
+        // The failed replay does not burn the fresh pending attempt.
+        expect(readSsoCallback(withToken(second, "fresh"))?.kind).toBe("ok");
+    });
+
     it("ignores URLs without a loginToken or with nothing pending", () => {
         expect(readSsoCallback("/?sso_state=abc")).toBeNull();
         expect(
