@@ -75,6 +75,7 @@ import { isWsSfuUrl } from "$lib/utils/voiceCall";
 import { serverName } from "$lib/utils/joinConsent";
 import {
     requestRefusal,
+    requestThrottleRefusal,
     type RefusalReason,
 } from "$lib/utils/fileTransferRules";
 import { macLink } from "$lib/utils/fileTransferMacLink";
@@ -214,6 +215,10 @@ const sessions = new Map<string, Session>();
 /** Requests being checked, before their session is registered. Claimed
  *  synchronously, so a second request from the same device waits here. */
 const requesting = new Set<string>();
+/** Accepted request attempts per offer+device: { count, lastAt }. */
+const requestAttempts = new Map<string, { count: number; lastAt: number }>();
+/** Accepted request attempts per offer. */
+const offerRequestAttempts = new Map<string, number>();
 /** Accepts being set up, before their session is registered. */
 const accepting = new Set<string>();
 
@@ -456,6 +461,7 @@ function peerCancelFailure(
         case "not-joined":
         case "device-not-allowed":
         case "busy":
+        case "rate-limited":
             return "refused";
         case "hash-mismatch":
             return "hash-mismatch";
@@ -875,23 +881,32 @@ async function handleRequest(
             !!offered &&
             (outgoing.get(transferId) !== offered ||
                 offered.abort.signal.aborted);
-        const refusal: RefusalReason | null = requestRefusal({
-            known,
-            expired:
-                !!offered &&
-                (offered.offer.expiresTs < Date.now() || withdrawn),
-            requesterBlocked: isUserBlocked(requester),
-            requesterJoined: room?.getMember(requester)?.membership === "join",
-            deviceAllowed: deviceAllowed(
-                crypto,
-                client.getUserId() ?? "",
-                status,
-            ),
-            receivers: [...sessions.keys()].filter((k) =>
-                k.startsWith(`${transferId}|`),
-            ).length,
-            maxReceivers: MAX_RECEIVERS,
-        });
+        const now = Date.now();
+        const attempts = requestAttempts.get(key);
+        const refusal: RefusalReason | null =
+            requestRefusal({
+                known,
+                expired:
+                    !!offered && (offered.offer.expiresTs < now || withdrawn),
+                requesterBlocked: isUserBlocked(requester),
+                requesterJoined:
+                    room?.getMember(requester)?.membership === "join",
+                deviceAllowed: deviceAllowed(
+                    crypto,
+                    client.getUserId() ?? "",
+                    status,
+                ),
+                receivers: [...sessions.keys()].filter((k) =>
+                    k.startsWith(`${transferId}|`),
+                ).length,
+                maxReceivers: MAX_RECEIVERS,
+            }) ??
+            requestThrottleRefusal({
+                lastAttemptAt: attempts?.lastAt ?? null,
+                deviceAttempts: attempts?.count ?? 0,
+                offerAttempts: offerRequestAttempts.get(transferId) ?? 0,
+                now,
+            });
         if (refusal) {
             console.info(`[file-transfer] refused ${transferId}: ${refusal}`);
             await sendToDevice(FILE_REFUSE_TYPE, peer, {
@@ -901,6 +916,14 @@ async function handleRequest(
             });
             return;
         }
+        requestAttempts.set(key, {
+            count: (attempts?.count ?? 0) + 1,
+            lastAt: now,
+        });
+        offerRequestAttempts.set(
+            transferId,
+            (offerRequestAttempts.get(transferId) ?? 0) + 1,
+        );
         const viewId = key;
         putTransfer({
             id: viewId,
@@ -996,6 +1019,8 @@ export function attachFileTransfer(newClient: MatrixClient): () => void {
     if (newClient.getUserId() !== offeredBy) {
         for (const offered of outgoing.values()) offered.abort.abort();
         outgoing.clear();
+        requestAttempts.clear();
+        offerRequestAttempts.clear();
         resetFileTransfers();
         offeredBy = newClient.getUserId();
     }
@@ -1092,6 +1117,10 @@ function endOffer(transferId: string): void {
     outgoing.get(transferId)?.abort.abort();
     outgoing.delete(transferId);
     unmarkOffered(transferId);
+    offerRequestAttempts.delete(transferId);
+    for (const attemptKey of [...requestAttempts.keys()])
+        if (attemptKey.startsWith(`${transferId}|`))
+            requestAttempts.delete(attemptKey);
     for (const [key, session] of sessions) {
         if (!key.startsWith(`${transferId}|`)) continue;
         session.abort.abort();
