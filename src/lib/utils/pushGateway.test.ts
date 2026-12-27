@@ -1220,6 +1220,26 @@ describe("handlePushGateway", () => {
         expect(fetchFn).not.toHaveBeenCalled();
     });
 
+    it.each<[string, PushGatewayEnv, number]>([
+        ["everything is set up", {}, 200],
+        ["only Web Push is set up", { FCM_SERVICE_ACCOUNT_JSON: "" }, 200],
+        ["no access rule is set", { PUSH_TOKEN: "" }, 503],
+        [
+            "no transport is set up",
+            { FCM_SERVICE_ACCOUNT_JSON: "", VAPID_PRIVATE_KEY: "" },
+            503,
+        ],
+        ["the VAPID key is broken", { VAPID_PRIVATE_KEY: "AAAA" }, 503],
+        ["the FCM key is broken", { FCM_SERVICE_ACCOUNT_JSON: "{}" }, 503],
+    ])("reports health when %s", async (_name, overrides, status) => {
+        const res = await handlePushGateway(
+            new Request("https://quark.example.org/health"),
+            env(overrides),
+        );
+        expect(res.status).toBe(status);
+        expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    });
+
     it("ignores devices for other apps", async () => {
         const fetchFn = vi.fn();
         const res = await handlePushGateway(
