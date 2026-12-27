@@ -2386,6 +2386,7 @@
                             <Avatar
                                 src={avatarSrc}
                                 name={dmName}
+                                id={getDMPartnerId(room) ?? room.roomId}
                                 size={32}
                                 person
                             />
