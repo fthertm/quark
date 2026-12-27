@@ -4,7 +4,15 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.6.2**.
+**Latest release: Quark v0.6.3**.
+
+## v0.6.3
+
+- Validate rich presence button URL scheme before opening (block `javascript:`)
+- Reject replayed SSO loginTokens after redemption
+- Never store OAuth pending attempts under a shared bare key, and clear signed-out attempts on completion
+- Cap general attachment download size at 50 MiB
+- Redact `mxc://` URIs from captured logs
 
 ## v0.6.2
 
