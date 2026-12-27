@@ -49,6 +49,11 @@ function randomState(): string {
 // later attempt.
 const seenCallbacks = new Set<string>();
 
+// SSO loginTokens already redeemed through readSsoCallback. A loginToken is
+// single-use: once it has been handed back via the callback URL, any later
+// attempt to redeem it (e.g. from a logged or leaked callback URL) is rejected.
+const redeemedSsoTokens = new Set<string>();
+
 /** Where the homeserver should send the browser back to, per runtime. */
 function callbackUrl(state: string, addMode: boolean): string {
     if (Capacitor.isNativePlatform()) {
@@ -112,6 +117,7 @@ export function readSsoCallback(
     const loginToken = url.searchParams.get(TOKEN_PARAM);
     if (!loginToken) return null;
     if (seenCallbacks.has(url.href)) return null;
+    if (redeemedSsoTokens.has(loginToken)) return null;
     seenCallbacks.add(url.href);
     const pending = readPendingSso(userId);
     if (!pending) return null;
@@ -120,6 +126,7 @@ export function readSsoCallback(
     if (url.searchParams.get(STATE_PARAM) !== pending.state)
         return { kind: "invalid" };
     clearPendingSso(userId);
+    redeemedSsoTokens.add(loginToken);
     return { kind: "ok", loginToken, pending };
 }
 
