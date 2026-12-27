@@ -67,6 +67,19 @@ describe("redact", () => {
         expect(redact(`k=${real.replace(/ /g, "")}!`)).toBe("k=<redacted>!");
     });
 
+    it("removes Matrix content URIs", () => {
+        expect(
+            redact(
+                "GET /_matrix/client/v1/media/download/hs.example/abc123?x=1 from mxc://hs.example/abc123",
+            ),
+        ).toBe(
+            "GET /_matrix/client/v1/media/download/hs.example/abc123?x=1 from <redacted>",
+        );
+        expect(redact("mxc://[::1]:8448/abc- and MXC://hs.example/x")).toBe(
+            "<redacted> and <redacted>",
+        );
+    });
+
     it("leaves ordinary lines alone", () => {
         const line =
             "[matrix] rust-crypto init failed for device ABCDEFGH: Error: boom";

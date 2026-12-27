@@ -129,6 +129,8 @@ const PATTERNS: [RegExp, string][] = [
     [/\b(?:syt|syr|mat|mar|mct|mcr)_[A-Za-z0-9_-]{8,}/g, R],
     // Recovery keys: 12 groups of 4 base58 characters, starting "Es".
     [/\bEs[1-9A-HJ-NP-Za-km-z]{2}(?:\s?[1-9A-HJ-NP-Za-km-z]{4}){11}\b/g, R],
+    // Matrix content URIs can leak media IDs; redact them.
+    [/mxc:\/\/[^\s"'<>]+/gi, R],
 ];
 
 /** Strip tokens, passwords and keys from a log line. */
