@@ -99,8 +99,20 @@
         };
     }
 
+    /** Only http(s) URLs may be opened: block javascript:, data:, vbscript: etc. */
+    function isHttpUrl(url: string): boolean {
+        try {
+            const u = new URL(url);
+            return u.protocol === "http:" || u.protocol === "https:";
+        } catch {
+            return false;
+        }
+    }
+
     function confirmOpen(): void {
-        if (pending) window.open(pending.url, "_blank", "noopener,noreferrer");
+        if (pending && isHttpUrl(pending.url)) {
+            window.open(pending.url, "_blank", "noopener,noreferrer");
+        }
         pending = null;
     }
 </script>
