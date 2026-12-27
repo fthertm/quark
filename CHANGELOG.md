@@ -4,7 +4,19 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.6.1**.
+**Latest release: Quark v0.6.2**.
+
+## v0.6.2
+
+- Stop restoring signed-out accounts from the local backup and pin the OAuth token endpoint
+- Scope SSO sign-in attempts and plugin settings per account
+- Clear the active-session heartbeat on logout, account switch and device removal
+- Serialize plugin enable/disable so disabled plugins stop receiving events
+- Rate-limit repeated inbound file transfer requests
+- Cap HEIF, tracker and legacy index block sizes before decoding
+- Honor the call sounds setting for other people's soundboard sounds
+- Merge recent emoji with the server list before saving
+- Size-gate progressive image previews and expire homeserver YouTube titles
 
 ## v0.6.1
 
