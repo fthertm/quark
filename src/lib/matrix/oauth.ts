@@ -402,14 +402,57 @@ function randomState(): string {
     return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** The pending key for `userId`, or the origin-wide bare key when none. */
+const TEMP_SCOPE_KEY = "quark_oauth_temp_scope";
+
+function sessionGet(key: string): string | null {
+    try {
+        return sessionStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+function sessionSet(key: string, value: string): boolean {
+    try {
+        sessionStorage.setItem(key, value);
+        return true;
+    } catch {
+        return false;
+    }
+}
+function sessionRemove(key: string): void {
+    try {
+        sessionStorage.removeItem(key);
+    } catch {
+        // ignore
+    }
+}
+
+/** The pending key for `userId`. Falls back to a per-tab temp scope when no
+ *  account is active yet, so a pending attempt is never stored under a shared
+ *  bare key that another account on the device could read. */
 function pendingKey(userId?: string | null): string {
-    return userId ? `${PENDING_KEY}:${userId}` : PENDING_KEY;
+    if (userId) return `${PENDING_KEY}:${userId}`;
+    const temp = sessionGet(TEMP_SCOPE_KEY);
+    if (temp) return `${PENDING_KEY}:${temp}`;
+    return "";
 }
 
 function savePending(p: PendingOAuth): void {
+    const key = pendingKey(p.userId);
+    if (!key) {
+        // No account context and no temp scope yet: create one and stash it
+        // in sessionStorage so the callback can find it on the same tab.
+        const temp = randomState();
+        if (!sessionSet(TEMP_SCOPE_KEY, temp)) return;
+        try {
+            localStorage.setItem(`${PENDING_KEY}:${temp}`, JSON.stringify(p));
+        } catch {
+            sessionRemove(TEMP_SCOPE_KEY);
+        }
+        return;
+    }
     try {
-        localStorage.setItem(pendingKey(p.userId), JSON.stringify(p));
+        localStorage.setItem(key, JSON.stringify(p));
     } catch {
         // Storage blocked: the callback will be rejected as unknown.
     }
@@ -418,8 +461,11 @@ function savePending(p: PendingOAuth): void {
 /** Drop any pending OAuth attempt: the bare key plus the scoped key for `userId`. Call on account switch, session expiry, and logout. */
 export function clearPendingOAuth(userId?: string | null): void {
     try {
+        const temp = sessionGet(TEMP_SCOPE_KEY);
         localStorage.removeItem(PENDING_KEY);
         if (userId) localStorage.removeItem(`${PENDING_KEY}:${userId}`);
+        if (temp) localStorage.removeItem(`${PENDING_KEY}:${temp}`);
+        sessionRemove(TEMP_SCOPE_KEY);
     } catch {
         // ignore storage errors
     }
@@ -432,7 +478,9 @@ function clearPending(userId?: string | null): void {
 /** The pending attempt, if any and not expired for `userId`. Does not consume it. */
 function readPending(userId?: string | null): PendingOAuth | null {
     try {
-        const raw = localStorage.getItem(pendingKey(userId));
+        const key = pendingKey(userId);
+        if (!key) return null;
+        const raw = localStorage.getItem(key);
         if (!raw) return null;
         const p = JSON.parse(raw) as Partial<PendingOAuth> | null;
         if (

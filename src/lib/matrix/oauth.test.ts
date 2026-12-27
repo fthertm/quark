@@ -66,6 +66,7 @@ function stubFetch(routes: Record<string, () => Response>) {
 
 beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     platform.native = false;
     // The Electron path opens the provider through the sign-in bridge.
     window.desktop = {
@@ -461,9 +462,12 @@ describe("beginOAuthLogin", () => {
     });
 
     it("saves the verifier and device id the code exchange will need", async () => {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = "@alice:example.org";
         const url = await startAttempt();
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
         const pending = JSON.parse(
-            localStorage.getItem("quark_oauth_pending")!,
+            localStorage.getItem("quark_oauth_pending:@alice:example.org")!,
         );
         expect(pending).toMatchObject({
             state: url.searchParams.get("state"),
@@ -475,6 +479,7 @@ describe("beginOAuthLogin", () => {
         });
         expect(pending.codeVerifier).toHaveLength(96);
         expect(url.searchParams.get("scope")).toContain(pending.deviceId);
+        a.userId = null;
     });
 
     it("does not leave the page or save an attempt when registration is refused", async () => {
@@ -665,5 +670,49 @@ describe("per-account pending scoping", () => {
             localStorage.getItem("quark_oauth_pending:@alice:example.org"),
         ).toBeNull();
         a.userId = null;
+    });
+});
+
+describe("signed-out pending scoping", () => {
+    function pendingKeys(): string[] {
+        return Object.keys(localStorage).filter((k) =>
+            k.startsWith("quark_oauth_pending"),
+        );
+    }
+
+    it("stores a signed-out attempt under a per-tab temp key and clears it after callback", async () => {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = null;
+        const url = await startAttempt();
+
+        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        const keys = pendingKeys();
+        expect(keys).toHaveLength(1);
+        expect(keys[0]).toMatch(/^quark_oauth_pending:[0-9a-f]{32}$/);
+        expect(sessionStorage.getItem("quark_oauth_temp_scope")).toBe(
+            keys[0].slice("quark_oauth_pending:".length),
+        );
+
+        expect(readOAuthCallback(returnUrl(url, { code: "abc" }))?.kind).toBe(
+            "ok",
+        );
+        expect(pendingKeys()).toEqual([]);
+        expect(sessionStorage.getItem("quark_oauth_temp_scope")).toBeNull();
+    });
+
+    it("clears an expired signed-out temp attempt", async () => {
+        const { auth: a } = await import("$lib/stores/auth.svelte");
+        a.userId = null;
+        const url = await startAttempt();
+        const returnUrlValue = returnUrl(url, { code: "late" });
+        vi.useFakeTimers();
+        vi.setSystemTime(Date.now() + 31 * 60 * 1000);
+        try {
+            expect(readOAuthCallback(returnUrlValue)).toBeNull();
+            expect(pendingKeys()).toEqual([]);
+            expect(sessionStorage.getItem("quark_oauth_temp_scope")).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
