@@ -11,7 +11,8 @@ export const DEFAULT_FCM_APP_ID = "com.fatihertem.quark";
 export const DEFAULT_WEBPUSH_APP_ID = "com.fatihertem.quark.webpush";
 
 export const MAX_REQUEST_BYTES = 128 * 1024;
-const MAX_DEVICES = 100;
+// Homeservers send one device per request; a free Worker gets 50 subrequests.
+const MAX_DEVICES = 10;
 const MAX_FCM_DATA_BYTES = 3800;
 const MAX_WEB_PUSH_PAYLOAD_BYTES = 3800;
 const MAX_FIELD_BYTES = 1024;
@@ -37,6 +38,9 @@ export interface PushGatewayEnv {
     PUSH_ALLOWED_IPS?: string;
     PUSH_TOKEN?: string;
     PUSH_ALLOWED_ENDPOINT_HOSTS?: string;
+    PUSH_RATE_LIMITER?: {
+        limit(options: { key: string }): Promise<{ success: boolean }>;
+    };
 }
 
 export interface PushGatewayDeps {
@@ -1023,6 +1027,27 @@ function jsonResponse(status: number, body: unknown, headers?: HeadersInit) {
     });
 }
 
+/** Read the body, giving up as soon as it passes the size limit. */
+async function readBody(request: Request): Promise<string | null> {
+    if (Number(request.headers.get("Content-Length")) > MAX_REQUEST_BYTES)
+        return null;
+    const reader = request.body?.getReader();
+    if (!reader) return "";
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > MAX_REQUEST_BYTES) {
+            await reader.cancel();
+            return null;
+        }
+        chunks.push(value);
+    }
+    return new TextDecoder().decode(concatBytes(chunks));
+}
+
 /** Handle one `/_matrix/push/v1/notify` request. */
 export async function handlePushGateway(
     request: Request,
@@ -1062,13 +1087,19 @@ export async function handlePushGateway(
         return jsonResponse(403, { error: "forbidden" });
     }
 
-    let rawText: string;
+    if (env.PUSH_RATE_LIMITER) {
+        const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
+        const { success } = await env.PUSH_RATE_LIMITER.limit({ key });
+        if (!success) return jsonResponse(429, { error: "rate limited" });
+    }
+
+    let rawText: string | null;
     try {
-        rawText = await request.text();
+        rawText = await readBody(request);
     } catch {
         return jsonResponse(400, { error: "could not read body" });
     }
-    if (new TextEncoder().encode(rawText).byteLength > MAX_REQUEST_BYTES) {
+    if (rawText === null) {
         return jsonResponse(413, { error: "request too large" });
     }
     let raw: unknown;

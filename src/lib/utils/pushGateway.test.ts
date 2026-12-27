@@ -1184,6 +1184,42 @@ describe("handlePushGateway", () => {
         },
     );
 
+    it("caps how many devices one request can name", async () => {
+        const other = { app_id: "com.example.other", pushkey: "x" };
+        for (const [length, status] of [
+            [10, 200],
+            [11, 400],
+        ]) {
+            const devices = Array.from({ length }, () => other);
+            const res = await handlePushGateway(notify(devices), env());
+            expect(res.status).toBe(status);
+        }
+    });
+
+    it.each([
+        ["a long body", "x".repeat(128 * 1024 + 1), {}],
+        ["a large Content-Length", "{}", { "Content-Length": "200000" }],
+    ])("refuses %s", async (_name, body, headers) => {
+        const res = await handlePushGateway(
+            new Request(notifyUrl, { method: "POST", headers, body }),
+            env(),
+        );
+        expect(res.status).toBe(413);
+    });
+
+    it("answers 429 once the rate limit is used up", async () => {
+        const limit = vi.fn(async () => ({ success: false }));
+        const fetchFn = vi.fn();
+        const res = await handlePushGateway(
+            notify([webPushDevice()]),
+            env({ PUSH_RATE_LIMITER: { limit } }),
+            { fetchFn: fetchFn as unknown as typeof fetch },
+        );
+        expect(res.status).toBe(429);
+        expect(limit).toHaveBeenCalledWith({ key: "unknown" });
+        expect(fetchFn).not.toHaveBeenCalled();
+    });
+
     it("ignores devices for other apps", async () => {
         const fetchFn = vi.fn();
         const res = await handlePushGateway(
