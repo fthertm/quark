@@ -648,7 +648,7 @@ body {
    lose to Tailwind's class-based text-* utilities on specificity alone.
    The composer (.composer-text) is exempt: its own rule already floors at 16px
    and must still follow the message text scale. */
-@media (pointer: coarse) {
+@supports (-webkit-touch-callout: none) {
     input:not(.composer-text),
     textarea:not(.composer-text),
     select,
