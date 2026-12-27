@@ -52,6 +52,7 @@ import type {
 } from "$lib/utils/preUploadCache";
 import {
     DownloadSizeError,
+    MAX_ATTACHMENT_DOWNLOAD_BYTES,
     MAX_BUFFERED_BYTES,
     expectedBodySize,
     readBodyBytes,
@@ -1030,6 +1031,16 @@ async function watchedUpload(
 
 const UPLOAD_PATH = "/_matrix/media/v3/upload";
 
+/** Cap buffered attachment reads, allowing callers to ask for less. */
+function attachmentReadOptions(opts: ReadProgressOptions): ReadProgressOptions {
+    const requested = opts.maxBytes;
+    const maxBytes =
+        typeof requested === "number" && requested > 0
+            ? Math.min(requested, MAX_ATTACHMENT_DOWNLOAD_BYTES)
+            : MAX_ATTACHMENT_DOWNLOAD_BYTES;
+    return { ...opts, maxBytes };
+}
+
 async function fetchAuthedAttachmentBytes(
     httpUrl: string,
     opts: ReadProgressOptions = {},
@@ -1062,7 +1073,7 @@ async function fetchAuthedAttachmentBytes(
             );
         }
         return {
-            bytes: await readBodyBytes(resp, opts),
+            bytes: await readBodyBytes(resp, attachmentReadOptions(opts)),
             contentType: resp.headers.get("content-type"),
         };
     }, opts.signal);
@@ -1118,7 +1129,11 @@ export async function fetchMediaBytes(
     const token = matrixClient.getAccessToken();
     const headers: Record<string, string> = {};
     if (token) headers["Authorization"] = `Bearer ${token}`;
-    const cap = Math.min(maxBytes, MAX_BUFFERED_BYTES);
+    const cap = Math.min(
+        maxBytes,
+        MAX_ATTACHMENT_DOWNLOAD_BYTES,
+        MAX_BUFFERED_BYTES,
+    );
     const bytes = await runMediaRequest(async () => {
         const init: PriorityRequestInit = { headers, signal, priority: "low" };
         const resp = await fetch(httpUrl, init);
@@ -1181,7 +1196,7 @@ async function fetchDecryptedAttachmentBytes(
                 }),
             );
         }
-        return readBodyBytes(resp, opts);
+        return readBodyBytes(resp, attachmentReadOptions(opts));
     }, opts.signal);
     return decryptAttachment(ciphertext.buffer, file);
 }

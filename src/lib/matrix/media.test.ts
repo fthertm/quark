@@ -43,6 +43,10 @@ import {
     sendGallery,
 } from "./media";
 import { encryptAttachment } from "$lib/utils/encryptAttachment";
+import {
+    DownloadSizeError,
+    MAX_ATTACHMENT_DOWNLOAD_BYTES,
+} from "$lib/utils/downloadProgress";
 import { GIF_VIDEO_INFO_FLAGS } from "$lib/utils/gifVideo";
 import type { ReusableMedia } from "./favouriteFile";
 import { setFaststartVideos } from "$lib/stores/settings.svelte";
@@ -597,6 +601,57 @@ describe("raw attachment downloads vs sanitized rendering", () => {
         expect(res.mimetype).toBe("image/svg+xml");
         expect(res.blob.type).toBe("application/octet-stream");
         expect(await res.blob.text()).toBe(rawSvg);
+    });
+
+    it("refuses attachments whose declared size exceeds the attachment cap", async () => {
+        const fetchMock = vi.fn().mockImplementation(
+            async () =>
+                new Response("x", {
+                    status: 200,
+                    headers: {
+                        "content-type": "application/octet-stream",
+                        "content-length": String(
+                            MAX_ATTACHMENT_DOWNLOAD_BYTES + 1,
+                        ),
+                    },
+                }),
+        );
+        vi.stubGlobal("fetch", fetchMock);
+
+        await expect(
+            fetchRawAttachment(
+                "https://hs.example/_matrix/client/v1/media/download/hs.example/big",
+            ),
+        ).rejects.toBeInstanceOf(DownloadSizeError);
+
+        const plaintext = new TextEncoder().encode("small");
+        const { info } = await encryptAttachment(plaintext.buffer);
+        await expect(
+            fetchRawDecryptedAttachment(
+                { ...info, url: "mxc://hs.example/enc123" },
+                "application/octet-stream",
+            ),
+        ).rejects.toBeInstanceOf(DownloadSizeError);
+    });
+
+    it("honours a lower caller cap and cuts off streamed bodies", async () => {
+        const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+                controller.enqueue(new Uint8Array(8));
+                controller.close();
+            },
+        });
+        vi.stubGlobal(
+            "fetch",
+            vi.fn().mockResolvedValue(new Response(body, { status: 200 })),
+        );
+
+        await expect(
+            fetchRawAttachment(
+                "https://hs.example/_matrix/client/v1/media/download/hs.example/stream",
+                { maxBytes: 4 },
+            ),
+        ).rejects.toBeInstanceOf(DownloadSizeError);
     });
 
     it("fetchAttachmentBlob still sanitizes SVGs and keeps image/svg+xml for rendering", async () => {

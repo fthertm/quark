@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import {
     DownloadSizeError,
+    MAX_ATTACHMENT_DOWNLOAD_BYTES,
     MAX_BUFFERED_BYTES,
     expectedBodySize,
     overrunLimit,
@@ -174,6 +175,10 @@ describe("readBodyWithProgress", () => {
 
     it("uses 1 GiB as the default ceiling", () => {
         expect(MAX_BUFFERED_BYTES).toBe(1024 * MiB);
+    });
+
+    it("caps general attachment downloads at 50 MiB", () => {
+        expect(MAX_ATTACHMENT_DOWNLOAD_BYTES).toBe(50 * MiB);
     });
 });
 
