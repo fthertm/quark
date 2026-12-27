@@ -28,6 +28,10 @@
 
     let { room, onClose, onJumpTo }: Props = $props();
 
+    const linkSize = $derived(
+        interfaceState.isTouchscreen ? "h-7 text-[13px]" : "text-xs",
+    );
+
     // getPinnedEventIds returns the state event's own `content.pinned` array
     // when pins exist — its identity is already stable across syncs, so the
     // derived never changed for those rooms — but a FRESH [] when the room has
@@ -166,20 +170,23 @@
                         </div>
                         <PinnedMessageContent {event} />
                         <div
-                            class="flex gap-1 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                            class="flex mt-1.5 {interfaceState.isTouchscreen
+                                ? 'gap-3.5 -mb-1'
+                                : 'gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity'}"
                         >
                             <button
                                 onclick={() => {
                                     onJumpTo(event.getId()!);
                                     onClose();
                                 }}
-                                class="text-xs text-quark-accent hover:underline"
+                                class="{linkSize} text-quark-accent hover:underline"
                                 >{t("pinnedMessagesPanel.jump")}</button
                             >
                             {#if canPin}
-                                <span class="text-quark-textMuted text-xs"
-                                    >·</span
-                                >
+                                {#if !interfaceState.isTouchscreen}<span
+                                        class="text-quark-textMuted text-xs"
+                                        >·</span
+                                    >{/if}
                                 <button
                                     onclick={async () => {
                                         const id = event.getId()!;
@@ -209,7 +216,7 @@
                                         }
                                     }}
                                     disabled={pendingUnpin.has(event.getId()!)}
-                                    class="text-xs text-quark-textMuted hover:text-quark-danger transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                    class="{linkSize} text-quark-textMuted hover:text-quark-danger transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >{t("pinnedMessagesPanel.unpin")}</button
                                 >
                             {/if}
