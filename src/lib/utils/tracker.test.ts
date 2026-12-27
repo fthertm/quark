@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { isTrackerAttachment } from "./tracker";
+import { isTrackerAttachment, renderTracker } from "./tracker";
+import { MAX_TRACKER_MODULE_BYTES } from "./decodeLimits";
 
 describe("isTrackerAttachment", () => {
     it("matches tracker extensions, any case", () => {
@@ -25,5 +26,11 @@ describe("isTrackerAttachment", () => {
         expect(isTrackerAttachment(null, "image.ppm")).toBe(false);
         expect(isTrackerAttachment(null, "doom.mus")).toBe(false);
         expect(isTrackerAttachment(null, "boom.sfx")).toBe(false);
+    });
+
+    it("rejects oversized modules before rendering", async () => {
+        await expect(
+            renderTracker(new ArrayBuffer(MAX_TRACKER_MODULE_BYTES + 1)),
+        ).rejects.toThrow(/too large/i);
     });
 });

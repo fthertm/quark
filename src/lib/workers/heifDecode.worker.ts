@@ -5,6 +5,7 @@
  * thread. Driven by $lib/utils/heif.ts.
  */
 import libheifFactory from "libheif-js/libheif-wasm/libheif-bundle.mjs";
+import { MAX_HEIF_INPUT_BYTES } from "$lib/utils/decodeLimits";
 
 export interface HeifDecodeRequest {
     id: number;
@@ -31,6 +32,9 @@ function getLibheif() {
 self.onmessage = async (e: MessageEvent<HeifDecodeRequest>) => {
     const { id } = e.data;
     try {
+        if (e.data.heif.byteLength > MAX_HEIF_INPUT_BYTES) {
+            throw new Error("HEIF input exceeds size limit");
+        }
         const libheif = await getLibheif();
         const decoder = new libheif.HeifDecoder();
         const images = decoder.decode(new Uint8Array(e.data.heif));

@@ -8,6 +8,7 @@ import type {
     TrackerRenderRequest,
     TrackerRenderResponse,
 } from "$lib/workers/trackerRender.worker";
+import { MAX_TRACKER_MODULE_BYTES } from "./decodeLimits";
 
 /**
  * File extensions libopenmpt 0.8.9 plays (its get_supported_extensions()),
@@ -74,6 +75,8 @@ function getWorker(): Worker {
 
 /** Render module bytes to a WAV blob. Rejects when libopenmpt can't. */
 export async function renderTracker(module: ArrayBuffer): Promise<Blob> {
+    if (module.byteLength > MAX_TRACKER_MODULE_BYTES)
+        throw new Error("Module file is too large");
     const w = getWorker();
     const id = nextId++;
     const request: TrackerRenderRequest = { id, module };
