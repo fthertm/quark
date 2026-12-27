@@ -1027,7 +1027,7 @@
 {:else if pending && !preview}
     {#if likelyMedia}
         <div
-            class="skeleton-delay mt-1 w-full max-w-[min(100%,32rem)] aspect-video rounded-lg bg-quark-backgroundSecondary"
+            class="skeleton-delay zam-sk-blur mt-1 w-full max-w-[min(100%,32rem)] aspect-video rounded-lg bg-quark-backgroundSecondary"
             aria-hidden="true"
         ></div>
     {:else}
@@ -1039,7 +1039,7 @@
             >
                 <div class="w-1 flex-shrink-0 bg-quark-divider"></div>
                 <div class="flex flex-1 min-w-0 flex-col p-3 gap-3">
-                    <div class="flex-1 min-w-0 animate-pulse">
+                    <div class="flex-1 min-w-0 animate-pulse zam-sk-blur">
                         <p class="text-xs mb-0.5">
                             <span
                                 class="inline-block w-24 h-2.5 rounded bg-quark-divider"
@@ -1059,7 +1059,7 @@
                         </p>
                     </div>
                     <div
-                        class="w-full max-w-[480px] aspect-[1200/630] rounded mt-1 bg-black/10"
+                        class="w-full max-w-[480px] aspect-[1200/630] rounded mt-1 bg-black/10 zam-sk-blur"
                     ></div>
                 </div>
             </div>

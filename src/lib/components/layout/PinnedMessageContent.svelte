@@ -299,7 +299,7 @@
         {/if}
     {:else}
         <div
-            class="w-40 h-24 max-w-full rounded-lg bg-quark-backgroundTertiary animate-pulse"
+            class="w-40 h-24 max-w-full rounded-lg bg-quark-backgroundTertiary animate-pulse zam-sk-blur"
             aria-hidden="true"
         ></div>
     {/if}
