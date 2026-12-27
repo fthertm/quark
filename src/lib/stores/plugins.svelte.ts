@@ -65,8 +65,8 @@ export function createPluginHost(
     pluginId: string,
     manifest: Manifest,
 ): PluginHost {
-    disposePluginHost(pluginId);
-    const rec = installedPlugins[pluginId];
+    // Build first so a failure leaves the current host untouched, then swap
+    // synchronously: no lifecycle step can observe a half-installed host.
     const host = buildHostApi({
         pluginId,
         manifest,
@@ -74,22 +74,23 @@ export function createPluginHost(
         appVersion: APP_VERSION,
         source: null,
     });
+    disposePluginHost(pluginId);
     hosts.set(pluginId, host);
     return host;
 }
 
-/** Tear down a plugin's host: run its disposeAll, drop the handle, and purge
+/** Tear down a plugin's host: drop the handle, run its disposeAll, and purge
  *  any stray registry entries as a safety net (defense in depth against a lost
  *  Disposable). */
 export function disposePluginHost(pluginId: string): void {
     const host = hosts.get(pluginId);
+    hosts.delete(pluginId);
     if (host) {
         try {
             host.disposeAll();
         } catch (e) {
             console.error(`[plugin ${pluginId}] disposeAll threw`, e);
         }
-        hosts.delete(pluginId);
     }
     removePluginEntries(pluginRegistry, pluginId);
 }

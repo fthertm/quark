@@ -9,6 +9,7 @@
         readPluginSettings,
         writePluginSettings,
     } from "$lib/plugins/pluginSettingsStore";
+    import { getOwnUserId } from "$lib/matrix/client";
     import {
         addListRow,
         removeListRow,
@@ -49,7 +50,11 @@
     // silences svelte-check's state_referenced_locally warning.
     let values = $state<Record<string, unknown>>(
         untrack(() =>
-            readPluginSettings(pluginId, record?.manifest.settings ?? []),
+            readPluginSettings(
+                pluginId,
+                record?.manifest.settings ?? [],
+                getOwnUserId(),
+            ),
         ),
     );
 
@@ -59,7 +64,7 @@
         values = next;
         const host = getPluginHost(pluginId);
         if (host) host.setSettings(next);
-        else writePluginSettings(pluginId, schema, next);
+        else writePluginSettings(pluginId, schema, next, getOwnUserId());
     }
 
     function setScalar(key: string, value: unknown): void {

@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // matrix-js-sdk. Each fn is a spy we assert against.
 vi.mock("../matrix/client", () => ({
     sendReaction: vi.fn().mockResolvedValue(undefined),
+    getOwnUserId: vi.fn().mockReturnValue("@alice:example.org"),
     getClient: vi.fn().mockReturnValue({ __sentinel: "client" }),
 }));
 vi.mock("../matrix/pluginHost", () => ({
