@@ -35,7 +35,7 @@ if (d.length !== 32) {
 // Wrap the raw scalar in a PKCS#8 DER for prime256v1, then let Node parse it.
 // PKCS#8 prefix for an EC P-256 private key, followed by the 32-byte scalar.
 const pkcs8Prefix = Buffer.from(
-    "308141020100301306072a8648ce3d020106082a8648ce3d030107042730250201" +
+    "3041020100301306072a8648ce3d020106082a8648ce3d030107042730250201" +
         "010420",
     "hex",
 );

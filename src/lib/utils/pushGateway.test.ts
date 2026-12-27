@@ -521,6 +521,15 @@ describe("VAPID", () => {
         );
     });
 
+    it("wraps a raw key in DER with minimal length bytes", async () => {
+        // Node accepts a long-form length that the Workers runtime rejects.
+        const spy = vi.spyOn(crypto.subtle, "importKey");
+        await loadVapidConfig(ecKeyPair().rawPrivate, "admin@example.org");
+        const der = new Uint8Array(spy.mock.calls[0][1] as ArrayBuffer);
+        spy.mockRestore();
+        expect(Array.from(der.subarray(0, 2))).toEqual([0x30, der.length - 2]);
+    });
+
     it("rejects missing and invalid configuration", async () => {
         await expect(loadVapidConfig("", "a@b.c")).rejects.toThrow(
             /VAPID_PRIVATE_KEY/,
