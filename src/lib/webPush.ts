@@ -307,6 +307,7 @@ async function removeStaleWebPushers(
 /** Remove the web push subscription + pusher (on logout). */
 export async function teardownWebPush(
     matrixClient: import("matrix-js-sdk").MatrixClient,
+    { keepSubscription = false } = {},
 ): Promise<void> {
     if (!webPushSupported()) return;
     pusherRegistered = false;
@@ -337,7 +338,7 @@ export async function teardownWebPush(
             } catch {
                 /* ignore */
             }
-            await sub.unsubscribe();
+            if (!keepSubscription) await sub.unsubscribe();
         }
     } catch {
         /* ignore */
