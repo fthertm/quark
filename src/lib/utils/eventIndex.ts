@@ -121,6 +121,9 @@ export interface EncodedBlock {
     data: Uint8Array;
 }
 
+/** Largest decompressed (or raw) legacy block accepted. */
+const MAX_LEGACY_BLOCK_BYTES = 16 * 1024 * 1024;
+
 let compressionOk: boolean | null = null;
 
 /** DecompressionStream with the "deflate-raw" format. The constructor alone
@@ -140,16 +143,48 @@ const hasDecompression = (): boolean => {
 async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
     const stream = new DecompressionStream("deflate-raw");
     const writer = stream.writable.getWriter();
-    void writer.write(bytes as BufferSource).then(() => writer.close());
-    return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+    const writing = (async () => {
+        await writer.write(bytes as BufferSource);
+        await writer.close();
+    })();
+    writing.catch(() => {});
+    const reader = stream.readable.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+        for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > MAX_LEGACY_BLOCK_BYTES) {
+                await reader.cancel().catch(() => {});
+                throw new Error("legacy index block too large");
+            }
+            chunks.push(value);
+        }
+        await writing;
+    } catch (err) {
+        await writer.abort().catch(() => {});
+        throw err;
+    }
+    const out = new Uint8Array(total);
+    let at = 0;
+    for (const chunk of chunks) {
+        out.set(chunk, at);
+        at += chunk.byteLength;
+    }
+    return out;
 }
 
-/** Legacy block to its entries. Throws on malformed data. */
+/** Legacy block to its entries. Throws on malformed or oversized data. */
 export async function decodeLegacyBlock(
     block: EncodedBlock,
 ): Promise<LegacyIndexEntry[]> {
     if (block.z && !hasDecompression()) {
         throw new Error("deflate-raw decompression unavailable");
+    }
+    if (!block.z && block.data.byteLength > MAX_LEGACY_BLOCK_BYTES) {
+        throw new Error("legacy index block too large");
     }
     const bytes = block.z ? await inflate(block.data) : block.data;
     const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
