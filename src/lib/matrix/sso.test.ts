@@ -12,7 +12,8 @@ vi.mock("@capacitor/core", () => ({
 }));
 vi.mock("@capacitor/app", () => ({ App: {} }));
 
-import { beginSsoLogin, readSsoCallback } from "./sso";
+import { beginSsoLogin, clearPendingSso, readSsoCallback } from "./sso";
+import { auth } from "$lib/stores/auth.svelte";
 
 /** Start an attempt the Electron way and return its callback URL. */
 function startAttempt(): string {
@@ -38,6 +39,7 @@ function withToken(callback: string, token: string): string {
 describe("readSsoCallback", () => {
     beforeEach(() => {
         localStorage.clear();
+        auth.userId = null;
         mocks.getSsoRedirectUrl.mockClear();
         window.desktop = {
             sso: { onCallback: () => () => {}, openExternal: () => {} },
@@ -93,5 +95,61 @@ describe("readSsoCallback", () => {
         expect(
             readSsoCallback("/sso-callback?sso_state=abc&loginToken=x"),
         ).toBeNull();
+    });
+
+    describe("per-account pending scoping", () => {
+        function startAttemptAs(userId: string): string {
+            auth.userId = userId;
+            return startAttempt();
+        }
+
+        it("stores the attempt under the signed-in account's scoped key, not the bare key", () => {
+            auth.userId = "@alice:example.org";
+            startAttempt();
+            expect(localStorage.getItem("quark_sso_pending")).toBeNull();
+            expect(
+                localStorage.getItem("quark_sso_pending:@alice:example.org"),
+            ).not.toBeNull();
+            auth.userId = null;
+        });
+
+        it("does not consume another account's pending attempt", () => {
+            const aliceCallback = startAttemptAs("@alice:example.org");
+            auth.userId = "@alice:example.org";
+            expect(
+                readSsoCallback(
+                    withToken(aliceCallback, "alice"),
+                    "@alice:example.org",
+                )?.kind,
+            ).toBe("ok");
+
+            const aliceSecond = startAttemptAs("@alice:example.org");
+            auth.userId = "@bob:example.org";
+            expect(
+                readSsoCallback(
+                    withToken(aliceSecond, "alice-2"),
+                    "@bob:example.org",
+                ),
+            ).toBeNull();
+            expect(
+                localStorage.getItem("quark_sso_pending:@alice:example.org"),
+            ).not.toBeNull();
+            auth.userId = null;
+        });
+
+        it("clearPendingSso removes the bare and scoped keys for the account", () => {
+            localStorage.setItem(
+                "quark_sso_pending",
+                JSON.stringify({ state: "x", baseUrl: "x", createdAt: 0 }),
+            );
+            auth.userId = "@alice:example.org";
+            startAttempt();
+            clearPendingSso("@alice:example.org");
+            expect(localStorage.getItem("quark_sso_pending")).toBeNull();
+            expect(
+                localStorage.getItem("quark_sso_pending:@alice:example.org"),
+            ).toBeNull();
+            auth.userId = null;
+        });
     });
 });

@@ -4817,8 +4817,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/routes/+page.svelte
     "rootPage.failedToReconnectPleaseLogIn":
         "Yeniden bağlanılamadı. Lütfen tekrar oturum aç.",
-    "rootPage.storageWipedSessionRecovered":
-        "Tarayıcın Quark'ın depolamasını sıfırladı, muhtemelen disk dolduğu için. Oturum açışın kurtarıldı, ama bazı ayarlar varsayılanlarına dönmüş olabilir.",
     "rootPage.sessionOpenInAnotherTab":
         "Bu oturum başka bir sekmede açık. Bu sekme, o kapanınca devam edecek.",
     "rootPage.signedInButSyncingCouldNot":

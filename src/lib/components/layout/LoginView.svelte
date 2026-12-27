@@ -71,7 +71,11 @@
             deviceId: string;
             homeserverUrl: string;
             refreshToken?: string;
-            oauth?: { clientId: string; issuer: string };
+            oauth?: {
+                clientId: string;
+                issuer: string;
+                tokenEndpoint?: string;
+            };
             accessTokenExpiresAt?: number;
         }) => void | Promise<void>;
         onContinueAs: (userId: string) => void;
@@ -458,7 +462,7 @@
     }
 
     async function handleSsoCallback(rawUrl: string) {
-        const result = readSsoCallback(rawUrl);
+        const result = readSsoCallback(rawUrl, auth.userId);
         stripSsoParamsFromUrl();
         if (!result) return;
         ssoHint = "";

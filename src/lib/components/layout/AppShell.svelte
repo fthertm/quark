@@ -857,6 +857,8 @@
     let activeSessionHeartbeat: ActiveSessionHeartbeat | null = null;
 
     function maybeWriteHeartbeat() {
+        // Session teardown latched: never republish while leaving/switching.
+        if (notificationsShutDown) return;
         // publishActiveSession() silently no-ops before login (no client / no
         // device id). Bail here instead, so we don't stamp a write that never
         // happened and then sit out a whole interval.
@@ -1426,6 +1428,7 @@
         // live sync underneath. A message landing in that window must not post
         // a new popup for the account we are leaving.
         notificationsShutDown = true;
+        activeSessionHeartbeat = null;
         for (const roomId of [...postedRoomNotifications.keys()]) {
             const entry = postedRoomNotifications.get(roomId);
             if (!entry) continue;

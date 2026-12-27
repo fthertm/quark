@@ -439,16 +439,10 @@
             // the registry it may have rewritten.
             await holdAppPageLock();
             reloadRegistryFromStorage();
-            // Put back accounts a localStorage wipe took (registryBackup.ts)
-            // BEFORE anything reads the registry, the wipe sweep below included.
-            const recovered = await recoverRegistryFromBackup();
+            // Take newer token pairs from the backup copy for accounts already
+            // here; never resurrect a wiped session without re-authentication.
+            await recoverRegistryFromBackup();
             bootMark("registry-recovered");
-            if (recovered) {
-                showToast(t("rootPage.storageWipedSessionRecovered"), {
-                    tone: "accent",
-                    sticky: true,
-                });
-            }
             // Finish any crypto-store wipe a previous logout could not complete
             // (another tab held the IndexedDB open, so the delete was blocked
             // and the reload won). Fire-and-forget: boot must never wait on it.
@@ -618,7 +612,11 @@
         deviceId: string;
         homeserverUrl: string;
         refreshToken?: string;
-        oauth?: { clientId: string; issuer: string };
+        oauth?: {
+            clientId: string;
+            issuer: string;
+            tokenEndpoint?: string;
+        };
         accessTokenExpiresAt?: number;
     }) {
         // What to persist: the sign-in result, with any tokens a refresh has

@@ -22,6 +22,11 @@ import {
     updateAccountTokens,
     type StoredAccount,
 } from "./accounts";
+import {
+    discoverTokenEndpoint,
+    sameOAuthIssuer,
+    validateTokenEndpoint,
+} from "./oauthTokenEndpoint";
 
 /**
  * Held shared by every app page (appPageLock.ts), exclusively by the
@@ -55,13 +60,13 @@ interface AuthMetadata {
 }
 
 function sameIssuer(a: string, b: string): boolean {
-    return a.replace(/\/+$/, "") === b.replace(/\/+$/, "");
+    return sameOAuthIssuer(a, b);
 }
 
 /**
- * The provider's token endpoint, only when the homeserver's metadata names
- * the same issuer the account signed in with: the refresh token must never
- * go to anyone else.
+ * Legacy fallback only: a homeserver may name the token endpoint only on the
+ * issuer's own origin, never another host. New sessions use their pinned
+ * endpoint; older ones try issuer discovery first.
  */
 export function tokenEndpointFor(
     metadata: unknown,
@@ -71,17 +76,12 @@ export function tokenEndpointFor(
     const m = metadata as AuthMetadata;
     if (typeof m.issuer !== "string" || !sameIssuer(m.issuer, issuer))
         return null;
-    if (typeof m.token_endpoint !== "string") return null;
+    const endpoint = validateTokenEndpoint(m.token_endpoint, issuer);
+    if (!endpoint) return null;
     try {
-        const url = new URL(m.token_endpoint);
-        // https only, except a plain-http issuer (a LAN test server).
-        const httpIssuer = issuer.toLowerCase().startsWith("http://");
-        if (
-            url.protocol !== "https:" &&
-            !(httpIssuer && url.protocol === "http:")
-        )
-            return null;
-        return url.href;
+        return new URL(endpoint).origin === new URL(issuer).origin
+            ? endpoint
+            : null;
     } catch {
         return null;
     }
@@ -174,17 +174,35 @@ export async function refreshStoredAccount(opts: {
     };
 
     const base = account.homeserverUrl.replace(/\/+$/, "");
-    const metaRes = await call(`${base}/_matrix/client/v1/auth_metadata`);
-    if (!metaRes) return { ok: false, reason: "metadata unreachable" };
-    if (!metaRes.ok)
-        return { ok: false, reason: `metadata HTTP ${metaRes.status}` };
-    let metadata: unknown;
-    try {
-        metadata = await metaRes.json();
-    } catch {
-        return { ok: false, reason: "metadata not JSON" };
+    let endpoint = validateTokenEndpoint(
+        account.oauth.tokenEndpoint,
+        account.oauth.issuer,
+    );
+    if (!endpoint && account.oauth.tokenEndpoint === undefined) {
+        endpoint = await discoverTokenEndpoint(
+            account.oauth.issuer,
+            opts.fetchFn,
+            opts.timeoutMs,
+        );
+        if (!endpoint) {
+            const metaRes = await call(
+                `${base}/_matrix/client/v1/auth_metadata`,
+            );
+            if (!metaRes) return { ok: false, reason: "metadata unreachable" };
+            if (!metaRes.ok)
+                return {
+                    ok: false,
+                    reason: `metadata HTTP ${metaRes.status}`,
+                };
+            let metadata: unknown;
+            try {
+                metadata = await metaRes.json();
+            } catch {
+                return { ok: false, reason: "metadata not JSON" };
+            }
+            endpoint = tokenEndpointFor(metadata, account.oauth.issuer);
+        }
     }
-    const endpoint = tokenEndpointFor(metadata, account.oauth.issuer);
     if (!endpoint) return { ok: false, reason: "no matching token endpoint" };
 
     const params = new URLSearchParams();

@@ -87,7 +87,12 @@ import {
     type PendingOAuth,
     clearPendingOAuth,
 } from "$lib/matrix/oauth";
+import { clearPendingSso } from "$lib/matrix/ssoPending";
 import type { OAuthSessionInfo, StoredAccount } from "$lib/utils/accounts";
+import {
+    pinAuthMetadata,
+    validateTokenEndpoint,
+} from "$lib/utils/oauthTokenEndpoint";
 import { plainExpiresAt, plainOauth } from "$lib/utils/swAuthMessage";
 import {
     buildAccountManagementUrl,
@@ -874,6 +879,38 @@ const deferredKeysVerdicts = new WeakMap<
     Promise<OwnKeysVerdict>
 >();
 
+/**
+ * The SDK discovers the OAuth server's auth_metadata from the homeserver on
+ * every refresh. Keep its other fields, but pin token_endpoint so a homeserver
+ * cannot redirect the rotating refresh token.
+ */
+function installPinnedOAuthMetadata(
+    client: MatrixClient,
+    oauth: OAuthSessionInfo | undefined,
+    fetchFn: typeof fetch,
+): void {
+    if (!oauth) return;
+    const http = (
+        client as unknown as {
+            http?: {
+                opts?: {
+                    authMetadataCallback?: () => Promise<ValidatedAuthMetadata>;
+                };
+            };
+        }
+    ).http;
+    const original = http?.opts?.authMetadataCallback;
+    if (!http?.opts || !original) return;
+    http.opts.authMetadataCallback = async () => {
+        const metadata = await original();
+        const pinned = await pinAuthMetadata(metadata, oauth, fetchFn, {
+            fallback: metadata.token_endpoint,
+        });
+        if (!pinned) throw new Error(t("client.oauthProviderChanged"));
+        return pinned;
+    };
+}
+
 async function createAuthenticatedClient(opts: {
     baseUrl: string;
     accessToken: string;
@@ -1018,6 +1055,7 @@ async function createAuthenticatedClient(opts: {
         }
     }
 
+    installPinnedOAuthMetadata(client, oauth, watchedFetch);
     addOrderHints(client, bottomEventId, () => settingsState.orderHints);
     letPolicyRefusalsPassSendGate();
     applyEditsInJumpViews();
@@ -1321,6 +1359,7 @@ export async function loginWithOAuthCode(
     return finishOAuthTokens({
         baseUrl: pending.baseUrl,
         issuer: metadata.issuer,
+        tokenEndpoint: metadata.token_endpoint,
         clientId: pending.clientId,
         deviceId: pending.deviceId,
         tokens,
@@ -1337,6 +1376,8 @@ export async function loginWithOAuthCode(
 export async function finishOAuthTokens(opts: {
     baseUrl: string;
     issuer: string;
+    /** The provider's token endpoint, pinned onto the session. */
+    tokenEndpoint?: string;
     clientId: string;
     /** The device id requested in the scope; the server's answer wins. */
     deviceId: string;
@@ -1349,6 +1390,10 @@ export async function finishOAuthTokens(opts: {
     slidingSync: boolean;
 }): Promise<LoginResult> {
     const { tokens } = opts;
+    const tokenEndpoint = validateTokenEndpoint(
+        opts.tokenEndpoint,
+        opts.issuer,
+    );
     const tempClient = createClient({
         baseUrl: opts.baseUrl,
         accessToken: tokens.access_token,
@@ -1364,7 +1409,11 @@ export async function finishOAuthTokens(opts: {
         opts.slidingSync,
         {
             refreshToken: tokens.refresh_token,
-            oauth: { clientId: opts.clientId, issuer: opts.issuer },
+            oauth: {
+                clientId: opts.clientId,
+                issuer: opts.issuer,
+                ...(tokenEndpoint ? { tokenEndpoint } : {}),
+            },
             accessTokenExpiresAt: tokens.expires_in
                 ? opts.requestStart + tokens.expires_in * 1000
                 : undefined,
@@ -1408,9 +1457,10 @@ export async function getAccountManagementUrl(
 export async function signOutStoredAccount(
     account: StoredAccount,
 ): Promise<void> {
-    // An OAuth attempt started under this account must not survive logout:
+    // A sign-in attempt started under this account must not survive logout:
     // the next account to sign in must not consume it.
     clearPendingOAuth(account.userId);
+    clearPendingSso(account.userId);
     try {
         if (account.oauth) {
             const metadata = await discoverOAuthMetadata(account.homeserverUrl);
@@ -2800,6 +2850,36 @@ export async function publishActiveSession(graceMs: number): Promise<boolean> {
     return true;
 }
 
+function clearActiveSessionHeartbeatOn(
+    client: MatrixClient,
+    expectedDeviceId?: string,
+): Promise<unknown> {
+    if (expectedDeviceId) {
+        const event = client.getAccountData(ACTIVE_SESSION_KEY);
+        const heartbeat = event ? parseActiveSession(event.getContent()) : null;
+        if (!heartbeat || heartbeat.deviceId !== expectedDeviceId)
+            return Promise.resolve();
+    }
+    return client.setAccountDataRaw(ACTIVE_SESSION_KEY, {});
+}
+
+/** Clear the account's active-session claim so a signed-out/switched device
+ *  cannot keep other devices quiet. With `expectedDeviceId`, only clears when
+ *  that device owns the current claim. */
+export async function clearActiveSessionHeartbeat(
+    expectedDeviceId?: string,
+): Promise<boolean> {
+    const client = matrixClient;
+    if (!client) return false;
+    const event = client.getAccountData(ACTIVE_SESSION_KEY);
+    if (expectedDeviceId) {
+        const heartbeat = event ? parseActiveSession(event.getContent()) : null;
+        if (!heartbeat || heartbeat.deviceId !== expectedDeviceId) return false;
+    }
+    await clearActiveSessionHeartbeatOn(client, expectedDeviceId);
+    return true;
+}
+
 export function onSyncPrepared(callback: () => void): () => void {
     if (!matrixClient) return () => {};
     const handler = (state: string) => {
@@ -2855,6 +2935,10 @@ export async function logout(): Promise<void> {
     usageLimitOwner = null;
     resetUsageLimits();
     const client = matrixClient;
+    // Pending sign-in attempts belong to the account being signed out.
+    const logoutUserId = client?.getUserId() ?? null;
+    clearPendingOAuth(logoutUserId);
+    clearPendingSso(logoutUserId);
     const owner = client ? captureOwnership(client, clientGeneration) : null;
     // Only release the module slot if we still own it — a successor account's
     // client may have been created (via reconnect) while the awaits were in
@@ -2927,7 +3011,14 @@ export async function logout(): Promise<void> {
         // server-side instead of being cut short by the reload. Resolving as
         // soon as the wipe finished would leave a live access token behind.
         const outcome = await runLogoutSequence({
-            invalidateSession: () => client.logout(true),
+            invalidateSession: () => {
+                // Stop sync synchronously so clearStores() is legal, but keep
+                // HTTP alive to clear the heartbeat before revoking the token.
+                client.stopClient();
+                return clearActiveSessionHeartbeatOn(client)
+                    .catch(() => {})
+                    .then(() => client.logout(true));
+            },
             // Without both ids there is no per-account prefix to pass, and
             // clearStores() falls back to the SDK's own default prefix — so the
             // sync store still goes, but the per-account crypto store is only
@@ -7323,6 +7414,9 @@ export async function deleteOwnDevice(
     const userId = matrixClient.getUserId();
     try {
         await matrixClient.deleteDevice(deviceId);
+        if (deviceId !== matrixClient.getDeviceId()) {
+            await clearActiveSessionHeartbeat(deviceId).catch(() => {});
+        }
         return "deleted";
     } catch (e) {
         const uia = e as MatrixError;
@@ -7342,6 +7436,9 @@ export async function deleteOwnDevice(
                 password,
                 session: data.session,
             });
+            if (deviceId !== matrixClient.getDeviceId()) {
+                await clearActiveSessionHeartbeat(deviceId).catch(() => {});
+            }
             return "deleted";
         } catch (retryError) {
             if ((retryError as MatrixError).httpStatus === 401) {
