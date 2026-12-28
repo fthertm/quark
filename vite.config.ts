@@ -36,9 +36,6 @@ const svelteKitConfig: SvelteKitConfig = {
     adapter: adapter({
         fallback: "index.html",
     }),
-    alias: {
-        $lib: "./src/lib",
-    },
     ...(production ? { csp } : {}),
 };
 

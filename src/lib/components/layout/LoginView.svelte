@@ -32,7 +32,7 @@
         OAuthRegistrationRefusedError,
         beginOAuthLogin,
         hasOAuthParams,
-        readOAuthCallback,
+        readOAuthCallbackAsync,
         withoutOAuthParams,
         type OAuthCallback,
     } from "$lib/matrix/oauth";
@@ -542,12 +542,16 @@
     }
 
     function handleLoginCallback(rawUrl: string) {
-        const oauthResult = readOAuthCallback(rawUrl, auth.userId);
-        if (oauthResult) {
-            stripSsoParamsFromUrl();
-            void handleOAuthResult(oauthResult);
-            return;
-        }
+        void (async () => {
+            const oauthResult = await readOAuthCallbackAsync(
+                rawUrl,
+                auth.userId,
+            );
+            if (oauthResult) {
+                stripSsoParamsFromUrl();
+                void handleOAuthResult(oauthResult);
+            }
+        })();
         void handleSsoCallback(rawUrl);
     }
 

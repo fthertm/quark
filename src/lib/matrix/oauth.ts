@@ -419,6 +419,79 @@ function randomState(): string {
 }
 
 const TEMP_SCOPE_KEY = "quark_oauth_temp_scope";
+const pendingCache = new Map<string, PendingOAuth>();
+
+interface EncryptedPendingOAuth {
+    v: 1;
+    state: string;
+    iv: string;
+    key: string;
+    data: string;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+}
+
+function base64ToBytes(value: string): Uint8Array {
+    const binary = atob(value);
+    return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+async function encryptPending(
+    p: PendingOAuth,
+): Promise<EncryptedPendingOAuth | null> {
+    try {
+        if (!globalThis.crypto?.subtle) return null;
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await crypto.subtle.generateKey(
+            { name: "AES-GCM", length: 256 },
+            true,
+            ["encrypt", "decrypt"],
+        );
+        const plaintext = new TextEncoder().encode(JSON.stringify(p));
+        const encrypted = await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv },
+            key,
+            plaintext,
+        );
+        const exported = await crypto.subtle.exportKey("raw", key);
+        return {
+            v: 1,
+            state: p.state,
+            iv: bytesToBase64(iv),
+            key: bytesToBase64(new Uint8Array(exported)),
+            data: bytesToBase64(new Uint8Array(encrypted)),
+        };
+    } catch {
+        return null;
+    }
+}
+
+async function decryptPending(
+    envelope: EncryptedPendingOAuth,
+): Promise<PendingOAuth | null> {
+    try {
+        if (!globalThis.crypto?.subtle) return null;
+        const key = await crypto.subtle.importKey(
+            "raw",
+            base64ToBytes(envelope.key),
+            { name: "AES-GCM" },
+            false,
+            ["decrypt"],
+        );
+        const decrypted = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: base64ToBytes(envelope.iv) },
+            key,
+            base64ToBytes(envelope.data),
+        );
+        return JSON.parse(new TextDecoder().decode(decrypted)) as PendingOAuth;
+    } catch {
+        return null;
+    }
+}
 
 function sessionGet(key: string): string | null {
     try {
@@ -453,22 +526,32 @@ function pendingKey(userId?: string | null): string {
     return "";
 }
 
-function savePending(p: PendingOAuth): void {
+async function savePending(p: PendingOAuth): Promise<void> {
     const key = pendingKey(p.userId);
+    pendingCache.set(key || TEMP_SCOPE_KEY, p);
     if (!key) {
         // No account context and no temp scope yet: create one and stash it
         // in sessionStorage so the callback can find it on the same tab.
         const temp = randomState();
         if (!sessionSet(TEMP_SCOPE_KEY, temp)) return;
+        const envelope = await encryptPending(p);
+        if (!envelope) return;
         try {
-            sessionStorage.setItem(`${PENDING_KEY}:${temp}`, JSON.stringify(p));
+            sessionStorage.setItem(
+                `${PENDING_KEY}:${temp}`,
+                JSON.stringify(envelope),
+            );
+            pendingCache.set(`${PENDING_KEY}:${temp}`, p);
         } catch {
             sessionRemove(TEMP_SCOPE_KEY);
         }
         return;
     }
+    const envelope = await encryptPending(p);
+    if (!envelope) return;
     try {
-        sessionStorage.setItem(key, JSON.stringify(p));
+        sessionStorage.setItem(key, JSON.stringify(envelope));
+        pendingCache.set(key, p);
     } catch {
         // Storage blocked: the callback will be rejected as unknown.
     }
@@ -478,6 +561,9 @@ function savePending(p: PendingOAuth): void {
 export function clearPendingOAuth(userId?: string | null): void {
     try {
         const temp = sessionGet(TEMP_SCOPE_KEY);
+        pendingCache.delete(PENDING_KEY);
+        if (userId) pendingCache.delete(`${PENDING_KEY}:${userId}`);
+        if (temp) pendingCache.delete(`${PENDING_KEY}:${temp}`);
         sessionStorage.removeItem(PENDING_KEY);
         if (userId) sessionStorage.removeItem(`${PENDING_KEY}:${userId}`);
         if (temp) sessionStorage.removeItem(`${PENDING_KEY}:${temp}`);
@@ -499,10 +585,37 @@ function clearPending(userId?: string | null): void {
 function readPending(userId?: string | null): PendingOAuth | null {
     try {
         const key = pendingKey(userId);
-        if (!key) return null;
+        if (!key) {
+            for (const pending of pendingCache.values()) {
+                if (
+                    (!pending.userId || !userId || pending.userId === userId) &&
+                    Date.now() - pending.createdAt <= PENDING_TTL_MS
+                ) {
+                    return pending;
+                }
+            }
+            return null;
+        }
+        const cached = pendingCache.get(key);
+        if (cached) {
+            if (Date.now() - cached.createdAt > PENDING_TTL_MS) {
+                pendingCache.delete(key);
+                clearPending(userId);
+                return null;
+            }
+            return cached;
+        }
         const raw = sessionStorage.getItem(key);
         if (!raw) return null;
-        const p = JSON.parse(raw) as Partial<PendingOAuth> | null;
+        const parsed = JSON.parse(raw) as
+            Partial<PendingOAuth> | EncryptedPendingOAuth | null;
+        if (
+            "v" in (parsed ?? {}) &&
+            (parsed as EncryptedPendingOAuth).v === 1
+        ) {
+            return null;
+        }
+        const p = parsed as Partial<PendingOAuth> | null;
         if (
             typeof p?.state !== "string" ||
             typeof p.codeVerifier !== "string" ||
@@ -518,6 +631,44 @@ function readPending(userId?: string | null): PendingOAuth | null {
             return null;
         }
         return p as PendingOAuth;
+    } catch {
+        return null;
+    }
+}
+
+async function readPendingAsync(
+    userId?: string | null,
+): Promise<PendingOAuth | null> {
+    const cached = readPending(userId);
+    if (cached) return cached;
+    try {
+        const key = pendingKey(userId);
+        if (!key) return null;
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw) as
+            Partial<PendingOAuth> | EncryptedPendingOAuth | null;
+        if (!("v" in (parsed ?? {}))) return null;
+        const envelope = parsed as EncryptedPendingOAuth;
+        if (envelope.v !== 1) return null;
+        const pending = await decryptPending(envelope);
+        if (
+            !pending ||
+            pending.state !== envelope.state ||
+            typeof pending.codeVerifier !== "string" ||
+            typeof pending.deviceId !== "string" ||
+            typeof pending.clientId !== "string" ||
+            typeof pending.issuer !== "string" ||
+            typeof pending.baseUrl !== "string" ||
+            typeof pending.redirectUri !== "string" ||
+            typeof pending.createdAt !== "number" ||
+            Date.now() - pending.createdAt > PENDING_TTL_MS
+        ) {
+            clearPending(userId);
+            return null;
+        }
+        pendingCache.set(key, pending);
+        return pending;
     } catch {
         return null;
     }
@@ -546,7 +697,7 @@ export async function beginOAuthLogin(opts: {
         "query",
         wantsCreate ? "create" : undefined,
     );
-    savePending({
+    await savePending({
         state,
         codeVerifier: oauth2.context.codeVerifier,
         deviceId: oauth2.context.deviceId,
@@ -609,6 +760,40 @@ export function readOAuthCallback(
     return { kind: "ok", code, pending };
 }
 
+export async function readOAuthCallbackAsync(
+    rawUrl: string,
+    userId?: string | null,
+): Promise<OAuthCallback | null> {
+    let url: URL;
+    try {
+        url = new URL(rawUrl, window.location.origin);
+    } catch {
+        return null;
+    }
+    if (!hasOAuthParams(url)) return null;
+    if (seenCallbacks.has(url.href)) return null;
+    seenCallbacks.add(url.href);
+    const pending = await readPendingAsync(userId);
+    if (!pending) return null;
+    if (url.searchParams.get("state") !== pending.state)
+        return { kind: "invalid" };
+    clearPending(userId);
+    const iss = url.searchParams.get("iss");
+    if (iss !== null && iss !== pending.issuer) return { kind: "invalid" };
+    const error = url.searchParams.get("error");
+    if (error) {
+        return {
+            kind: "denied",
+            error,
+            description: url.searchParams.get("error_description") ?? undefined,
+            pending,
+        };
+    }
+    const code = url.searchParams.get("code");
+    if (!code) return { kind: "invalid" };
+    return { kind: "ok", code, pending };
+}
+
 /** Whether a URL carries OAuth callback parameters (a code or an error, with a state). */
 export function hasOAuthParams(url: URL): boolean {
     return (
@@ -633,6 +818,20 @@ export function isPendingOAuthCallback(
         return false;
     }
     if (!hasOAuthParams(url)) return false;
+    const key = pendingKey(userId);
+    if (!key) return false;
+    const raw = sessionGet(key);
+    if (raw) {
+        try {
+            const parsed = JSON.parse(raw) as
+                Partial<PendingOAuth> | EncryptedPendingOAuth;
+            if ("v" in parsed && parsed.v === 1) {
+                return url.searchParams.get("state") === parsed.state;
+            }
+        } catch {
+            // Fall through to the in-memory and legacy read path.
+        }
+    }
     const pending = readPending(userId);
     return !!pending && url.searchParams.get("state") === pending.state;
 }
