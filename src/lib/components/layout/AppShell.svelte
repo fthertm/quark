@@ -152,6 +152,7 @@
         interfaceState,
         openModal,
         closeModal,
+        closeSheet,
         closeSidebar,
         closeSubPage,
         closeThreadPanel,
@@ -698,6 +699,10 @@
         // than throwing the user out of Settings entirely.
         if (interfaceState.subPageClose) {
             closeSubPage();
+            return true;
+        }
+        if (interfaceState.sheetClose) {
+            closeSheet();
             return true;
         }
         if (interfaceState.modal) {
