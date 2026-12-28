@@ -1,12 +1,5 @@
 build/
 static/
-.agents/
-android/app/src/main/assets/
-.omp/
-memory/
-CLAUDE.md
-todo.md
-
 scripts/fastenhancer/target/
-# Written by scripts/build-emoji-sheets.mjs
+android/app/src/main/assets/shell-hash.json
 src/lib/data/emojiSheets.json

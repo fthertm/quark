@@ -13,8 +13,8 @@ import {
     startStorageMonitor,
 } from "$lib/stores/storageHealth.svelte";
 
-import type { HandleClientError } from "@sveltejs/kit";
-import { version } from "$app/environment";
+import type { HandleClientError } from "@sveltejs/kit/hooks";
+import { version } from "$app/env";
 import { updated } from "$app/state";
 import { reloadToLatest } from "$lib/update";
 
@@ -39,7 +39,8 @@ const CHUNK_LOAD_ERROR =
 // cached version.json too. So a failed chunk load is enough reason on its
 // own: reload once past the HTTP cache. Once per build, so a server that
 // really is missing the file shows the error instead of looping.
-export const handleError: HandleClientError = async ({ error, status }) => {
+export const handleError: HandleClientError = async ({ error, kind }) => {
+    const status = kind === "framework" ? error.status : undefined;
     const message = status === 404 ? "Not Found" : "Internal Error";
     if (status === 404) return { message };
     const chunkFailed =
