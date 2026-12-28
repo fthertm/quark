@@ -466,8 +466,11 @@ describe("beginOAuthLogin", () => {
         a.userId = "@alice:example.org";
         const url = await startAttempt();
         expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(
+            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+        ).toBeNull();
         const pending = JSON.parse(
-            localStorage.getItem("quark_oauth_pending:@alice:example.org")!,
+            sessionStorage.getItem("quark_oauth_pending:@alice:example.org")!,
         );
         expect(pending).toMatchObject({
             state: url.searchParams.get("state"),
@@ -495,6 +498,7 @@ describe("beginOAuthLogin", () => {
         ).rejects.toBeInstanceOf(OAuthRegistrationRefusedError);
         expect(window.desktop!.sso!.openExternal).not.toHaveBeenCalled();
         expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(sessionStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 });
 
@@ -509,7 +513,7 @@ describe("readOAuthCallback (state validation)", () => {
         });
         // Consumed and remembered: a replay is ignored, not redeemed twice.
         expect(readOAuthCallback(url)).toBeNull();
-        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(sessionStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("rejects a forged state without cancelling the real attempt", async () => {
@@ -547,7 +551,7 @@ describe("readOAuthCallback (state validation)", () => {
         vi.setSystemTime(Date.now() + 31 * 60 * 1000);
         try {
             expect(readOAuthCallback(url)).toBeNull();
-            expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+            expect(sessionStorage.getItem("quark_oauth_pending")).toBeNull();
         } finally {
             vi.useRealTimers();
         }
@@ -567,7 +571,7 @@ describe("readOAuthCallback (state validation)", () => {
             description: "The user denied the request",
             pending: expect.any(Object),
         });
-        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(sessionStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("burns the attempt when the response names a different issuer", async () => {
@@ -577,7 +581,7 @@ describe("readOAuthCallback (state validation)", () => {
             iss: "https://evil.example/",
         });
         expect(readOAuthCallback(url)).toEqual({ kind: "invalid" });
-        expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
+        expect(sessionStorage.getItem("quark_oauth_pending")).toBeNull();
     });
 
     it("accepts a matching iss parameter", async () => {
@@ -631,6 +635,9 @@ describe("per-account pending scoping", () => {
         expect(localStorage.getItem("quark_oauth_pending")).toBeNull();
         expect(
             localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+        ).toBeNull();
+        expect(
+            sessionStorage.getItem("quark_oauth_pending:@alice:example.org"),
         ).not.toBeNull();
         a.userId = null;
     });
@@ -663,11 +670,11 @@ describe("per-account pending scoping", () => {
         a.userId = "@alice:example.org";
         await startAttempt();
         expect(
-            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+            sessionStorage.getItem("quark_oauth_pending:@alice:example.org"),
         ).not.toBeNull();
         clearPendingOAuth("@alice:example.org");
         expect(
-            localStorage.getItem("quark_oauth_pending:@alice:example.org"),
+            sessionStorage.getItem("quark_oauth_pending:@alice:example.org"),
         ).toBeNull();
         a.userId = null;
     });
@@ -675,7 +682,7 @@ describe("per-account pending scoping", () => {
 
 describe("signed-out pending scoping", () => {
     function pendingKeys(): string[] {
-        return Object.keys(localStorage).filter((k) =>
+        return Object.keys(sessionStorage).filter((k) =>
             k.startsWith("quark_oauth_pending"),
         );
     }
