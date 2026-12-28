@@ -24,6 +24,7 @@
         "build:ppmd-wasm": "node scripts/build-ppmd-wasm.mjs",
         "i18n:missing": "node scripts/i18n-missing.mjs",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+        "prepare": "svelte-kit sync",
         "lint": "prettier --check .",
         "format": "prettier --write .",
         "electron": "electron .",
