@@ -12,18 +12,12 @@
 //            value on steam.exe instead, and a leftover of that breaks Steam's
 //            launch. enable and disable remove such a leftover (removeLegacyIfeo,
 //            one elevated call, and only when one is present).
-//   Linux    a flag file in ~/.steam/steam (and the Flatpak Steam root)
-//   macOS    a flag file in ~/Library/Application Support/Steam
-//
-// A Flatpak Quark cannot see or end host programs, so the same steps go through
-// flatpak-spawn --host when the user granted host access.
 
 const { execFile, spawn } = require("child_process");
 const fs = require("fs");
 const http = require("http");
 const path = require("path");
 const { cleanEnv } = require("./discordRestart.cjs");
-const { hostAccessAllowed } = require("./gameScanner.cjs");
 
 const IFEO_KEY =
     "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\steam.exe";
@@ -32,9 +26,8 @@ const VIEWS = ["64", "32"];
 const VIEW_NAME = { 64: "64-bit", 32: "32-bit" };
 const WIN_IMAGES = ["steam.exe", "steamwebhelper.exe"];
 const FLAG_FILE = ".cef-enable-remote-debugging";
-const FLATPAK_STEAM = "com.valvesoftware.Steam";
 const SHUTDOWN_POLLS = 20;
-const SUPPORTED = new Set(["win32", "linux", "darwin"]);
+const SUPPORTED = new Set(["win32"]);
 
 function runCommand(cmd, args) {
     return new Promise((resolve, reject) => {
@@ -101,9 +94,7 @@ function findSteamProcesses(text) {
         if (!m) continue;
         const args = m[2].trim();
         if (/steamwebhelper|steamerrorreporter/i.test(args)) continue;
-        // The executable is `steam` (Linux, Flatpak) or `steam_osx` (macOS),
-        // either as a bare name or after a slash, followed by a space or the end.
-        if (!/(^|\/)(steam|steam_osx)(\s|$)/.test(args)) continue;
+        if (!/(^|\/)steam(\s|$)/.test(args)) continue;
         out.push({ pid: Number(m[1]), args });
     }
     return out;
@@ -139,26 +130,17 @@ const REMOVE_IF_EMPTY_FN = [
  */
 function createSteamDebug({
     platform = process.platform,
-    inFlatpak = false,
     env = process.env,
-    home = require("os").homedir(),
     run = runCommand,
     exists = fs.existsSync,
     probePort = probeDebugPort,
     log = () => {},
     fsOps,
-    hostAllowed = hostAccessAllowed,
     spawnDetached = launchDetached,
     kill = (pid, sig) => process.kill(pid, sig),
     sleep = defaultSleep,
 } = {}) {
-    // Flatpak Quark: the sandbox sees its own copy of the home folder, not the
-    // host's, so the flag file and the ps check happen on the host.
-    const hostRun = (cmd, args) =>
-        inFlatpak
-            ? run("flatpak-spawn", ["--host", cmd, ...args])
-            : run(cmd, args);
-    const ops = fsOps || (inFlatpak ? hostFsOps(run) : realFsOps);
+    const ops = fsOps || realFsOps;
 
     const safe = async (fn, fallback) => {
         try {
@@ -168,23 +150,15 @@ function createSteamDebug({
             return fallback;
         }
     };
-    const allowedHost = () => safe(async () => !!(await hostAllowed()), false);
 
     async function supportedNow() {
-        if (!SUPPORTED.has(platform)) return false;
-        if (platform === "win32" || !inFlatpak) return true;
-        return allowedHost();
+        return SUPPORTED.has(platform);
     }
 
     /** null when the platform can do the job, else the error to return. */
     async function gate() {
         if (!SUPPORTED.has(platform))
             return { ok: false, error: "not supported on this system" };
-        if (!(await supportedNow()))
-            return {
-                ok: false,
-                error: "Quark needs host access to change Steam's settings",
-            };
         return null;
     }
 
@@ -390,147 +364,16 @@ function createSteamDebug({
         return { ok: true };
     }
 
-    // ── macOS and Linux ────────────────────────────────────────────────────
-
-    async function unixProcesses() {
-        return safe(
-            async () =>
-                findSteamProcesses(
-                    await hostRun("ps", ["-axww", "-o", "pid=,args="]),
-                ),
-            [],
-        );
-    }
-
-    async function flatpakSteamRunning() {
-        if (platform !== "linux") return false;
-        return safe(
-            async () =>
-                (await hostRun("flatpak", ["ps", "--columns=application"]))
-                    .split(/\r?\n/)
-                    .some((l) => l.trim() === FLATPAK_STEAM),
-            false,
-        );
-    }
-
     async function steamRunning() {
         if (platform === "win32") return imageRunning("steam.exe");
-        return (
-            (await unixProcesses()).length > 0 || (await flatpakSteamRunning())
-        );
-    }
-
-    function steamRoots() {
-        if (platform === "darwin")
-            return [path.join(home, "Library", "Application Support", "Steam")];
-        return [
-            path.join(home, ".steam", "steam"),
-            path.join(
-                home,
-                ".var",
-                "app",
-                FLATPAK_STEAM,
-                ".local",
-                "share",
-                "Steam",
-            ),
-        ];
-    }
-
-    async function flagPresent() {
-        for (const root of steamRoots())
-            if (await ops.exists(path.join(root, FLAG_FILE))) return true;
         return false;
     }
 
-    async function setUnixFlag(on) {
-        const roots = steamRoots();
-        if (on) {
-            const present = [];
-            for (const r of roots) if (await ops.exists(r)) present.push(r);
-            if (present.length === 0)
-                return { ok: false, error: "Steam's folder wasn't found" };
-            for (const r of present) await ops.touch(path.join(r, FLAG_FILE));
-            return { ok: true };
-        }
-        for (const r of roots) {
-            const file = path.join(r, FLAG_FILE);
-            if (await ops.exists(file)) await ops.remove(file);
-        }
-        // Read back: a root that refused the removal must be reported, not hidden.
-        const remaining = [];
-        for (const r of roots)
-            if (await ops.exists(path.join(r, FLAG_FILE))) remaining.push(r);
-        if (remaining.length === 0) return { ok: true };
-        return {
-            ok: false,
-            error: `Steam's debugging flag is still in ${remaining.join(", ")}`,
-        };
-    }
-
-    const killPid = (pid, sig) =>
-        inFlatpak
-            ? hostRun("kill", [`-${sig}`, String(pid)])
-            : Promise.resolve(kill(pid, sig));
+    const killPid = (pid, sig) => Promise.resolve(kill(pid, sig));
 
     // Starts Steam the way the desktop would: detached, so it outlives Quark.
-    function startDetached(cmd, args, shellLine) {
-        if (inFlatpak)
-            spawnDetached("flatpak-spawn", [
-                "--host",
-                "sh",
-                "-c",
-                `setsid -f ${shellLine} >/dev/null 2>&1`,
-            ]);
-        else spawnDetached(cmd, args);
-    }
-
-    async function restartUnix() {
-        const procs = await unixProcesses();
-        const flatpakSteam = await flatpakSteamRunning();
-        if (procs.length === 0 && !flatpakSteam)
-            return { ok: false, error: "Steam isn't running" };
-
-        if (platform === "darwin") {
-            await safe(
-                () => hostRun("osascript", ["-e", 'quit app "Steam"']),
-                undefined,
-            );
-        } else if (flatpakSteam) {
-            await safe(
-                () => hostRun("flatpak", ["kill", FLATPAK_STEAM]),
-                undefined,
-            );
-        } else {
-            // Shut down the copy that is running, not whichever `steam` is first on PATH.
-            const exe = procs[0].args.split(/\s+/)[0];
-            const cmd = exe.startsWith("/") ? exe : "steam";
-            await safe(() => hostRun(cmd, ["-shutdown"]), undefined);
-        }
-
-        if (!(await waitGone(steamRunning, SHUTDOWN_POLLS))) {
-            for (const p of await unixProcesses())
-                await safe(() => killPid(p.pid, "TERM"), undefined);
-            if (!(await waitGone(steamRunning, 5)))
-                for (const p of await unixProcesses())
-                    await safe(() => killPid(p.pid, "KILL"), undefined);
-        }
-
-        if (platform === "darwin")
-            startDetached("open", ["-a", "Steam"], "open -a Steam");
-        else if (flatpakSteam)
-            startDetached(
-                "flatpak",
-                ["run", FLATPAK_STEAM],
-                `flatpak run ${FLATPAK_STEAM}`,
-            );
-        else
-            startDetached(
-                "xdg-open",
-                ["steam://open/main"],
-                "xdg-open steam://open/main",
-            );
-        return { ok: true };
+    function startDetached(cmd, args) {
+        spawnDetached(cmd, args);
     }
 
     // ── Public API ─────────────────────────────────────────────────────────
@@ -540,23 +383,15 @@ function createSteamDebug({
         const portOpen = await safe(() => probePort(), false);
         if (!supported)
             return { supported, enabled: false, portOpen, steamRunning: false };
-        if (platform === "win32") {
-            const exe = await steamExe();
-            const enabled = !!exe && (await ops.exists(winFlagPath(exe)));
-            const views = await readViews();
-            return {
-                supported,
-                enabled,
-                portOpen,
-                steamRunning: await steamRunning(),
-                legacyIfeo: VIEWS.some((v) => isOurs(views[v])),
-            };
-        }
+        const exe = await steamExe();
+        const enabled = !!exe && (await ops.exists(winFlagPath(exe)));
+        const views = await readViews();
         return {
             supported,
-            enabled: await flagPresent(),
+            enabled,
             portOpen,
             steamRunning: await steamRunning(),
+            legacyIfeo: VIEWS.some((v) => isOurs(views[v])),
         };
     }
 
@@ -570,46 +405,18 @@ function createSteamDebug({
         }
     }
 
-    const enable = () =>
-        attempt(() =>
-            platform === "win32" ? enableWindows() : setUnixFlag(true),
-        );
-    const disable = () =>
-        attempt(() =>
-            platform === "win32" ? disableWindows() : setUnixFlag(false),
-        );
-    const restartSteam = () =>
-        attempt(() =>
-            platform === "win32" ? restartWindows() : restartUnix(),
-        );
+    const enable = () => attempt(enableWindows);
+    const disable = () => attempt(disableWindows);
+    const restartSteam = () => attempt(restartWindows);
 
     return { status, enable, disable, restartSteam };
 }
 
-// The real file system for the Linux and macOS flag file.
+// The real file system for the flag file.
 const realFsOps = {
     exists: (p) => fs.existsSync(p),
     touch: (p) => fs.writeFileSync(p, "", { flag: "a" }),
     remove: (p) => fs.rmSync(p, { force: true }),
 };
-
-// The same operations on the host, for a Flatpak Quark. The path is passed as a
-// positional argument so it is never interpolated into the shell script.
-function hostFsOps(run) {
-    const sh = (script, p) =>
-        run("flatpak-spawn", ["--host", "sh", "-c", script, "sh", p]);
-    return {
-        exists: async (p) => {
-            try {
-                await sh('test -e "$1"', p);
-                return true;
-            } catch {
-                return false;
-            }
-        },
-        touch: (p) => sh('touch "$1"', p),
-        remove: (p) => sh('rm -f "$1"', p),
-    };
-}
 
 module.exports = { createSteamDebug, findSteamProcesses };

@@ -29,11 +29,7 @@ const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const { createDiscordRpc } = require("./discordRpc.cjs");
-const {
-    createGameScanner,
-    hostAccessAllowed,
-    listPrograms,
-} = require("./gameScanner.cjs");
+const { createGameScanner, listPrograms } = require("./gameScanner.cjs");
 const { createKnownGames } = require("./knownGames.cjs");
 const { createMediaSession } = require("./mediaSession.cjs");
 const { restartDiscord } = require("./discordRestart.cjs");
@@ -58,19 +54,9 @@ function digits(value) {
 }
 
 /**
- * Where the MSC4544 Unix socket lives. The MSC says /tmp/.quark_<id>/, but a
- * Flatpak's /tmp is private; its runtime dir app/<id> is shared with the host,
- * so the socket goes there (no permission needed).
+ * Where the MSC4544 Unix socket lives. The MSC says /tmp/.quark_<id>/.
  */
-function socketLocation({ inFlatpak, env, id }) {
-    if (inFlatpak && env.XDG_RUNTIME_DIR) {
-        const dir = path.join(
-            env.XDG_RUNTIME_DIR,
-            "app",
-            env.FLATPAK_ID || "com.fatihertem.quark",
-        );
-        return { dir, sock: path.join(dir, "presence.sock"), owned: false };
-    }
+function socketLocation({ env, id }) {
     const dir = path.join("/tmp", `.quark_${id}`);
     return { dir, sock: path.join(dir, "presence.sock"), owned: true };
 }
@@ -116,15 +102,10 @@ function createCoverStore() {
 function createRichPresence({
     send,
     userDataDir,
-    inFlatpak = false,
-    // Whether a Flatpak may run commands on the host (needs the user to have
-    // granted org.freedesktop.Flatpak); asked once, as it cannot change
-    // without a restart.
-    hostAccess = hostAccessAllowed,
     // Downloads Discord's game list (net.fetch). Without it the list is only
     // read from disk.
     fetch,
-    // Where the macOS MediaRemote adapter lives (see mediaSession.cjs).
+    // Where the now-playing helper lives on Windows (see mediaSession.cjs).
     mediaDir,
     // Opens a steam:// link for a Steam game invite (joinGame). Only the link
     // built by steamUrl.cjs is passed to it.
@@ -141,21 +122,7 @@ function createRichPresence({
     });
     const loadGames = () => knownGames.load();
     let generation = 0;
-    let hostAccessCheck = null;
-    // Only a success is kept: a failed check is asked again on the next
-    // configure, so granting access later does not need a restart.
-    const checkHostAccess = () =>
-        (hostAccessCheck ??= hostAccess().then(
-            (ok) => {
-                if (!ok) hostAccessCheck = null;
-                return ok;
-            },
-            () => {
-                hostAccessCheck = null;
-                return false;
-            },
-        ));
-    let hostAllowed = !inFlatpak;
+    let hostAllowed = true;
     let tcp = null;
     let unix = null; // { server, wss, dir, key }
     let discord = null;
@@ -168,7 +135,7 @@ function createRichPresence({
     const mediaPlayers = new Map();
     const covers = createCoverStore();
     // A process named Discord, for apps that look for one; see fakeDiscord.cjs.
-    const fake = createFakeDiscord({ userDataDir, inFlatpak, log });
+    const fake = createFakeDiscord({ userDataDir, log });
     // Games the user added by hand; the scanner reads this on every pass.
     let customGames = [];
     // The Steam source (steamPresence.cjs), created when wanted. Its module is
@@ -332,7 +299,6 @@ function createRichPresence({
         const http = require("http");
 
         const { dir, sock, owned } = socketLocation({
-            inFlatpak,
             env: process.env,
             id: opaqueId(userId),
         });
@@ -514,7 +480,6 @@ function createRichPresence({
     async function startDiscord(gen) {
         const rpc = createDiscordRpc({
             onActivity: (a) => void forwardActivity(a, false),
-            inFlatpak,
             log,
         });
         await rpc.start();
@@ -536,7 +501,6 @@ function createRichPresence({
         const s = createGameScanner({
             onActivity: (a) => void forwardActivity(a, true),
             loadGames,
-            viaHost: inFlatpak,
             getCustomGames: () => customGames,
             log,
         });
@@ -696,7 +660,7 @@ function createRichPresence({
         if (!steamDebug) {
             const make =
                 makeSteamDebug ?? require("./steamDebug.cjs").createSteamDebug;
-            steamDebug = make({ inFlatpak, log });
+            steamDebug = make({ log });
         }
         return steamDebug;
     }
@@ -768,26 +732,17 @@ function createRichPresence({
                 status.arrpc.error = String(e?.message || e);
             }
         }
-        if (inFlatpak && local && want.arrpc) {
-            // Controlling Discord or starting a process outside the sandbox.
-            hostAllowed = await checkHostAccess();
-            fake.setHostAccess(hostAllowed);
-        }
         if (local && want.arrpc && want.fake) await fake.start();
         else await fake.stop();
         if (local && want.scan && !scanner) {
-            // A Flatpak sandbox cannot see the host's processes; it can ask
-            // the host to list them, if the user allowed that.
-            const allowed = !inFlatpak || (await checkHostAccess());
-            status.scan.needsPermission = !allowed;
-            if (allowed && gen === generation) scanner = startScanner();
+            status.scan.needsPermission = false;
+            if (gen === generation) scanner = startScanner();
         } else if (!want.scan) {
             status.scan.needsPermission = false;
         }
         if (local && want.media && !media) {
             media = createMediaSession({
                 onTrack: forwardMedia,
-                inFlatpak,
                 log,
                 fetch,
                 mediaDir,
@@ -796,7 +751,6 @@ function createRichPresence({
         }
         if (local && want?.steam) {
             if (!steam) startSteam();
-            steamNeedsPermission = inFlatpak && !(await checkHostAccess());
         } else {
             steamNeedsPermission = false;
         }
@@ -841,9 +795,6 @@ function createRichPresence({
                     // 0 is the slot apps try first; a higher one means
                     // something else (usually Discord) answers before us.
                     slot: d?.ipcSlot ?? null,
-                    // A Flatpak reaches the host's Discord only if allowed.
-                    canRestartDiscord: hostAllowed,
-                    needsPermission: inFlatpak && !hostAllowed,
                     error: status.arrpc.error ?? d?.error ?? null,
                 },
                 scan: {
@@ -937,7 +888,6 @@ function createRichPresence({
         await fake.stop();
         return restartDiscord({
             log,
-            inFlatpak,
             rebind: async () => {
                 stopDiscord();
                 discord = await startDiscord(generation);
@@ -965,7 +915,7 @@ function createRichPresence({
         restartSteam,
         joinGame,
         stop,
-        programs: () => listPrograms(inFlatpak),
+        programs: () => listPrograms(),
         /** The cover behind a "media:" reference, or null (see createCoverStore). */
         mediaCover: (ref) => covers.get(ref),
         /** Where a game's executable was last seen, or null. */

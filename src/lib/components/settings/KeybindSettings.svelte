@@ -12,7 +12,6 @@
         isModifierKey,
         eventKey,
         mouseButtonKey,
-        isKeybindAction,
         type Binding,
         type KeybindAction,
     } from "$lib/keybinds/keybinds";
@@ -26,11 +25,7 @@
         setGlobalVoiceKeybinds,
         setKeybind,
     } from "$lib/stores/keybinds.svelte";
-    import {
-        globalHotkeysState,
-        configureGlobalShortcuts,
-        requestGlobalHotkeyPermission,
-    } from "$lib/keybinds/desktopHotkeys.svelte";
+    import { globalHotkeysState } from "$lib/keybinds/desktopHotkeys.svelte";
     import { GLOBAL_ACTIONS } from "$lib/keybinds/globalHotkeys";
     import ToggleSwitch from "$lib/components/ui/ToggleSwitch.svelte";
     import { refreshMicGate } from "$lib/stores/voiceCall.svelte";
@@ -52,15 +47,6 @@
                 isDefault: isDefaultBinding(d.id),
             })),
         }));
-    });
-
-    /** A voice action on a mouse button, which the Wayland portal can't
-     *  bind. */
-    const hasMouseVoiceBinding = $derived.by(() => {
-        void keybindsState.overrides;
-        return GLOBAL_ACTIONS.some((id) =>
-            bindingFor(id)?.key.startsWith("mouse"),
-        );
     });
 
     function hint(id: KeybindAction): string | null {
@@ -221,97 +207,30 @@
             {#if g.category === "voice" && globalHotkeysState.status}
                 {@const status = globalHotkeysState.status}
                 <div class="py-2 border-b border-quark-divider">
-                    {#if status.state === "wayland"}
-                        <p class="text-sm text-quark-textPrimary">
-                            {t("keybinds.globalVoice")}
-                        </p>
-                        <p class="text-xs text-quark-textMuted">
-                            {t("keybinds.globalWayland")}
-                        </p>
-                    {:else}
-                        <div class="flex items-center gap-3">
-                            <div class="flex-1">
-                                <p class="text-sm text-quark-textPrimary">
-                                    {t("keybinds.globalVoice")}
-                                </p>
-                                <p class="text-xs text-quark-textMuted">
-                                    {status.backend === "portal"
-                                        ? t("keybinds.globalPortalHint")
-                                        : t("keybinds.globalVoiceHint")}
-                                </p>
-                            </div>
-                            <ToggleSwitch
-                                checked={keybindsState.globalVoice}
-                                onChange={setGlobalVoiceKeybinds}
-                                label={t("keybinds.globalVoice")}
-                            />
-                        </div>
-                        {#if keybindsState.globalVoice && status.state === "permission"}
-                            <div
-                                class="mt-2 flex flex-wrap items-center gap-2"
-                                role="status"
-                            >
-                                <p
-                                    class="flex-1 min-w-[12rem] text-xs text-quark-warning"
-                                >
-                                    {t("keybinds.globalPermission")}
-                                </p>
-                                <button
-                                    type="button"
-                                    onclick={() =>
-                                        void requestGlobalHotkeyPermission()}
-                                    class="px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary"
-                                    >{t("keybinds.globalOpenSettings")}</button
-                                >
-                            </div>
-                        {:else if keybindsState.globalVoice && status.state === "error"}
-                            <p
-                                class="mt-2 text-xs text-quark-warning"
-                                role="status"
-                            >
-                                {t(
-                                    status.backend === "portal"
-                                        ? "keybinds.globalPortalError"
-                                        : "keybinds.globalError",
-                                    { error: status.error ?? "" },
-                                )}
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1">
+                            <p class="text-sm text-quark-textPrimary">
+                                {t("keybinds.globalVoice")}
                             </p>
-                        {:else if keybindsState.globalVoice && status.state === "active" && status.backend === "portal"}
-                            <div class="mt-2 flex flex-col gap-1" role="status">
-                                <p class="text-xs text-quark-textMuted">
-                                    {t("keybinds.globalPortalAssigned")}
-                                </p>
-                                {#each status.shortcuts ?? [] as s (s.id)}
-                                    <p class="text-xs text-quark-textPrimary">
-                                        {isKeybindAction(s.id)
-                                            ? keybindLabel(s.id)
-                                            : s.id}:
-                                        <span
-                                            class={s.trigger
-                                                ? "font-medium"
-                                                : "text-quark-textMuted"}
-                                            >{s.trigger ||
-                                                t("keybinds.notSet")}</span
-                                        >
-                                    </p>
-                                {/each}
-                                {#if hasMouseVoiceBinding}
-                                    <p class="text-xs text-quark-warning">
-                                        {t("keybinds.globalPortalMouse")}
-                                    </p>
-                                {/if}
-                                {#if status.configurable}
-                                    <button
-                                        type="button"
-                                        onclick={configureGlobalShortcuts}
-                                        class="self-start mt-1 px-3 py-1.5 rounded text-sm font-medium bg-quark-backgroundTertiary hover:bg-quark-messageHover text-quark-textPrimary"
-                                        >{t(
-                                            "keybinds.globalPortalConfigure",
-                                        )}</button
-                                    >
-                                {/if}
-                            </div>
-                        {/if}
+                            <p class="text-xs text-quark-textMuted">
+                                {t("keybinds.globalVoiceHint")}
+                            </p>
+                        </div>
+                        <ToggleSwitch
+                            checked={keybindsState.globalVoice}
+                            onChange={setGlobalVoiceKeybinds}
+                            label={t("keybinds.globalVoice")}
+                        />
+                    </div>
+                    {#if keybindsState.globalVoice && status.state === "error"}
+                        <p
+                            class="mt-2 text-xs text-quark-warning"
+                            role="status"
+                        >
+                            {t("keybinds.globalError", {
+                                error: status.error ?? "",
+                            })}
+                        </p>
                     {/if}
                 </div>
             {/if}

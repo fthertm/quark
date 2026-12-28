@@ -20,12 +20,6 @@ const MANAGERS = {
     winget: "winget",
     scoop: "Scoop",
     chocolatey: "Chocolatey",
-    homebrew: "Homebrew",
-    nix: "Nix",
-    aur: "the AUR",
-    apt: "apt",
-    dnf: "dnf",
-    fdroid: "F-Droid",
 };
 
 const MARKER_FILE = "install-source";
@@ -46,17 +40,15 @@ function readMarker(dirs, readFile) {
 
 /**
  * @returns {{ id: string, managed: boolean, manager?: string }}
- *   `id` is flatpak | portable | appimage | installer | dmg | unpackaged, or a
- *   key of MANAGERS; `managed` is true for the latter, with `manager` its name.
+ *   `id` is portable | appimage | installer | unpackaged, or a key of
+ *   MANAGERS; `managed` is true for the latter, with `manager` its name.
  */
 function detectInstallSource({
     env = process.env,
-    platform = process.platform,
     resourcesDir = process.resourcesPath,
     exeDir = null,
     readFile = fs.readFileSync,
 } = {}) {
-    if (env.FLATPAK_ID) return { id: "flatpak", managed: false };
     const fromEnv = String(env.QUARK_INSTALL_SOURCE ?? "")
         .trim()
         .toLowerCase();
@@ -66,7 +58,6 @@ function detectInstallSource({
     if (id) return { id, managed: true, manager: MANAGERS[id] };
     if (env.PORTABLE_EXECUTABLE_FILE) return { id: "portable", managed: false };
     if (env.APPIMAGE) return { id: "appimage", managed: false };
-    if (platform === "darwin") return { id: "dmg", managed: false };
     return { id: "installer", managed: false };
 }
 

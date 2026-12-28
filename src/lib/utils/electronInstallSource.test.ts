@@ -22,13 +22,10 @@ describe("detectInstallSource", () => {
     });
 
     it("detects format-based sources from the environment", () => {
-        const at = (env: object, platform = "linux") =>
-            detectInstallSource({ ...base, platform, env, readFile: noFile })
-                .id;
-        expect(at({ FLATPAK_ID: "x" })).toBe("flatpak");
-        expect(at({ PORTABLE_EXECUTABLE_FILE: "x" }, "win32")).toBe("portable");
+        const at = (env: object) =>
+            detectInstallSource({ ...base, env, readFile: noFile }).id;
+        expect(at({ PORTABLE_EXECUTABLE_FILE: "x" })).toBe("portable");
         expect(at({ APPIMAGE: "x" })).toBe("appimage");
-        expect(at({}, "darwin")).toBe("dmg");
     });
 
     it("reads a package manager from the marker file", () => {
@@ -47,10 +44,10 @@ describe("detectInstallSource", () => {
     it("reads a package manager from the environment", () => {
         const s = detectInstallSource({
             ...base,
-            env: { QUARK_INSTALL_SOURCE: "aur" },
+            env: { QUARK_INSTALL_SOURCE: "winget" },
             readFile: noFile,
         });
-        expect(s).toMatchObject({ id: "aur", managed: true });
+        expect(s).toMatchObject({ id: "winget", managed: true });
     });
 
     it("ignores a marker naming an unknown source", () => {
@@ -66,8 +63,8 @@ describe("detectInstallSource", () => {
         const s = detectInstallSource({
             ...base,
             env: { APPIMAGE: "x" },
-            readFile: markerAt("r", "nix"),
+            readFile: markerAt("r", "winget"),
         });
-        expect(s.id).toBe("nix");
+        expect(s.id).toBe("winget");
     });
 });

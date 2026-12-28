@@ -137,107 +137,8 @@ const windowsAdapter = {
         launch(update, ["--processStart", `${name}.exe`]),
 };
 
-// ── macOS and Linux ────────────────────────────────────────────────────────
-
-/**
- * The main Discord processes in `ps -axww -o pid=,args=` output (not the
- * helpers, which carry --type=). On Linux each has `exe`, the program to start
- * again; on macOS `app`, the name for `open -a`. A Flatpak (/app/...) or Snap
- * (/snap/...) Discord is left out.
- */
-function parseUnixProcesses(text, platform) {
-    const out = [];
-    for (const line of String(text).split("\n")) {
-        const m = /^\s*(\d+)\s+(.*)$/.exec(line);
-        if (!m) continue;
-        const pid = Number(m[1]);
-        const args = m[2];
-        if (/\s--type=/.test(args)) continue;
-        if (platform === "darwin") {
-            const a =
-                /\/(Discord(?: PTB| Canary)?)\.app\/Contents\/MacOS\/Discord(?: PTB| Canary)?(?:\s|$)/.exec(
-                    args,
-                );
-            if (a) out.push({ name: a[1], pid, app: a[1] });
-        } else {
-            const a = /^(\S*\/)?(discord(?:ptb|canary)?)(?:\s|$)/i.exec(args);
-            if (!a) continue;
-            const exe = `${a[1] ?? ""}${a[2]}`;
-            if (/^\/(app|snap)\//.test(exe) || !path.isAbsolute(exe)) continue;
-            out.push({ name: a[2], pid, exe });
-        }
-    }
-    return out;
-}
-
-function pidAlive(pid) {
-    try {
-        process.kill(pid, 0);
-        return true;
-    } catch (e) {
-        return e.code === "EPERM";
-    }
-}
-
-function unixAdapter(platform) {
-    return {
-        find: async () =>
-            parseUnixProcesses(
-                await run("ps", ["-axww", "-o", "pid=,args="]),
-                platform,
-            ),
-        stop: async ({ pid }) => {
-            try {
-                process.kill(pid, "SIGTERM");
-            } catch {}
-            // Ask nicely first; Discord can take a moment to close.
-            for (let i = 0; i < 20 && pidAlive(pid); i++) await sleep(250);
-            try {
-                if (pidAlive(pid)) process.kill(pid, "SIGKILL");
-            } catch {}
-        },
-        alive: async ({ pid }) => pidAlive(pid),
-        start: (d) =>
-            d.app ? launch("open", ["-a", d.app]) : launch(d.exe, []),
-    };
-}
-
-// ── Flatpak Discord, from inside a Flatpak Quark ─────────────────────────────
-
-const FLATPAK_DISCORD = "com.discordapp.Discord";
-
-/** Runs on the host; works only if the user granted org.freedesktop.Flatpak. */
-const onHost = (cmd, args) => run("flatpak-spawn", ["--host", cmd, ...args]);
-
-/**
- * The Flatpak Discord, which shares its discord-ipc folder with a Flatpak Quark
- * (see ipcBase in discordRpc.cjs). The sandbox cannot see or end host
- * programs, so each step goes through flatpak-spawn.
- */
-const flatpakAdapter = {
-    find: async () =>
-        (await onHost("flatpak", ["ps", "--columns=application"]))
-            .split(/\r?\n/)
-            .some((l) => l.trim() === FLATPAK_DISCORD)
-            ? [{ name: FLATPAK_DISCORD }]
-            : [],
-    stop: () => onHost("flatpak", ["kill", FLATPAK_DISCORD]),
-    alive: async () => (await flatpakAdapter.find()).length > 0,
-    // setsid so it outlives flatpak-spawn, and so Quark quitting does not close it.
-    start: () =>
-        launch("flatpak-spawn", [
-            "--host",
-            "sh",
-            "-c",
-            `setsid -f flatpak run ${FLATPAK_DISCORD} >/dev/null 2>&1`,
-        ]),
-};
-
-function adapterFor(platform) {
-    if (platform === "win32") return windowsAdapter;
-    if (platform === "darwin" || platform === "linux")
-        return unixAdapter(platform);
-    return null;
+function adapterFor() {
+    return windowsAdapter;
 }
 
 /**
@@ -246,9 +147,7 @@ function adapterFor(platform) {
  */
 async function restartDiscord({
     rebind,
-    platform = process.platform,
-    inFlatpak = false,
-    adapter = inFlatpak ? flatpakAdapter : adapterFor(platform),
+    adapter = adapterFor(),
     log = () => {},
 } = {}) {
     if (!adapter) return { ok: false, error: "not supported on this system" };
@@ -279,7 +178,5 @@ async function restartDiscord({
 module.exports = {
     restartDiscord,
     runningInstalls,
-    parseUnixProcesses,
     cleanEnv,
-    flatpakAdapter,
 };

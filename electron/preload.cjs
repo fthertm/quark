@@ -242,8 +242,7 @@ contextBridge.exposeInMainWorld("desktop", {
     },
     // Hide every window from screenshots and recordings (main.cjs).
     captureProtection: {
-        supported:
-            process.platform === "win32" || process.platform === "darwin",
+        supported: process.platform === "win32",
         set: (enabled) =>
             ipcRenderer.send("window:set-capture-protection", !!enabled),
     },

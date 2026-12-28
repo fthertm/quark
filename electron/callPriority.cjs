@@ -9,13 +9,8 @@
 // explorer.exe / DWM on Windows for zero voice-audio benefit (voice uses only
 // AudioService, NetworkService, and the renderer's AudioWorklet).
 //
-// Windows: ABOVE_NORMAL priority class, no rights needed. Linux/macOS: a
-// negative nice value, which an unprivileged process isn't allowed (EACCES);
-// that is expected, and every thread of those processes is raised one by one
-// through the xdg-desktop-portal Realtime portal instead, which works from
-// inside the Flatpak (portalRealtime.cjs). (setpriority on a pid only reaches
-// that process's main thread on Linux, never the AudioWorklet's.) Processes
-// are put back when the call ends.
+// Windows: ABOVE_NORMAL priority class, no rights needed. Processes are put back
+// when the call ends.
 const fs = require("fs");
 const os = require("os");
 
@@ -64,48 +59,12 @@ function liveProcessPids(metrics, webContents) {
 
 const THREAD_SCAN_MS = 3000;
 
-/** Every thread of `pid` (Linux only). Not picked by name: the one that
- *  matters is the AudioWorklet's (the mic chain's noise suppression), and
- *  Chromium's name for it isn't something to guess at. */
-function processThreads(pid, procRoot = "/proc") {
-    const found = [];
-    let tids = [];
-    try {
-        tids = fs.readdirSync(`${procRoot}/${pid}/task`);
-    } catch {
-        return found;
-    }
-    for (const t of tids) {
-        try {
-            const name = fs
-                .readFileSync(`${procRoot}/${pid}/task/${t}/comm`, "utf8")
-                .trim();
-            found.push({ pid, tid: Number(t), name });
-        } catch {
-            /* thread gone */
-        }
-    }
-    return found;
-}
-
 function createCallPriority(
     app,
-    {
-        boostThreads,
-        procRoot,
-        getPriority = os.getPriority,
-        setPriority = os.setPriority,
-    } = {},
+    { getPriority = os.getPriority, setPriority = os.setPriority } = {},
 ) {
     // pid -> priority it had before we raised it.
     const raised = new Map();
-    let warned = false;
-    // A whole process can't be raised (Linux without CAP_SYS_NICE, which is
-    // always the case in the Flatpak): raise its threads through the
-    // Realtime portal instead.
-    let threadsNeeded = false;
-    let portalWorks = true;
-    const boosted = new Set(); // "pid:tid"
     let scanTimer = null;
     let target = null;
     let currentIncludeGpu = false;
@@ -145,54 +104,13 @@ function createCallPriority(
                 setPriority(pid, RAISED);
                 raised.set(pid, before);
             } catch (err) {
-                threadsNeeded = true;
-                if (!warned) {
-                    warned = true;
-                    console.log(
-                        `Call priority not raised (${err.code || err.message}); trying its threads`,
-                    );
-                }
+                /* process gone or no permission */
             }
         }
     }
 
-    // The worklet thread only exists once the mic chain has loaded its
-    // module, after the call connects, so keep looking for new threads.
-    async function scanThreads() {
-        if (!threadsNeeded || !portalWorks || !target) return;
-        const fresh = [];
-        for (const pid of callProcessPids(app, target, {
-            includeGpu: currentIncludeGpu,
-        }))
-            for (const t of processThreads(pid, procRoot))
-                if (!boosted.has(`${t.pid}:${t.tid}`)) fresh.push(t);
-        if (!fresh.length) return;
-        for (const t of fresh) boosted.add(`${t.pid}:${t.tid}`);
-        try {
-            const res = await (
-                boostThreads ||
-                require("./portalRealtime.cjs").makeThreadsHighPriority
-            )(fresh);
-            const names = new Map(fresh.map((t) => [t.tid, t.name]));
-            console.log(
-                `Call priority: ${res.ok.length} threads at nice ${res.niceLevel}, ${res.failed.length} refused`,
-            );
-            for (const f of res.failed.slice(0, 5))
-                console.log(
-                    `Call priority: ${names.get(f.tid)} (${f.tid}) refused: ${f.error}`,
-                );
-        } catch (err) {
-            portalWorks = false;
-            console.log(`Call priority: no Realtime portal (${err.message})`);
-        }
-    }
-
-    function startScanning(webContents) {
-        target = webContents;
-        if (scanTimer || !threadsNeeded || process.platform !== "linux") return;
-        void scanThreads();
-        scanTimer = setInterval(() => void scanThreads(), THREAD_SCAN_MS);
-        scanTimer.unref?.();
+    function startScanning() {
+        // Kept for API compatibility; on Windows there are no threads to scan.
     }
 
     function restore() {
@@ -206,11 +124,6 @@ function createCallPriority(
         }
         target = null;
         currentIncludeGpu = false;
-        // Threads keep their level: a Realtime portal grant can't be taken
-        // back the way a process's can, and they stop with the call anyway.
-        boosted.clear();
-        threadsNeeded = false;
-        portalWorks = true;
         if (live) pruneDeadPids(live);
         for (const [pid, before] of raised) {
             try {
@@ -230,7 +143,7 @@ function createCallPriority(
                 applyPriorities(webContents, {
                     includeGpu: currentIncludeGpu,
                 });
-                startScanning(webContents);
+                startScanning();
             } else {
                 restore();
             }
@@ -241,4 +154,4 @@ function createCallPriority(
     };
 }
 
-module.exports = { createCallPriority, callProcessPids, processThreads };
+module.exports = { createCallPriority, callProcessPids };

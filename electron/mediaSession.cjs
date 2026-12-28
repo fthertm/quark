@@ -20,7 +20,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { fileURLToPath } = require("url");
-const { connectStream, readVardict } = require("./portalShortcuts.cjs");
+const { connectStream, readVardict } = require("./dbusUtil.cjs");
 
 const POLL_MS = 2000;
 // Cover art: a file or download at most this big, and a Windows thumbnail
@@ -454,106 +454,6 @@ function call(bus, msg, onBus = false) {
 
 const PROPS_IFACE = "org.freedesktop.DBus.Properties";
 
-// macOS: ungive/mediaremote-adapter streams the system's now-playing info,
-// which is the only way to see players without a scripting dictionary. It
-// loads the private MediaRemote framework through /usr/bin/perl, a platform
-// binary that mediaremoted still lets read now playing data.
-const MACOS_PLAYERS = new Map([
-    ["com.spotify.client", { id: "spotify", name: "Spotify" }],
-    ["com.apple.Music", { id: "music", name: "Music" }],
-    ["com.apple.Safari", { id: "safari", name: "Safari" }],
-    ["com.apple.WebKit.GPU", { id: "webkit", name: "WebKit" }],
-    ["com.google.Chrome", { id: "chrome", name: "Google Chrome" }],
-    ["com.microsoft.edgemac", { id: "edge", name: "Microsoft Edge" }],
-    ["org.mozilla.firefox", { id: "firefox", name: "Firefox" }],
-    ["com.videolan.vlc", { id: "vlc", name: "VLC" }],
-]);
-const MACOS_COVER_B64_MAX = Math.ceil(ART_MAX_BYTES / 3) * 4;
-
-/** The player behind a bundle id, as { id, name }. */
-function macosPlayer(bundleId) {
-    const known = MACOS_PLAYERS.get(bundleId);
-    if (known) return known;
-    const name = bundleId.split(".").filter(Boolean).pop() || bundleId;
-    return { id: bundleId.toLowerCase(), name };
-}
-
-/**
- * The state after one line of the adapter's `stream` output, or null for a
- * line that is not a payload. A diff line carries only what changed (a null
- * removes a key); a full line replaces the state.
- */
-function mergeMacosPayload(state, line) {
-    let msg;
-    try {
-        msg = JSON.parse(String(line).replace(/^\uFEFF/, ""));
-    } catch {
-        return null;
-    }
-    if (
-        msg?.type !== "data" ||
-        !msg.payload ||
-        typeof msg.payload !== "object" ||
-        Array.isArray(msg.payload)
-    )
-        return null;
-    const next = msg.diff === true ? { ...state } : {};
-    for (const [key, value] of Object.entries(msg.payload)) {
-        if (value === null) delete next[key];
-        else next[key] = value;
-    }
-    return next;
-}
-
-/** The image in an artworkData payload, or undefined. */
-function macosCover(state) {
-    const b64 = state.artworkData;
-    if (typeof b64 !== "string" || b64.length > MACOS_COVER_B64_MAX)
-        return undefined;
-    const bytes = Buffer.from(b64, "base64");
-    if (bytes.length > ART_MAX_BYTES) return undefined;
-    return coverOf(bytes);
-}
-
-/**
- * The playing session in a merged `stream` state, or null when no app is
- * playing. The adapter reports microseconds (--micros) and elapsedTime is the
- * position at timestamp, so playbackRate advances it to now.
- */
-function macosSession(state, now = Date.now()) {
-    // WebKit browsers report a helper bundle id; the parent is the app.
-    const bundleId =
-        text(state.parentApplicationBundleIdentifier) ||
-        text(state.bundleIdentifier);
-    if (!bundleId) return null;
-    const player = macosPlayer(bundleId);
-    const playing = state.playing === true;
-    const durationMs = ms(Number(state.durationMicros) / 1000);
-    const elapsedMs = Number(state.elapsedTimeMicros) / 1000;
-    const timestampMs = Number(state.timestampEpochMicros) / 1000;
-    const rate = Number.isFinite(Number(state.playbackRate))
-        ? Number(state.playbackRate)
-        : playing
-          ? 1
-          : 0;
-    let positionMs = Number.isFinite(elapsedMs) ? elapsedMs : 0;
-    if (Number.isFinite(timestampMs) && timestampMs > 0 && rate > 0)
-        positionMs += Math.max(0, now - timestampMs) * rate;
-    positionMs = Math.max(0, positionMs);
-    if (durationMs > 0) positionMs = Math.min(positionMs, durationMs);
-    return {
-        playerId: player.id,
-        playerName: player.name,
-        playing,
-        title: text(state.title),
-        artist: text(state.artist),
-        album: text(state.album),
-        durationMs,
-        positionMs: ms(positionMs),
-        cover: macosCover(state),
-    };
-}
-
 function startMpris({ diff, status, log, doFetch }) {
     let bus = null;
     let polling = false;
@@ -670,106 +570,14 @@ function startMpris({ diff, status, log, doFetch }) {
     };
 }
 
-function startMacos({ diff, status, log, mediaDir }) {
-    const dir =
-        mediaDir || path.join(process.cwd(), "native", "mediaremote-adapter");
-    const script = path.join(dir, "mediaremote-adapter.pl");
-    const framework = path.join(dir, "MediaRemoteAdapter.framework");
-    let stopping = false;
-    let child = null;
-    let restarts = 0;
-    let state = {};
-
-    // The framework's binary, not just its folder: a dangling symlink there
-    // (1.67.7 and earlier) means the adapter cannot load.
-    if (
-        !fs.existsSync(script) ||
-        !fs.existsSync(path.join(framework, "MediaRemoteAdapter"))
-    ) {
-        log(
-            "media",
-            "MediaRemote adapter not built; run npm run build:mediaremote",
-        );
-        status.error =
-            "macOS media detection is unavailable: the MediaRemote adapter is missing";
-        return {
-            stop() {
-                diff.update([]);
-            },
-        };
-    }
-
-    const spawnStream = () => {
-        let stderr = "";
-        const proc = spawn(
-            "/usr/bin/perl",
-            [script, framework, "stream", "--micros"],
-            { stdio: ["ignore", "pipe", "pipe"] },
-        );
-        child = proc;
-        let buf = "";
-        proc.stdout.setEncoding("utf8");
-        proc.stdout.on("data", (chunk) => {
-            buf += chunk;
-            for (let nl = buf.indexOf("\n"); nl >= 0; nl = buf.indexOf("\n")) {
-                const next = mergeMacosPayload(state, buf.slice(0, nl));
-                buf = buf.slice(nl + 1);
-                if (!next) continue;
-                state = next;
-                if (stopping) return;
-                const session = macosSession(state);
-                diff.update(session ? [session] : []);
-                status.error = null;
-            }
-        });
-        proc.stderr.on("data", (d) => {
-            stderr = (stderr + d).slice(-500);
-        });
-
-        let dead = false;
-        const died = (reason) => {
-            if (dead || stopping) return;
-            dead = true;
-            state = {};
-            if (restarts++ < RESTART_LIMIT) {
-                log("media helper stopped, restarting:", reason);
-                spawnStream();
-                return;
-            }
-            status.running = false;
-            status.error = `macOS media detection stopped: ${reason}`;
-            diff.update([]);
-        };
-        proc.on("error", (e) => died(e.message));
-        proc.on("exit", (code, signal) =>
-            died(`exit ${code ?? signal ?? "unknown"} ${stderr.trim()}`.trim()),
-        );
-    };
-
-    spawnStream();
-    return {
-        stop() {
-            stopping = true;
-            try {
-                child?.kill();
-            } catch {}
-            child = null;
-            diff.update([]);
-        },
-    };
-}
-
 /**
- * The media listener. `inFlatpak` changes nothing in the code: the session bus
- * and the SMTC helper are both reachable from inside a Flatpak, but the
- * manifest must grant org.mpris.MediaPlayer2.* for players to be visible. `fetch` (net.fetch in
- * the app) is what cover art from i.scdn.co is downloaded with; without it only
- * file:// art is read. `mediaDir` is the folder holding quark-media.exe on
- * Windows (scripts/build-media-session.mjs) or the macOS MediaRemote adapter.
+ * The media listener. `fetch` (net.fetch in the app) is what cover art from
+ * i.scdn.co is downloaded with; without it only file:// art is read.
+ * `mediaDir` is the folder holding quark-media.exe on Windows
+ * (scripts/build-media-session.mjs).
  */
 function createMediaSession({
     onTrack,
-    inFlatpak = false,
     log = () => {},
     fetch: doFetch,
     mediaDir,
@@ -785,10 +593,6 @@ function createMediaSession({
             status.error = null;
             if (process.platform === "win32")
                 impl = startSmtc({ diff, status, log, mediaDir });
-            else if (process.platform === "linux")
-                impl = startMpris({ diff, status, log, doFetch });
-            else if (process.platform === "darwin")
-                impl = startMacos({ diff, status, log, mediaDir });
             else return;
             status.running = true;
         },
@@ -806,8 +610,6 @@ module.exports = {
     createMediaSession,
     createTrackDiffer,
     friendlyName,
-    macosSession,
-    mergeMacosPayload,
     mprisId,
     parseMprisProps,
     parseSmtcLine,

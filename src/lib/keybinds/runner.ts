@@ -483,24 +483,13 @@ function isHoldId(id: KeybindAction): id is (typeof HOLD_IDS)[number] {
 }
 
 /**
- * A key or mouse button from the desktop's input hook, or (Wayland) an
- * action from the shortcut portal. Holds follow it whether or not Quark is
- * focused (a second press or release of an already held or released action
- * changes nothing); the hook's toggles only run when Quark isn't focused,
- * since the window's own keydown runs them otherwise.
+ * A key or mouse button from the desktop's input hook. Holds follow it
+ * whether or not Quark is focused (a second press or release of an already
+ * held or released key changes nothing); the hook's toggles only run when
+ * Quark isn't focused, since the window's own keydown runs them otherwise.
  */
 export function handleGlobalInput(ev: GlobalInput, focused: boolean): void {
     if (keybindsState.recording || !keybindsState.globalVoice) return;
-    if (ev.kind === "action") {
-        if (isHoldId(ev.id)) setHeld(ev.id, ev.down);
-        else if (
-            ev.down &&
-            GLOBAL_PRESSES.includes(ev.id) &&
-            claimToggle(ev.id, true)
-        )
-            run(ev.id);
-        return;
-    }
     if (ev.kind === "mouse") {
         const key = mouseButtonKey(ev.button);
         if (!key) return;

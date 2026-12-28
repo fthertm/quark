@@ -12,8 +12,7 @@
 // and gets back a plan for main.cjs:
 //   { kind: "none" }
 //   { kind: "loopback" }          Electron's own system loopback (Windows
-//                                 before 10 2004, where it includes Quark, and
-//                                 macOS, see macSystemAudio)
+//                                 before 10 2004, where it includes Quark)
 //   { kind: "capture", target }   per-application capture (appAudio.cjs)
 
 /** The HWND inside a Windows desktopCapturer window id ("window:<hwnd>:0"),
@@ -50,128 +49,6 @@ function resolveShareAudio(choice, sourceId, caps, appTargets) {
         return target ? { kind: "capture", target } : { kind: "none" };
     }
     return { kind: "none" };
-}
-
-/**
- * What Electron's loopback carries on a macOS, from its Darwin version
- * (os.release()): from 14.2 a Core Audio tap that leaves Quark out when the
- * page asks with restrictOwnAudio, on 13 and 14.0 to 14.1 ScreenCaptureKit
- * with everything, before that nothing.
- */
-function macSystemAudio(release) {
-    const [major, minor] = String(release).split(".").map(Number);
-    if (major > 23 || (major === 23 && minor >= 2)) return "exclude-self";
-    return major >= 22 ? "loopback" : null;
-}
-
-/** macOS 15 and later have Apple's own picker. */
-function macHasSystemPicker(release) {
-    return Number(String(release).split(".")[0]) >= 24;
-}
-
-/** Streams an application plays, as PipeWire describes them: ordinary
- *  playback streams, and JACK clients (which carry no media.class). */
-const PIPEWIRE_PLAYBACK = [
-    { "media.class": "Stream/Output/Audio" },
-    {
-        "media.type": "Audio",
-        "media.category": "Duplex",
-        "media.role": "DSP",
-    },
-];
-
-/** Nodes that play other nodes' audio again: loopbacks, filter chains and
- *  EasyEffects. Capturing them as well would double the sound, and would
- *  bring back Quark's own, already mixed in. */
-const PIPEWIRE_REPEATERS = [
-    { "node.virtual": "true" },
-    { "application.id": "com.github.wwmm.easyeffects" },
-    { "application.name": "EasyEffects" },
-    { "application.name": "easyeffects" },
-];
-
-/** venmic's rule: a node matches when every property of any entry is equal. */
-function matchesPipewire(entries, node) {
-    return entries.some((entry) =>
-        Object.entries(entry).every(([key, value]) => node[key] === value),
-    );
-}
-
-/**
- * What tells Quark's own streams apart. A process id alone does not: every
- * Flatpak has its own pid namespace and reports the pid it has in there, so
- * another sandboxed app often carries the same small number as one of Quark's
- * processes. It only counts together with Quark's own binary name.
- */
-function pipewireSelfEntries({ pids, names, binary }) {
-    return [
-        ...[...names].map((name) => ({ "application.name": name })),
-        ...[...pids].map((pid) => ({
-            "application.process.id": String(pid),
-            "application.process.binary": binary,
-        })),
-    ];
-}
-
-/** The venmic link options for a target: `include` names one application;
- *  empty means everything that plays except Quark. */
-function pipewireLinkOptions(include, self) {
-    const one = include.length > 0;
-    return {
-        // Matched by what the streams are, not by the speaker they go to:
-        // venmic's speaker rules drop everything when the default output is
-        // a virtual one (an equalizer, the Steam Deck's speakers), and any
-        // app the user sent to another output.
-        include: one ? include : PIPEWIRE_PLAYBACK,
-        exclude: [
-            ...pipewireSelfEntries(self),
-            // Recording streams (someone's microphone input) aren't playback.
-            { "media.class": "Stream/Input/Audio" },
-            ...(one ? [] : PIPEWIRE_REPEATERS),
-        ],
-        ignore_devices: true,
-        only_speakers: false,
-        only_default_speakers: false,
-    };
-}
-
-/** What an application is listed as, and matched by when captured. */
-const PIPEWIRE_NAME_KEYS = [
-    "application.name",
-    "application.process.binary",
-    "node.name",
-];
-
-/**
- * The applications the picker lists on Linux, from venmic's PipeWire node
- * list: one entry per application, Quark's own audio, recording streams,
- * devices and repeaters left out.
- */
-function groupPipewireApps(nodes, self) {
-    const own = pipewireSelfEntries(self);
-    const byId = new Map();
-    for (const node of nodes || []) {
-        if (!node || typeof node !== "object") continue;
-        if (!matchesPipewire(PIPEWIRE_PLAYBACK, node)) continue;
-        if (node["device.id"]) continue;
-        if (matchesPipewire(own, node)) continue;
-        if (matchesPipewire(PIPEWIRE_REPEATERS, node)) continue;
-        const key = PIPEWIRE_NAME_KEYS.find(
-            (k) => typeof node[k] === "string" && node[k].trim(),
-        );
-        if (!key) continue;
-        const name = node[key];
-        const id =
-            key === "application.name" ? `pw:${name}` : `pw:${key}:${name}`;
-        if (byId.has(id)) continue;
-        byId.set(id, {
-            id,
-            name,
-            active: false,
-            target: { mode: "pipewire", include: [{ [key]: name }] },
-        });
-    }
-    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** The JSON `quark-app-audio list` prints, as picker entries. Invalid input
@@ -211,9 +88,5 @@ function parseWindowsSessions(json) {
 module.exports = {
     windowSourceHwnd,
     resolveShareAudio,
-    groupPipewireApps,
-    pipewireLinkOptions,
-    macSystemAudio,
-    macHasSystemPicker,
     parseWindowsSessions,
 };

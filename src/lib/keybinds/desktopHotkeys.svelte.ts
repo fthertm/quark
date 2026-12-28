@@ -2,15 +2,10 @@
 // Electron's main process which keys to watch (electron/globalHotkeys.cjs),
 // feeds what it forwards to the runner, and keeps its status for Settings >
 // Keybinds. AppShell connects it; everywhere but Electron it does nothing.
-import {
-    GLOBAL_ACTIONS,
-    globalWatchList,
-    portalShortcuts,
-} from "./globalHotkeys";
+import { GLOBAL_ACTIONS, globalWatchList } from "./globalHotkeys";
 import type { GlobalHotkeyStatus } from "./globalHotkeys";
 import { handleGlobalInput, releaseAllHolds, resetGlobalInput } from "./runner";
 import { bindingFor, keybindsState } from "$lib/stores/keybinds.svelte";
-import { keybindLabel } from "./labels";
 
 export const globalHotkeysState = $state({
     /** Null outside the desktop app (or before main has answered). */
@@ -63,15 +58,13 @@ export function syncGlobalHotkeys(): void {
     const bindings = GLOBAL_ACTIONS.map((id) => [id, bindingFor(id)] as const);
     const { codes, buttons } = globalWatchList(bindings.map(([, b]) => b));
     void api
-        .watch(codes, buttons, portalShortcuts(bindings, keybindLabel))
+        .watch(codes, buttons, [])
         .then(setStatus)
         .catch(() => {});
 }
 
 /** Wayland: open the desktop's own settings for Quark's shortcuts. */
-export function configureGlobalShortcuts(): void {
-    void window.desktop?.hotkeys?.configure().catch(() => {});
-}
+export function configureGlobalShortcuts(): void {}
 
 /** Whether a held push to talk / mute will still see its key come up after
  *  the window loses focus (AppShell lets go of holds on blur otherwise). */
