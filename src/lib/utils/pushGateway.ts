@@ -12,8 +12,8 @@ export const DEFAULT_FCM_APP_ID = "com.fatihertem.quark";
 export const DEFAULT_WEBPUSH_APP_ID = "com.fatihertem.quark.webpush";
 
 export const MAX_REQUEST_BYTES = 128 * 1024;
-// Homeservers send one device per request; a free Worker gets 50 subrequests.
-const MAX_DEVICES = 10;
+// One FCM token exchange plus 49 push sends fit the 50-subrequest free limit.
+const MAX_DEVICES = 49;
 const MAX_FCM_DATA_BYTES = 3800;
 const MAX_WEB_PUSH_PAYLOAD_BYTES = 3800;
 const MAX_FIELD_BYTES = 1024;
@@ -1028,6 +1028,16 @@ function jsonResponse(status: number, body: unknown, headers?: HeadersInit) {
     });
 }
 
+async function rateLimitResponse(
+    request: Request,
+    env: PushGatewayEnv,
+): Promise<Response | null> {
+    if (!env.PUSH_RATE_LIMITER) return null;
+    const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    const { success } = await env.PUSH_RATE_LIMITER.limit({ key });
+    return success ? null : jsonResponse(429, { error: "rate limited" });
+}
+
 /** Read the body, giving up as soon as it passes the size limit. */
 async function readBody(request: Request): Promise<string | null> {
     if (Number(request.headers.get("Content-Length")) > MAX_REQUEST_BYTES)
@@ -1093,7 +1103,18 @@ export async function handlePushGateway(
     } catch {
         return jsonResponse(400, { error: "invalid request URL" });
     }
-    if (url.pathname === PUSH_HEALTH_PATH) return gatewayHealth(url, env);
+    if (url.pathname === PUSH_HEALTH_PATH) {
+        if (request.method !== "GET") {
+            return jsonResponse(
+                405,
+                { error: "method not allowed" },
+                { Allow: "GET" },
+            );
+        }
+        const limited = await rateLimitResponse(request, env);
+        if (limited) return limited;
+        return gatewayHealth(url, env);
+    }
     if (url.pathname !== PUSH_NOTIFY_PATH) {
         return jsonResponse(404, { error: "not found" });
     }
@@ -1117,11 +1138,8 @@ export async function handlePushGateway(
         return jsonResponse(403, { error: "forbidden" });
     }
 
-    if (env.PUSH_RATE_LIMITER) {
-        const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
-        const { success } = await env.PUSH_RATE_LIMITER.limit({ key });
-        if (!success) return jsonResponse(429, { error: "rate limited" });
-    }
+    const limited = await rateLimitResponse(request, env);
+    if (limited) return limited;
 
     let rawText: string | null;
     try {
