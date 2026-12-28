@@ -566,6 +566,7 @@ export function clearPendingOAuth(userId?: string | null): void {
     try {
         const temp = sessionGet(TEMP_SCOPE_KEY);
         pendingCache.delete(PENDING_KEY);
+        pendingCache.delete(TEMP_SCOPE_KEY);
         if (userId) pendingCache.delete(`${PENDING_KEY}:${userId}`);
         if (temp) pendingCache.delete(`${PENDING_KEY}:${temp}`);
         sessionStorage.removeItem(PENDING_KEY);

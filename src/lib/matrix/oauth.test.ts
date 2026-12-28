@@ -66,6 +66,7 @@ function stubFetch(routes: Record<string, () => Response>) {
 }
 
 beforeEach(() => {
+    clearPendingOAuth();
     localStorage.clear();
     sessionStorage.clear();
     platform.native = false;
