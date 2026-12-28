@@ -1187,8 +1187,8 @@ describe("handlePushGateway", () => {
     it("caps how many devices one request can name", async () => {
         const other = { app_id: "com.example.other", pushkey: "x" };
         for (const [length, status] of [
-            [10, 200],
-            [11, 400],
+            [49, 200],
+            [50, 400],
         ]) {
             const devices = Array.from({ length }, () => other);
             const res = await handlePushGateway(notify(devices), env());
@@ -1238,6 +1238,29 @@ describe("handlePushGateway", () => {
         );
         expect(res.status).toBe(status);
         expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    });
+
+    it("allows only GET requests to the health endpoint", async () => {
+        const res = await handlePushGateway(
+            new Request("https://quark.example.org/health", {
+                method: "POST",
+            }),
+            env(),
+        );
+        expect(res.status).toBe(405);
+        expect(res.headers.get("Allow")).toBe("GET");
+    });
+
+    it("rate limits the public health endpoint", async () => {
+        const limit = vi.fn(async () => ({ success: false }));
+        const res = await handlePushGateway(
+            new Request("https://quark.example.org/health", {
+                headers: { "CF-Connecting-IP": "192.0.2.1" },
+            }),
+            env({ PUSH_RATE_LIMITER: { limit } }),
+        );
+        expect(res.status).toBe(429);
+        expect(limit).toHaveBeenCalledWith({ key: "192.0.2.1" });
     });
 
     it("ignores devices for other apps", async () => {

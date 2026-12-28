@@ -203,11 +203,12 @@ Setup:
    `PUSH_TOKEN` to a random value and include the same value in the gateway
    URL, or set GitHub repository secret `PUSH_ALLOWED_IPS` to the homeserver's
    egress IPs (comma-separated). If both are set, both must match; with
-   neither, the Worker returns 503. The endpoint is unauthenticated per the
-   Matrix spec; the Worker limits authorised callers to about 1200 requests a
-   minute per IP and Cloudflare location (`wrangler.jsonc`). That shields FCM
-   and the push services, not the Worker's daily request quota, so also
-   consider a Cloudflare WAF rate-limit rule. A query
+   neither, the Worker returns 503. The notify endpoint is unauthenticated per
+   the Matrix spec; the Worker limits requests to about 1200 a minute per IP
+   and Cloudflare location (`wrangler.jsonc`), including health checks. Notify
+   requests can contain up to 49 devices to stay within the Workers Free
+   subrequest budget. This shields FCM and push services, not the Worker's
+   daily request quota, so also consider a Cloudflare WAF rate-limit rule. A query
    token is visible in the public web bundle / APK; the IP allowlist is
    stronger when the homeserver has fixed egress IPs.
 6. Store all Worker configuration in GitHub repository secrets as listed under
