@@ -21,6 +21,7 @@ import { clearAccountStorage } from "$lib/utils/accountStorage";
 import { clearTinyAvatars } from "$lib/utils/avatarTiny";
 import { takeQuickReplyStashes } from "$lib/utils/notifReplyStash";
 import { clearThemeCacheLocal } from "$lib/utils/themeStorage";
+import { clearRoomKeyRecipients } from "$lib/utils/roomKeyRecipients";
 import { syncServiceWorkerAccounts } from "$lib/swAccounts";
 import { isValidPushTag, newPushTag } from "$lib/utils/pushTag";
 import {
@@ -200,6 +201,7 @@ export async function removeAccountById(
     clearThemeCacheLocal(userId);
     await Promise.all([
         persist(),
+        clearRoomKeyRecipients(userId),
         // Reading an account's unsent notification replies also deletes them.
         expired ? undefined : takeQuickReplyStashes(userId),
     ]);
