@@ -396,7 +396,8 @@ describe("app.css palette", () => {
 describe("app.css reduced motion", () => {
     const REDUCED_MOTION =
         /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{/;
-    const COLLAPSED_DURATION = "0.01ms !important";
+    const COLLAPSED_ANIMATION = "0.01ms !important";
+    const COLLAPSED_TRANSITION = "0s !important";
 
     it("collapses non-essential animation and scrolling", () => {
         const block = atRuleBody(REDUCED_MOTION);
@@ -417,8 +418,8 @@ describe("app.css reduced motion", () => {
         ).toBe(1);
 
         const props = universal[0].props;
-        expect(props["animation-duration"]).toBe(COLLAPSED_DURATION);
-        expect(props["transition-duration"]).toBe(COLLAPSED_DURATION);
+        expect(props["animation-duration"]).toBe(COLLAPSED_ANIMATION);
+        expect(props["transition-duration"]).toBe(COLLAPSED_TRANSITION);
         expect(props["animation-iteration-count"]).toBe("1 !important");
         expect(props["scroll-behavior"]).toBe("auto !important");
     });
@@ -444,7 +445,7 @@ describe("app.css reduced motion", () => {
             /^[\d.]+m?s !important$/,
         );
         expect(spin[0].props["animation-duration"]).not.toBe(
-            COLLAPSED_DURATION,
+            COLLAPSED_ANIMATION,
         );
     });
 });

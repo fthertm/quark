@@ -28,45 +28,22 @@ const DISCORD_ORIGINS = [
 const Op = { HANDSHAKE: 0, FRAME: 1, CLOSE: 2, PING: 3, PONG: 4 };
 const ErrorCodes = { INVALID_CLIENTID: 4000, INVALID_VERSION: 4004 };
 
-/** Flatpak Discord's folder in the runtime dir; Discord libraries look there. */
-const FLATPAK_DISCORD_DIR = path.join("app", "com.discordapp.Discord");
-
-/**
- * Where discord-ipc-N goes. In a Flatpak the sandbox's own runtime dir is
- * invisible to other apps, but app/com.discordapp.Discord is shared with the
- * host when the manifest grants it (flatpak/com.fatihertem.quark.yml).
- */
-function ipcBase({
-    platform = process.platform,
-    env = process.env,
-    inFlatpak = false,
-} = {}) {
+/** Where discord-ipc-N goes. */
+function ipcBase({ platform = process.platform, env = process.env } = {}) {
     if (platform === "win32") return "\\\\?\\pipe\\discord-ipc";
     const dir =
         env.XDG_RUNTIME_DIR || env.TMPDIR || env.TMP || env.TEMP || "/tmp";
-    return inFlatpak && env.XDG_RUNTIME_DIR
-        ? path.join(dir, FLATPAK_DISCORD_DIR, "discord-ipc")
-        : path.join(dir, "discord-ipc");
+    return path.join(dir, "discord-ipc");
 }
 
 /**
- * Where a real Discord may keep its discord-ipc-N: where apps look first, and
- * on Linux the folders a Flatpak or Snap Discord shares with the host.
+ * Where a real Discord may keep its discord-ipc-N: where apps look first.
  */
 function discordIpcBases({
     platform = process.platform,
     env = process.env,
-    inFlatpak = false,
 } = {}) {
-    const bases = [ipcBase({ platform, env, inFlatpak })];
-    if (platform === "linux" && !inFlatpak && env.XDG_RUNTIME_DIR) {
-        const dir = env.XDG_RUNTIME_DIR;
-        bases.push(
-            path.join(dir, FLATPAK_DISCORD_DIR, "discord-ipc"),
-            path.join(dir, "snap.discord", "discord-ipc"),
-        );
-    }
-    return bases;
+    return [ipcBase({ platform, env })];
 }
 
 function encode(op, data) {
@@ -136,7 +113,7 @@ function toMillis(ts) {
  * `onActivity({ socketId, clientId, activity })` is called with the activity
  * an app set, or with `activity: null` when it cleared it or went away.
  */
-function createDiscordRpc({ onActivity, inFlatpak = false, log = () => {} }) {
+function createDiscordRpc({ onActivity, log = () => {} }) {
     let nextSocketId = 0;
     const sessions = new Set();
     let ipcServer = null;
@@ -221,7 +198,7 @@ function createDiscordRpc({ onActivity, inFlatpak = false, log = () => {} }) {
      * `clientId` and ready for frames, or null if there is none.
      */
     function connectDiscord(clientId) {
-        const targets = discordIpcBases({ inFlatpak }).flatMap((base) =>
+        const targets = discordIpcBases().flatMap((base) =>
             Array.from({ length: 10 }, (_, n) => `${base}-${n}`),
         );
         return new Promise((resolve) => {
@@ -328,12 +305,7 @@ function createDiscordRpc({ onActivity, inFlatpak = false, log = () => {} }) {
     }
 
     async function startIpc() {
-        const base = ipcBase({ inFlatpak });
-        if (inFlatpak) {
-            try {
-                fs.mkdirSync(path.dirname(base), { recursive: true });
-            } catch {}
-        }
+        const base = ipcBase();
         for (let n = 0; n < 10; n++) {
             const target = `${base}-${n}`;
             if (await inUse(target)) continue;

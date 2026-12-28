@@ -1,201 +1,23 @@
-// Finds a real icon for a running game's executable on Linux.
+// Finds a real icon for a running game's executable on Windows.
 //
-// Electron's app.getFileIcon() asks the desktop's icon theme for the file's
-// MIME type, so on Linux every executable comes back as the stock "executable"
-// icon, and a game with no Discord icon ended up with that on its profile.
-// Instead this looks for, in order:
-//
-//   1. a .desktop launcher whose Exec line runs the executable, and the icon
-//      its Icon= names, PNG or SVG (native and Flatpak games, shortcuts),
-//   2. Steam's own icon for the game, when the executable sits in a Steam
+//   1. Steam's own icon for the game, when the executable sits in a Steam
 //      library (steamapps/common/<dir>), and
-//   3. an icon stored in the resources of a Windows .exe (Wine and Proton
-//      games), either PNG-compressed or an old-style bitmap, converted to PNG.
+//   2. an icon stored in the resources of a Windows .exe (PNG-compressed or
+//      an old-style bitmap, converted to PNG).
 //
-// On Windows only the Steam part applies (windowsSteamIcon), tried before
-// app.getFileIcon.
-//
-// Returns { type, data } like presenceImages expects (type may be
-// image/svg+xml, which the page rasterizes), or null when nothing real is
-// found, so the card shows no picture rather than a wrong one.
+// Returns { type, data } like presenceImages expects, or null when nothing
+// real is found, so the card shows no picture rather than a wrong one.
 
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const zlib = require("zlib");
-const { execFile } = require("child_process");
 
 const MAX_ICON_BYTES = 4 * 1024 * 1024;
-const HOST_TIMEOUT_MS = 8000;
-const HOST_MAX_BUFFER = 6 * 1024 * 1024;
-const MAX_SVG_BYTES = 512 * 1024;
-const MAX_RSRC_BYTES = 64 * 1024 * 1024;
-const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const RT_ICON = 3;
-const SVG = "image/svg+xml";
-
-// ── .desktop launchers ────────────────────────────────────────────────────
-
-function dataDirs(env, home) {
-    const dirs = [
-        env.XDG_DATA_HOME || path.join(home, ".local/share"),
-        ...(env.XDG_DATA_DIRS || "/usr/local/share:/usr/share").split(":"),
-        "/var/lib/flatpak/exports/share",
-        path.join(home, ".local/share/flatpak/exports/share"),
-    ];
-    return [...new Set(dirs.filter(Boolean))];
-}
-
-/** The key=value pairs of a .desktop file's [Desktop Entry] group. */
-function parseDesktopEntry(text) {
-    const out = {};
-    let inEntry = false;
-    for (const line of text.split(/\r?\n/)) {
-        if (line.startsWith("[")) {
-            inEntry = line.trim() === "[Desktop Entry]";
-            continue;
-        }
-        if (!inEntry) continue;
-        const eq = line.indexOf("=");
-        if (eq > 0 && !line.startsWith("#") && !(line.slice(0, eq) in out))
-            out[line.slice(0, eq)] = line.slice(eq + 1).trim();
-    }
-    return out;
-}
-
-/** Whether a desktop entry's Exec line launches this executable. */
-function execRuns(exec, exe) {
-    if (!exec) return false;
-    const base = path.basename(exe).toLowerCase();
-    const full = exe.toLowerCase();
-    // Split on spaces, ignoring quotes: enough to spot the program and a
-    // `wine game.exe` / `proton run game.exe` argument.
-    for (const raw of exec.split(/\s+/)) {
-        const word = raw.replace(/^["']|["']$/g, "").toLowerCase();
-        if (!word || word.startsWith("%")) continue;
-        if (word === full || path.basename(word) === base) return true;
-    }
-    return false;
-}
-
-function pngSize(file) {
-    try {
-        const fd = fs.openSync(file, "r");
-        try {
-            const head = Buffer.alloc(24);
-            if (fs.readSync(fd, head, 0, 24, 0) < 24) return 0;
-            if (!head.subarray(0, 8).equals(PNG_MAGIC)) return 0;
-            return head.readUInt32BE(16);
-        } finally {
-            fs.closeSync(fd);
-        }
-    } catch {
-        return 0;
-    }
-}
-
-function svgOk(file) {
-    try {
-        const st = fs.statSync(file);
-        return st.isFile() && st.size > 0 && st.size <= MAX_SVG_BYTES;
-    } catch {
-        return false;
-    }
-}
-
-/**
- * { file, type } for an icon name: its largest PNG, or an SVG when there is no
- * PNG of a useful size.
- */
-function resolveIconName(name, dirs, home) {
-    if (path.isAbsolute(name)) {
-        if (/\.svg$/i.test(name))
-            return svgOk(name) ? { file: name, type: SVG } : null;
-        return pngSize(name) ? { file: name, type: "image/png" } : null;
-    }
-    const roots = [
-        ...dirs.map((d) => path.join(d, "icons")),
-        path.join(home, ".icons"),
-    ];
-    let best = null;
-    let bestSize = 0;
-    let svg = null;
-    const consider = (file) => {
-        const size = pngSize(file);
-        if (size > bestSize) {
-            best = file;
-            bestSize = size;
-        }
-    };
-    for (const root of roots) {
-        let sizes;
-        try {
-            sizes = fs.readdirSync(path.join(root, "hicolor"));
-        } catch {
-            continue;
-        }
-        for (const dir of sizes) {
-            consider(path.join(root, "hicolor", dir, "apps", `${name}.png`));
-            const vector = path.join(
-                root,
-                "hicolor",
-                dir,
-                "apps",
-                `${name}.svg`,
-            );
-            if (!svg && svgOk(vector)) svg = vector;
-        }
-    }
-    for (const d of dirs) {
-        consider(path.join(d, "pixmaps", `${name}.png`));
-        const vector = path.join(d, "pixmaps", `${name}.svg`);
-        if (!svg && svgOk(vector)) svg = vector;
-    }
-    if (best && (bestSize >= 64 || !svg))
-        return { file: best, type: "image/png" };
-    return svg ? { file: svg, type: SVG } : null;
-}
-
-function desktopIcon(exe, env, home) {
-    const dirs = dataDirs(env, home);
-    for (const dir of dirs) {
-        const appsDir = path.join(dir, "applications");
-        let files;
-        try {
-            files = fs.readdirSync(appsDir);
-        } catch {
-            continue;
-        }
-        for (const file of files) {
-            if (!file.endsWith(".desktop")) continue;
-            try {
-                const entry = parseDesktopEntry(
-                    fs.readFileSync(path.join(appsDir, file), "utf8"),
-                );
-                if (!entry.Icon || !execRuns(entry.Exec, exe)) continue;
-                const found = resolveIconName(entry.Icon, dirs, home);
-                if (found) return found;
-            } catch {
-                // Unreadable launcher: try the next.
-            }
-        }
-    }
-    return null;
-}
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // ── Steam library icons ───────────────────────────────────────────────────
 
-function steamRoots(home) {
-    return [
-        path.join(home, ".local/share/Steam"),
-        path.join(home, ".steam/steam"),
-        path.join(home, ".steam/root"),
-        path.join(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-        path.join(home, "snap/steam/common/.local/share/Steam"),
-    ];
-}
-
-/** The app id of the Steam game installed in <steamapps>/common/<dir>. */
 function steamAppId(steamapps, dir) {
     let files;
     try {
@@ -288,10 +110,7 @@ function findHashedIcon(dir, depth = 0) {
     return null;
 }
 
-/**
- * { type, data } for the Steam icon of a Windows executable, read from the
- * default Steam install, or null. Never throws.
- */
+/** { type, data } for the Steam icon of a Windows executable, or null. */
 function windowsSteamIcon(exe, env = process.env) {
     try {
         if (typeof exe !== "string" || !exe) return null;
@@ -328,12 +147,7 @@ function pngChunk(type, data) {
 function encodePng(width, height, rgba) {
     const rows = Buffer.alloc((width * 4 + 1) * height);
     for (let y = 0; y < height; y++) {
-        rgba.copy(
-            rows,
-            y * (width * 4 + 1) + 1,
-            y * width * 4,
-            (y + 1) * width * 4,
-        );
+        rgba.copy(rows, y * (width * 4 + 1) + 1, y * width * 4);
     }
     const ihdr = Buffer.alloc(13);
     ihdr.writeUInt32BE(width, 0);
@@ -464,7 +278,7 @@ function peIcon(exe) {
             const rawPtr = table.readUInt32LE(i * 40 + 20);
             if (rsrcRva >= va && rsrcRva < va + rawSize) {
                 base = rawPtr + (rsrcRva - va);
-                length = Math.min(rawSize - (rsrcRva - va), MAX_RSRC_BYTES);
+                length = Math.min(rawSize - (rsrcRva - va), MAX_ICON_BYTES);
                 break;
             }
         }
@@ -540,8 +354,7 @@ function peIcon(exe) {
 function readIcon({ file, type }) {
     try {
         const data = fs.readFileSync(file);
-        const cap = type === SVG ? MAX_SVG_BYTES : MAX_ICON_BYTES;
-        if (data.length && data.length <= cap)
+        if (data.length && data.length <= MAX_ICON_BYTES)
             return { type, data: new Uint8Array(data) };
     } catch {
         // Unreadable: try the next source.
@@ -549,194 +362,14 @@ function readIcon({ file, type }) {
     return null;
 }
 
-/** { type, data } for an executable's real icon on Linux, or null. */
-function linuxExeIcon(exe, { env = process.env, home = os.homedir() } = {}) {
-    if (typeof exe !== "string" || !exe) return null;
-    const launcher = desktopIcon(exe, env, home);
-    const fromLauncher = launcher && readIcon(launcher);
-    if (fromLauncher) return fromLauncher;
-    const steam = steamIcon(exe, steamRoots(home));
-    const fromSteam = steam && readIcon(steam);
-    if (fromSteam) return fromSteam;
-    if (/\.exe$/i.test(exe)) {
-        const data = peIcon(exe);
-        if (data) return { type: "image/png", data: new Uint8Array(data) };
-    }
-    return null;
-}
-
-// ── Steam icons on the host, from inside Flatpak ──────────────────────────
-
-// Runs on the host through flatpak-spawn: $1 is the executable path. Prints
-// the MIME type on one line and the icon as base64 on the next, or nothing.
-const HOST_STEAM_SCRIPT = `
-exe=$(printf '%s' "$1" | tr '\\134' '/')
-lib=
-dir=
-case $exe in
-*/steamapps/common/*/*)
-    lib=\${exe%/steamapps/common/*}
-    rest=\${exe##*/steamapps/common/}
-    dir=\${rest%%/*}
-    ;;
-esac
-want=$(printf '%s' "$dir" | tr 'A-Z' 'a-z')
-id=
-if [ -n "$dir" ]; then
-    for f in "$lib"/steamapps/appmanifest_*.acf; do
-        [ -f "$f" ] || continue
-        got=$(tr -d '\\015' < "$f" | awk -F'"' 'tolower($2) == "installdir" { print tolower($4); exit }')
-        if [ -n "$got" ] && [ "$got" = "$want" ]; then
-            id=\${f##*appmanifest_}
-            id=\${id%.acf}
-            break
-        fi
-    done
-fi
-# Steam's running-app id only fits Windows executables (Proton); a native
-# program that is not in a Steam library must not borrow the game's icon.
-case $exe in
-*.[eE][xX][eE]) ;;
-*) [ -n "$id" ] || exit 0 ;;
-esac
-if [ -z "$id" ]; then
-    for r in "$HOME/.steam/registry.vdf" "$HOME/.var/app/com.valvesoftware.Steam/.steam/registry.vdf"; do
-        [ -f "$r" ] || continue
-        got=$(tr -d '\\015' < "$r" | awk -F'"' 'tolower($2) == "runningappid" { print $4; exit }')
-        case $got in
-        '' | 0 | *[!0-9]*) ;;
-        *) id=$got; break ;;
-        esac
-    done
-fi
-case $id in
-'' | *[!0-9]*) exit 0 ;;
-esac
-emit() {
-    printf '%s\\n' "$1"
-    base64 -w0 < "$2"
-    printf '\\n'
-}
-set -- "$lib" "$HOME/.local/share/Steam" "$HOME/.steam/steam" "$HOME/.steam/root" "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam" "$HOME/snap/steam/common/.local/share/Steam"
-for root in "$@"; do
-    [ -n "$root" ] || continue
-    d=$root/appcache/librarycache/$id
-    if [ -f "$d/\${id}_icon.jpg" ]; then
-        emit image/jpeg "$d/\${id}_icon.jpg"
-        exit 0
-    fi
-    for f in "$d"/*.jpg "$d"/*/*.jpg; do
-        [ -f "$f" ] || continue
-        b=\${f##*/}
-        b=\${b%.jpg}
-        [ \${#b} -eq 40 ] || continue
-        case $b in
-        *[!0-9a-fA-F]*) continue ;;
-        esac
-        emit image/jpeg "$f"
-        exit 0
-    done
-done
-best=
-bestsize=-1
-for ic in "$HOME/.local/share/icons" "$HOME/.var/app/com.valvesoftware.Steam/.local/share/icons"; do
-    for f in "$ic"/hicolor/*/apps/steam_icon_$id.png; do
-        [ -f "$f" ] || continue
-        s=\${f%/apps/*}
-        s=\${s##*/}
-        s=\${s%%x*}
-        case $s in
-        '' | *[!0-9]*) s=0 ;;
-        esac
-        if [ "$s" -gt "$bestsize" ]; then
-            best=$f
-            bestsize=$s
-        fi
-    done
-done
-if [ -n "$best" ]; then
-    emit image/png "$best"
-fi
-exit 0
-`;
-
-/** { type, data } from the host script's output, or null. */
-function parseHostIcon(out) {
-    try {
-        if (typeof out !== "string") return null;
-        const [type = "", b64 = ""] = out.split("\n").map((l) => l.trim());
-        if (type !== "image/jpeg" && type !== "image/png") return null;
-        if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) return null;
-        const buf = Buffer.from(b64, "base64");
-        if (buf.length === 0 || buf.length > MAX_ICON_BYTES) return null;
-        return { type, data: new Uint8Array(buf) };
-    } catch {
-        return null;
-    }
-}
-
-function execHost(file, args) {
-    return new Promise((resolve, reject) => {
-        execFile(
-            file,
-            args,
-            {
-                windowsHide: true,
-                timeout: HOST_TIMEOUT_MS,
-                maxBuffer: HOST_MAX_BUFFER,
-            },
-            (err, stdout) => (err ? reject(err) : resolve(String(stdout))),
-        );
-    });
-}
-
-/**
- * The Steam icon for an executable, read on the host by running one shell
- * script through flatpak-spawn (the sandbox cannot see the host's Steam
- * files). `run(file, args)` resolves to the script's stdout. Never throws.
- */
-async function hostSteamIcon(exe, run = execHost) {
-    try {
-        if (typeof exe !== "string" || !exe) return null;
-        const out = await run("flatpak-spawn", [
-            "--host",
-            "sh",
-            "-c",
-            HOST_STEAM_SCRIPT,
-            "sh",
-            exe,
-        ]);
-        return parseHostIcon(out);
-    } catch {
-        return null;
-    }
-}
-
-/**
- * linuxExeIcon, then, inside Flatpak only, the host's Steam icon. Never throws.
- */
-async function linuxExeIconAsync(
-    exe,
-    { env = process.env, home = os.homedir(), run } = {},
-) {
-    const local = linuxExeIcon(exe, { env, home });
-    if (local || !env.FLATPAK_ID) return local;
-    return hostSteamIcon(exe, run);
-}
-
 module.exports = {
-    linuxExeIcon,
-    linuxExeIconAsync,
-    hostSteamIcon,
-    parseHostIcon,
-    HOST_STEAM_SCRIPT,
-    parseDesktopEntry,
-    execRuns,
-    peIcon,
-    dibToPng,
+    windowsSteamIcon,
     steamIcon,
     steamGamePath,
-    steamRoots,
+    steamAppId,
     windowsSteamRoots,
-    windowsSteamIcon,
+    findHashedIcon,
+    readIcon,
+    peIcon,
+    dibToPng,
 };

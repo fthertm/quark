@@ -14,25 +14,17 @@ const { encodeGames, decodeGames } = require("./knownGamesCodec.cjs");
 function referenceIndex(games, platform) {
     const byId = new Map();
     const byExe = new Map();
-    const wineExe = new Map();
     for (const game of games ?? []) {
         byId.set(game.id, { name: game.name, icon: game.icon });
         for (const exe of game.exe) {
-            const wine =
-                platform === "linux" &&
-                exe.os === "win32" &&
-                /\.exe$/i.test(exe.name);
-            if (exe.os !== platform && !wine) continue;
+            if (exe.os !== platform) continue;
             const exact = exe.name.startsWith(">");
             const key = (exact ? exe.name.slice(1) : exe.name).toLowerCase();
-            const into = wine ? wineExe : byExe;
-            let list = into.get(key);
-            if (!list) into.set(key, (list = []));
-            list.push({ id: game.id, exact, args: exe.args, wine });
+            let list = byExe.get(key);
+            if (!list) byExe.set(key, (list = []));
+            list.push({ id: game.id, exact, args: exe.args });
         }
     }
-    for (const [key, list] of wineExe)
-        if (!byExe.has(key)) byExe.set(key, list);
     return { platform, byId, byExe };
 }
 

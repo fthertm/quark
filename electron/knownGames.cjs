@@ -70,7 +70,6 @@ function indexGames(games, platform) {
     const entryFlags = []; // entry -> EXACT | WINE
     const entryArgs = new Map(); // entry -> args, only where the game gives some
     const nativeKeys = new Map(); // key -> [entry]
-    const wineKeys = new Map(); // key -> [entry]
     for (let g = 0; g < n; g++) {
         const game = list[g];
         ids[g] = game.id;
@@ -83,21 +82,15 @@ function indexGames(games, platform) {
         }
         gameOf.set(game.id, g);
         for (const exe of game.exe) {
-            // Windows executables on Linux: Steam games run through Wine or
-            // Proton are listed as win32 and run as .exe files.
-            const wine =
-                platform === "linux" &&
-                exe.os === "win32" &&
-                /\.exe$/i.test(exe.name);
-            if (exe.os !== platform && !wine) continue;
+            if (exe.os !== platform) continue;
             // A leading ">" means "the file name must be exactly this".
             const exact = exe.name.startsWith(">");
             const key = (exact ? exe.name.slice(1) : exe.name).toLowerCase();
             const e = entryGame.length;
             entryGame.push(g);
-            entryFlags.push((exact ? EXACT : 0) | (wine ? WINE : 0));
+            entryFlags.push(exact ? EXACT : 0);
             if (exe.args !== undefined) entryArgs.set(e, exe.args);
-            const keys = wine ? wineKeys : nativeKeys;
+            const keys = nativeKeys;
             let bucket = keys.get(key);
             if (!bucket) keys.set(key, (bucket = []));
             bucket.push(e);
@@ -108,9 +101,6 @@ function indexGames(games, platform) {
     const store = (key, bucket) =>
         byExe.set(key, bucket.length === 1 ? bucket[0] : bucket);
     for (const [key, bucket] of nativeKeys) store(key, bucket);
-    // A native executable with the same name wins over a Windows one.
-    for (const [key, bucket] of wineKeys)
-        if (!nativeKeys.has(key)) store(key, bucket);
 
     const entryGameIndex = Int32Array.from(entryGame);
     const flags = Uint8Array.from(entryFlags);

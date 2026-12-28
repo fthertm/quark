@@ -60,15 +60,11 @@ const { createProxyManager } = require("./proxy.cjs");
 const { createAutostart } = require("./autostart.cjs");
 const { createRichPresence } = require("./richPresence.cjs");
 const { createPresenceImages } = require("./presenceImages.cjs");
-const { linuxExeIconAsync, windowsSteamIcon } = require("./exeIcon.cjs");
+const { windowsSteamIcon } = require("./exeIcon.cjs");
 const { createAppAudio } = require("./appAudio.cjs");
 const { createNativeShare } = require("./nativeShare.cjs");
 const { createObsHook } = require("./obsHook.cjs");
-const {
-    resolveShareAudio,
-    macSystemAudio,
-    macHasSystemPicker,
-} = require("./shareAudio.cjs");
+const { resolveShareAudio } = require("./shareAudio.cjs");
 const { createFileLog } = require("./fileLog.cjs");
 const { createVault } = require("./vault.cjs");
 const { fetchLinkPage, netRequestFetch } = require("./linkPage.cjs");
@@ -78,10 +74,6 @@ const {
     createRestartWindowState,
     windowMode,
 } = require("./restartWindowState.cjs");
-const {
-    createFlatpakShellUpdate,
-    AFTER_UPDATE_FLAG,
-} = require("./flatpakShellUpdate.cjs");
 const {
     encodeCrashCounts,
     recordEncodeCrashAttempt,
@@ -501,10 +493,6 @@ let autoUpdateMeteredPref = false;
 
 // Inside Flatpak electron-updater has nothing it can replace (it only updates
 // AppImages on Linux). The web UI updates through bundles as everywhere else,
-// and a new shell comes from our Flatpak repo through the Flatpak portal
-// (flatpakShellUpdate.cjs), or `flatpak update` where the portal can't.
-const IN_FLATPAK = !!process.env.FLATPAK_ID;
-
 // A portable build (the single .exe, run from a temporary folder) cannot be
 // replaced by the installer: that would put a second copy in place and leave
 // the one the user launched on the old version. electron-builder sets
@@ -553,12 +541,6 @@ function sendUpdateStatus(payload) {
     // is not applied again on the renderer's say-so (updateGuard.cjs).
     if (payload.phase === "downloaded" && payload.kind !== "bundle") {
         payload.autoApplyBlocked = updateGuard.isBlocked(payload.version);
-        // The new version could not be started from here: only a reopen by
-        // hand runs it, and trying again would only fail again.
-        if (IN_FLATPAK && flatpakShell?.restartFailed()) {
-            payload.reopenToApply = true;
-            payload.autoApplyBlocked = true;
-        }
     }
     lastUpdateStatus = payload;
     if (mainWindow && !mainWindow.isDestroyed()) {
@@ -747,13 +729,8 @@ async function checkBundleThenInstaller(manual) {
             console.error("[bundle] check failed:", err);
         }
     }
-    if (IN_FLATPAK && shellVersion && flatpakShell) {
-        flatpakShell.offer(shellVersion, { manual, auto: mayAutoDownload() });
-        return;
-    }
-    if (IN_FLATPAK || NO_SHELL_INSTALL) {
-        // A Flatpak without the portal's update monitor needs `flatpak update`,
-        // a portable build cannot install a shell (see IS_PORTABLE) and a
+    if (NO_SHELL_INSTALL) {
+        // A portable build cannot install a shell (see IS_PORTABLE) and a
         // package manager upgrades its own: either way a newer release is only
         // pointed at.
         sendUpdateStatus(
@@ -761,9 +738,6 @@ async function checkBundleThenInstaller(manual) {
                 ? {
                       phase: "unsupported",
                       version: shellVersion,
-                      ...(IN_FLATPAK
-                          ? { manual: "flatpak", manualReason: "no-portal" }
-                          : {}),
                       ...(IS_MANAGED
                           ? {
                                 manual: "package-manager",
@@ -821,94 +795,8 @@ async function applyStagedBundle() {
     mainWindow.webContents.reloadIgnoringCache();
 }
 
-// --- Flatpak shell updates (flatpakShellUpdate.cjs) ------------------------
-
-let flatpakShell = null;
-
-// Published with the Flatpak repo by the release workflow (GitHub Pages).
-const FLATPAK_REPO_VERSION_URL = "https://fthertm.github.io/Quark/version.json";
-
-function setupFlatpakUpdater() {
-    const { launchOnHost } = require("./flatpakHostLaunch.cjs");
-    const { createFlatpakUpdateMonitor } = require("./portalFlatpakUpdate.cjs");
-    const log = (...a) =>
-        updaterLog.info(
-            `[flatpak] ${a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")}`,
-        );
-    const monitor = createFlatpakUpdateMonitor({
-        log,
-        onUpdateAvailable: (info) => {
-            flatpakShell?.updateAvailable(info);
-            // The release check says what it is: often a web bundle, which
-            // needs no restart, and it names the version for the UI.
-            runUpdateCheck(false);
-        },
-    });
-    monitor
-        .start()
-        .then(() => {
-            flatpakShell = createFlatpakShellUpdate({
-                monitor,
-                runningVersion: app.getVersion(),
-                sendStatus: sendUpdateStatus,
-                isFailed: (v) => updateGuard.isFailed(v),
-                hostLaunch: launchOnHost,
-                repoVersion: async () => {
-                    const res = await net.fetch(FLATPAK_REPO_VERSION_URL, {
-                        cache: "no-store",
-                    });
-                    if (!res.ok) return null;
-                    const { version } = await res.json();
-                    return typeof version === "string" ? version : null;
-                },
-                log,
-            });
-        })
-        .catch((err) => {
-            // Flatpak before 1.5, or no session bus: `flatpak update` it is.
-            monitor.close();
-            updaterLog.warn(
-                `[flatpak] no update portal: ${err?.message ?? err}`,
-            );
-        });
-}
-
-// The portal starts the installed version in a sandbox of its own; this one
-// quits once that one is up, and the new one waits for it to let go
-// (AFTER_UPDATE_FLAG). A new version that never comes up (flatpakShellUpdate
-// restart) leaves this one running, asking the user to reopen Quark.
-async function restartIntoFlatpakUpdate() {
-    if (!flatpakShell?.isInstalled()) return;
-    let started;
-    // Before the new version starts: it reads this on its way up.
-    recordRestartWindow();
-    try {
-        started = await flatpakShell.restart();
-    } catch (err) {
-        updaterLog.error("[flatpak] could not start the update:", err);
-        restartWindowState.clear();
-        sendUpdateStatus(mapUpdateError(err));
-        return;
-    }
-    if (!started) {
-        updaterLog.error(
-            "[flatpak] the new version did not start; asking for a manual reopen",
-        );
-        restartWindowState.clear();
-        if (lastUpdateStatus?.phase === "downloaded")
-            sendUpdateStatus(lastUpdateStatus);
-        return;
-    }
-    if (lastUpdateStatus?.version) {
-        updateGuard.beginInstall(lastUpdateStatus.version);
-        sendUpdateStatus(lastUpdateStatus);
-    }
-    isQuitting = true;
-    app.quit();
-}
-
 function runInstallerCheck(autoDownload) {
-    if (IN_FLATPAK || NO_SHELL_INSTALL) return;
+    if (NO_SHELL_INSTALL) return;
     autoUpdater.autoDownload = autoDownload;
     try {
         const p = autoUpdater.checkForUpdates();
@@ -1019,11 +907,9 @@ function setupAutoUpdater() {
     // renderer re-sends it at boot.
     autoUpdatePref = readAutoUpdatePref();
     autoUpdateMeteredPref = readUpdatePrefs().autoMetered === true;
-    // Flatpak builds take their shell through the Flatpak portal, and portable
-    // ones cannot install one (IS_PORTABLE); both still check for web bundles
-    // below.
-    if (!IN_FLATPAK && !NO_SHELL_INSTALL) setupInstallerUpdater();
-    if (IN_FLATPAK) setupFlatpakUpdater();
+    // Portable builds cannot install one (IS_PORTABLE); they still check for
+    // web bundles below.
+    setupInstallerUpdater();
 
     // Background checks: ~10s after launch (so it never blocks or races
     // startup), then every few hours and after waking from sleep, so an app
@@ -1052,8 +938,7 @@ ipcMain.on("updates:download", (e) => {
         void downloadFoundBundle();
         return;
     }
-    if (IN_FLATPAK) void flatpakShell?.install();
-    if (IN_FLATPAK || NO_SHELL_INSTALL) return;
+    if (NO_SHELL_INSTALL) return;
     try {
         const p = autoUpdater.downloadUpdate();
         if (p && typeof p.catch === "function") {
@@ -1097,12 +982,6 @@ function markSavedFile(file) {
                 "[ZoneTransfer]\r\nZoneId=3\r\n",
                 "utf8",
             );
-        } else if (process.platform === "darwin") {
-            execFileSync(
-                "xattr",
-                ["-w", "com.apple.quarantine", "0081;00000000;Quark;", file],
-                { stdio: "ignore" },
-            );
         }
     } catch {
         /* the save itself already succeeded */
@@ -1138,8 +1017,7 @@ ipcMain.handle("save-to-downloads", async (e, name, data) => {
 ipcMain.on("notify:flash", () => {
     if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isFocused())
         return;
-    if (process.platform === "darwin") app.dock?.bounce("informational");
-    else mainWindow.flashFrame(true);
+    mainWindow.flashFrame(true);
 });
 
 // Unread pings: swap in the tray glyph with the red dot (macOS template images
@@ -1151,7 +1029,6 @@ ipcMain.on("tray:set-unread", (_e, unread) => {
     if (!tray || next === lastTrayUnread) return;
     lastTrayUnread = next;
     tray.setImage(trayImage(next));
-    if (process.platform === "darwin") tray.setTitle(next ? "\u2022" : "");
 });
 
 // --- OS notifications ------------------------------------------------------
@@ -1195,9 +1072,8 @@ function trimLiveNotifications() {
     }
 }
 
-// Platforms where a Notification `id` is the OS's replace key (Windows toast
-// Tag, macOS request identifier).
-const NATIVE_TAG_PLATFORMS = new Set(["win32", "darwin"]);
+// Platforms where a Notification `id` is the OS's replace key (Windows toast Tag).
+const NATIVE_TAG_PLATFORMS = new Set(["win32"]);
 
 function nativeTagId(tag) {
     return require("crypto")
@@ -1294,8 +1170,7 @@ ipcMain.on("tray:set-minimize-to-close", (_e, enabled) => {
 // ScreenCaptureKit can still capture). Linux has no equivalent. Applies to every
 // window, including the call pop-out and PiP, and to windows opened later.
 let captureProtection = false;
-const CAPTURE_PROTECTION_SUPPORTED =
-    process.platform === "win32" || process.platform === "darwin";
+const CAPTURE_PROTECTION_SUPPORTED = process.platform === "win32";
 function applyCaptureProtection(win) {
     if (!CAPTURE_PROTECTION_SUPPORTED || win.isDestroyed()) return;
     try {
@@ -1330,10 +1205,6 @@ ipcMain.on("updates:quit-and-install", () => {
         return;
     }
     if (IS_PORTABLE) return;
-    if (IN_FLATPAK) {
-        void restartIntoFlatpakUpdate();
-        return;
-    }
     const version = lastUpdateStatus?.version;
     // A version that already failed to install once runs the installer with
     // its window: whatever stops it (a file in use, a process it cannot close,
@@ -1430,7 +1301,7 @@ app.on("will-quit", () => vault?.close());
 
 // --- Run at startup (Settings > General > Desktop) -------------------------
 
-const autostart = createAutostart({ app, inFlatpak: IN_FLATPAK });
+const autostart = createAutostart({ app });
 ipcMain.handle("autostart:info", () => autostart.info());
 ipcMain.handle("autostart:set", (_e, enabled) => autostart.set(enabled));
 ipcMain.handle("autostart:set-start-minimized", (_e, on) =>
@@ -1445,7 +1316,6 @@ let startHiddenAtLogin = null;
 // until the page asks; the page decides what any of it means.
 const richPresence = createRichPresence({
     userDataDir: app.getPath("userData"),
-    inFlatpak: IN_FLATPAK,
     // Discord's game list and app names, over net.fetch so the proxy applies.
     fetch: (url, init) => net.fetch(url, init),
     // The now-playing helper: quark-media.exe on Windows
@@ -1499,8 +1369,7 @@ const MAC_MEDIA_APPS = new Map([
     ["music", "/System/Applications/Music.app"],
 ]);
 async function mediaPlayerIcon(playerId) {
-    if (process.platform !== "win32" && process.platform !== "darwin")
-        return null;
+    if (process.platform !== "win32") return null;
     const held = mediaIcons.get(playerId);
     if (held && (held.icon || Date.now() - held.at < MEDIA_ICON_MISS_MS))
         return held.icon;
@@ -1535,8 +1404,6 @@ const presenceImages = createPresenceImages({
         const exe = richPresence.gameExe(gameId);
         if (!exe) return null;
         // On Linux getFileIcon only returns the theme's generic executable
-        // icon, which is worse than no picture.
-        if (process.platform === "linux") return await linuxExeIconAsync(exe);
         // A Steam game's own icon is better than the executable's, which is
         // often a launcher or a generic one.
         if (process.platform === "win32") {
@@ -1768,7 +1635,6 @@ ipcMain.handle("gpu:info", async () => {
         "QUARK_VK_LAYER",
         "QUARK_VK_FIXUP",
         "QUARK_NVENC",
-        "FLATPAK_ID",
     ]) {
         if (process.env[name]) env[name] = process.env[name];
     }
@@ -1776,26 +1642,12 @@ ipcMain.handle("gpu:info", async () => {
     return {
         hardwareAcceleration: prefs.hardwareAcceleration !== false,
         hardwareAccelerationAtLaunch,
-        nvidiaVideo: IN_FLATPAK
-            ? {
-                  mode: prefs.nvidiaVideo ?? "auto",
-                  activeAtLaunch: nvidiaVulkanVideo || nvidiaWaylandVideo,
-                  detected: !!prefs.nvidiaDetected,
-                  failedAt: prefs.nvidiaVulkanFailed ?? null,
-              }
-            : null,
-        nvidiaEncode: IN_FLATPAK
-            ? {
-                  enabled: prefs.nvidiaEncode === true,
-                  activeAtLaunch: nvidiaEncode,
-              }
-            : null,
+        nvidiaVideo: null,
+        nvidiaEncode: null,
         videoEncode: {
             enabled: prefs.videoEncode !== false && !prefs.videoEncodeCrashed,
             activeAtLaunch:
-                process.platform === "linux"
-                    ? hardwareVideoEncode
-                    : hardwareAccelerationAtLaunch && !videoEncodeOffAtLaunch,
+                hardwareAccelerationAtLaunch && !videoEncodeOffAtLaunch,
             crashedAt: prefs.videoEncodeCrashed?.at ?? null,
         },
         gameAuto: {
@@ -2017,7 +1869,6 @@ ipcMain.handle("gpu:set-nvidia-video", (_e, mode) => {
 async function detectNvidiaVideo() {
     const prefs = readGpuPrefs();
     if (
-        !IN_FLATPAK ||
         onWayland ||
         nvidiaVulkanVideo ||
         !hardwareAccelerationAtLaunch ||
@@ -2040,7 +1891,7 @@ async function detectNvidiaVideo() {
     writeGpuPrefs({ nvidiaDetected: true });
     console.log("NVIDIA GPU detected; restarting for hardware video decode");
     recordRestartWindow();
-    app.relaunch({ execPath: "/app/bin/quark", args: process.argv.slice(1) });
+    app.relaunch();
     isQuitting = true;
     app.quit();
 }
@@ -2545,13 +2396,7 @@ app.on("child-process-gone", (_e, details) => {
 
 function relaunchApp() {
     recordRestartWindow();
-    // In Flatpak, start over through the launcher so zypak and the libva
-    // setup in quark.sh apply again; process.execPath is the bare Electron.
-    app.relaunch(
-        IN_FLATPAK
-            ? { execPath: "/app/bin/quark", args: process.argv.slice(1) }
-            : undefined,
-    );
+    app.relaunch();
     isQuitting = true;
     app.quit();
 }
@@ -2677,7 +2522,6 @@ function denyShareRequest(pending) {
 // the whole request), else nothing.
 function systemAudioMode(backend) {
     if (backend) return "exclude-self";
-    if (process.platform === "darwin") return macSystemAudio(os.release());
     return process.platform === "win32" ? "loopback" : null;
 }
 
@@ -2775,39 +2619,7 @@ function startGrantedShareAudio(pending, plan, backend, requestId) {
 }
 
 // Apple's picker (macOS 15+), which needs no screen recording permission.
-// Electron's useSystemPicker answers with this same source but never with
-// audio, so it is granted by hand: "window:-4:<n>" is Chromium's id for "ask
-// the system picker" (kMacOsNativePickerId, Electron lib/browser/api/
-// session.ts), with a new number for each share.
-let nextMacPickerId = -1;
-function grantMacPicker(request, callback) {
-    const streams = {
-        video: { id: `window:-4:${nextMacPickerId--}`, name: "" },
-    };
-    // Apple's picker doesn't mention audio, so only Quark's own shares carry
-    // it (there it's a setting), never a widget's.
-    const own =
-        displayRequesterOrigin(
-            request.frame ? request.frame.origin : request.securityOrigin,
-            appOrigins(),
-        ) === null;
-    if (request.audioRequested && own && systemAudioMode(null))
-        streams.audio = "loopback";
-    callback(streams);
-}
-
 function setupDisplayMediaHandler() {
-    if (process.platform === "darwin" && macHasSystemPicker(os.release())) {
-        session.defaultSession.setDisplayMediaRequestHandler((request, cb) => {
-            try {
-                grantMacPicker(request, cb);
-            } catch (err) {
-                console.error("screen-share grant failed:", err);
-                cb({});
-            }
-        });
-        return;
-    }
     session.defaultSession.setDisplayMediaRequestHandler(
         async (request, callback) => {
             let sources = [];
@@ -3066,12 +2878,7 @@ async function createWindow() {
     }
     // Restarted from the tray: stays there (the tray icon brings it back).
     // Restarted minimised: a taskbar button, not a window over the user's.
-    // Windows and macOS minimise a never-shown window straight to the taskbar
-    // or Dock; Linux window managers may ignore that for an unmapped window.
-    if (openAs === "minimized") {
-        if (process.platform === "linux") mainWindow.showInactive();
-        mainWindow.minimize();
-    }
+    if (openAs === "minimized") mainWindow.minimize();
 
     // Save on every size/position change (debounced: resize and move fire
     // continuously while dragging), and once more on close below.
@@ -3086,8 +2893,7 @@ async function createWindow() {
     // Belt and braces for the taskbar button: the constructor option is applied
     // lazily on some Windows setups, an explicit setIcon always sticks.
     const windowIcon = nativeImage.createFromPath(ICON_PATH);
-    if (!windowIcon.isEmpty() && process.platform !== "darwin")
-        mainWindow.setIcon(windowIcon);
+    if (!windowIcon.isEmpty()) mainWindow.setIcon(windowIcon);
     // Windows resolves a taskbar button's icon through the Start-menu shortcut
     // registered for the app's AppUserModelID, and a stale shortcut (a dead
     // portable/temp-dir one, say) turns it blank. Pin the icon explicitly.
@@ -3595,17 +3401,9 @@ async function createWindow() {
 // so tray updates don't re-read/re-encode 5 PNGs on every unread toggle.
 const trayImageCache = new Map();
 function trayImage(unread) {
-    const key = process.platform === "darwin" ? "template" : !!unread;
+    const key = !!unread;
     const cached = trayImageCache.get(key);
     if (cached) return cached;
-    if (process.platform === "darwin") {
-        const img = nativeImage.createFromPath(
-            path.join(ICONS_DIR, "trayTemplate.png"),
-        );
-        img.setTemplateImage(true);
-        if (!img.isEmpty()) trayImageCache.set(key, img);
-        return img;
-    }
     const img = nativeImage.createEmpty();
     for (const [size, scaleFactor] of [
         [16, 1],
@@ -3682,13 +3480,11 @@ const onWayland =
 // Not on Wayland: Chromium's Wayland platform is incompatible with Vulkan
 // ("--ozone-platform=wayland is not compatible with Vulkan"), GBM then fails to
 // allocate buffers and the window shows no video or a stale copy of the screen.
-const nvidiaVulkanVideo =
-    IN_FLATPAK && !onWayland && process.env.QUARK_NVIDIA_VULKAN_VIDEO === "1";
+const nvidiaVulkanVideo = false;
 // Wayland: Chromium's GL path can import NV12 dma-bufs there (EGL), so the
 // Vulkan setup isn't needed, only the VA-API-on-NVIDIA switch. Untested on
 // hardware, so only when Settings > Debug asks for it.
-const nvidiaWaylandVideo =
-    IN_FLATPAK && onWayland && readGpuPrefs().nvidiaVideo === "vulkan";
+const nvidiaWaylandVideo = false;
 if (nvidiaVulkanVideo || nvidiaWaylandVideo) {
     features.push("VaapiOnNvidiaGPUs");
 }
@@ -3722,11 +3518,6 @@ if (encodeCrashChromeStale) {
 const videoEncodeOffAtLaunch =
     readGpuPrefs().videoEncode === false ||
     (!!rawEncodeCrash && !encodeCrashChromeStale);
-const hardwareVideoEncode =
-    process.platform === "linux" &&
-    hardwareAccelerationAtLaunch &&
-    !videoEncodeOffAtLaunch;
-if (hardwareVideoEncode) features.push("AcceleratedVideoEncoder");
 // Elsewhere hardware encoding is Chromium's default; this switch is the off.
 if (hardwareAccelerationAtLaunch && videoEncodeOffAtLaunch)
     app.commandLine.appendSwitch("disable-accelerated-video-encode");
@@ -3747,8 +3538,7 @@ if (h264Cbp) features.push("PlatformH264CbpEncoding");
 // NVIDIA render nodes with VaapiOnNvidiaGPUs; without the Vulkan path its
 // decoded frames would then render black (see above), so decode stays in
 // software and VA-API only encodes.
-const nvidiaEncode =
-    IN_FLATPAK && hardwareVideoEncode && process.env.QUARK_NVENC === "1";
+const nvidiaEncode = false;
 if (nvidiaEncode) {
     if (!features.includes("VaapiOnNvidiaGPUs")) {
         features.push("VaapiOnNvidiaGPUs");
@@ -3832,12 +3622,6 @@ app.commandLine.appendSwitch(
         .join(","),
 );
 
-// Started by a Flatpak update (restartIntoFlatpakUpdate): the old version is
-// still quitting and holds the lock, and two processes must never share the
-// profile, so wait for it instead of handing over and quitting.
-const AFTER_UPDATE_WAIT_MS = 30 * 1000;
-const AFTER_UPDATE_RETRY_MS = 250;
-
 //
 // Quark opened again while the silent Windows installer it handed over to is
 // still running (nothing is on screen for that minute). Starting the old
@@ -3861,24 +3645,12 @@ const QUIT_FOR_UPDATE_FLAG = "--quit-for-update";
 const QUIT_FOR_UPDATE = process.argv.includes(QUIT_FOR_UPDATE_FLAG);
 
 // Asking for the lock is also how the old version learns this one started
-// (its second-instance handler), so ask only once ready: a start without a
-// display (flatpakShellUpdate restart) exits before that, and the old version
-// then stays instead of leaving the user with no Quark.
+// (its second-instance handler), so ask only once ready.
 if (QUIT_FOR_UPDATE) {
     if (app.requestSingleInstanceLock()) app.exit(0);
     else app.quit();
 } else if (STEP_ASIDE_FOR_INSTALLER) {
     app.exit(0);
-} else if (process.argv.includes(AFTER_UPDATE_FLAG)) {
-    app.whenReady().then(() => {
-        const deadline = Date.now() + AFTER_UPDATE_WAIT_MS;
-        const retry = () => {
-            if (app.requestSingleInstanceLock()) startApp();
-            else if (Date.now() > deadline) app.quit();
-            else setTimeout(retry, AFTER_UPDATE_RETRY_MS);
-        };
-        retry();
-    });
 } else if (app.requestSingleInstanceLock()) startApp();
 else app.quit();
 
@@ -3891,9 +3663,7 @@ function startApp() {
             app.quit();
             return;
         }
-        // The update we just started, up and waiting for this process to quit.
-        if (argv.includes(AFTER_UPDATE_FLAG)) flatpakShell?.newVersionStarted();
-        else showWindow();
+        showWindow();
     });
 
     app.whenReady().then(() => {

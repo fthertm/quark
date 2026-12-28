@@ -1,9 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import type {
-    GlobalHotkeyStatus,
-    GlobalInput,
-    PortalShortcut,
-} from "./globalHotkeys";
+import type { GlobalHotkeyStatus, GlobalInput } from "./globalHotkeys";
 
 const runner = vi.hoisted(() => ({
     handleGlobalInput: vi.fn(),
@@ -33,7 +29,7 @@ function fakeBridge(reply: GlobalHotkeyStatus = { state: "active" }) {
             (
                 codes: string[],
                 buttons: number[],
-                shortcuts: PortalShortcut[],
+                _shortcuts: unknown[],
             ) => Promise<GlobalHotkeyStatus>
         >(async () => reply),
         configure: vi.fn(async () => {}),
@@ -85,22 +81,7 @@ describe("syncGlobalHotkeys", () => {
         setKeybind("toggleDeafen", null);
         setKeybind("pushToTalk", parseBinding("V")!);
         syncGlobalHotkeys();
-        expect(api.watch).toHaveBeenLastCalledWith(
-            ["KeyV"],
-            [],
-            [{ id: "pushToTalk", description: "Push to talk", trigger: "v" }],
-        );
-    });
-
-    it("hands the portal the toggles' default keys", () => {
-        const { api } = fakeBridge();
-        setGlobalVoiceKeybinds(true);
-        syncGlobalHotkeys();
-        const shortcuts = api.watch.mock.lastCall![2];
-        expect(shortcuts.map((s) => [s.id, s.trigger])).toEqual([
-            ["toggleMute", "CTRL+SHIFT+m"],
-            ["toggleDeafen", "CTRL+SHIFT+d"],
-        ]);
+        expect(api.watch).toHaveBeenLastCalledWith(["KeyV"], [], []);
     });
 
     it("does nothing outside the desktop app", () => {

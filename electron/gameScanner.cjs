@@ -7,7 +7,6 @@
 // the user has switched it on, and every game it finds is blocked from the
 // profile until allowed.
 
-const fs = require("fs");
 const { execFile } = require("child_process");
 
 const SCAN_EVERY_MS = 15_000;
@@ -24,75 +23,17 @@ function run(file, args, opts = {}) {
     });
 }
 
-let useWmic = null;
-
 /** [{ pid, paths: [candidate executable paths], args }] */
-async function listProcesses(viaHost = false) {
-    if (viaHost) return listHost();
-    if (process.platform === "win32") return listWindows();
-    if (process.platform === "darwin") return listDarwin();
-    return listLinux();
-}
-
-/**
- * Processes on the host, from inside a Flatpak, by running ps there with
- * flatpak-spawn. Works only if the user has granted org.freedesktop.Flatpak.
- */
-async function listHost() {
-    return parseHostPs(
-        await run("flatpak-spawn", [
-            "--host",
-            "ps",
-            "-eo",
-            "pid=,args=",
-            "-ww",
-        ]),
-    );
+async function listProcesses() {
+    return listWindows();
 }
 
 // Longest program path, in words, tried when a path may contain spaces.
 const MAX_PATH_WORDS = 12;
 
-/** Rows of `ps -eo pid=,args=` as scanner processes. */
-function parseHostPs(out) {
-    const rows = [];
-    for (const line of out.split("\n")) {
-        const m = /^\s*(\d+)\s+(.+)$/.exec(line);
-        if (!m) continue;
-        const args = m[2];
-        // The first word is the program. ps joins the arguments with spaces,
-        // so a path with a space in it is ambiguous: for a Windows game run by
-        // Wine or Proton, the text up to each ".exe" is a candidate (only the
-        // last path pieces are matched, so a loader before it is fine), and
-        // so is every run of the first words (for a native game's path).
-        const words = args.split(" ");
-        const paths = [words[0]];
-        const lower = args.toLowerCase();
-        for (
-            let i = lower.indexOf(".exe");
-            i >= 0;
-            i = lower.indexOf(".exe", i + 4)
-        )
-            paths.push(args.slice(0, i + 4));
-        for (let n = 2; n <= Math.min(words.length, MAX_PATH_WORDS); n++)
-            paths.push(words.slice(0, n).join(" "));
-        rows.push({ pid: +m[1], paths: [...new Set(paths)], args });
-    }
-    return rows;
-}
-
-/** Whether this sandbox may run commands on the host. */
-async function hostAccessAllowed() {
-    try {
-        await run("flatpak-spawn", ["--host", "true"], { timeout: 5000 });
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 async function listWindows() {
     // wmic is quick but is gone from newer Windows; PowerShell is everywhere.
+    let useWmic = null;
     if (useWmic !== false) {
         try {
             const out = await run(
@@ -139,52 +80,15 @@ async function listWindows() {
     }));
 }
 
-async function listDarwin() {
-    const out = await run("ps", ["-axo", "pid=,comm="]);
-    const rows = [];
-    for (const line of out.split("\n")) {
-        const m = /^\s*(\d+)\s+(.+)$/.exec(line);
-        if (m) rows.push({ pid: +m[1], paths: [m[2]] });
-    }
-    return rows;
-}
-
-async function listLinux() {
-    const names = await fs.promises.readdir("/proc");
-    const rows = await Promise.all(
-        names
-            .filter((n) => +n > 0)
-            .map(async (n) => {
-                try {
-                    const parts = (
-                        await fs.promises.readFile(`/proc/${n}/cmdline`, "utf8")
-                    ).split("\0");
-                    // Wine and Proton run a game as an argument of their own
-                    // loader, so a Windows path among the arguments counts too.
-                    const paths = [
-                        parts[0],
-                        ...parts.slice(1).filter((p) => /\.exe$/i.test(p)),
-                    ].filter(Boolean);
-                    return paths.length
-                        ? { pid: +n, paths, args: parts.slice(1).join(" ") }
-                        : null;
-                } catch {
-                    return null;
-                }
-            }),
-    );
-    return rows.filter(Boolean);
-}
-
 const normalizePath = (p) => String(p).toLowerCase().replaceAll("\\", "/");
 
 /**
  * Programs running now, one row per distinct executable, for picking a game
  * Discord's list does not know. Windows' own folder is left out.
  */
-async function listPrograms(viaHost = false) {
+async function listPrograms() {
     const byPath = new Map();
-    for (const proc of await listProcesses(viaHost)) {
+    for (const proc of await listProcesses()) {
         // The longest .exe path, else the program (the first path).
         const exes = proc.paths.filter((p) => /\.exe$/i.test(p));
         const full = exes.length ? exes[exes.length - 1] : proc.paths[0];
@@ -254,7 +158,6 @@ function createGameScanner({
     onActivity,
     // () => Promise<{ byId, byExe }>, from knownGames.cjs.
     loadGames,
-    viaHost = false,
     log = () => {},
     // Games the user added by hand: [{ id, name, exe }], exe a full path.
     getCustomGames = () => [],
@@ -270,7 +173,7 @@ function createGameScanner({
         scanning = true;
         try {
             const { byId, byExe } = await loadGames();
-            const procs = await listProcesses(viaHost);
+            const procs = await listProcesses();
             const seen = new Map(); // game id -> path of its running executable
             const custom = new Map(
                 getCustomGames().map((g) => [
@@ -364,6 +267,4 @@ module.exports = {
     listPrograms,
     candidates,
     matchExecutables,
-    parseHostPs,
-    hostAccessAllowed,
 };

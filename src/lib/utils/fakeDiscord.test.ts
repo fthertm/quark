@@ -37,8 +37,8 @@ function rig(over: Record<string, unknown> = {}) {
 describe("fakeDiscord", () => {
     it("names the process per platform", () => {
         expect(fakeName("win32")).toBe("Discord.exe");
-        expect(fakeName("linux")).toBe("discord");
-        expect(fakeName("darwin")).toBe("Discord");
+        expect(fakeName("linux")).toBe("Discord.exe");
+        expect(fakeName("darwin")).toBe("Discord.exe");
     });
 
     it.skipIf(process.platform !== "win32")(
@@ -58,29 +58,6 @@ describe("fakeDiscord", () => {
             await b.fake.start();
             expect(b.spawned).toHaveLength(0);
             b.done();
-        },
-    );
-
-    // Sets up the Linux symlink to sleep, which Windows cannot do.
-    it.skipIf(process.platform === "win32")(
-        "in a Flatpak waits for host access, then runs it on the host",
-        async () => {
-            const a = rig({ platform: "linux", inFlatpak: true });
-            await a.fake.start();
-            expect(a.spawned).toHaveLength(0);
-            expect(a.fake.status().needsPermission).toBe(true);
-
-            a.fake.setHostAccess(true);
-            expect(a.fake.status().needsPermission).toBe(false);
-            await a.fake.start();
-            expect(a.spawned).toHaveLength(1);
-            expect(a.spawned[0].slice(0, 3)).toEqual([
-                "flatpak-spawn",
-                "--host",
-                "--watch-bus",
-            ]);
-            expect(a.spawned[0][3]).toMatch(/fake-discord.discord$/);
-            a.done();
         },
     );
 });
