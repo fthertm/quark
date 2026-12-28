@@ -400,7 +400,6 @@ import {
     isMembershipLeave,
     summariseCallEvents,
     memberDeviceId,
-    membershipExpiryTs,
     type CallEventInput,
     type CallSummary,
 } from "$lib/utils/callSummary";

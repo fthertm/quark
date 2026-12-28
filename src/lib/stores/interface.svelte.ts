@@ -155,6 +155,8 @@ export const interfaceState = $state({
     modal: null as ModalId | null,
     /** Closes the open modal (runs its cleanup). Set alongside `modal`. */
     modalClose: null as null | (() => void),
+    /** Closes a nested mobile sheet, such as a select or confirmation sheet. */
+    sheetClose: null as null | (() => void),
     /** A page layered inside the open modal (mobile settings drill-down).
      *  Popped by Escape / mobile back BEFORE the modal itself closes. Holds
      *  the "go back one level" handler, or null when no sub-page is open. */
@@ -296,7 +298,26 @@ export function openModal(id: ModalId, close: () => void): SlotToken {
  *  inside it is dropped too — WITHOUT running its handler, since a sub-page
  *  dies with its modal by definition and "go back one level" is meaningless
  *  once the level is gone. */
+/** Open a sheet above the current modal or page. */
+export function openSheet(close: () => void): void {
+    interfaceState.sheetClose = close;
+}
+
+/** Close the topmost nested mobile sheet. */
+export function closeSheet(): boolean {
+    const close = interfaceState.sheetClose;
+    interfaceState.sheetClose = null;
+    close?.();
+    return close !== null;
+}
+
+/** Clear a sheet slot only if this close callback still owns it. */
+export function clearSheetIfOwner(close: () => void): void {
+    if (interfaceState.sheetClose === close) interfaceState.sheetClose = null;
+}
+
 export function closeModal(): void {
+    interfaceState.sheetClose = null;
     // Drop the sub-page slot first: a modal dismissed by any path other than
     // dismissTopmost (backdrop click, onClose, a supersede) would otherwise
     // strand a stale handler that swallows one later Escape.

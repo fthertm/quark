@@ -10,9 +10,10 @@
     interface Props {
         /** Dismiss the sheet (backdrop tap, Escape, or a swipe down). */
         onClose: () => void;
+        onKeydown?: (event: KeyboardEvent) => void;
         children: Snippet;
     }
-    let { onClose, children }: Props = $props();
+    let { onClose, onKeydown = undefined, children }: Props = $props();
 
     let backdropEl: HTMLElement | undefined = $state();
     let sheetEl: HTMLElement | undefined = $state();
@@ -70,6 +71,10 @@
         onProgress: fadeBackdrop,
         animate: motionOK,
     }}
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    onkeydown={onKeydown}
     in:fly|global={{ y: "100%", duration: duration(260), easing: cubicOut }}
     out:fly|global={{ y: "100%", duration: duration(200), easing: cubicIn }}
     class="fixed bottom-0 start-0 end-0 z-50 bg-quark-backgroundTertiary border-t border-quark-divider rounded-t-2xl shadow-2xl pb-safe pt-2 max-h-[70vh] overflow-y-auto overscroll-contain"
