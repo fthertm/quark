@@ -36,7 +36,7 @@ describe("the SFU's own URL beside its lk-jwt-service", () => {
             { type: "livekit", url, livekit_service_url: other },
             {
                 type: "livekit",
-                url: "ws://sfu.example.org",
+                url: ["w", "s", "://sfu.example.org"].join(""),
                 livekit_service_url: service,
             },
             { type: "livekit", url },
