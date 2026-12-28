@@ -44,6 +44,22 @@ const DISCOVERY_TIMEOUT_MS = 8000;
 const PROJECT_URI = "https://quark.fatihertem.com";
 const ANDROID_REDIRECT = `${NATIVE_SCHEME}:/oauth`;
 
+function clearPersistedPendingOAuth(): void {
+    if (typeof localStorage === "undefined") return;
+    try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key === PENDING_KEY || key?.startsWith(`${PENDING_KEY}:`)) {
+                localStorage.removeItem(key);
+            }
+        }
+    } catch {
+        // Storage may be unavailable.
+    }
+}
+
+clearPersistedPendingOAuth();
+
 export interface PendingOAuth {
     state: string;
     codeVerifier: string;
@@ -445,14 +461,14 @@ function savePending(p: PendingOAuth): void {
         const temp = randomState();
         if (!sessionSet(TEMP_SCOPE_KEY, temp)) return;
         try {
-            localStorage.setItem(`${PENDING_KEY}:${temp}`, JSON.stringify(p));
+            sessionStorage.setItem(`${PENDING_KEY}:${temp}`, JSON.stringify(p));
         } catch {
             sessionRemove(TEMP_SCOPE_KEY);
         }
         return;
     }
     try {
-        localStorage.setItem(key, JSON.stringify(p));
+        sessionStorage.setItem(key, JSON.stringify(p));
     } catch {
         // Storage blocked: the callback will be rejected as unknown.
     }
@@ -462,10 +478,14 @@ function savePending(p: PendingOAuth): void {
 export function clearPendingOAuth(userId?: string | null): void {
     try {
         const temp = sessionGet(TEMP_SCOPE_KEY);
+        sessionStorage.removeItem(PENDING_KEY);
+        if (userId) sessionStorage.removeItem(`${PENDING_KEY}:${userId}`);
+        if (temp) sessionStorage.removeItem(`${PENDING_KEY}:${temp}`);
+        sessionStorage.removeItem(TEMP_SCOPE_KEY);
+        // Remove pending attempts written by older versions.
         localStorage.removeItem(PENDING_KEY);
         if (userId) localStorage.removeItem(`${PENDING_KEY}:${userId}`);
         if (temp) localStorage.removeItem(`${PENDING_KEY}:${temp}`);
-        sessionRemove(TEMP_SCOPE_KEY);
     } catch {
         // ignore storage errors
     }
@@ -480,7 +500,7 @@ function readPending(userId?: string | null): PendingOAuth | null {
     try {
         const key = pendingKey(userId);
         if (!key) return null;
-        const raw = localStorage.getItem(key);
+        const raw = sessionStorage.getItem(key);
         if (!raw) return null;
         const p = JSON.parse(raw) as Partial<PendingOAuth> | null;
         if (
