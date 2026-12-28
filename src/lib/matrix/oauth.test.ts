@@ -15,6 +15,7 @@ import {
     hasOAuthParams,
     isPendingOAuthCallback,
     readOAuthCallback,
+    readOAuthCallbackAsync,
     redirectTarget,
     registerOAuthClient,
     registeredRedirectUri,
@@ -469,19 +470,32 @@ describe("beginOAuthLogin", () => {
         expect(
             localStorage.getItem("quark_oauth_pending:@alice:example.org"),
         ).toBeNull();
-        const pending = JSON.parse(
+        const envelope = JSON.parse(
             sessionStorage.getItem("quark_oauth_pending:@alice:example.org")!,
         );
-        expect(pending).toMatchObject({
+        expect(envelope).toMatchObject({
+            v: 1,
             state: url.searchParams.get("state"),
-            clientId: "client-1",
-            issuer: ISSUER,
-            baseUrl: "https://hs.example",
-            redirectUri: url.searchParams.get("redirect_uri"),
-            slidingSync: true,
         });
-        expect(pending.codeVerifier).toHaveLength(96);
-        expect(url.searchParams.get("scope")).toContain(pending.deviceId);
+        expect(envelope.data).not.toContain("client-1");
+        const callback = await readOAuthCallbackAsync(
+            `${window.location.origin}/?state=${url.searchParams.get("state")}&code=test`,
+            "@alice:example.org",
+        );
+        expect(callback?.kind).toBe("ok");
+        if (callback?.kind === "ok") {
+            expect(callback.pending).toMatchObject({
+                clientId: "client-1",
+                issuer: ISSUER,
+                baseUrl: "https://hs.example",
+                redirectUri: url.searchParams.get("redirect_uri"),
+                slidingSync: true,
+            });
+            expect(callback.pending.codeVerifier).toHaveLength(96);
+            expect(url.searchParams.get("scope")).toContain(
+                callback.pending.deviceId,
+            );
+        }
         a.userId = null;
     });
 
