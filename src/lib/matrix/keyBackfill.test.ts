@@ -4,8 +4,22 @@ import { EventEmitter } from "events";
 const h = vi.hoisted(() => ({
     blocked: new Set<string>(),
     scoped: new Map<string, string>(),
+    records: new Map<string, { roomId: string; at: number; users: string[] }>(),
 }));
 
+vi.mock("$lib/utils/roomKeyRecipients", async (original) => ({
+    ...(await original<object>()),
+    loadRoomKeyRecipients: (_user: string, sessionId: string) =>
+        Promise.resolve(h.records.get(sessionId) ?? null),
+    saveRoomKeyRecipients: (
+        _user: string,
+        sessionId: string,
+        record: { roomId: string; at: number; users: string[] },
+    ) => {
+        h.records.set(sessionId, record);
+        return Promise.resolve();
+    },
+}));
 vi.mock("$lib/stores/ignoredUsers.svelte", () => ({
     isUserBlocked: (id: string) => h.blocked.has(id),
 }));
@@ -32,6 +46,7 @@ const ok = {
     requesterJoined: true,
     historyVisibility: "shared",
     ownKey: true,
+    wasRecipient: true,
     deviceAllowed: true,
 };
 
@@ -59,6 +74,7 @@ describe("answerRefusal", () => {
         ["requesterBlocked", true],
         ["requesterJoined", false],
         ["ownKey", false],
+        ["wasRecipient", false],
         ["deviceAllowed", false],
     ] as const)("refuses when %s is %s", (field, value) => {
         expect(answerRefusal({ ...ok, [field]: value })).not.toBeNull();
@@ -175,6 +191,8 @@ function makeClient(opts: {
             ),
         getDeviceVerificationStatus: () =>
             Promise.resolve({ isVerified: () => false, signedByOwner: true }),
+        getUserVerificationStatus: () =>
+            Promise.resolve({ needsUserApproval: false }),
         encryptToDeviceMessages,
         importRoomKeys,
         olmMachine: {
@@ -202,6 +220,7 @@ function makeClient(opts: {
                             sender_key: s.senderKey,
                         })),
                 ),
+            getDevice: async () => undefined,
         },
     };
     const room = opts.room && {
@@ -227,6 +246,12 @@ describe("attachKeyBackfill: answering", () => {
     beforeEach(() => {
         h.blocked.clear();
         h.scoped.clear();
+        h.records.clear();
+        h.records.set("S1", {
+            roomId: "!r",
+            at: 1000,
+            users: ["@alice:x", "@bob:x"],
+        });
     });
 
     const request = (
