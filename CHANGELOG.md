@@ -4,7 +4,24 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.6.3**.
+**Latest release: Quark v0.7.0**.
+
+## v0.7.0
+
+- Make settings switches larger and visible when off on phones
+- Improve phone layouts, touch targets and grouped-list corners
+- Fix Markdown spacing, mention highlighting, image scaling and pinned-message controls
+- Keep accounts signed out after leaving the page and scope OAuth pending attempts
+- Encrypt pending OAuth state in session storage and fix PPMd compression overflow
+- Remove an account's stored data when leaving the device
+- Erase signed-out account vault data and delete old notification pictures on startup
+- Remember room-key recipients and improve encrypted room key backfill
+- Stage shared Android files only from other apps
+- Open Electron call windows only from the app's own page
+- Improve the home landing favicon and stable direct-message avatars
+- Improve push delivery retries and Cloudflare gateway health reporting
+- Keep browser push subscriptions active when signing out of one of multiple accounts
+- Limit push requests and fix Cloudflare VAPID key encoding
 
 ## v0.6.3
 
