@@ -6,6 +6,7 @@ import tailwindcss from "tailwindcss";
 // newer engines take the later declaration, older ones keep the copy.
 const viewportUnitFallback = {
     postcssPlugin: "quark-viewport-unit-fallback",
+    /** @param {import("postcss").Declaration} decl */
     Declaration(decl) {
         if (!/\d[dsl]v[hw]\b/.test(decl.value)) return;
         const fallback = decl.value.replace(/(\d)[dsl]v([hw])\b/g, "$1v$2");

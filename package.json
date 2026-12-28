@@ -94,15 +94,15 @@
         "@capacitor/cli": "^8.3.0",
         "@lofcz/deepfilternet-web": "0.1.0",
         "@matrix-org/matrix-sdk-crypto-wasm": "^19.3.1",
-        "@sveltejs/adapter-auto": "^5.0.0",
-        "@sveltejs/adapter-static": "^3.0.10",
-        "@sveltejs/kit": "^2.21.0",
-        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@sveltejs/adapter-auto": "^10.0.0",
+        "@sveltejs/adapter-static": "^4.0.2",
+        "@sveltejs/kit": "^3.7.0",
+        "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@twemoji/api": "^17.0.2",
         "@types/leaflet": "^1.9.21",
         "@types/qrcode": "^1.5.6",
         "@vitejs/plugin-basic-ssl": "^2.3.0",
-        "@vitejs/plugin-legacy": "^7.2.1",
+        "@vitejs/plugin-legacy": "^8.2.7",
         "@webgpu/types": "0.1.74",
         "autoprefixer": "^10.4.21",
         "chiptune3": "^0.8.9",
@@ -130,12 +130,12 @@
         "qrcode": "^1.5.4",
         "spessasynth_core": "4.3.22",
         "svelte": "^5.60.2",
-        "svelte-check": "^4.2.1",
+        "svelte-check": "^4.8.2",
         "tailwindcss": "^3.4.17",
-        "typescript": "^5.8.2",
+        "typescript": "^6.0.3",
         "unicode-emoji-json": "^0.8.0",
         "uuid": "^11.1.0",
-        "vite": "^7.3.7",
+        "vite": "^8.0.12",
         "vitest": "^4.1.12"
     },
     "type": "module",
@@ -160,8 +160,30 @@
         "@vencord/venmic": "^7.2.3"
     },
     "overrides": {
+        "@capacitor/cli": {
+            "semver": "^7.8.6"
+        },
+        "@electron/get@5.0.0": {
+            "semver": "^7.8.6"
+        },
+        "@electron/universal": {
+            "minimatch": "^11.0.28"
+        },
+        "app-builder-lib": {
+            "minimatch": "^11.0.28",
+            "semver@~7.7.3": "^7.8.6",
+            "tar": "^8.2.3"
+        },
         "cmake-js": {
-            "tar": "^7.5.22"
-        }
+            "semver": "^7.8.6",
+            "tar": "8.2.3"
+        },
+        "electron-updater": {
+            "semver": "^7.8.6"
+        },
+        "simple-update-notifier": {
+            "semver": "^7.8.6"
+        },
+        "tar@7.5.22": "8.2.3"
     }
 }

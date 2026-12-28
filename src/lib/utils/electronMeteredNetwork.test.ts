@@ -11,8 +11,6 @@ const { isMeteredNetwork } = require(
     ),
 );
 
-const noPortal = () => Promise.reject(new Error("no portal"));
-
 describe("isMeteredNetwork", () => {
     it.each([
         ["Fixed\r\n", true],
@@ -27,37 +25,15 @@ describe("isMeteredNetwork", () => {
         );
     });
 
-    it("trusts the portal on Linux without asking NetworkManager", async () => {
+    it("does not probe unsupported Linux desktop builds", async () => {
         const run = vi.fn();
-        const portal = async () => true;
-        expect(await isMeteredNetwork({ platform: "linux", run, portal })).toBe(
-            true,
-        );
+        expect(await isMeteredNetwork({ platform: "linux", run })).toBe(false);
         expect(run).not.toHaveBeenCalled();
-    });
-
-    it.each([
-        ["u 1\n", true],
-        ["u 3\n", true],
-        ["u 0\n", false],
-        ["u 2\n", false],
-        ["u 4\n", false],
-    ])("falls back to NetworkManager: %j", async (out, metered) => {
-        const run = async () => out;
-        expect(
-            await isMeteredNetwork({
-                platform: "linux",
-                run,
-                portal: noPortal,
-            }),
-        ).toBe(metered);
     });
 
     it("counts as unmetered when nothing can tell", async () => {
         const run = () => Promise.reject(new Error("ENOENT"));
         for (const platform of ["win32", "linux", "darwin"])
-            expect(
-                await isMeteredNetwork({ platform, run, portal: noPortal }),
-            ).toBe(false);
+            expect(await isMeteredNetwork({ platform, run })).toBe(false);
     });
 });

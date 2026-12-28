@@ -1,71 +1,68 @@
 name: "Security and Native Code Scans"
 
 on:
-  push:
-    branches: [ "main" ]
+    push:
+        branches: ["main"]
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  semgrep:
-    name: Semgrep (Svelte & Electron)
-    runs-on: ubuntu-latest
-    container:
-      image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Run Semgrep scan
-        env:
-          BASELINE: ${{ github.event.before }}
-        run: |
-          # A force-push can make the event's previous SHA unavailable or unrelated.
-          if [ "$BASELINE" != "0000000000000000000000000000000000000000" ] \
-            && git cat-file -e "${BASELINE}^{commit}" 2>/dev/null \
-            && git merge-base --is-ancestor "$BASELINE" HEAD; then
-            BASELINE_COMMIT="$BASELINE"
-          else
-            if [ "$GITHUB_REF_NAME" = "dev" ]; then
-              BASELINE_REF=origin/main
-            else
-              BASELINE_REF=origin/dev
-            fi
-            BASELINE_COMMIT=$(git merge-base HEAD "$BASELINE_REF")
-          fi
-          semgrep scan --config auto --error --baseline-commit "$BASELINE_COMMIT"
+    semgrep:
+        name: Semgrep (Svelte & Electron)
+        runs-on: ubuntu-latest
+        container:
+            image: semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+            - name: Mark workspace as safe for Git
+              run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            - name: Run Semgrep scan
+              env:
+                  BASELINE: ${{ github.event.before }}
+              run: |
+                  # A force-push can make the event's previous SHA unrelated to HEAD.
+                  if [ "$BASELINE" != "0000000000000000000000000000000000000000" ] \
+                    && git cat-file -e "${BASELINE}^{commit}" 2>/dev/null \
+                    && git merge-base --is-ancestor "$BASELINE" HEAD; then
+                    BASELINE_COMMIT="$BASELINE"
+                  else
+                    BASELINE_COMMIT=$(git rev-parse --verify HEAD^)
+                  fi
+                  semgrep scan --config auto --error --baseline-commit "$BASELINE_COMMIT"
 
-  cppcheck:
-    name: C++ Native Analysis
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Install and run Cppcheck
-        run: |
-          sudo apt-get update && sudo apt-get install -y cppcheck
-          # Keep suppressions limited to the Windows macro and owned callback value.
-          cppcheck --enable=warning,performance,portability --error-exitcode=1 \
-            --suppress=unknownMacro:native/app-audio/quark-app-audio.cpp:313 \
-            --suppress=passedByValue:native/share-capture/obs-hook.cpp:586 \
-            --suppress=passedByValueCallback:native/share-capture/obs-hook.cpp:586 \
-            native/
+    cppcheck:
+        name: C++ Native Analysis
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - name: Install and run Cppcheck
+              run: |
+                  sudo apt-get update && sudo apt-get install -y cppcheck
+                  # Keep suppressions limited to the Windows macro and owned callback value.
+                  cppcheck --enable=warning,performance,portability --error-exitcode=1 \
+                    --suppress=unknownMacro:native/app-audio/quark-app-audio.cpp:313 \
+                    --suppress=passedByValue:native/share-capture/obs-hook.cpp:586 \
+                    --suppress=passedByValueCallback:native/share-capture/obs-hook.cpp:586 \
+                    native/
 
-  osv-scanner:
-    name: Dependency Vulnerability Scan
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - name: Run OSV-Scanner
-        uses: google/osv-scanner-action/osv-scanner-action@98b584ee2ed2da3935ccce10e06739d54cdcd20b # v2.0.0
-        with:
-          scan-args: |-
-            --lockfile=package-lock.json
+    osv-scanner:
+        name: Dependency Vulnerability Scan
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+              with:
+                  persist-credentials: false
+            - name: Run OSV-Scanner
+              uses: google/osv-scanner-action/osv-scanner-action@98b584ee2ed2da3935ccce10e06739d54cdcd20b # v2.0.0
+              with:
+                  scan-args: |-
+                      --lockfile=package-lock.json

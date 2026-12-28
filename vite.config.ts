@@ -1,12 +1,46 @@
-import { sveltekit } from "@sveltejs/kit/vite";
+import adapter from "@sveltejs/adapter-static";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
+import { sveltekit, type Config as SvelteKitConfig } from "@sveltejs/kit/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import legacy from "@vitejs/plugin-legacy";
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
 
+const production = process.env.NODE_ENV === "production";
+
+// CSP permits `*` sources, though SvelteKit's source type omits the wildcard.
+const csp = {
+    mode: "hash",
+    directives: {
+        "default-src": ["self"],
+        "script-src": ["self", "wasm-unsafe-eval", "blob:"],
+        "worker-src": ["self", "blob:"],
+        "style-src": ["self", "unsafe-inline"],
+        "img-src": ["self", "https:", "data:", "blob:"],
+        "media-src": ["*", "data:", "blob:"],
+        "font-src": ["self", "data:"],
+        "connect-src": ["*", "data:", "blob:"],
+        "frame-src": ["*"],
+        "object-src": ["none"],
+        "base-uri": ["self"],
+        "form-action": ["self"],
+    },
+} as unknown as NonNullable<SvelteKitConfig["csp"]>;
+
 const pkg = JSON.parse(
     readFileSync(new URL("./package.json", import.meta.url), "utf-8"),
 );
+
+const svelteKitConfig: SvelteKitConfig = {
+    preprocess: vitePreprocess(),
+    adapter: adapter({
+        fallback: "index.html",
+    }),
+    alias: {
+        $lib: "./src/lib",
+    },
+    ...(production ? { csp } : {}),
+};
 
 export default defineConfig(({ mode }) => ({
     // `npm run dev:https` (--mode https) serves over TLS with a generated
@@ -16,7 +50,7 @@ export default defineConfig(({ mode }) => ({
     // once on the device.
     plugins: [
         ...(mode === "https" ? [basicSsl()] : []),
-        sveltekit(),
+        sveltekit(svelteKitConfig),
         // matrix-js-sdk builds its keyword push-rule regex with a lookbehind,
         // which throws on Safari < 16.4. It's only ever tested for a match
         // (`!!val.match(regex)`), so consuming the boundary is equivalent.
