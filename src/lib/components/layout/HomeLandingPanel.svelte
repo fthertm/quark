@@ -165,7 +165,7 @@
             <div class="flex-1" aria-hidden="true"></div>
             <!-- Quark foreground mark, muted. -->
             <img
-                src="/favicon.svg"
+                src="/favicon_foreground.svg"
                 alt=""
                 class="w-24 h-24 sm:w-32 sm:h-32 text-quark-textMuted opacity-40 shrink-0"
                 aria-hidden="true"
