@@ -80,7 +80,8 @@ import {
     PRIVATE_CACHE_STORAGE,
     PRIVATE_DATA_TYPES,
     PRIVATE_KEY_STATE_STORAGE,
-    PRIVATE_KEY_STORAGE,
+    readPrivateKeyLocal,
+    writePrivateKeyLocal,
 } from "$lib/utils/privateAccountDataStorage";
 import {
     enableKeyStep,
@@ -214,8 +215,11 @@ function localState(userId: string): LocalKeyState {
     return keyConfirmed ? "confirmed" : "unconfirmed";
 }
 
-function storedKeyBytes(userId: string): Uint8Array<ArrayBuffer> | null {
-    return decodeKey(readScoped(PRIVATE_KEY_STORAGE, userId));
+async function storedKeyBytes(
+    userId: string,
+): Promise<Uint8Array<ArrayBuffer> | null> {
+    const stored = await readPrivateKeyLocal(userId);
+    return decodeKey(stored);
 }
 
 function storedKeyConfirmed(userId: string): boolean {
@@ -243,7 +247,7 @@ async function install(
     keyBytes = bytes;
     cryptoKey = key;
     keyConfirmed = confirmed;
-    writeScoped(PRIVATE_KEY_STORAGE, userId, toBase64(bytes));
+    await writePrivateKeyLocal(userId, toBase64(bytes));
     writeScoped(
         PRIVATE_KEY_STATE_STORAGE,
         userId,
@@ -614,7 +618,7 @@ async function bootKey(): Promise<void> {
     if (!userId) return;
     const owner = captureClient();
     if (!keyFor(userId)) {
-        const stored = storedKeyBytes(userId);
+        const stored = await storedKeyBytes(userId);
         if (stored) {
             await install(userId, stored, storedKeyConfirmed(userId));
         } else {
