@@ -3,7 +3,7 @@
 // locked state. Kept free of SDK imports so logout and account removal can
 // clear them without importing the key module (which imports the client).
 
-import { readScoped, removeScoped } from "$lib/utils/scopedStorage";
+import { removeScoped } from "$lib/utils/scopedStorage";
 import { kvDelete, kvGet, kvSet, vaultAvailable } from "$lib/nativeVault";
 
 export const PRIVATE_KEY_STORAGE = "privateAccountData.key";
@@ -19,15 +19,12 @@ export const PRIVATE_DATA_TYPES = [
 export async function readPrivateKeyLocal(
     userId: string,
 ): Promise<string | null> {
-    if (vaultAvailable()) {
-        try {
-            const vaultValue = await kvGet(`${PRIVATE_KEY_STORAGE}:${userId}`);
-            if (vaultValue) return vaultValue;
-        } catch {
-            // Fall through to the legacy local copy below.
-        }
+    if (!vaultAvailable()) return null;
+    try {
+        return await kvGet(`${PRIVATE_KEY_STORAGE}:${userId}`);
+    } catch {
+        return null;
     }
-    return readScoped(PRIVATE_KEY_STORAGE, userId);
 }
 
 export async function writePrivateKeyLocal(
