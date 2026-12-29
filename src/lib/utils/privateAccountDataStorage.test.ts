@@ -44,10 +44,10 @@ describe("private account key local storage", () => {
         await expect(readPrivateKeyLocal("@a:x")).resolves.toBe("encoded-key");
     });
 
-    it("falls back to a legacy localStorage copy only for reads", async () => {
+    it("does not read a legacy clear-text localStorage copy", async () => {
         localStorage.setItem(`${PRIVATE_KEY_STORAGE}:@a:x`, "legacy-key");
 
-        await expect(readPrivateKeyLocal("@a:x")).resolves.toBe("legacy-key");
+        await expect(readPrivateKeyLocal("@a:x")).resolves.toBeNull();
     });
 
     it("clears the key from the native vault and legacy localStorage", async () => {
