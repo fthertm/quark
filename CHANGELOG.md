@@ -4,7 +4,18 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.7.0**.
+**Latest release: Quark v0.8.0**.
+
+## v0.8.0
+
+- Show camera and screen share icons in voice channel call cards
+- Show image captions and custom emoji in Android notifications and reply quotes
+- Improve call cards and camera selection for multi-device voice calls
+- Fix direct call links, message edits, gallery GIFs, unread state, scrolling, and image previews
+- Improve phone switch, sidebar, skeleton, and shared dialog layouts
+- Improve startup and message performance
+- Secure private account data storage and fix Android notification build duplicates
+- Restore release bundle and Android build reliability
 
 ## v0.7.0
 
