@@ -1905,9 +1905,6 @@ public class MatrixMessagingService extends FirebaseMessagingService {
     private static final int IMAGE_MAX_PX = 800;
     private static final int IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 
-    /** Stands in for the text of a picture sent without a caption. */
-    private static final String SENT_IMAGE = "Sent an image";
-
     /**
      * The picture of an m.image / m.sticker, for the notification. A GIF comes
      * back as its first frame (a notification cannot animate). Null on any
@@ -2609,25 +2606,6 @@ public class MatrixMessagingService extends FirebaseMessagingService {
             if (!ids.isEmpty()) extras.putString(LINE_EVENT_ID, ids.get(ids.size() - 1));
             extras.putBoolean(LINE_PLACEHOLDER, true);
             extras.putString(LINE_PLACEHOLDER_IDS, PushTokens.idsToJson(ids));
-        }
-        return line;
-    }
-
-    /**
-     * One line of a conversation notification, stamped with its event. The
-     * extras travel with the line through the notification's own bundle
-     * (androidx writes and reads them in Message.toBundle /
-     * getMessageFromBundle), so the next push can find this event. A captioned
-     * picture has two lines with the same event.
-     */
-    private static NotificationCompat.MessagingStyle.Message messageLine(
-            CharSequence text, long ts, Person author, String eventId) {
-        NotificationCompat.MessagingStyle.Message line =
-            new NotificationCompat.MessagingStyle.Message(text, ts, author);
-        Bundle extras = line.getExtras();
-        if (eventId != null && extras != null) {
-            extras.putString(LINE_EVENT_ID, eventId);
-            extras.putBoolean(LINE_PLACEHOLDER, false);
         }
         return line;
     }
