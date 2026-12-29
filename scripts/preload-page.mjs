@@ -10,7 +10,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const PAGE_ROUTE = "/";
-const GENERATED = ".svelte-kit/generated/client-optimized";
+const GENERATED = ".svelte-kit/generated/build/client-optimized";
 
 const rootDir = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, rootDir), "utf-8");
