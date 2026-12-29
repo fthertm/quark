@@ -19,6 +19,7 @@ export interface PrefetchPlanInput {
     accountKey: string;
     baseUrl: string;
     accessToken: string;
+    userId: string;
     /** The /messages filter, already JSON-encoded. */
     filter: string;
     pageSize: number;

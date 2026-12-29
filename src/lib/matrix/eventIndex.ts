@@ -1974,7 +1974,8 @@ async function sendPrefetchPlan(s: Session): Promise<void> {
     }
     try {
         const accessToken = s.client.getAccessToken();
-        if (!accessToken) return;
+        const userId = s.client.getUserId();
+        if (!accessToken || !userId) return;
         const db = await s.db;
         const rows = (await req(
             db.transaction(CRAWL).objectStore(CRAWL).getAll(),
@@ -1994,6 +1995,7 @@ async function sendPrefetchPlan(s: Session): Promise<void> {
             accountKey: s.dbName,
             baseUrl: s.client.baseUrl,
             accessToken,
+            userId,
             filter: JSON.stringify(
                 mediaFilterDefinition(true, CRAWL_PAGE_SIZE),
             ),
