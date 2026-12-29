@@ -5,6 +5,7 @@ import basicSsl from "@vitejs/plugin-basic-ssl";
 import legacy from "@vitejs/plugin-legacy";
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const production = process.env.NODE_ENV === "production";
 
@@ -33,9 +34,6 @@ const pkg = JSON.parse(
 
 const svelteKitConfig: SvelteKitConfig = {
     preprocess: vitePreprocess(),
-    alias: {
-        $lib: "src/lib",
-    },
     adapter: adapter({
         fallback: "index.html",
     }),
@@ -43,6 +41,11 @@ const svelteKitConfig: SvelteKitConfig = {
 };
 
 export default defineConfig(({ mode }) => ({
+    resolve: {
+        alias: {
+            $lib: fileURLToPath(new URL("./src/lib", import.meta.url)),
+        },
+    },
     // `npm run dev:https` (--mode https) serves over TLS with a generated
     // self-signed cert. Needed for phone/LAN testing of secure-context APIs
     // (geolocation for live location, clipboard, …) — plain-http origins
