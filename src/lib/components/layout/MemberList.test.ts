@@ -56,6 +56,12 @@ vi.mock("$lib/matrix/client", async (importOriginal) => ({
     getUserPowerLevel: (_room: unknown, userId: string) =>
         userId === members[0].userId ? 100 : 0,
     mxcToHttp: () => null,
+    getRoomPowerLevels: () => ({ kick: 50, ban: 50, state_default: 0 }),
+    getMyPowerLevel: () => 100,
+    canInviteToRoom: () => true,
+    kickUser: vi.fn().mockResolvedValue(undefined),
+    leaveRoom: vi.fn().mockResolvedValue(undefined),
+    banUser: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("$lib/stores/presence.svelte", async (importOriginal) => ({

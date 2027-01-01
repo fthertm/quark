@@ -1555,6 +1555,17 @@ export const en = {
     "memberList.moderators": "Moderators: {length}",
     "memberList.defaultRoleMember": "Member",
     "memberList.roleSection": "{name}: {length}",
+    "memberList.search": "Filter members...",
+    "memberList.online": "Online",
+    "memberList.offline": "Offline",
+    "memberList.dm": "Direct Message",
+    "memberList.call": "Call",
+    "memberList.kick": "Kick",
+    "memberList.ban": "Ban",
+    "memberList.customStatus": "Custom status",
+    "memberList.activity": "Activity",
+    "memberList.collapse": "Collapse",
+    "memberList.expand": "Expand",
 
     // src/lib/components/messages/MessageActionsSheet.svelte
     "messageActionsSheet.thisMessage": "{label} this message?",

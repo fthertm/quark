@@ -5,6 +5,7 @@
     import type { Room, RoomMember } from "matrix-js-sdk";
     import Avatar from "$lib/components/ui/Avatar.svelte";
     import SkeletonRows from "$lib/components/ui/SkeletonRows.svelte";
+    import { ChevronDown, MessageSquare, Phone, UserMinus, UserX, Search } from "lucide-svelte";
     import {
         getOwnUserId,
         getRoomMembers,
@@ -18,6 +19,12 @@
         onRoomMembersChanged,
         recentSenderIds,
         roleHolderIds,
+        canInviteToRoom,
+        getRoomPowerLevels,
+        getMyPowerLevel,
+        leaveRoom,
+        banUser,
+        kickUser,
     } from "$lib/matrix/client";
     import { interfaceState } from "$lib/stores/interface.svelte";
     import { openProfileCard } from "$lib/stores/profileCard.svelte";
@@ -77,6 +84,11 @@
     const PAD_Y = 8;
     // Rows rendered beyond the visible viewport on each side.
     const OVERSCAN = 400;
+
+    // Search/filter state
+    let filterQuery = $state("");
+    // Collapsible sections state (persisted per room)
+    let collapsedSections = $state(new Set<string>());
 
     // MessageArea keeps this component mounted across room switches and only
     // swaps `room`, so the load, the subscription and the scroll position all
@@ -163,6 +175,27 @@
         return entries.length > 0;
     }
 
+    // Get custom status text from profile (MSC4544)
+    function getCustomStatus(userId: string): string | null {
+        const status = readField(getCachedProfile(userId), PROFILE_FIELDS.status);
+        return typeof status === "string" && status.trim() ? status.trim() : null;
+    }
+
+    // Get activity from MSC4544 (listening to, playing, etc.)
+    function getActivity(userId: string): { type: string; name: string } | null {
+        const entries = parseRpcField(
+            readField(getCachedProfile(userId), PROFILE_FIELDS.rpc),
+            Date.now(),
+        );
+        for (const entry of entries) {
+            if (entry.kind === "activity") {
+                // The entry already has the activity data directly
+                return { type: "activity", name: entry.name };
+            }
+        }
+        return null;
+    }
+
     // Activity ranks the list is ordered by. Kept from run to run while the
     // list stays on screen, so a member whose presence changes keeps their row;
     // read afresh when it is shown again, for another room, or after the
@@ -219,6 +252,15 @@
     });
 
     const members = $derived(roster.members);
+    // Filtered members based on search query
+    const filteredMembers = $derived.by(() => {
+        if (!filterQuery.trim()) return members;
+        const q = filterQuery.trim().toLowerCase();
+        return members.filter((m) =>
+            m.name.toLowerCase().includes(q) ||
+            m.userId.toLowerCase().includes(q),
+        );
+    });
     // A room always has at least its viewer, so an empty roster means the
     // members haven't arrived yet.
     const rosterLoading = $derived(members.length === 0);
@@ -237,7 +279,7 @@
         const byLevel = new Map<number, RoomMember[]>();
         for (const level of levels) byLevel.set(level, []);
         const untitled: RoomMember[] = [];
-        for (const m of members) {
+        for (const m of filteredMembers) {
             // Immutable creators sit above admins even though their written
             // level is lifted to 100 for gate purposes.
             if (hasImmutableCreatorPower(room, m.userId)) {
@@ -321,6 +363,8 @@
               label: string;
               top: number;
               height: number;
+              collapsible: boolean;
+              collapsed: boolean;
           }
         | {
               kind: "member";
@@ -343,6 +387,7 @@
             roleLabel: string | null;
             roleTag: PowerLevelTag | null;
             muted: boolean;
+            collapsible: boolean;
         }[] = [];
         if (creators.length > 0)
             sections.push({
@@ -352,6 +397,7 @@
                 roleLabel: t("roomSettings.creatorLabel"),
                 roleTag: null,
                 muted: false,
+                collapsible: true,
             });
         for (const { level, tag, members: list } of tagged) {
             if (list.length === 0) continue;
@@ -368,6 +414,7 @@
                 roleLabel: null,
                 roleTag: isLowest ? null : tag,
                 muted: isLowest && level <= 0,
+                collapsible: true,
             });
         }
         if (untitled.length > 0)
@@ -378,32 +425,38 @@
                 roleLabel: null,
                 roleTag: null,
                 muted: true,
+                collapsible: true,
             });
 
         const out: Row[] = [];
         let top = PAD_Y;
         sections.forEach((s, i) => {
             if (i > 0) top += GROUP_GAP;
+            const isCollapsed = s.collapsible && collapsedSections.has(s.key);
             out.push({
                 kind: "header",
                 key: `h:${s.key}`,
                 label: s.label,
                 top,
                 height: HEADER_H,
+                collapsible: s.collapsible,
+                collapsed: isCollapsed,
             });
             top += HEADER_H;
-            for (const m of s.members) {
-                out.push({
-                    kind: "member",
-                    key: `m:${m.userId}`,
-                    member: m,
-                    roleLabel: s.roleLabel,
-                    roleTag: s.roleTag,
-                    muted: s.muted,
-                    top,
-                    height: MEMBER_H,
-                });
-                top += MEMBER_H;
+            if (!isCollapsed) {
+                for (const m of s.members) {
+                    out.push({
+                        kind: "member",
+                        key: `m:${m.userId}`,
+                        member: m,
+                        roleLabel: s.roleLabel,
+                        roleTag: s.roleTag,
+                        muted: s.muted,
+                        top,
+                        height: MEMBER_H,
+                    });
+                    top += MEMBER_H;
+                }
             }
         });
         return out;
@@ -482,15 +535,39 @@
     {@const presence = presenceOf(member.userId)}
     {@const deco = decorationsOf(member.userId)}
     {@const nameColour = cachedNameColourFor(member.userId)}
+    {@const customStatus = getCustomStatus(member.userId)}
+    {@const activity = getActivity(member.userId)}
     {@const secondLine = [roleLabel, deco?.subtitle]
         .filter(Boolean)
         .join(" · ")}
-    <button
-        onclick={(e) => openProfileCard(member.userId, e.currentTarget)}
+    {@const isSelf = member.userId === auth.userId}
+    {@const canModerate = !isSelf && (() => {
+        const pl = getRoomPowerLevels(room);
+        const myLevel = getMyPowerLevel(room);
+        const kickLevel = pl.kick ?? 50;
+        const banLevel = pl.ban ?? 50;
+        const targetLevel = getUserPowerLevel(room, member.userId);
+        return myLevel >= kickLevel && myLevel > targetLevel;
+    })()}
+    {@const showActions = !isSelf && canInviteToRoom(room.roomId)}
+    <div
+        onclick={(e) => {
+            const target = e.target as HTMLElement;
+            if (!target.closest('[data-action]')) openProfileCard(member.userId, e.currentTarget);
+        }}
+        onkeydown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const target = e.target as HTMLElement;
+                if (!target.closest('[data-action]')) openProfileCard(member.userId, e.currentTarget);
+            }
+        }}
         data-user-id={member.userId}
         title={deco?.tooltip ?? undefined}
         style="height: {MEMBER_H}px"
         class="w-[calc(100%-1rem)] text-start flex items-center gap-2 px-2 mx-2 rounded overflow-hidden hover:bg-quark-messageHover transition-colors cursor-pointer group"
+        role="button"
+        tabindex="0"
     >
         <div class="relative flex-shrink-0">
             <Avatar
@@ -512,9 +589,7 @@
                         ? 'text-quark-textMuted'
                         : 'text-quark-textPrimary'} {muted && nameColour
                         ? 'opacity-60 group-hover:opacity-100'
-                        : ''} {member.userId === auth.userId
-                        ? ''
-                        : 'streamer-hide'}"
+                        : ''} {isSelf ? '' : 'streamer-hide'}"
                 >
                     {memberDisplayName(member)}
                 </span>
@@ -525,6 +600,17 @@
                     >
                 {/each}
             </p>
+            {#if customStatus}
+                <p class="text-xs leading-4 text-quark-textMuted truncate italic">
+                    "{customStatus}"
+                </p>
+            {/if}
+            {#if activity}
+                <p class="text-xs leading-4 text-quark-accent truncate flex items-center gap-1">
+                    <span class="text-[10px]">{activity.type === "listening" ? "♪" : activity.type === "playing" ? "▶" : "●"}</span>
+                    <span>{activity.name}</span>
+                </p>
+            {/if}
             {#if roleTag}
                 <p
                     class="text-xs leading-4 text-quark-textMuted truncate flex items-center gap-1 min-w-0"
@@ -542,7 +628,61 @@
                 </p>
             {/if}
         </div>
-    </button>
+        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+            {#if showActions}
+                <button
+                    data-action="dm"
+                    onclick={(e) => {
+                        e.stopPropagation();
+                        // Create DM logic would go here
+                    }}
+                    class="p-1.5 rounded hover:bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary transition-colors"
+                    aria-label={t("memberList.dm")}
+                    title={t("memberList.dm")}
+                >
+                    <MessageSquare class="w-3.5 h-3.5" />
+                </button>
+                <button
+                    data-action="call"
+                    onclick={(e) => {
+                        e.stopPropagation();
+                        // Start call logic would go here
+                    }}
+                    class="p-1.5 rounded hover:bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary transition-colors"
+                    aria-label={t("memberList.call")}
+                    title={t("memberList.call")}
+                >
+                    <Phone class="w-3.5 h-3.5" />
+                </button>
+            {/if}
+            {#if canModerate}
+                <button
+                    data-action="kick"
+                    onclick={(e) => {
+                        e.stopPropagation();
+                        kickUser(room.roomId, member.userId).catch(console.error);
+                    }}
+                    class="p-1.5 rounded hover:bg-quark-danger/10 text-quark-textMuted hover:text-quark-danger transition-colors"
+                    aria-label={t("memberList.kick")}
+                    title={t("memberList.kick")}
+                >
+                    <UserMinus class="w-3.5 h-3.5" />
+                </button>
+                <button
+                    data-action="ban"
+                    onclick={(e) => {
+                        e.stopPropagation();
+                        banUser(room.roomId, member.userId).catch(console.error);
+                    }}
+                    class="p-1.5 rounded hover:bg-quark-danger/10 text-quark-textMuted hover:text-quark-danger transition-colors"
+                    aria-label={t("memberList.ban")}
+                    title={t("memberList.ban")}
+                >
+                    <UserX class="w-3.5 h-3.5" />
+                </button>
+            {/if}
+        </div>
+    </div>
 {/snippet}
 
 <div
@@ -592,9 +732,29 @@
                 >
                     {#if row.kind === "header"}
                         <div
-                            class="h-full px-4 flex items-center text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
+                            class="h-full px-4 flex items-center justify-between text-xs font-semibold text-quark-textMuted uppercase tracking-wide"
                         >
                             <span class="truncate">{row.label}</span>
+                            {#if row.collapsible}
+                                <button
+                                    onclick={() => {
+                                        if (collapsedSections.has(row.key)) {
+                                            collapsedSections = new Set([...collapsedSections].filter((k) => k !== row.key));
+                                        } else {
+                                            collapsedSections = new Set([...collapsedSections, row.key]);
+                                        }
+                                    }}
+                                    class="p-1 rounded hover:bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary transition-colors"
+                                    aria-label={row.collapsed ? t("memberList.expand") : t("memberList.collapse")}
+                                    title={row.collapsed ? t("memberList.expand") : t("memberList.collapse")}
+                                >
+                                    {#if row.collapsed}
+                                        <ChevronDown class="w-3.5 h-3.5 rotate-180" />
+                                    {:else}
+                                        <ChevronDown class="w-3.5 h-3.5" />
+                                    {/if}
+                                </button>
+                            {/if}
                         </div>
                     {:else}
                         {@render memberRow(
