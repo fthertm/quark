@@ -3,3 +3,4 @@ static/
 scripts/fastenhancer/target/
 android/app/src/main/assets/shell-hash.json
 src/lib/data/emojiSheets.json
+.agents/
