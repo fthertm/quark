@@ -99,6 +99,8 @@ export type ModalId =
     // Ctrl+K quick switcher and the Ctrl+/ shortcut list (AppShell).
     | "quick-switcher"
     | "keyboard-shortcuts"
+    // Starred messages panel (SpaceSidebar star button).
+    | "starred-messages"
     // Call connection stats (CallStatsPanel, opened from VoiceCallPanel).
     | "call-stats"
     // Every version of an edited message (EditHistoryDialog, MessageItem).

@@ -15,6 +15,7 @@ import {
     Pin,
     Reply,
     Smile,
+    Star,
     Trash2,
     Users,
 } from "lucide-svelte";
@@ -38,4 +39,5 @@ export const MESSAGE_ACTION_ICONS: Record<MessageActionKey, ActionIcon> = {
     report: Flag,
     redact: Eraser,
     delete: Trash2,
+    star: Star,
 };

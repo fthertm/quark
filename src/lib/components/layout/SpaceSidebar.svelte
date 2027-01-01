@@ -87,6 +87,7 @@
         type LiveShareInfo,
         type SpaceVoiceSummary,
         type VoiceRoomInput,
+        EMPTY,
     } from "$lib/utils/spaceVoice";
     import type { RoomFollowUp } from "$lib/utils/roomCreationOutcome";
 
@@ -1577,22 +1578,9 @@
         class="group relative w-12 h-12 flex items-center justify-center transition-all duration-200 flex-shrink-0 hover:bg-quark-messageHover rounded-xl"
         aria-label={t("starredMessages.title")}
         onpointerenter={(e) =>
-            onIconPointerEnter(e, t("starredMessages.title"), () => ({
-                unread: false,
-                highlight: false,
-                loud: false,
-                mentions: 0,
-                pings: [],
-            }))}
+            onIconPointerEnter(e, t("starredMessages.title"), () => EMPTY)}
         onpointerleave={hideHoverCard}
-        onfocus={(e) =>
-            onIconFocus(e, t("starredMessages.title"), () => ({
-                unread: false,
-                highlight: false,
-                loud: false,
-                mentions: 0,
-                pings: [],
-            }))}
+        onfocus={(e) => onIconFocus(e, t("starredMessages.title"), () => EMPTY)}
         onblur={hideHoverCard}
     >
         <svg

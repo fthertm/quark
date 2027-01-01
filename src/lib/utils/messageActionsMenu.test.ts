@@ -19,6 +19,8 @@ const NONE: MessageActionContext = {
     canReport: false,
     canRedact: false,
     canDelete: false,
+    canStar: false,
+    isStarred: false,
 };
 
 const keys = (ctx: MessageActionContext) =>
@@ -74,6 +76,8 @@ describe("messageActionsMenu", () => {
                 hasLink: true,
                 canReport: true,
                 canRedact: true,
+                canStar: true,
+                isStarred: false,
             }),
         ).toEqual(["copy-link", "report", "redact"]);
     });
@@ -95,6 +99,8 @@ describe("messageActionsMenu", () => {
                 canReport: true,
                 canRedact: true,
                 canDelete: true,
+                canStar: true,
+                isStarred: false,
             }),
         ).toEqual([
             "react",
@@ -119,11 +125,18 @@ describe("messageActionsMenu", () => {
                 hasLink: true,
                 canMarkUnread: true,
                 canViewSource: true,
+                canStar: true,
+                isStarred: false,
             }),
         ).toEqual(["copy-link", "mark-unread", "view-source"]);
-        expect(messageActionsMenu({ ...NONE, canMarkUnread: true })[0]).toEqual(
-            { key: "mark-unread", label: "Mark as unread" },
-        );
+        expect(
+            messageActionsMenu({
+                ...NONE,
+                canMarkUnread: true,
+                canStar: false,
+                isStarred: false,
+            })[0],
+        ).toEqual({ key: "mark-unread", label: "Mark as unread" });
     });
 
     it("view reactions is offered only when there are reactions", () => {
