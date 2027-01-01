@@ -4,7 +4,40 @@ Human-readable release notes. The `## v<version>` section for the released versi
 the GitHub release body automatically (see `.github/workflows/release.yml`); the auto-generated
 commit list is appended below it.
 
-**Latest release: Quark v0.8.0**.
+**Latest release: Quark v0.9.0**.
+
+## v0.9.0
+
+### Push
+
+- Simplify push to FCM (Android) + Web Push (PWA) via Cloudflare Worker only
+- Remove UnifiedPush (ntfy/NextPush), Sygnal gateway, iOS sideload push (Bark/ntfy/PWA)
+- Update NotificationSettings: FCM status, Web Push enable/disable, remove UnifiedPush/ios selectors
+- Update DebugSettings/PushDiagnostics: show gateway URL, pusher status per platform
+- Move deep link parsing to platform-agnostic `src/lib/utils/deepLink.ts`
+
+### UI/UX
+
+- Add compact link previews
+- Add disappearing messages (MSC3026) with server support detection
+- Add rich text composer toggle
+- Add starred messages
+- Add mobile formatting toolbar (mobile messaging parity)
+- Add Enter key sends message (mobile parity)
+- Add mobile messaging parity: swipe right to reply, double-tap to react
+- Add thread presentation, reply preview, username click, emote size, caption position settings
+- Overhaul MemberList with search, collapsible sections, rich presence, inline actions
+- Message spacing, media gallery, nested spaces, i18n
+
+### Sync & Reliability
+
+- Add sliding sync stuck monitor for incognito tab restore
+- CI: add GitHub Actions workflow for check, lint, test on push
+
+### Config
+
+- Update domain from quark to chat
+- Sync dependencies and workspace settings
 
 ## v0.8.0
 
