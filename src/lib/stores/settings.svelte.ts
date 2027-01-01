@@ -344,6 +344,20 @@ export type TimelineEmoteSize = "default" | "20" | "24" | "32" | "48" | "64";
 /** Where media captions are shown. */
 export type CaptionPosition = "above" | "below" | "inline" | "hidden";
 
+/** Swipe gesture action on message row (mobile). WhatsApp: swipe right = reply. */
+export type MessageSwipeAction = "none" | "reply";
+
+/** Double-tap gesture action on message row (mobile). WhatsApp: double-tap = react (❤️). */
+export type MessageDoubleTapAction = "none" | "react";
+
+function normalizeMessageSwipeAction(v: string | null): MessageSwipeAction {
+    return v === "none" ? "none" : "reply";
+}
+
+function normalizeMessageDoubleTapAction(v: string | null): MessageDoubleTapAction {
+    return v === "none" ? "none" : "react";
+}
+
 function normalizeThreadPresentation(v: string | null): ThreadPresentation {
     return v === "panel" ? "panel" : "timeline";
 }
@@ -586,6 +600,20 @@ export const settingsState = $state({
     captionPosition: normalizeCaptionPosition(
         readAccountString("captionPosition") ??
             appearance.captionPosition ??
+            null,
+    ),
+    /** Swipe gesture action on message row (mobile). Default "reply" (WhatsApp-style).
+     *  Rides customization sync. */
+    messageSwipeAction: normalizeMessageSwipeAction(
+        readAccountString("messageSwipeAction") ??
+            appearance.messageSwipeAction ??
+            null,
+    ),
+    /** Double-tap gesture action on message row (mobile). Default "react" (WhatsApp/Telegram-style).
+     *  Rides customization sync. */
+    messageDoubleTapAction: normalizeMessageDoubleTapAction(
+        readAccountString("messageDoubleTapAction") ??
+            appearance.messageDoubleTapAction ??
             null,
     ),
     /** Yellow highlight on mentions, replies and highlight-rule matches in the
@@ -1787,6 +1815,18 @@ export function setTimelineEmoteSize(value: TimelineEmoteSize): void {
 export function setCaptionPosition(value: CaptionPosition): void {
     settingsState.captionPosition = value;
     writeAccountString("captionPosition", value);
+    customizationChanged();
+}
+
+export function setMessageSwipeAction(value: MessageSwipeAction): void {
+    settingsState.messageSwipeAction = value;
+    writeAccountString("messageSwipeAction", value);
+    customizationChanged();
+}
+
+export function setMessageDoubleTapAction(value: MessageDoubleTapAction): void {
+    settingsState.messageDoubleTapAction = value;
+    writeAccountString("messageDoubleTapAction", value);
     customizationChanged();
 }
 

@@ -23,12 +23,16 @@
         setUsernameClickAction,
         setTimelineEmoteSize,
         setCaptionPosition,
+        setMessageSwipeAction,
+        setMessageDoubleTapAction,
         type RoomListStyle,
         type ThreadPresentation,
         type ReplyPreviewStyle,
         type UsernameClickAction,
         type TimelineEmoteSize,
         type CaptionPosition,
+        type MessageSwipeAction,
+        type MessageDoubleTapAction,
         settingsState,
     } from "$lib/stores/settings.svelte";
     import {
@@ -131,6 +135,22 @@
         { value: "below", label: t("appearanceSettings.captionBelow") },
         { value: "inline", label: t("appearanceSettings.captionInline") },
         { value: "hidden", label: t("appearanceSettings.captionHidden") },
+    ];
+
+    const messageSwipeActionOptions: Array<{
+        value: MessageSwipeAction;
+        label: string;
+    }> = [
+        { value: "reply", label: t("appearanceSettings.messageSwipeReply") },
+        { value: "none", label: t("appearanceSettings.messageSwipeNone") },
+    ];
+
+    const messageDoubleTapActionOptions: Array<{
+        value: MessageDoubleTapAction;
+        label: string;
+    }> = [
+        { value: "react", label: t("appearanceSettings.messageDoubleTapReact") },
+        { value: "none", label: t("appearanceSettings.messageDoubleTapNone") },
     ];
 
     let customDraft = $state(settingsState.customDatePattern);
@@ -342,6 +362,44 @@
                 options={captionPositionOptions}
                 onChange={setCaptionPosition}
                 ariaLabel={t("appearanceSettings.captionPosition")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-message-swipe-action"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.messageSwipeAction")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.messageSwipeActionDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.messageSwipeAction}
+                options={messageSwipeActionOptions}
+                onChange={setMessageSwipeAction}
+                ariaLabel={t("appearanceSettings.messageSwipeAction")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-message-double-tap-action"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.messageDoubleTapAction")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.messageDoubleTapActionDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.messageDoubleTapAction}
+                options={messageDoubleTapActionOptions}
+                onChange={setMessageDoubleTapAction}
+                ariaLabel={t("appearanceSettings.messageDoubleTapAction")}
             />
         </div>
         <div

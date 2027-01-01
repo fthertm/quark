@@ -276,6 +276,16 @@ export const en = {
     "appearanceSettings.captionBelow": "Below media",
     "appearanceSettings.captionInline": "Inline (after media)",
     "appearanceSettings.captionHidden": "Hidden",
+    "appearanceSettings.messageSwipeAction": "Swipe right on message",
+    "appearanceSettings.messageSwipeActionDesc":
+        "Action when swiping right on a message. WhatsApp-style: swipe to reply.",
+    "appearanceSettings.messageSwipeReply": "Reply",
+    "appearanceSettings.messageSwipeNone": "None",
+    "appearanceSettings.messageDoubleTapAction": "Double-tap message",
+    "appearanceSettings.messageDoubleTapActionDesc":
+        "Action when double-tapping a message. WhatsApp-style: double-tap to react with ❤️.",
+    "appearanceSettings.messageDoubleTapReact": "React (❤️)",
+    "appearanceSettings.messageDoubleTapNone": "None",
     "appearanceSettings.highlightMentions": "Highlight mentions",
     "appearanceSettings.highlightMentionsDesc":
         "Show a yellow highlight on messages that mention you, reply to you or match your highlight rules. Turn off to hide the highlight completely.",

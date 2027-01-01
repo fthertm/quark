@@ -277,6 +277,16 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.captionBelow": "Medyanın altında",
     "appearanceSettings.captionInline": "Satır içi (medya sonrası)",
     "appearanceSettings.captionHidden": "Gizli",
+    "appearanceSettings.messageSwipeAction": "Mesajda sağa kaydır",
+    "appearanceSettings.messageSwipeActionDesc":
+        "Bir mesajda sağa kaydırıldığında yapılacak işlem. WhatsApp tarzı: yanıtlamak için kaydır.",
+    "appearanceSettings.messageSwipeReply": "Yanıtla",
+    "appearanceSettings.messageSwipeNone": "Yok",
+    "appearanceSettings.messageDoubleTapAction": "Mesaja çift dokun",
+    "appearanceSettings.messageDoubleTapActionDesc":
+        "Bir mesaja çift dokunulduğunda yapılacak işlem. WhatsApp tarzı: çift dokunarak ❤️ tepkisi ver.",
+    "appearanceSettings.messageDoubleTapReact": "Tepki ver (❤️)",
+    "appearanceSettings.messageDoubleTapNone": "Yok",
     "appearanceSettings.highlightMentions": "Bahsetmeleri vurgula",
     "appearanceSettings.highlightMentionsDesc":
         "Sendan bahseden, sana yanıt veren veya vurgulama kurallarına uyan mesajlarda sarı vurgu göster. Vurguyu tamamen gizlemek için kapat.",

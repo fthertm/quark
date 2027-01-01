@@ -32,6 +32,8 @@ export interface AppearanceDefaults {
     usernameClickAction?: "mention" | "profile";
     timelineEmoteSize?: "default" | "20" | "24" | "32" | "48" | "64";
     captionPosition?: "above" | "below" | "inline" | "hidden";
+    messageSwipeAction?: "none" | "reply";
+    messageDoubleTapAction?: "none" | "react";
 }
 
 /** config.json key -> setting, for the on/off settings. */
@@ -119,6 +121,8 @@ export function parseAppearanceDefaults(raw: unknown): AppearanceDefaults {
             "inline",
             "hidden",
         ]),
+        messageSwipeAction: oneOf(r.message_swipe_action, ["none", "reply"]),
+        messageDoubleTapAction: oneOf(r.message_double_tap_action, ["none", "react"]),
     };
     for (const [key, setting] of Object.entries(BOOLEAN_KEYS)) {
         const value = r[key];
