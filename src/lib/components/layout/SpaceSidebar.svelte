@@ -458,6 +458,32 @@
 
     let contextMenu = $state<ContextMenu | null>(null);
     let expandedFolders = $state(new Set<string>());
+    let expandedSubspaces = $state(new Set<string>());
+
+    // Persist expanded subspaces to localStorage
+    const EXPANDED_SUBSPACES_KEY = "spaceSidebar.expandedSubspaces";
+    $effect(() => {
+        try {
+            localStorage.setItem(
+                EXPANDED_SUBSPACES_KEY,
+                JSON.stringify([...expandedSubspaces]),
+            );
+        } catch {
+            // ignore
+        }
+    });
+
+    // Load expanded subspaces on init
+    $effect(() => {
+        try {
+            const stored = localStorage.getItem(EXPANDED_SUBSPACES_KEY);
+            if (stored) {
+                expandedSubspaces = new Set(JSON.parse(stored));
+            }
+        } catch {
+            // ignore
+        }
+    });
     let colorPicker = $state<{ folderId: string } | null>(null);
 
     // HSV color picker state
@@ -548,9 +574,11 @@
     }
 
     // Drag state
-    let dragState = $state<{ id: string; fromFolderId: string | null } | null>(
-        null,
-    );
+    let dragState = $state<
+        | { id: string; fromFolderId: string | null; kind: "space" }
+        | { id: string; roomId: string; kind: "room" }
+        | null
+    >(null);
     // id = root item id or folder-space id, position = where to drop relative to it
     let dropTarget = $state<{
         id: string;
@@ -619,6 +647,19 @@
         return map;
     });
 
+    // Get nested (child) spaces of a space that are joined
+    function getNestedChildSpaces(spaceId: string): Room[] {
+        const childIds = getSpaceChildIds(spaceId);
+        const nested: Room[] = [];
+        for (const id of childIds) {
+            const child = getRoom(id);
+            if (child?.isSpaceRoom() && child.getMyMembership() === "join") {
+                nested.push(child);
+            }
+        }
+        return nested;
+    }
+
     function getLayout(): SpaceLayout {
         // Include root items that render but aren't persisted in `order` yet
         // (e.g. newly joined spaces), so indexOf never returns -1
@@ -653,6 +694,7 @@
 
     function isDraggingSpace(): boolean {
         if (!dragState) return false;
+        if (dragState.kind !== "space") return false;
         if (dragState.fromFolderId !== null) return true;
         return !roomsState.spaceLayout.folders[dragState.id];
     }
@@ -675,8 +717,17 @@
         id: string,
         fromFolderId: string | null,
     ) {
-        dragState = { id, fromFolderId };
+        dragState = { id, fromFolderId, kind: "space" };
         e.dataTransfer!.effectAllowed = "move";
+    }
+
+    function onRoomDragStart(
+        e: DragEvent,
+        roomId: string,
+    ) {
+        dragState = { id: roomId, roomId, kind: "room" };
+        e.dataTransfer!.effectAllowed = "move";
+        e.dataTransfer!.setData("application/x-quark-room-id", roomId);
     }
 
     function onRootItemDragOver(
@@ -695,6 +746,9 @@
         ) {
             // Space onto space/folder: 3-zone (middle = merge/into)
             position = calcPos(e, "three");
+        } else if (dragState.kind === "room") {
+            // Room onto space: always "into" (add to space)
+            position = "into";
         } else {
             // Folder onto anything: 2-zone (reorder only)
             position = calcPos(e, "two");
@@ -742,6 +796,23 @@
 
     function performDrop() {
         if (!dragState) {
+            onDragEnd();
+            return;
+        }
+
+        // Handle room drop onto space
+        if (dragState.kind === "room") {
+            if (!dropTarget || dropTarget.position !== "into") {
+                onDragEnd();
+                return;
+            }
+            const roomId = dragState.roomId;
+            const spaceId = dropTarget.id;
+            // Add room to space
+            addRoomToSpace(spaceId, roomId).catch((err) => {
+                console.error("[spaceSidebar] Failed to add room to space:", err);
+                showErrorToast(t("spaceSidebar.somethingWentWrong"));
+            });
             onDragEnd();
             return;
         }
@@ -1275,7 +1346,7 @@
             touchGhostId = id;
             touchGhostX = touchStartX;
             touchGhostY = touchStartY;
-            dragState = { id, fromFolderId };
+            dragState = { id, fromFolderId, kind: "space" };
             navigator.vibrate?.(30);
         }, 300);
 
@@ -1592,6 +1663,13 @@
                 draggable="true"
                 ondragstart={(e) => onDragStart(e, item.space.roomId, null)}
                 ondragover={(e) => onRootItemDragOver(e, item.id, "space")}
+                ondrop={(e) => {
+                    e.preventDefault();
+                    if (dragState?.kind === "room") {
+                        dropTarget = { id: item.id, position: "into" };
+                        performDrop();
+                    }
+                }}
                 ondragend={onDragEnd}
                 ontouchstart={(e) =>
                     onItemTouchStart(e, item.space.roomId, null, (x, y) =>
@@ -1622,17 +1700,56 @@
                     )}
                 onblur={hideHoverCard}
             >
-                <Avatar
-                    src={avatarSrc}
-                    name={item.space.name || "?"}
-                    size={48}
-                    rounded="none"
-                    class="{isActive
-                        ? 'rounded-xl'
-                        : isMergeTarget
-                          ? 'rounded-xl'
-                          : 'rounded-2xl group-hover:rounded-xl'} transition-all duration-200"
-                />
+                <div class="relative w-full h-full">
+                    <Avatar
+                        src={avatarSrc}
+                        name={item.space.name || "?"}
+                        size={48}
+                        rounded="none"
+                        class="{isActive
+                            ? 'rounded-xl'
+                            : isMergeTarget
+                              ? 'rounded-xl'
+                              : 'rounded-2xl group-hover:rounded-xl'} transition-all duration-200"
+                    />
+                    {#if getNestedChildSpaces(item.space.roomId).length > 0}
+                        <div
+                            onclick={(e) => {
+                                e.stopPropagation();
+                                if (expandedSubspaces.has(item.space.roomId)) {
+                                    expandedSubspaces = new Set([...expandedSubspaces].filter((id) => id !== item.space.roomId));
+                                } else {
+                                    expandedSubspaces = new Set([...expandedSubspaces, item.space.roomId]);
+                                }
+                            }}
+                            class="absolute end-1 top-1 p-1 rounded-full bg-quark-backgroundTertiary/80 text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundSecondary transition-colors group-focus-within:opacity-100 opacity-0 cursor-pointer"
+                            aria-label={expandedSubspaces.has(item.space.roomId)
+                                ? t("spaceSidebar.collapseSubspaces")
+                                : t("spaceSidebar.expandSubspaces")}
+                            title={expandedSubspaces.has(item.space.roomId)
+                                ? t("spaceSidebar.collapseSubspaces")
+                                : t("spaceSidebar.expandSubspaces")}
+                            role="button"
+                            tabindex="0"
+                            onkeydown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    if (expandedSubspaces.has(item.space.roomId)) {
+                                        expandedSubspaces = new Set([...expandedSubspaces].filter((id) => id !== item.space.roomId));
+                                    } else {
+                                        expandedSubspaces = new Set([...expandedSubspaces, item.space.roomId]);
+                                    }
+                                }
+                            }}
+                        >
+                    >
+                        {#if expandedSubspaces.has(item.space.roomId)}
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+                        {:else}
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                        {/if}
+                    </div>
+                {/if}
                 {@render voiceBadge(spaceVoice, false)}
                 {#if spaceNotifs.mentions > 0}
                     <span
@@ -1676,6 +1793,129 @@
                     ></div>
                 {/if}
             </button>
+            <!-- Nested spaces (collapsible) -->
+            {#if expandedSubspaces.has(item.space.roomId)}
+                {#each getNestedChildSpaces(item.space.roomId) as childSpace (childSpace.roomId)}
+                    {@const childIsActive =
+                        roomsState.activeSpaceId === childSpace.roomId ||
+                        roomsState.spaceDrillParentId === childSpace.roomId}
+                    {@const childAvatarSrc = getRoomAvatar(childSpace)}
+                    {@const childIsMergeTarget =
+                        dropTarget?.id === childSpace.roomId && dropTarget.position === "into"}
+                    {@const childSpaceNotifs = getSpaceNotifs(childSpace.roomId)}
+                    {@const childSpaceVoice = getSpaceVoice([childSpace.roomId])}
+                    {@const childSpaceName = childSpace.name || childSpace.roomId}
+                    <div class="pl-2" data-root-id={childSpace.roomId}>
+                        <button
+                            onclick={() =>
+                                roomsState.activeSpaceId === childSpace.roomId &&
+                                roomsState.spaceDrillParentId === null
+                                    ? roomsState.showSpaceHome
+                                        ? restoreLastRoom()
+                                        : showSpaceHome()
+                                    : setActiveSpace(childSpace.roomId, undefined, {
+                                          overview: settingsState.spaceClickOverview,
+                                      })}
+                            data-nav-space={childSpace.roomId}
+                            oncontextmenu={(e) =>
+                                openSpaceContextMenu(e, childSpace.roomId)}
+                            draggable="true"
+                            ondragstart={(e) => onDragStart(e, childSpace.roomId, null)}
+                            ondragover={(e) => onRootItemDragOver(e, childSpace.roomId, "space")}
+                            ondrop={(e) => {
+                                e.preventDefault();
+                                if (dragState?.kind === "room") {
+                                    dropTarget = { id: childSpace.roomId, position: "into" };
+                                    performDrop();
+                                }
+                            }}
+                            ondragend={onDragEnd}
+                            ontouchstart={(e) =>
+                                onItemTouchStart(e, childSpace.roomId, null, (x, y) =>
+                                    openSpaceContextMenu(
+                                        { clientX: x, clientY: y },
+                                        childSpace.roomId,
+                                    ),
+                                )}
+                            ontouchmove={onItemTouchMove}
+                            ontouchend={onItemTouchEnd}
+                            data-drag-id={childSpace.roomId}
+                            data-drag-kind="space"
+                            data-root-id={childSpace.roomId}
+                            class="group relative w-12 h-12 flex items-center justify-center transition-all duration-200 flex-shrink-0"
+                            class:opacity-40={dragState?.id === childSpace.roomId}
+                            class:ring-2={childIsMergeTarget}
+                            class:ring-quark-accent={childIsMergeTarget}
+                            class:rounded-xl={childIsMergeTarget}
+                            aria-label={childSpaceName}
+                            onpointerenter={(e) =>
+                                onIconPointerEnter(e, childSpaceName, () =>
+                                    getSpaceVoice([childSpace.roomId]),
+                                )}
+                            onpointerleave={hideHoverCard}
+                            onfocus={(e) =>
+                                onIconFocus(e, childSpaceName, () =>
+                                    getSpaceVoice([childSpace.roomId]),
+                                )}
+                            onblur={hideHoverCard}
+                        >
+                            <Avatar
+                                src={childAvatarSrc}
+                                name={childSpace.name || "?"}
+                                size={48}
+                                rounded="none"
+                                class="{childIsActive
+                                    ? 'rounded-xl'
+                                    : childIsMergeTarget
+                                      ? 'rounded-xl'
+                                      : 'rounded-2xl group-hover:rounded-xl'} transition-all duration-200"
+                            />
+                            {@render voiceBadge(childSpaceVoice, false)}
+                            {#if childSpaceNotifs.mentions > 0}
+                                <span
+                                    class="absolute -end-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full bg-quark-danger text-white font-bold text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
+                                    aria-hidden="true"
+                                    >{formatMentionBadge(childSpaceNotifs.mentions)}</span
+                                >
+                            {/if}
+                            {#each badgesOf(childSpaceNotifs.pings) as p (p.index)}
+                                <span
+                                    class="absolute -start-1 -top-1 min-w-[18px] h-[18px] px-1 text-[10px] leading-[18px] rounded-full {mentionBadgeClass(
+                                        p.color,
+                                    )} font-bold text-center ring-[3px] ring-quark-backgroundTertiary pointer-events-none"
+                                    style={badgeOffset(p.index)}
+                                    title={p.label}
+                                    aria-hidden="true">{formatMentionBadge(p.count)}</span
+                                >
+                            {/each}
+                            {#if childIsActive}
+                                <div
+                                    class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-8 bg-quark-textPrimary rounded-e-full"
+                                ></div>
+                            {:else if childSpaceNotifs.unread}
+                                <div
+                                    class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 rounded-e-full pointer-events-none {childSpaceNotifs.loud ||
+                                    childSpaceNotifs.highlight
+                                        ? 'h-4 bg-quark-danger'
+                                        : 'h-2 bg-quark-textPrimary'}"
+                                ></div>
+                            {:else}
+                                <div
+                                    class="absolute start-0 top-1/2 -translate-y-1/2 -translate-x-3 mirror:translate-x-3 w-1 h-2 bg-quark-textPrimary rounded-e-full opacity-0 group-hover:opacity-100 group-hover:h-5 transition-all duration-200"
+                                ></div>
+                            {/if}
+                            {#if dropTarget?.id === childSpace.roomId && dropTarget.position !== "into"}
+                                <div
+                                    class="absolute left-1/2 -translate-x-1/2 w-10 h-0.5 bg-quark-accent rounded-full pointer-events-none {dropTarget.position ===
+                                    'before'
+                                        ? '-top-[5px]'
+                                        : '-bottom-[5px]'}"
+                                ></div>
+                            {/if}
+                        </button>
+                    </div>
+                {/each}
+            {/if}
         {:else}
             {@const isExpanded = expandedFolders.has(item.id)}
             {@const folderHasActive = item.spaces.some(

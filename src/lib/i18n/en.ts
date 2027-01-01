@@ -237,6 +237,13 @@ export const en = {
     "appearanceSettings.bubbleAllMessages": "Bubbles for all messages",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Show everyone's messages in bubbles, not just your own",
+    "appearanceSettings.messageSpacing": "Message spacing",
+    "appearanceSettings.messageSpacingDesc":
+        "How tightly to pack messages. Affects how long consecutive messages from the same sender stay grouped under one header, and the vertical gap between messages.",
+    "appearanceSettings.spacingNone": "None (no grouping)",
+    "appearanceSettings.spacingCompact": "Compact",
+    "appearanceSettings.spacingCozy": "Cozy",
+    "appearanceSettings.spacingRoomy": "Roomy",
     "appearanceSettings.highlightMentions": "Highlight mentions",
     "appearanceSettings.highlightMentionsDesc":
         "Show a yellow highlight on messages that mention you, reply to you or match your highlight rules. Turn off to hide the highlight completely.",
@@ -2535,6 +2542,20 @@ export const en = {
     "roomMediaPanel.couldNotLoadMoreMedia": "Could not load more media.",
     "roomMediaPanel.failedToDownloadAttachment":
         "Failed to download attachment",
+    "roomMediaPanel.gridView": "Grid view",
+    "roomMediaPanel.listView": "List view",
+    "roomMediaPanel.viewMode": "View mode",
+    "roomMediaPanel.contentType": "Content type",
+    "roomMediaPanel.sortBy": "Sort by",
+    "roomMediaPanel.sortByDate": "Date (newest first)",
+    "roomMediaPanel.sortByName": "Name (A–Z)",
+    "roomMediaPanel.sortBySize": "Size (largest first)",
+    "roomMediaPanel.filter": "Filter",
+    "roomMediaPanel.filterPlaceholder": "Filter by name or type...",
+    "roomMediaPanel.unknownDate": "Unknown date",
+    "roomMediaPanel.download": "Download",
+    "roomMediaPanel.openInGallery": "Open in gallery",
+    "roomMediaPanel.unnamedRoom": "Unnamed room",
 
     // src/lib/components/layout/RoomSettings.svelte
     "roomSettings.closeSettings": "Close settings",
@@ -3140,6 +3161,10 @@ export const en = {
     "spaceSidebar.liveBadge": "LIVE",
     "spaceSidebar.inVoiceCount": "{count} in voice",
     "spaceSidebar.moreParticipants": "+{count} more",
+    "spaceSidebar.expandSubspaces": "Expand sub-spaces",
+    "spaceSidebar.collapseSubspaces": "Collapse sub-spaces",
+    "spaceSidebar.dropRoomHere": "Drop room here",
+    "spaceSidebar.moveRoomToSpace": "Move room to this space",
 
     // src/lib/components/layout/Splash.svelte
     "splash.restoringSession": "Restoring session…",

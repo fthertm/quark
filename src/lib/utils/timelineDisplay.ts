@@ -1,6 +1,9 @@
 // Pure display logic for the message timeline, written against events in
 // chronological order (oldest first) — the natural DOM order of the list.
 
+import { settingsState } from "$lib/stores/settings.svelte";
+import type { MessageSpacing } from "$lib/utils/timeFormat";
+
 /** Structural subset of MatrixEvent the timeline display logic needs. */
 export interface TimelineDisplayEvent {
     getId(): string | undefined;
@@ -10,11 +13,21 @@ export interface TimelineDisplayEvent {
     getType?(): string;
 }
 
-const GROUP_WINDOW_MS = 5 * 60 * 1000;
+const SPACING_WINDOWS: Record<MessageSpacing, number> = {
+    none: 0,
+    compact: 2 * 60 * 1000, // 2 minutes
+    cozy: 5 * 60 * 1000,    // 5 minutes (default)
+    roomy: 15 * 60 * 1000,  // 15 minutes
+};
+
+function getGroupWindowMs(): number {
+    return SPACING_WINDOWS[settingsState.messageSpacing] ?? SPACING_WINDOWS.cozy;
+}
+
 /**
  * Whether the message at `index` starts a new visual group (avatar + name +
- * timestamp header). Consecutive messages from the same sender within five
- * minutes are grouped under one header.
+ * timestamp header). Consecutive messages from the same sender within the
+ * configured grouping window are grouped under one header.
  */
 export function shouldShowHeader(
     events: TimelineDisplayEvent[],
@@ -27,7 +40,7 @@ export function shouldShowHeader(
     // fresh header even when the same person sent both.
     if (prev.getType?.() === "m.room.member") return true;
     if (prev.getSender() !== curr.getSender()) return true;
-    return curr.getTs() - prev.getTs() > GROUP_WINDOW_MS;
+    return curr.getTs() - prev.getTs() > getGroupWindowMs();
 }
 
 /**

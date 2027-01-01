@@ -10,7 +10,10 @@ import { dateFnsLocale } from "$lib/i18n/dateLocale";
 import { settingsState } from "$lib/stores/settings.svelte";
 
 export type TimeClock = "12h" | "24h";
+
 export type DateStyle = "default" | "iso" | "dmy" | "mdy" | "custom";
+
+export type MessageSpacing = "none" | "compact" | "cozy" | "roomy";
 
 export interface TimeFormatOpts {
     timeClock: TimeClock;
@@ -46,6 +49,15 @@ export function normalizeDateStyle(v: string | null): DateStyle {
         v === "default"
         ? v
         : "default";
+}
+
+export function normalizeMessageSpacing(v: string | null): MessageSpacing {
+    return v === "none" ||
+        v === "compact" ||
+        v === "cozy" ||
+        v === "roomy"
+        ? v
+        : "cozy";
 }
 
 /** date-fns format that never throws: a bad pattern falls back to `fallbackPattern`. */

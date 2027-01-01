@@ -237,6 +237,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.bubbleAllMessages": "Tüm mesajlar için balonlar",
     "appearanceSettings.bubbleAllMessagesDesc":
         "Herkesin mesajlarını balon içinde göster, yalnızca seninkileri değil",
+    "appearanceSettings.messageSpacing": "Mesaj aralığı",
+    "appearanceSettings.messageSpacingDesc":
+        "Mesajları ne kadar sıkı paklemek. Aynı gönderenin ardışık mesajları ne kadar süre tek başlık altında kalacağını ve mesajlar arasındaki dikey boşluğu etkiler.",
+    "appearanceSettings.spacingNone": "Yok (gruplandırma yok)",
+    "appearanceSettings.spacingCompact": "Sıkı",
+    "appearanceSettings.spacingCozy": "Rahat",
+    "appearanceSettings.spacingRoomy": "Geniş",
     "appearanceSettings.highlightMentions": "Bahsetmeleri vurgula",
     "appearanceSettings.highlightMentionsDesc":
         "Sendan bahseden, sana yanıt veren veya vurgulama kurallarına uyan mesajlarda sarı vurgu göster. Vurguyu tamamen gizlemek için kapat.",
@@ -2472,6 +2479,21 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomMediaPanel.couldNotLoadMedia": "Medya yüklenemedi.",
     "roomMediaPanel.couldNotLoadMoreMedia": "Daha fazla medya yüklenemedi.",
     "roomMediaPanel.failedToDownloadAttachment": "Ek indirilemedi",
+    "roomMediaPanel.gridView": "Izgara görünümü",
+    "roomMediaPanel.listView": "Liste görünümü",
+    "roomMediaPanel.viewMode": "Görünüm modu",
+    "roomMediaPanel.contentType": "İçerik türü",
+    "roomMediaPanel.sortBy": "Sırala",
+    "roomMediaPanel.sortByDate": "Tarih (en yeni önce)",
+    "roomMediaPanel.sortByName": "İsim (A–Z)",
+    "roomMediaPanel.sortBySize": "Boyut (en büyük önce)",
+    "roomMediaPanel.filter": "Filtre",
+    "roomMediaPanel.filterPlaceholder": "İsim veya türe göre filtrele...",
+    "roomMediaPanel.unknownDate": "Bilinmeyen tarih",
+    "roomMediaPanel.download": "İndir",
+    "roomMediaPanel.openInGallery": "Galeride aç",
+    "roomMediaPanel.unnamedRoom": "İsimsiz oda",
+
     // src/lib/components/layout/RoomSettings.svelte
     "roomSettings.closeSettings": "Ayarları kapat",
     "roomSettings.backToSettings": "Ayarlara dön",
@@ -3073,6 +3095,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceSidebar.liveBadge": "CANLI",
     "spaceSidebar.inVoiceCount": "Seste {count} kişi",
     "spaceSidebar.moreParticipants": "+{count} daha",
+    "spaceSidebar.expandSubspaces": "Alt alanları genişlet",
+    "spaceSidebar.collapseSubspaces": "Alt alanları daralt",
+    "spaceSidebar.dropRoomHere": "Odayı buraya bırak",
+    "spaceSidebar.moveRoomToSpace": "Odayı bu alana taşı",
+
     // src/lib/components/layout/Splash.svelte
     "splash.restoringSession": "Oturum geri yükleniyor…",
     // src/lib/components/ui/StickerPicker.svelte

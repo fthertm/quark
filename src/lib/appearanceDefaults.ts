@@ -12,6 +12,7 @@ export interface AppearanceDefaults {
     language?: string;
     rightAlignOwnBubbles?: boolean;
     bubbleAllMessages?: boolean;
+    messageSpacing?: "none" | "compact" | "cozy" | "roomy";
     highlightMentions?: boolean;
     showNameColours?: boolean;
     keepSidebarOpen?: boolean;
@@ -83,6 +84,7 @@ export function parseAppearanceDefaults(raw: unknown): AppearanceDefaults {
             "custom",
         ]),
         customDatePattern: text(r.custom_date_pattern, 100),
+        messageSpacing: oneOf(r.message_spacing, ["none", "compact", "cozy", "roomy"]),
     };
     for (const [key, setting] of Object.entries(BOOLEAN_KEYS)) {
         const value = r[key];

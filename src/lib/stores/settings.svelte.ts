@@ -36,9 +36,11 @@ import { planThemeCssMigration } from "$lib/utils/themeCssMigration";
 import {
     normalizeTimeClock,
     normalizeDateStyle,
+    normalizeMessageSpacing,
     previewDatePattern,
     type TimeClock,
     type DateStyle,
+    type MessageSpacing,
 } from "$lib/utils/timeFormat";
 import { normalizeGifTab, type GifTab } from "$lib/utils/klipy";
 import {
@@ -499,6 +501,12 @@ export const settingsState = $state({
     bubbleAllMessages: readBool(
         "bubbleAllMessages",
         appearance.bubbleAllMessages ?? false,
+    ),
+    /** Spacing between messages in the timeline. Affects grouping window and
+     *  vertical gaps. Default "cozy" (5 min grouping, medium gaps). Rides
+     *  customization sync so it follows the account across devices. */
+    messageSpacing: normalizeMessageSpacing(
+        readString("messageSpacing") ?? appearance.messageSpacing ?? null,
     ),
     /** Yellow highlight on mentions, replies and highlight-rule matches in the
      *  timeline. Default ON. Rides customization sync. */
@@ -1663,6 +1671,12 @@ export function setShowNameColours(value: boolean): void {
 export function setBubbleAllMessages(value: boolean): void {
     settingsState.bubbleAllMessages = value;
     writeBool("bubbleAllMessages", value);
+    customizationChanged();
+}
+
+export function setMessageSpacing(value: MessageSpacing): void {
+    settingsState.messageSpacing = value;
+    writeString("messageSpacing", value);
     customizationChanged();
 }
 

@@ -6,6 +6,7 @@
     import {
         setRightAlignOwnBubbles,
         setBubbleAllMessages,
+        setMessageSpacing,
         setHighlightMentions,
         setShowNameColours,
         setTimeClock,
@@ -24,6 +25,7 @@
         previewDatePattern,
         type TimeClock,
         type DateStyle,
+        type MessageSpacing,
     } from "$lib/utils/timeFormat";
 
     const timeOptions: Array<{ value: TimeClock; label: string }> = [
@@ -41,6 +43,13 @@
     const roomListOptions: Array<{ value: RoomListStyle; label: string }> = [
         { value: "channels", label: t("appearanceSettings.roomListChannels") },
         { value: "classic", label: t("appearanceSettings.roomListClassic") },
+    ];
+
+    const messageSpacingOptions: Array<{ value: MessageSpacing; label: string }> = [
+        { value: "none", label: t("appearanceSettings.spacingNone") },
+        { value: "compact", label: t("appearanceSettings.spacingCompact") },
+        { value: "cozy", label: t("appearanceSettings.spacingCozy") },
+        { value: "roomy", label: t("appearanceSettings.spacingRoomy") },
     ];
 
     let customDraft = $state(settingsState.customDatePattern);
@@ -138,6 +147,25 @@
                 checked={settingsState.bubbleAllMessages}
                 onChange={setBubbleAllMessages}
                 label={t("appearanceSettings.bubbleAllMessages")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-message-spacing"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.messageSpacing")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.messageSpacingDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.messageSpacing}
+                options={messageSpacingOptions}
+                onChange={setMessageSpacing}
+                ariaLabel={t("appearanceSettings.messageSpacing")}
             />
         </div>
         <div
