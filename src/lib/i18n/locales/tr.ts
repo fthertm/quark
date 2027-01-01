@@ -170,6 +170,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "accountSettings.changing": "Değiştiriliyor…",
     "accountSettings.changePassword": "Şifre Değiştir",
     "accountSettings.passwordChanged": "Şifre değiştirildi.",
+    "accountSettings.passwordChangedRecoveryNotUpdated":
+        "Şifre değiştirildi, ancak kurtarma hâlâ eski şifrenle korunuyor.",
     "accountSettings.thisServerDoesNotAllowChanging":
         "Bu sunucu bu uygulamadan şifre değiştirmene izin vermiyor.",
     "accountSettings.managedByProvider":
@@ -1382,12 +1384,14 @@ const messages: Partial<Record<MessageKey, string>> = {
     "loginView.createAccountOn": "{server} üzerinde hesap oluştur",
     "loginView.advancedOptions": "Gelişmiş seçenekler",
     // src/lib/components/layout/EncryptionSetupDialog.svelte
-    "encryptionSetup.setupTitle": "Mesajlarını koru",
+    "encryptionSetup.setupTitle": "Hesabın korunuyor",
     "encryptionSetup.setupBody":
-        "Özel sohbetlerin uçtan uca şifrelidir. Kurtarmayı ayarla ki sonradan oturum açtığın her cihazda onları okuyabilsin, bu cihazı kaybetsen bile. Birkaç saniye sürer.",
-    "encryptionSetup.passwordBody":
-        "Sen olduğunu doğrulamak için hesap şifreni gir.",
-    "encryptionSetup.setUp": "Kurtarmayı ayarla",
+        "Özel sohbetlerin uçtan uca şifrelidir. Quark, yeni cihazlarında da okuyabilmen için kurtarmayı ayarlıyor.",
+    "encryptionSetup.passwordBody": "Devam etmek için hesap şifreni gir.",
+    "encryptionSetup.setUp": "Devam et",
+    "encryptionSetup.unlockingTitle": "Mesajların geri yükleniyor",
+    "encryptionSetup.unlockingBody":
+        "Bu cihazda şifreli geçmişinin kilidi açılıyor.",
     "encryptionSetup.later": "Şimdi değil",
     "encryptionSetup.saveKeyTitle": "Kurtarma anahtarını kaydet",
     "encryptionSetup.saveKeyBody":
@@ -1397,10 +1401,18 @@ const messages: Partial<Record<MessageKey, string>> = {
     "encryptionSetup.doneTitle": "Her şey hazır",
     "encryptionSetup.doneBody":
         "Bu cihazda şifreleme ayarlandı. Mesajların ve diğer cihazlardaki geçmişin burada kullanılabilir.",
+    "encryptionSetup.previousPasswordTitle": "Eski mesajları geri yükle",
+    "encryptionSetup.previousPasswordBody":
+        "Kurtarma ayarlandığından beri hesap şifren değişti. Eski mesajlarının kilidini burada açmak için önceki şifreni gir ya da onlar olmadan devam etmek için atla.",
+    "encryptionSetup.previousPasswordWrong":
+        "Bu şifre eski mesajlarının kilidini açmadı. Önceki şifreni dene.",
+    "encryptionSetup.skip": "Atla",
+    "encryptionSetup.enterPassphraseTitle": "Kurtarma parolanı gir",
     "encryptionSetup.confirmTitle": "Sen olduğunu doğrula",
     "encryptionSetup.confirmBody":
         "Bu hesap şifrelemeyi zaten kullanıyor. Bu yeni cihazı onayla ki şifreli mesajlarını ve geçmişini okuyabilsin.",
     "encryptionSetup.useAnotherDevice": "Başka bir cihaz kullan",
+    "encryptionSetup.usePassword": "Şifreni kullan",
     "encryptionSetup.useRecoveryKey": "Kurtarma anahtarını kullan",
     "encryptionSetup.verifyInsteadHint":
         "Bu cihazı zaten oturum açık olduğun bir cihazdan onaylamak kurtarma anahtarı olmadan çalışır.",
@@ -1422,11 +1434,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "encryptionSetup.enterKeyBody":
         "Şifrelemeyi ayarladığında kaydettiğin kurtarma anahtarını yapıştır. Boşluklar önemli değil.",
     "encryptionSetup.enterPassphraseBody":
-        "Şifrelemeyi ayarladığında seçtiğin kurtarma parolasını gir.",
+        "Hesap şifreni (değiştirdiysen önceki şifreni) veya kurtarma parolanı gir.",
     "encryptionSetup.back": "Geri",
     "encryptionSetup.connectBackupTitle": "Mesaj geçmişini geri yükle",
     "encryptionSetup.connectBackupBody":
         "Bu cihaz doğrulandı, ama henüz şifreli mesaj yedeğine bağlı değil. Geçmişini geri yüklemek için kurtarma anahtarını gir.",
+    "encryptionSetup.connectBackupPasswordBody":
+        "Bu cihaz doğrulandı, ama henüz şifreli mesaj yedeğine bağlı değil. Geçmişini geri yüklemek için şifreni doğrula.",
     "encryptionSetup.checking": "Şifrelemen denetleniyor…",
     "encryptionSetup.tryAgain": "Yeniden deneyin",
     "encryptionSetup.openSecuritySettings": "Güvenlik ayarlarını aç",
@@ -2877,6 +2891,22 @@ const messages: Partial<Record<MessageKey, string>> = {
     "securitySettings.couldNotFinishSettingUpRecovery":
         "Kurtarma ayarlamayı bitiremedim",
     "securitySettings.couldNotVerifyThisSession": "Bu oturum doğrulanamadı",
+    "securitySettings.recoveryUsesAccountPassword":
+        "Kurtarmayı yeni cihazlarında hesap şifren açacak. Kaydetmen gereken bir kurtarma anahtarı yok.",
+    "securitySettings.useSeparateRecoveryKey":
+        "Bunun yerine ayrı bir kurtarma anahtarı kullan (gelişmiş)",
+    "securitySettings.useAccountPasswordForRecovery":
+        "Kurtarma için hesap şifremi kullan",
+    "securitySettings.useAccountPasswordForRecoveryHint":
+        "Yeni cihazların geçmişinin kilidini hesap şifrenle açmasını sağlar. Mesajların ve doğrulanmış cihazların korunur.",
+    "securitySettings.accountPasswordNowUnlocksRecovery":
+        "Artık yeni cihazlarda kurtarmayı hesap şifren açıyor.",
+    "securitySettings.switchToAccountPasswordWarning":
+        "Mevcut kurtarma anahtarın artık çalışmayacak. Yeni cihazlarda kurtarmayı hesap şifren açacak.",
+    "securitySettings.currentRecoveryKey": "Mevcut kurtarma anahtarı",
+    "securitySettings.currentRecoveryKeyHint":
+        "Bu oturumun kilidi henüz açık değil. Değişikliğe izin vermek için mevcut kurtarma anahtarını bir kez gir.",
+    "securitySettings.couldNotUpdateRecovery": "Kurtarma güncellenemedi",
     // src/lib/components/settings/ServerSettings.svelte
     "serverSettings.scanningServer": "Sunucu taranıyor…",
     "serverSettings.what": "Sunucunun",
@@ -3865,6 +3895,8 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Parolan bu cihazda kullanılamadı. Bunun yerine kurtarma anahtarını dene.",
     "crypto.thatPassphraseDoesnTMatchThis":
         "Bu parola bu hesapla eşleşmiyor. Yazım hatalarını kontrol et ve tekrar dene.",
+    "crypto.unlockBeforeChangingRecovery":
+        "Değiştirmeden önce bu oturumda kurtarmanın kilidini aç.",
     // src/lib/matrix/media.ts
     "media.notLoggedIn": "Oturum açık değil",
     "media.failedToFetchAttachment": "Ek alınamadı: {status}",

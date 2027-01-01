@@ -4,6 +4,7 @@
     // needs: create recovery on a new account, or confirm this session on an
     // existing one (another device, or the recovery key). Security settings
     // keeps the full toolbox; this is the short path for everyone else.
+    import { untrack } from "svelte";
     import { t } from "$lib/i18n";
     import KeyRestoreProgress from "$lib/components/settings/KeyRestoreProgress.svelte";
     import ModalDialog from "$lib/components/ui/ModalDialog.svelte";
@@ -75,6 +76,7 @@
             recoveryExists:
                 (status?.secretStorageReady ?? false) ||
                 (status?.defaultKeyId ?? null) !== null,
+            passphraseRecovery: status?.passphraseRecovery ?? false,
             thisDeviceVerified: status?.thisDeviceVerified ?? false,
             backupExists: backup?.exists ?? false,
             backupActive: backup?.active ?? false,
@@ -109,6 +111,7 @@
         | "setup-password"
         | "setup-working"
         | "show-key"
+        | "auto-unlock"
         | "unlock"
         | "unlock-working"
         | "device-fetch"
@@ -199,16 +202,25 @@
         flow = "setup-working";
         error = "";
         try {
+            // Password accounts use the account password as the recovery
+            // passphrase too, so there is no recovery key to save or type on a
+            // new device. OAuth accounts have no password and keep the key.
             const result = await setupRecovery(
                 pw,
-                undefined,
+                !oauthSession && pw ? pw : undefined,
                 approveOnAccountPage,
             );
-            recoveryKey = result.recoveryKey;
             password = "";
+            forgetSignInPassword();
             saved = false;
             copied = false;
-            forgetSignInPassword();
+            if (result.hasPassphrase) {
+                recoveryKey = "";
+                void refreshVerificationStatus();
+                flow = "finished";
+                return;
+            }
+            recoveryKey = result.recoveryKey;
             flow = "show-key";
         } catch (e) {
             const message =
@@ -229,6 +241,50 @@
             flow = oauthSession ? "idle" : "setup-password";
         }
     }
+
+    async function autoUnlockWithPassword() {
+        const remembered = peekSignInPassword(auth.userId);
+        if (!remembered) return;
+        flow = "auto-unlock";
+        error = "";
+        try {
+            await unlockWithPassphrase(remembered);
+            forgetSignInPassword();
+            await read();
+            void refreshVerificationStatus();
+            flow = "finished";
+        } catch {
+            forgetSignInPassword();
+            // The account password may have changed elsewhere. Offer the
+            // previous password once, with Skip, rather than a bare error.
+            passwordUnlockFailed = true;
+            unlockMode = "passphrase";
+            unlockPassphrase = "";
+            flow = "unlock";
+        }
+    }
+
+    let autoStartDone = false;
+    $effect(() => {
+        if (autoStartDone || flow !== "idle" || !onboardingState.automatic)
+            return;
+        const p = plan;
+        if (status?.read !== "ok" || backup?.read !== "ok") return;
+        if (p.kind === "setup") {
+            autoStartDone = true;
+            untrack(() => void startSetup());
+            return;
+        }
+        if (
+            (p.kind === "confirm" || p.kind === "connect-backup") &&
+            p.withPassword &&
+            !oauthSession &&
+            peekSignInPassword(auth.userId)
+        ) {
+            autoStartDone = true;
+            untrack(() => void autoUnlockWithPassword());
+        }
+    });
 
     async function copyKey() {
         try {
@@ -266,6 +322,7 @@
     let unlockMode = $state<"key" | "passphrase">("key");
     let unlockKey = $state("");
     let unlockPassphrase = $state("");
+    let passwordUnlockFailed = $state(false);
     const canUsePassphrase = $derived(status?.passphraseRecovery ?? false);
     const effectiveMode = $derived(canUsePassphrase ? unlockMode : "key");
     const unlockReady = $derived(
@@ -278,7 +335,8 @@
         error = "";
         unlockKey = "";
         unlockPassphrase = "";
-        unlockMode = "key";
+        unlockMode = canUsePassphrase ? "passphrase" : "key";
+        passwordUnlockFailed = false;
         flow = "unlock";
     }
 
@@ -291,6 +349,7 @@
             else await unlockWithPassphrase(unlockPassphrase);
             unlockKey = "";
             unlockPassphrase = "";
+            passwordUnlockFailed = false;
             await read();
             void refreshVerificationStatus();
             // Opened for a feature: hand back to it, no setup summary.
@@ -302,10 +361,16 @@
             }
             flow = "finished";
         } catch (e) {
-            error =
+            const message =
                 e instanceof Error
                     ? e.message
                     : t("securitySettings.couldNotVerifyThisSession");
+            error =
+                passwordUnlockFailed &&
+                effectiveMode === "passphrase" &&
+                message === t("crypto.thatPassphraseDoesnTMatchThis")
+                    ? t("encryptionSetup.previousPasswordWrong")
+                    : message;
             flow = "unlock";
         }
     }
@@ -384,6 +449,7 @@
     // see it saved first (closing would lose it for good).
     const closable = $derived(
         flow !== "setup-working" &&
+            flow !== "auto-unlock" &&
             flow !== "unlock-working" &&
             flow !== "show-key",
     );
@@ -475,8 +541,14 @@
                         {t("encryptionSetup.saveKeyTitle")}
                     {:else if showDone}
                         {t("encryptionSetup.doneTitle")}
+                    {:else if flow === "auto-unlock"}
+                        {t("encryptionSetup.unlockingTitle")}
+                    {:else if passwordUnlockFailed}
+                        {t("encryptionSetup.previousPasswordTitle")}
                     {:else if flow === "unlock" || flow === "unlock-working"}
-                        {t("encryptionSetup.enterKeyTitle")}
+                        {effectiveMode === "passphrase"
+                            ? t("encryptionSetup.enterPassphraseTitle")
+                            : t("encryptionSetup.enterKeyTitle")}
                     {:else if flow === "device-fetch"}
                         {t("encryptionSetup.fromOtherDeviceTitle")}
                     {:else if plan.kind === "confirm"}
@@ -536,6 +608,17 @@
             </p>
             <KeyRestoreProgress />
             {@render primary(t("common.close"), close)}
+        {:else if flow === "auto-unlock"}
+            <p
+                class="text-sm text-quark-textSecondary flex items-center gap-2"
+                role="status"
+            >
+                <span
+                    aria-hidden="true"
+                    class="w-4 h-4 shrink-0 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
+                ></span>
+                {t("encryptionSetup.unlockingBody")}
+            </p>
         {:else if flow === "device-fetch"}
             <p
                 class="text-sm text-quark-textSecondary flex items-center gap-2"
@@ -577,9 +660,11 @@
                 </p>
             {/if}
             <p class="text-sm text-quark-textSecondary">
-                {effectiveMode === "key"
-                    ? t("encryptionSetup.enterKeyBody")
-                    : t("encryptionSetup.enterPassphraseBody")}
+                {passwordUnlockFailed
+                    ? t("encryptionSetup.previousPasswordBody")
+                    : effectiveMode === "key"
+                      ? t("encryptionSetup.enterKeyBody")
+                      : t("encryptionSetup.enterPassphraseBody")}
             </p>
             {#if effectiveMode === "key"}
                 <input
@@ -641,10 +726,14 @@
                     </p>
                 {/if}
                 {@render secondary(
-                    unlockOnly ? t("common.cancel") : t("encryptionSetup.back"),
+                    unlockOnly
+                        ? t("common.cancel")
+                        : passwordUnlockFailed
+                          ? t("encryptionSetup.skip")
+                          : t("encryptionSetup.back"),
                     () => {
                         error = "";
-                        if (unlockOnly) close();
+                        if (unlockOnly || passwordUnlockFailed) close();
                         else flow = "idle";
                     },
                 )}
@@ -690,7 +779,9 @@
                 {/if}
                 {#if plan.withRecoveryKey}
                     {@render (plan.withDevice ? secondary : primary)(
-                        t("encryptionSetup.useRecoveryKey"),
+                        plan.withPassword
+                            ? t("encryptionSetup.usePassword")
+                            : t("encryptionSetup.useRecoveryKey"),
                         startUnlock,
                     )}
                 {/if}
@@ -716,9 +807,16 @@
             </div>
         {:else if plan.kind === "connect-backup"}
             <p class="text-sm text-quark-textSecondary">
-                {t("encryptionSetup.connectBackupBody")}
+                {plan.withPassword
+                    ? t("encryptionSetup.connectBackupPasswordBody")
+                    : t("encryptionSetup.connectBackupBody")}
             </p>
-            {@render primary(t("encryptionSetup.useRecoveryKey"), startUnlock)}
+            {@render primary(
+                plan.withPassword
+                    ? t("encryptionSetup.usePassword")
+                    : t("encryptionSetup.useRecoveryKey"),
+                startUnlock,
+            )}
             {@render secondary(t("encryptionSetup.later"), close)}
         {:else}
             <!-- setup -->

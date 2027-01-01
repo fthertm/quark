@@ -3180,6 +3180,157 @@ export async function storePrivateKeySecret(value: string): Promise<void> {
     await client.secretStorage.store(SECRET_NAME, value);
 }
 
+// Secrets Quark and its crypto stack keep in 4S. Rotating the default 4S key
+// must move all of them to the new key or a device using the new passphrase
+// cannot read the ones bootstrapSecretStorage does not touch.
+const ROTATED_SECRETS = [
+    "m.cross_signing.master",
+    "m.cross_signing.self_signing",
+    "m.cross_signing.user_signing",
+    "m.megolm_backup.v1",
+    "org.matrix.msc3814",
+    PRIVATE_KEY_SECRET_NAME,
+] as const;
+
+/** Move 4S secrets onto a new passphrase-derived default key. */
+async function rekeyDefaultSecretStorage(
+    oldKeyId: string,
+    newPassphrase: string,
+): Promise<void> {
+    const client = getClient();
+    const crypto = client?.getCrypto();
+    if (!client || !crypto) {
+        throw new Error(t("crypto.encryptionIsNotReadyOnThis"));
+    }
+    const secretStorage = client.secretStorage;
+
+    const captured = new Map<string, string>();
+    for (const name of ROTATED_SECRETS) {
+        try {
+            const value = await secretStorage.get(name as never);
+            if (typeof value === "string") captured.set(name, value);
+        } catch {
+            // Missing or unreadable (e.g. a reset tombstone): skip it.
+        }
+    }
+
+    const generated =
+        await crypto.createRecoveryKeyFromPassphrase(newPassphrase);
+    if (!generated.encodedPrivateKey) {
+        throw new Error(t("crypto.failedToGenerateARecoveryKey"));
+    }
+    try {
+        await crypto.bootstrapSecretStorage({
+            createSecretStorageKey: async () => generated,
+            setupNewSecretStorage: true,
+            setupNewKeyBackup: false,
+        });
+        for (const [name, value] of captured) {
+            await secretStorage.store(name as never, value);
+        }
+    } catch (error) {
+        // Best-effort rollback to the old default key so a failed rotation does
+        // not strand the old secrets behind a key nothing can derive.
+        try {
+            await secretStorage.setDefaultKeyId(oldKeyId);
+            for (const [name, value] of captured) {
+                await secretStorage.store(name as never, value);
+            }
+        } catch (rollbackError) {
+            console.warn(
+                "[matrix] recovery passphrase rollback failed",
+                rollbackError,
+            );
+        }
+        throw error;
+    }
+
+    bumpSecurityTick();
+    notifySecretStorageReady();
+}
+
+/**
+ * Change the passphrase protecting secret storage from the old account
+ * password to the new one, without resetting cross-signing or the key backup.
+ * Returns false when the account has no passphrase-based recovery, or when
+ * the old password is not the recovery passphrase (nothing to rotate).
+ */
+export async function rotateRecoveryPassphrase(
+    oldPassword: string,
+    newPassword: string,
+): Promise<boolean> {
+    const client = getClient();
+    const crypto = client?.getCrypto();
+    if (!client || !crypto || !oldPassword || !newPassword) return false;
+    const secretStorage = client.secretStorage;
+
+    const keyTuple = await secretStorage.getKey();
+    if (!keyTuple) return false;
+    const [oldKeyId, keyInfo] = keyTuple;
+    const params = passphraseParams(keyInfo);
+    if (!params) return false;
+
+    let oldDecoded: Uint8Array<ArrayBuffer>;
+    try {
+        oldDecoded = await deriveRecoveryKeyFromPassphrase(
+            oldPassword,
+            params.salt,
+            params.iterations,
+            params.bits,
+        );
+    } catch {
+        return false;
+    }
+    if (!(await secretStorage.checkKey(oldDecoded, keyInfo))) return false;
+    secretStorageKeys.set(oldKeyId, oldDecoded);
+
+    await rekeyDefaultSecretStorage(oldKeyId, newPassword);
+    return true;
+}
+
+/**
+ * Switch an existing recovery setup to a passphrase derived from the account
+ * password, keeping cross-signing and the key backup. The current 4S key must
+ * already be unlocked on this session, or supplied as `currentRecoveryKey`.
+ * Returns false when the account has no recovery key at all.
+ */
+export async function setRecoveryPassphrase(
+    newPassphrase: string,
+    currentRecoveryKey?: string,
+): Promise<boolean> {
+    const client = getClient();
+    const crypto = client?.getCrypto();
+    if (!client || !crypto) {
+        throw new Error(t("crypto.encryptionIsNotReadyOnThis"));
+    }
+    if (!newPassphrase) return false;
+    const secretStorage = client.secretStorage;
+    const keyTuple = await secretStorage.getKey();
+    if (!keyTuple) return false;
+    const [oldKeyId, keyInfo] = keyTuple;
+
+    if (!secretStorageKeys.has(oldKeyId)) {
+        if (!currentRecoveryKey) {
+            throw new Error(t("crypto.unlockBeforeChangingRecovery"));
+        }
+        let decoded: Uint8Array<ArrayBuffer>;
+        try {
+            decoded = decodeRecoveryKey(
+                normalizeRecoveryKey(currentRecoveryKey),
+            );
+        } catch {
+            throw new Error(t("crypto.thatDoesnTLookLikeA"));
+        }
+        if (!(await secretStorage.checkKey(decoded, keyInfo))) {
+            throw new Error(t("crypto.thatRecoveryKeyDoesnTMatch"));
+        }
+        secretStorageKeys.set(oldKeyId, decoded);
+    }
+
+    await rekeyDefaultSecretStorage(oldKeyId, newPassphrase);
+    return true;
+}
+
 /**
  * The message-history backup decryption key this session holds, with the backup
  * version it belongs to. Null when there is no active backup, or the held key

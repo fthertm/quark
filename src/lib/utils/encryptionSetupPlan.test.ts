@@ -8,6 +8,7 @@ const base: EncryptionPosture = {
     read: "ok",
     backupRead: "ok",
     recoveryExists: false,
+    passphraseRecovery: false,
     thisDeviceVerified: false,
     backupExists: false,
     backupActive: false,
@@ -46,6 +47,7 @@ describe("planEncryptionSetup", () => {
             kind: "confirm",
             withRecoveryKey: false,
             withDevice: true,
+            withPassword: false,
         });
     });
 
@@ -66,7 +68,28 @@ describe("planEncryptionSetup", () => {
                 recoveryExists: true,
                 crossSigningOnServer: true,
             }),
-        ).toEqual({ kind: "confirm", withRecoveryKey: true, withDevice: true });
+        ).toEqual({
+            kind: "confirm",
+            withRecoveryKey: true,
+            withDevice: true,
+            withPassword: false,
+        });
+    });
+
+    it("offers the account password when recovery is passphrase based", () => {
+        expect(
+            planEncryptionSetup({
+                ...base,
+                recoveryExists: true,
+                passphraseRecovery: true,
+                crossSigningOnServer: true,
+            }),
+        ).toEqual({
+            kind: "confirm",
+            withRecoveryKey: true,
+            withDevice: true,
+            withPassword: true,
+        });
     });
 
     it("connects a verified session to a backup it isn't using", () => {
@@ -77,8 +100,8 @@ describe("planEncryptionSetup", () => {
                 crossSigningOnServer: true,
                 thisDeviceVerified: true,
                 backupExists: true,
-            }).kind,
-        ).toBe("connect-backup");
+            }),
+        ).toEqual({ kind: "connect-backup", withPassword: false });
     });
 
     it("is done when everything lines up", () => {

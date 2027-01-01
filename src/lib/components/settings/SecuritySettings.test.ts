@@ -26,6 +26,8 @@ const h = vi.hoisted(() => {
         getBackupStatus: vi.fn(),
         setupRecovery: vi.fn(),
         resetRecovery: vi.fn(),
+        isSecretStorageUnlocked: vi.fn(),
+        setRecoveryPassphrase: vi.fn(),
         getOwnVerificationStatusInputs: vi.fn(),
         RecoverySetupIncompleteError,
     };
@@ -36,6 +38,8 @@ vi.mock("$lib/matrix/crypto", () => ({
     getBackupStatus: h.getBackupStatus,
     setupRecovery: h.setupRecovery,
     resetRecovery: h.resetRecovery,
+    isSecretStorageUnlocked: h.isSecretStorageUnlocked,
+    setRecoveryPassphrase: h.setRecoveryPassphrase,
     getOwnVerificationStatusInputs: h.getOwnVerificationStatusInputs,
     // Deliberately NOT a vi.fn: `vi.resetAllMocks()` in beforeEach would strip
     // the implementation and every failure would classify as "before destroy".
@@ -374,6 +378,85 @@ describe("SecuritySettings partial recovery", () => {
 
         await until(() => expect(flat()).toContain("Recovery is set up"));
         expect(buttonByText("Set up recovery")).toBeUndefined();
+    });
+});
+
+describe("SecuritySettings password-derived recovery", () => {
+    it("sets up recovery from the account password without showing a key", async () => {
+        let ready = false;
+        h.getSecurityStatus.mockImplementation(() =>
+            Promise.resolve(
+                ready
+                    ? okStatus
+                    : {
+                          ...okStatus,
+                          secretStorageReady: false,
+                          defaultKeyId: null,
+                          thisDeviceVerified: false,
+                      },
+            ),
+        );
+        h.getBackupStatus.mockResolvedValue({
+            ...okBackup,
+            exists: false,
+            active: false,
+            trusted: false,
+            matchesDecryptionKey: false,
+            count: null,
+        });
+        h.setupRecovery.mockImplementation(() => {
+            ready = true;
+            return Promise.resolve({
+                recoveryKey: NEW_KEY,
+                hasPassphrase: true,
+            });
+        });
+        render();
+
+        await until(() =>
+            expect(buttonByText("Set up recovery")).toBeDefined(),
+        );
+        click("Set up recovery");
+        type("Account password", "hunter2");
+        click("Continue");
+        await until(() =>
+            expect(h.setupRecovery).toHaveBeenCalledWith(
+                "hunter2",
+                "hunter2",
+                expect.any(Function),
+            ),
+        );
+        await until(() => expect(flat()).toContain("Recovery is set up"));
+        expect(flat()).not.toContain("Save your recovery key");
+    });
+
+    it("offers switching an existing recovery to the account password", async () => {
+        h.getSecurityStatus.mockResolvedValue(okStatus);
+        h.getBackupStatus.mockResolvedValue(okBackup);
+        h.isSecretStorageUnlocked.mockResolvedValue(true);
+        h.setRecoveryPassphrase.mockResolvedValue(true);
+        render();
+
+        await until(() =>
+            expect(
+                buttonByText("Use my account password for recovery"),
+            ).toBeDefined(),
+        );
+        click("Use my account password for recovery");
+        await until(() => expect(fieldValue("Account password")).toBeDefined());
+        type("Account password", "hunter2");
+        click("Continue");
+        await until(() =>
+            expect(h.setRecoveryPassphrase).toHaveBeenCalledWith(
+                "hunter2",
+                undefined,
+            ),
+        );
+        await until(() =>
+            expect(flat()).toContain(
+                "Your account password now unlocks recovery on new devices.",
+            ),
+        );
     });
 });
 

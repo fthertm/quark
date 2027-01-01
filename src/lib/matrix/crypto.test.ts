@@ -1329,6 +1329,235 @@ describe("resetRecovery reports which half failed", () => {
     });
 });
 
+describe("recovery passphrase changes", () => {
+    beforeEach(() => {
+        vi.resetModules();
+        vi.clearAllMocks();
+    });
+
+    const OLD_KEY_ID = "oldkey";
+    const OLD_INFO = {
+        algorithm: "m.secret_storage.v1.aes",
+        passphrase: {
+            algorithm: "m.pbkdf2",
+            salt: "salt",
+            iterations: 1,
+        },
+    };
+    const NEW_GENERATED = {
+        encodedPrivateKey: "EsTNEWKEY",
+        privateKey: new Uint8Array(32),
+        keyInfo: {
+            passphrase: {
+                algorithm: "m.pbkdf2",
+                salt: "new-salt",
+                iterations: 1,
+            },
+        },
+    };
+
+    function makeRekeyClient({
+        keyTuple = [OLD_KEY_ID, OLD_INFO] as [string, unknown] | null,
+        bootstrap = () => Promise.resolve(),
+        generated = NEW_GENERATED,
+        checkKey = () => Promise.resolve(true),
+    }: {
+        keyTuple?: [string, unknown] | null;
+        bootstrap?: () => Promise<void>;
+        generated?: unknown;
+        checkKey?: (key: Uint8Array, info: unknown) => Promise<boolean>;
+    } = {}) {
+        const initial = new Map<string, string>([
+            ["m.cross_signing.master", "master-secret"],
+            ["m.cross_signing.self_signing", "self-secret"],
+            ["m.cross_signing.user_signing", "user-secret"],
+            ["m.megolm_backup.v1", "backup-secret"],
+            ["org.matrix.msc3814", "dehydration-secret"],
+            ["com.fatihertem.quark.private_account_data_key", "private-secret"],
+        ]);
+        const secrets = new Map(initial);
+        const calls: string[] = [];
+        const secretStorage = {
+            getKey: vi.fn(() => Promise.resolve(keyTuple)),
+            checkKey: vi.fn(checkKey),
+            get: vi.fn((name: string) => {
+                const value = secrets.get(name);
+                return value === undefined
+                    ? Promise.reject(new Error("not found"))
+                    : Promise.resolve(value);
+            }),
+            store: vi.fn((name: string, value: string) => {
+                secrets.set(name, value);
+                calls.push(`store:${name}`);
+                return Promise.resolve();
+            }),
+            setDefaultKeyId: vi.fn((keyId: string | null) => {
+                calls.push(`default:${keyId}`);
+                return Promise.resolve();
+            }),
+        };
+        const crypto = {
+            createRecoveryKeyFromPassphrase: vi.fn(() =>
+                Promise.resolve(generated),
+            ),
+            bootstrapSecretStorage: vi.fn(() => {
+                calls.push("bootstrap");
+                return bootstrap();
+            }),
+        };
+        const client = {
+            getCrypto: () => crypto,
+            getUserId: () => "@me:example.org",
+            getDeviceId: () => "THISDEVICE",
+            secretStorage,
+        };
+        return { client, crypto, secretStorage, secrets, initial, calls };
+    }
+
+    it("rotates passphrase recovery to the new password without a reset", async () => {
+        const mod = await import("./crypto");
+        const { deriveRecoveryKeyFromPassphrase } =
+            await import("matrix-js-sdk/lib/crypto-api");
+        const derived = await deriveRecoveryKeyFromPassphrase(
+            "old-pw",
+            "salt",
+            1,
+            256,
+        );
+        const { client, crypto, secretStorage, secrets, initial } =
+            makeRekeyClient({
+                checkKey: (key) =>
+                    Promise.resolve(key.toString() === derived.toString()),
+            });
+        h.getClient.mockReturnValue(client);
+
+        await expect(
+            mod.rotateRecoveryPassphrase("old-pw", "new-pw"),
+        ).resolves.toBe(true);
+        expect(secretStorage.checkKey).toHaveBeenCalled();
+        expect(crypto.createRecoveryKeyFromPassphrase).toHaveBeenCalledWith(
+            "new-pw",
+        );
+        expect(crypto.bootstrapSecretStorage).toHaveBeenCalledWith(
+            expect.objectContaining({
+                setupNewSecretStorage: true,
+                setupNewKeyBackup: false,
+            }),
+        );
+        expect(secretStorage.setDefaultKeyId).not.toHaveBeenCalled();
+        for (const [name, value] of initial) {
+            expect(secrets.get(name)).toBe(value);
+        }
+        // Every readable secret is re-stored under the new default key.
+        for (const name of initial.keys()) {
+            expect(secretStorage.store).toHaveBeenCalledWith(
+                name,
+                initial.get(name),
+            );
+        }
+    });
+
+    it("does nothing for a non-passphrase or unknown old password", async () => {
+        const mod = await import("./crypto");
+        const randomClient = makeRekeyClient({
+            keyTuple: [OLD_KEY_ID, { algorithm: "m.secret_storage.v1.aes" }],
+        });
+        h.getClient.mockReturnValue(randomClient.client);
+        await expect(
+            mod.rotateRecoveryPassphrase("old-pw", "new-pw"),
+        ).resolves.toBe(false);
+        expect(
+            randomClient.crypto.bootstrapSecretStorage,
+        ).not.toHaveBeenCalled();
+
+        const wrongClient = makeRekeyClient({
+            checkKey: () => Promise.resolve(false),
+        });
+        h.getClient.mockReturnValue(wrongClient.client);
+        await expect(
+            mod.rotateRecoveryPassphrase("wrong-pw", "new-pw"),
+        ).resolves.toBe(false);
+        expect(
+            wrongClient.crypto.bootstrapSecretStorage,
+        ).not.toHaveBeenCalled();
+    });
+
+    it("rolls back to the old default key when the rekey fails", async () => {
+        const mod = await import("./crypto");
+        const { client, crypto, secretStorage, secrets, initial, calls } =
+            makeRekeyClient({
+                bootstrap: () => Promise.reject(new Error("upload failed")),
+            });
+        h.getClient.mockReturnValue(client);
+
+        await expect(
+            mod.rotateRecoveryPassphrase("old-pw", "new-pw"),
+        ).rejects.toThrow("upload failed");
+        expect(secretStorage.setDefaultKeyId).toHaveBeenCalledWith(OLD_KEY_ID);
+        const rollbackAt = calls.indexOf(`default:${OLD_KEY_ID}`);
+        const firstRollbackStore = calls.findIndex(
+            (entry, index) => index > rollbackAt && entry.startsWith("store:"),
+        );
+        expect(rollbackAt).toBeGreaterThan(-1);
+        expect(firstRollbackStore).toBeGreaterThan(rollbackAt);
+        for (const [name, value] of initial) {
+            expect(secrets.get(name)).toBe(value);
+        }
+        expect(crypto.bootstrapSecretStorage).toHaveBeenCalledTimes(1);
+    });
+
+    it("switches an existing recovery key to a password passphrase", async () => {
+        const mod = await import("./crypto");
+        const { encodeRecoveryKey } =
+            await import("matrix-js-sdk/lib/crypto-api");
+        const key = encodeRecoveryKey(new Uint8Array(32)) as string;
+        const { client, crypto, secretStorage } = makeRekeyClient({
+            keyTuple: [OLD_KEY_ID, { algorithm: "m.secret_storage.v1.aes" }],
+        });
+        h.getClient.mockReturnValue(client);
+
+        await expect(
+            mod.setRecoveryPassphrase("account-pw", key),
+        ).resolves.toBe(true);
+        expect(secretStorage.checkKey).toHaveBeenCalled();
+        expect(crypto.createRecoveryKeyFromPassphrase).toHaveBeenCalledWith(
+            "account-pw",
+        );
+        expect(crypto.bootstrapSecretStorage).toHaveBeenCalledWith(
+            expect.objectContaining({ setupNewSecretStorage: true }),
+        );
+    });
+
+    it("requires the current recovery key when secret storage is locked", async () => {
+        const mod = await import("./crypto");
+        const { client } = makeRekeyClient({
+            keyTuple: [OLD_KEY_ID, { algorithm: "m.secret_storage.v1.aes" }],
+        });
+        h.getClient.mockReturnValue(client);
+
+        await expect(mod.setRecoveryPassphrase("account-pw")).rejects.toThrow(
+            "Unlock recovery on this session before changing it.",
+        );
+    });
+
+    it("rejects a recovery key that does not match", async () => {
+        const mod = await import("./crypto");
+        const { encodeRecoveryKey } =
+            await import("matrix-js-sdk/lib/crypto-api");
+        const key = encodeRecoveryKey(new Uint8Array(32)) as string;
+        const { client, crypto } = makeRekeyClient({
+            keyTuple: [OLD_KEY_ID, { algorithm: "m.secret_storage.v1.aes" }],
+            checkKey: () => Promise.resolve(false),
+        });
+        h.getClient.mockReturnValue(client);
+
+        await expect(
+            mod.setRecoveryPassphrase("account-pw", key),
+        ).rejects.toThrow("That recovery key doesn't match this account.");
+        expect(crypto.bootstrapSecretStorage).not.toHaveBeenCalled();
+    });
+});
+
 describe("unlockWithRecoveryKey", () => {
     beforeEach(() => {
         vi.resetModules();

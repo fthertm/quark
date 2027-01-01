@@ -25,7 +25,10 @@
         serverAdvertisesQrLogin,
         serverSupportsLoginToken,
     } from "$lib/matrix/qrLogin";
-    import { getBackupStatus } from "$lib/matrix/crypto";
+    import {
+        getBackupStatus,
+        rotateRecoveryPassphrase,
+    } from "$lib/matrix/crypto";
     import { getClient } from "$lib/matrix/runtime";
     import { auth, isOAuthSession } from "$lib/stores/auth.svelte";
     import {
@@ -80,6 +83,7 @@
     let passwordBusy = $state(false);
     let passwordError = $state("");
     let passwordChanged = $state(false);
+    let recoveryNotRotated = $state(false);
 
     // Sign in a new device by scanning its QR code. Needs a native OAuth
     // session whose provider grants by device code.
@@ -281,12 +285,24 @@
         passwordBusy = true;
         passwordError = "";
         passwordChanged = false;
+        recoveryNotRotated = false;
         try {
+            const oldPassword = currentPassword;
+            const nextPassword = newPassword;
             await changeAccountPassword(
-                currentPassword,
-                newPassword,
+                oldPassword,
+                nextPassword,
                 logoutOthers,
             );
+            try {
+                await rotateRecoveryPassphrase(oldPassword, nextPassword);
+            } catch (error) {
+                console.warn(
+                    "[account] could not rotate recovery passphrase",
+                    error,
+                );
+                recoveryNotRotated = true;
+            }
             currentPassword = "";
             newPassword = "";
             confirmPassword = "";
@@ -615,7 +631,15 @@
                         class="text-xs text-quark-textPositive"
                     >
                         {t("accountSettings.passwordChanged")}
-                    </p>{:else if passwordProblem && (currentPassword || newPassword || confirmPassword)}<p
+                    </p>
+                    {#if recoveryNotRotated}
+                        <p class="text-xs text-quark-warning">
+                            {t(
+                                "accountSettings.passwordChangedRecoveryNotUpdated",
+                            )}
+                        </p>
+                    {/if}
+                {:else if passwordProblem && (currentPassword || newPassword || confirmPassword)}<p
                         class="text-xs text-quark-textMuted"
                     >
                         {passwordProblem}

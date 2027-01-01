@@ -13,6 +13,55 @@ export interface DeviceInfo {
     lastSeenUserAgent?: string;
 }
 
+/** Other sessions this long without activity are cleaned up on sign-in. */
+export const IDLE_SESSION_AGE_MS = 30 * 86_400_000;
+
+/** Default display name for a new browser (or installed PWA) session. */
+export const WEB_SESSION_NAME = "Quark Web";
+
+const NATIVE_APP_UA = /Electron\/|\bwv\b/i;
+const BROWSER_UA =
+    /\b(?:Chrome|Chromium|Firefox|Safari|Edg|OPR|CriOS|FxiOS)\//i;
+
+/**
+ * Whether a session belongs to a web browser (including incognito/PWA), not
+ * the Windows desktop app (Electron) or the Android app (WebView). Only web
+ * sessions are pruned automatically.
+ */
+export function isWebSession(device: {
+    displayName?: string;
+    lastSeenUserAgent?: string;
+}): boolean {
+    const ua = device.lastSeenUserAgent ?? "";
+    if (NATIVE_APP_UA.test(ua)) return false;
+    if (device.displayName === WEB_SESSION_NAME) return true;
+    if (!ua) return false;
+    return BROWSER_UA.test(ua);
+}
+
+/**
+ * Pick other sessions to sign out automatically: seen at least `maxIdleMs`
+ * ago, excluding the current one and devices without a last-seen time.
+ */
+export function idleSessionDeviceIds<
+    T extends { deviceId: string; lastSeenTs?: number },
+>(
+    devices: readonly T[],
+    currentDeviceId: string | null,
+    now: number,
+    maxIdleMs = IDLE_SESSION_AGE_MS,
+): string[] {
+    return devices
+        .filter(
+            (d) =>
+                d.deviceId !== currentDeviceId &&
+                typeof d.lastSeenTs === "number" &&
+                Number.isFinite(d.lastSeenTs) &&
+                now - d.lastSeenTs >= maxIdleMs,
+        )
+        .map((d) => d.deviceId);
+}
+
 /**
  * Order devices for display: the current session first, then by last-seen
  * (newest first, never-seen last), with device id as a stable tiebreak.

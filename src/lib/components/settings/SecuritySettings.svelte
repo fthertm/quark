@@ -12,6 +12,8 @@
         getBackupStatus,
         unlockWithRecoveryKey,
         unlockWithPassphrase,
+        isSecretStorageUnlocked,
+        setRecoveryPassphrase,
         getDehydrationStatus,
         dehydrationSettled,
         type DehydrationStatus,
@@ -72,8 +74,9 @@
     let copied = $state(false);
     let error = $state("");
 
-    // Optional passphrase: an ADDITIONAL way to unlock recovery. The random
-    // recovery key is always generated and shown; this only adds a second door.
+    // Advanced: a random recovery key (plus optional separate passphrase).
+    // Password accounts default to deriving recovery from the account password.
+    let advancedRecovery = $state(false);
     let usePassphrase = $state(false);
     let passphrase = $state("");
     let keyHasPassphrase = $state(false);
@@ -88,10 +91,30 @@
     // An OAuth-delegated server (matrix.org via MAS) has no password to check:
     // it asks for approval on its account page instead, so don't demand one.
     const oauthSession = isOAuthSession();
+    const passwordDerivedRecovery = $derived(
+        !oauthSession && !advancedRecovery,
+    );
     const setupBlocked = $derived(
         (!oauthSession && !password) ||
-            (usePassphrase && passphraseIssue(passphrase) !== null),
+            (!passwordDerivedRecovery &&
+                usePassphrase &&
+                passphraseIssue(passphrase) !== null),
     );
+
+    function setupPassphrase(): string | undefined {
+        if (passwordDerivedRecovery) return password;
+        return usePassphrase ? passphrase : undefined;
+    }
+
+    // Existing recovery can optionally move to the account password without a
+    // destructive reset.
+    let passwordRecoveryStep = $state<"idle" | "form" | "working" | "done">(
+        "idle",
+    );
+    let passwordRecoveryPassword = $state("");
+    let passwordRecoveryNeedsKey = $state(false);
+    let currentRecoveryKey = $state("");
+    let passwordRecoveryError = $state("");
 
     // The account-page approval the signing-key upload is waiting on, if any.
     // `resolve` hands the user's answer back to the UIA callback in crypto.ts.
@@ -324,19 +347,27 @@
         if (setupBlocked || step === "working") return;
         error = "";
         step = "working";
+        const derived = passwordDerivedRecovery;
         try {
             const result = await setupRecovery(
                 password,
-                usePassphrase ? passphrase : undefined,
+                setupPassphrase(),
                 approveOnAccountPage,
             );
-            keyHasPassphrase = result.hasPassphrase;
-            recoveryKey = result.recoveryKey;
             password = "";
             passphrase = "";
             usePassphrase = false;
             saved = false;
             copied = false;
+            if (derived && result.hasPassphrase) {
+                recoveryKey = "";
+                advancedRecovery = false;
+                step = "done";
+                await loadStatus();
+                return;
+            }
+            keyHasPassphrase = result.hasPassphrase;
+            recoveryKey = result.recoveryKey;
             step = "show";
         } catch (e) {
             error =
@@ -375,6 +406,7 @@
         password = "";
         passphrase = "";
         usePassphrase = false;
+        advancedRecovery = false;
         recoveryKey = "";
         saved = false;
         error = "";
@@ -415,11 +447,12 @@
         if (setupBlocked || resetView.busy || !resetView.allowsDestroy) return;
         error = "";
         advanceReset({ type: "submit" });
+        const derived = passwordDerivedRecovery;
         let result: RecoverySetupResult;
         try {
             result = await resetRecovery(
                 password,
-                usePassphrase ? passphrase : undefined,
+                setupPassphrase(),
                 approveOnAccountPage,
             );
         } catch (e) {
@@ -441,7 +474,7 @@
         // failed. A throw in the success handoff would otherwise classify as
         // "failed before destroy" and put the user back on the destructive
         // submit after a destroy that actually succeeded.
-        finishResetSuccess(result);
+        finishResetSuccess(result, derived);
     }
 
     /**
@@ -452,11 +485,12 @@
         if (setupBlocked || resetView.busy || !resetView.allowsRepair) return;
         error = "";
         advanceReset({ type: "submit" });
+        const derived = passwordDerivedRecovery;
         let result: RecoverySetupResult;
         try {
             result = await setupRecovery(
                 password,
-                usePassphrase ? passphrase : undefined,
+                setupPassphrase(),
                 approveOnAccountPage,
             );
         } catch (e) {
@@ -471,18 +505,28 @@
         }
         // Same asymmetry as `runReset`: a throw from the handoff is not the
         // setup call failing, and must not be reported as one.
-        finishResetSuccess(result);
+        finishResetSuccess(result, derived);
     }
 
-    function finishResetSuccess(result: RecoverySetupResult) {
-        keyHasPassphrase = result.hasPassphrase;
-        recoveryKey = result.recoveryKey;
+    function finishResetSuccess(
+        result: RecoverySetupResult,
+        passwordDerived: boolean,
+    ) {
         password = "";
         passphrase = "";
         usePassphrase = false;
+        advancedRecovery = false;
         saved = false;
         copied = false;
         advanceReset({ type: "succeeded" });
+        if (passwordDerived && result.hasPassphrase) {
+            recoveryKey = "";
+            step = "done";
+            loadStatus();
+            return;
+        }
+        keyHasPassphrase = result.hasPassphrase;
+        recoveryKey = result.recoveryKey;
         // Hand off to the shared show-key screen with the NEW key.
         step = "show";
     }
@@ -496,8 +540,57 @@
         password = "";
         passphrase = "";
         usePassphrase = false;
+        advancedRecovery = false;
         error = "";
         advanceReset({ type: "cancel" });
+    }
+
+    async function beginPasswordRecovery() {
+        passwordRecoveryError = "";
+        passwordRecoveryPassword = "";
+        currentRecoveryKey = "";
+        passwordRecoveryStep = "form";
+        passwordRecoveryNeedsKey = !(await isSecretStorageUnlocked().catch(
+            () => false,
+        ));
+    }
+
+    async function runPasswordRecovery() {
+        if (passwordRecoveryStep === "working" || !passwordRecoveryPassword)
+            return;
+        if (
+            passwordRecoveryNeedsKey &&
+            !isLikelyRecoveryKey(currentRecoveryKey)
+        )
+            return;
+        passwordRecoveryError = "";
+        passwordRecoveryStep = "working";
+        try {
+            const changed = await setRecoveryPassphrase(
+                passwordRecoveryPassword,
+                passwordRecoveryNeedsKey ? currentRecoveryKey : undefined,
+            );
+            if (!changed) {
+                throw new Error(t("securitySettings.couldNotUpdateRecovery"));
+            }
+            passwordRecoveryPassword = "";
+            currentRecoveryKey = "";
+            passwordRecoveryStep = "done";
+            await loadStatus();
+        } catch (e) {
+            passwordRecoveryError =
+                e instanceof Error
+                    ? e.message
+                    : t("securitySettings.couldNotUpdateRecovery");
+            passwordRecoveryStep = "form";
+        }
+    }
+
+    function cancelPasswordRecovery() {
+        passwordRecoveryPassword = "";
+        currentRecoveryKey = "";
+        passwordRecoveryError = "";
+        passwordRecoveryStep = "idle";
     }
 
     function beginUnlock(purpose: UnlockPurpose = "verify") {
@@ -868,7 +961,7 @@
          destroy is "this account has no recovery", which would otherwise swap in
          the Set-up wizard — non-destructive, but its Cancel walks away from an
          account with nothing to recover with, and the explanation is gone. -->
-    {#if (canSetUp || step === "show") && !resetView.blocking}
+    {#if (canSetUp || step === "show") && !resetView.blocking && step !== "done"}
         <section
             class="rounded bg-quark-backgroundTertiary px-4 py-4 space-y-3"
         >
@@ -877,11 +970,17 @@
                     <p class="text-sm font-medium text-quark-textPrimary">
                         {t("securitySettings.setUpRecovery")}
                     </p>
-                    <p class="text-xs text-quark-textMuted">
-                        {t("securitySettings.weLlCreateA")}
-                        <strong>{t("securitySettings.recoveryKey")}</strong>
-                        {t("securitySettings.aOneTimeCodeThatUnlocks")}
-                    </p>
+                    {#if passwordDerivedRecovery}
+                        <p class="text-xs text-quark-textMuted">
+                            {t("securitySettings.recoveryUsesAccountPassword")}
+                        </p>
+                    {:else}
+                        <p class="text-xs text-quark-textMuted">
+                            {t("securitySettings.weLlCreateA")}
+                            <strong>{t("securitySettings.recoveryKey")}</strong>
+                            {t("securitySettings.aOneTimeCodeThatUnlocks")}
+                        </p>
+                    {/if}
                 </div>
             {/if}
 
@@ -913,39 +1012,64 @@
                             class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
                         />
                     {/if}
-                    <label
-                        class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
-                    >
-                        <input
-                            type="checkbox"
-                            bind:checked={usePassphrase}
-                            disabled={step === "working"}
-                            class="mt-0.5"
-                        />
-                        <span>{t("securitySettings.alsoLetMeUnlockWithA")}</span
+                    {#if !oauthSession}
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
                         >
-                    </label>
-                    {#if usePassphrase}
-                        <input
-                            type="password"
-                            bind:value={passphrase}
-                            placeholder={t(
-                                "securitySettings.recoveryPassphrase",
-                            )}
-                            autocomplete="new-password"
-                            disabled={step === "working"}
-                            class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
-                        />
-                        {#if passphraseError}
-                            <p class="text-xs text-quark-danger">
-                                {passphraseError}
-                            </p>
-                        {:else}
-                            <p class="text-xs text-quark-textMuted">
-                                {t("securitySettings.atLeastCharactersWeCanT", {
-                                    MIN_PASSPHRASE_LENGTH,
-                                })}
-                            </p>
+                            <input
+                                type="checkbox"
+                                bind:checked={advancedRecovery}
+                                disabled={step === "working"}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.useSeparateRecoveryKey",
+                                )}</span
+                            >
+                        </label>
+                    {/if}
+                    {#if !passwordDerivedRecovery}
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
+                        >
+                            <input
+                                type="checkbox"
+                                bind:checked={usePassphrase}
+                                disabled={step === "working"}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.alsoLetMeUnlockWithA",
+                                )}</span
+                            >
+                        </label>
+                        {#if usePassphrase}
+                            <input
+                                type="password"
+                                bind:value={passphrase}
+                                placeholder={t(
+                                    "securitySettings.recoveryPassphrase",
+                                )}
+                                autocomplete="new-password"
+                                disabled={step === "working"}
+                                class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
+                            />
+                            {#if passphraseError}
+                                <p class="text-xs text-quark-danger">
+                                    {passphraseError}
+                                </p>
+                            {:else}
+                                <p class="text-xs text-quark-textMuted">
+                                    {t(
+                                        "securitySettings.atLeastCharactersWeCanT",
+                                        {
+                                            MIN_PASSPHRASE_LENGTH,
+                                        },
+                                    )}
+                                </p>
+                            {/if}
                         {/if}
                     {/if}
                     <div class="flex gap-2">
@@ -1150,40 +1274,63 @@
                                 e.key === "Enter" && password && runRepair()}
                             class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
                         />
-                    {/if}
-                    <label
-                        class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
-                    >
-                        <input
-                            type="checkbox"
-                            bind:checked={usePassphrase}
-                            disabled={resetView.busy}
-                            class="mt-0.5"
-                        />
-                        <span>{t("securitySettings.alsoLetMeUnlockWithA")}</span
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
                         >
-                    </label>
-                    {#if usePassphrase}
-                        <input
-                            type="password"
-                            bind:value={passphrase}
-                            placeholder={t(
-                                "securitySettings.recoveryPassphrase",
-                            )}
-                            autocomplete="new-password"
-                            disabled={resetView.busy}
-                            class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
-                        />
-                        {#if passphraseError}
-                            <p class="text-xs text-quark-danger">
-                                {passphraseError}
-                            </p>
-                        {:else}
-                            <p class="text-xs text-quark-textMuted">
-                                {t("securitySettings.atLeastCharactersWeCanT", {
-                                    MIN_PASSPHRASE_LENGTH,
-                                })}
-                            </p>
+                            <input
+                                type="checkbox"
+                                bind:checked={advancedRecovery}
+                                disabled={resetView.busy}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.useSeparateRecoveryKey",
+                                )}</span
+                            >
+                        </label>
+                    {/if}
+                    {#if !passwordDerivedRecovery}
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
+                        >
+                            <input
+                                type="checkbox"
+                                bind:checked={usePassphrase}
+                                disabled={resetView.busy}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.alsoLetMeUnlockWithA",
+                                )}</span
+                            >
+                        </label>
+                        {#if usePassphrase}
+                            <input
+                                type="password"
+                                bind:value={passphrase}
+                                placeholder={t(
+                                    "securitySettings.recoveryPassphrase",
+                                )}
+                                autocomplete="new-password"
+                                disabled={resetView.busy}
+                                class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
+                            />
+                            {#if passphraseError}
+                                <p class="text-xs text-quark-danger">
+                                    {passphraseError}
+                                </p>
+                            {:else}
+                                <p class="text-xs text-quark-textMuted">
+                                    {t(
+                                        "securitySettings.atLeastCharactersWeCanT",
+                                        {
+                                            MIN_PASSPHRASE_LENGTH,
+                                        },
+                                    )}
+                                </p>
+                            {/if}
                         {/if}
                     {/if}
                     <button
@@ -1218,40 +1365,63 @@
                                 e.key === "Enter" && password && runReset()}
                             class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
                         />
-                    {/if}
-                    <label
-                        class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
-                    >
-                        <input
-                            type="checkbox"
-                            bind:checked={usePassphrase}
-                            disabled={resetView.busy}
-                            class="mt-0.5"
-                        />
-                        <span>{t("securitySettings.alsoLetMeUnlockWithA")}</span
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
                         >
-                    </label>
-                    {#if usePassphrase}
-                        <input
-                            type="password"
-                            bind:value={passphrase}
-                            placeholder={t(
-                                "securitySettings.recoveryPassphrase",
-                            )}
-                            autocomplete="new-password"
-                            disabled={resetView.busy}
-                            class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
-                        />
-                        {#if passphraseError}
-                            <p class="text-xs text-quark-danger">
-                                {passphraseError}
-                            </p>
-                        {:else}
-                            <p class="text-xs text-quark-textMuted">
-                                {t("securitySettings.atLeastCharactersWeCanT", {
-                                    MIN_PASSPHRASE_LENGTH,
-                                })}
-                            </p>
+                            <input
+                                type="checkbox"
+                                bind:checked={advancedRecovery}
+                                disabled={resetView.busy}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.useSeparateRecoveryKey",
+                                )}</span
+                            >
+                        </label>
+                    {/if}
+                    {#if !passwordDerivedRecovery}
+                        <label
+                            class="flex items-start gap-2 text-xs text-quark-textMuted cursor-pointer"
+                        >
+                            <input
+                                type="checkbox"
+                                bind:checked={usePassphrase}
+                                disabled={resetView.busy}
+                                class="mt-0.5"
+                            />
+                            <span
+                                >{t(
+                                    "securitySettings.alsoLetMeUnlockWithA",
+                                )}</span
+                            >
+                        </label>
+                        {#if usePassphrase}
+                            <input
+                                type="password"
+                                bind:value={passphrase}
+                                placeholder={t(
+                                    "securitySettings.recoveryPassphrase",
+                                )}
+                                autocomplete="new-password"
+                                disabled={resetView.busy}
+                                class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
+                            />
+                            {#if passphraseError}
+                                <p class="text-xs text-quark-danger">
+                                    {passphraseError}
+                                </p>
+                            {:else}
+                                <p class="text-xs text-quark-textMuted">
+                                    {t(
+                                        "securitySettings.atLeastCharactersWeCanT",
+                                        {
+                                            MIN_PASSPHRASE_LENGTH,
+                                        },
+                                    )}
+                                </p>
+                            {/if}
                         {/if}
                     {/if}
                     <div class="flex gap-2">
@@ -1272,6 +1442,96 @@
                             >{t("common.cancel")}</button
                         >
                     </div>
+                </div>
+            {/if}
+
+            {#if resetStep === "idle" && !oauthSession && panel.authoritative && (!status?.passphraseRecovery || passwordRecoveryStep === "done")}
+                <div class="space-y-2 pt-3 border-t border-quark-divider">
+                    {#if passwordRecoveryStep === "idle"}
+                        <button
+                            onclick={() => void beginPasswordRecovery()}
+                            class="text-xs text-quark-textMuted underline hover:text-quark-textPrimary"
+                            >{t(
+                                "securitySettings.useAccountPasswordForRecovery",
+                            )}</button
+                        >
+                        <p class="text-xs text-quark-textMuted">
+                            {t(
+                                "securitySettings.useAccountPasswordForRecoveryHint",
+                            )}
+                        </p>
+                    {:else if passwordRecoveryStep === "done"}
+                        <p class="text-xs text-quark-textPositive">
+                            {t(
+                                "securitySettings.accountPasswordNowUnlocksRecovery",
+                            )}
+                        </p>
+                    {:else}
+                        <p class="text-xs text-quark-warning">
+                            {t(
+                                "securitySettings.switchToAccountPasswordWarning",
+                            )}
+                        </p>
+                        <input
+                            type="password"
+                            bind:value={passwordRecoveryPassword}
+                            placeholder={t("securitySettings.accountPassword")}
+                            autocomplete="current-password"
+                            disabled={passwordRecoveryStep === "working"}
+                            onkeydown={(e) =>
+                                e.key === "Enter" &&
+                                passwordRecoveryPassword &&
+                                runPasswordRecovery()}
+                            class="w-full bg-quark-backgroundDark text-quark-textPrimary text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
+                        />
+                        {#if passwordRecoveryNeedsKey}
+                            <input
+                                type="text"
+                                bind:value={currentRecoveryKey}
+                                placeholder={t(
+                                    "securitySettings.currentRecoveryKey",
+                                )}
+                                autocomplete="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                disabled={passwordRecoveryStep === "working"}
+                                onkeydown={(e) =>
+                                    e.key === "Enter" &&
+                                    isLikelyRecoveryKey(currentRecoveryKey) &&
+                                    runPasswordRecovery()}
+                                class="w-full bg-quark-backgroundDark text-quark-textPrimary font-mono text-sm rounded px-3 py-1.5 outline-none disabled:opacity-50"
+                            />
+                            <p class="text-xs text-quark-textMuted">
+                                {t("securitySettings.currentRecoveryKeyHint")}
+                            </p>
+                        {/if}
+                        {#if passwordRecoveryError}
+                            <p class="text-xs text-quark-danger">
+                                {passwordRecoveryError}
+                            </p>
+                        {/if}
+                        <div class="flex gap-2">
+                            <button
+                                onclick={() => void runPasswordRecovery()}
+                                disabled={passwordRecoveryStep === "working" ||
+                                    !passwordRecoveryPassword ||
+                                    (passwordRecoveryNeedsKey &&
+                                        !isLikelyRecoveryKey(
+                                            currentRecoveryKey,
+                                        ))}
+                                class="px-3 py-1.5 bg-quark-accent text-white rounded text-sm disabled:opacity-50"
+                                >{passwordRecoveryStep === "working"
+                                    ? t("securitySettings.working")
+                                    : t("securitySettings.continue")}</button
+                            >
+                            <button
+                                onclick={cancelPasswordRecovery}
+                                disabled={passwordRecoveryStep === "working"}
+                                class="px-3 py-1.5 bg-quark-messageHover text-quark-textPrimary rounded text-sm disabled:opacity-50"
+                                >{t("common.cancel")}</button
+                            >
+                        </div>
+                    {/if}
                 </div>
             {/if}
 

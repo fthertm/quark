@@ -169,6 +169,8 @@ export const en = {
     "accountSettings.changing": "Changing…",
     "accountSettings.changePassword": "Change password",
     "accountSettings.passwordChanged": "Password changed.",
+    "accountSettings.passwordChangedRecoveryNotUpdated":
+        "Password changed, but recovery is still protected by your old password.",
     "accountSettings.thisServerDoesNotAllowChanging":
         "This server does not allow changing your password from this app.",
     "accountSettings.managedByProvider":
@@ -1411,12 +1413,14 @@ export const en = {
     "loginView.advancedOptions": "Advanced options",
 
     // src/lib/components/layout/EncryptionSetupDialog.svelte
-    "encryptionSetup.setupTitle": "Secure your messages",
+    "encryptionSetup.setupTitle": "Securing your account",
     "encryptionSetup.setupBody":
-        "Your private chats are end-to-end encrypted. Set up recovery so you can read them on any device you sign in to later, even if you lose this one. It takes a few seconds.",
-    "encryptionSetup.passwordBody":
-        "Enter your account password to confirm it's you.",
-    "encryptionSetup.setUp": "Set up recovery",
+        "Your private chats are end-to-end encrypted. Quark is setting up recovery so you can read them on your new devices.",
+    "encryptionSetup.passwordBody": "Enter your account password to continue.",
+    "encryptionSetup.setUp": "Continue",
+    "encryptionSetup.unlockingTitle": "Restoring your messages",
+    "encryptionSetup.unlockingBody":
+        "Unlocking your encrypted history on this device.",
     "encryptionSetup.later": "Not now",
     "encryptionSetup.saveKeyTitle": "Save your recovery key",
     "encryptionSetup.saveKeyBody":
@@ -1426,10 +1430,18 @@ export const en = {
     "encryptionSetup.doneTitle": "You're all set",
     "encryptionSetup.doneBody":
         "Encryption is set up on this device. Your messages, and your history from other devices, are available here.",
+    "encryptionSetup.previousPasswordTitle": "Restore your old messages",
+    "encryptionSetup.previousPasswordBody":
+        "Your account password changed since recovery was set up. Enter your previous password to unlock your old messages here, or skip to continue without them.",
+    "encryptionSetup.previousPasswordWrong":
+        "That password didn't unlock your old messages. Try your previous password.",
+    "encryptionSetup.skip": "Skip",
+    "encryptionSetup.enterPassphraseTitle": "Enter your recovery passphrase",
     "encryptionSetup.confirmTitle": "Confirm it's you",
     "encryptionSetup.confirmBody":
         "This account already uses encryption. Confirm this new device so it can read your encrypted messages and history.",
     "encryptionSetup.useAnotherDevice": "Use another device",
+    "encryptionSetup.usePassword": "Use your password",
     "encryptionSetup.useRecoveryKey": "Use recovery key",
     "encryptionSetup.verifyInsteadHint":
         "Approving this device from one where you're already signed in works without the recovery key.",
@@ -1450,11 +1462,13 @@ export const en = {
     "encryptionSetup.enterKeyBody":
         "Paste the recovery key you saved when you set up encryption. Spaces don't matter.",
     "encryptionSetup.enterPassphraseBody":
-        "Enter the recovery passphrase you chose when you set up encryption.",
+        "Enter your account password (or the previous one if you changed it), or your recovery passphrase.",
     "encryptionSetup.back": "Back",
     "encryptionSetup.connectBackupTitle": "Restore your message history",
     "encryptionSetup.connectBackupBody":
         "This device is verified, but isn't connected to your encrypted message backup yet. Enter your recovery key to restore your history.",
+    "encryptionSetup.connectBackupPasswordBody":
+        "This device is verified, but isn't connected to your encrypted message backup yet. Confirm your password to restore your history.",
     "encryptionSetup.checking": "Checking your encryption…",
     "encryptionSetup.tryAgain": "Try again",
     "encryptionSetup.openSecuritySettings": "Open security settings",
@@ -2942,6 +2956,22 @@ export const en = {
         "Could not finish setting up recovery",
     "securitySettings.couldNotVerifyThisSession":
         "Could not verify this session",
+    "securitySettings.recoveryUsesAccountPassword":
+        "Your account password will unlock recovery on your new devices. No recovery key to save.",
+    "securitySettings.useSeparateRecoveryKey":
+        "Use a separate recovery key instead (advanced)",
+    "securitySettings.useAccountPasswordForRecovery":
+        "Use my account password for recovery",
+    "securitySettings.useAccountPasswordForRecoveryHint":
+        "Lets new devices unlock your history with your account password. Keeps your messages and verified devices.",
+    "securitySettings.accountPasswordNowUnlocksRecovery":
+        "Your account password now unlocks recovery on new devices.",
+    "securitySettings.switchToAccountPasswordWarning":
+        "Your current recovery key will stop working. Your account password will unlock recovery on new devices.",
+    "securitySettings.currentRecoveryKey": "Current recovery key",
+    "securitySettings.currentRecoveryKeyHint":
+        "This session isn't unlocked yet. Enter your current recovery key once to allow the change.",
+    "securitySettings.couldNotUpdateRecovery": "Could not update recovery",
 
     // src/lib/components/settings/ServerSettings.svelte
     "serverSettings.scanningServer": "Scanning server…",
@@ -3960,6 +3990,8 @@ export const en = {
         "Couldn't use your passphrase on this device. Try your recovery key instead.",
     "crypto.thatPassphraseDoesnTMatchThis":
         "That passphrase doesn't match this account. Check for typos and try again.",
+    "crypto.unlockBeforeChangingRecovery":
+        "Unlock recovery on this session before changing it.",
 
     // src/lib/matrix/media.ts
     "media.notLoggedIn": "Not logged in",

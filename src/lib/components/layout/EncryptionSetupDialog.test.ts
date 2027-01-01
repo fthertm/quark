@@ -16,9 +16,11 @@ const h = vi.hoisted(() => ({
         crossSigningUnpublished: false,
     },
     onServer: false as boolean | null,
+    oauth: false,
     remembered: null as string | null,
     setupRecovery: vi.fn(),
     unlockWithRecoveryKey: vi.fn(),
+    unlockWithPassphrase: vi.fn(),
     onboarding: {
         encryptionSetupOpen: true,
         automatic: false,
@@ -49,11 +51,11 @@ vi.mock("$lib/matrix/crypto", () => ({
     getCryptoInitError: () => null,
     setupRecovery: h.setupRecovery,
     unlockWithRecoveryKey: h.unlockWithRecoveryKey,
-    unlockWithPassphrase: vi.fn(),
+    unlockWithPassphrase: h.unlockWithPassphrase,
 }));
 vi.mock("$lib/stores/auth.svelte", () => ({
     auth: { userId: "@me:example.org" },
-    isOAuthSession: () => false,
+    isOAuthSession: () => h.oauth,
 }));
 vi.mock("$lib/stores/verificationStatus.svelte", () => ({
     refreshVerificationStatus: vi.fn(),
@@ -102,13 +104,30 @@ describe("EncryptionSetupDialog", () => {
     let component: ReturnType<typeof mount> | null = null;
 
     beforeEach(() => {
+        if (!Element.prototype.animate) {
+            Element.prototype.animate = () => {
+                const animation = {
+                    onfinish: null as (() => void) | null,
+                    cancel: vi.fn(),
+                    effect: null,
+                    playState: "finished",
+                    currentTime: 0,
+                };
+                queueMicrotask(() => animation.onfinish?.());
+                return animation as unknown as Animation;
+            };
+        }
         h.status.secretStorageReady = false;
         h.status.defaultKeyId = null;
+        h.status.passphraseRecovery = false;
         h.status.thisDeviceVerified = false;
         h.onServer = false;
+        h.oauth = false;
         h.remembered = null;
         h.setupRecovery.mockReset();
         h.unlockWithRecoveryKey.mockReset();
+        h.unlockWithPassphrase.mockReset();
+        h.onboarding.automatic = false;
         h.onboarding.unlockReason = null;
         h.afterUnlock = null;
         h.fromOtherDevice = null;
@@ -126,8 +145,8 @@ describe("EncryptionSetupDialog", () => {
     it("offers recovery setup on a brand-new account", async () => {
         component = mount(EncryptionSetupDialog, { target: document.body });
         await settle();
-        expect(document.body.textContent).toContain("Secure your messages");
-        expect(buttonLabels()).toContain("Set up recovery");
+        expect(document.body.textContent).toContain("Securing your account");
+        expect(buttonLabels()).toContain("Continue");
     });
 
     it("verifies instead of setting up over another session's identity", async () => {
@@ -151,25 +170,68 @@ describe("EncryptionSetupDialog", () => {
         );
     });
 
-    it("reuses the sign-in password and shows the new key", async () => {
+    it("reuses the sign-in password and shows no recovery key", async () => {
         h.remembered = "hunter2";
+        h.setupRecovery.mockResolvedValue({
+            recoveryKey: "EsTabcdefgh",
+            hasPassphrase: true,
+        });
+        component = mount(EncryptionSetupDialog, { target: document.body });
+        await settle();
+        [...document.body.querySelectorAll("button")]
+            .find((b) => b.textContent?.trim() === "Continue")!
+            .click();
+        await settle();
+        expect(h.setupRecovery).toHaveBeenCalledWith(
+            "hunter2",
+            "hunter2",
+            expect.any(Function),
+        );
+        expect(document.body.textContent).toContain("You're all set");
+        expect(document.body.textContent).not.toContain(
+            "Save your recovery key",
+        );
+        expect(document.body.querySelector("input[type=password]")).toBeNull();
+    });
+
+    it("shows the recovery key for an OAuth account without a password", async () => {
+        h.oauth = true;
         h.setupRecovery.mockResolvedValue({
             recoveryKey: "EsTabcdefgh",
             hasPassphrase: false,
         });
         component = mount(EncryptionSetupDialog, { target: document.body });
         await settle();
-        const setUp = [...document.body.querySelectorAll("button")].find(
-            (b) => b.textContent?.trim() === "Set up recovery",
-        )!;
-        setUp.click();
+        [...document.body.querySelectorAll("button")]
+            .find((b) => b.textContent?.trim() === "Continue")!
+            .click();
         await settle();
         expect(h.setupRecovery).toHaveBeenCalledWith(
-            "hunter2",
+            "",
             undefined,
             expect.any(Function),
         );
         expect(document.body.textContent).toContain("Save your recovery key");
+    });
+
+    it("sets up password-based recovery automatically without showing a key", async () => {
+        h.onboarding.automatic = true;
+        h.remembered = "hunter2";
+        h.setupRecovery.mockResolvedValue({
+            recoveryKey: "EsTabcdefgh",
+            hasPassphrase: true,
+        });
+        component = mount(EncryptionSetupDialog, { target: document.body });
+        await settle();
+        expect(h.setupRecovery).toHaveBeenCalledWith(
+            "hunter2",
+            "hunter2",
+            expect.any(Function),
+        );
+        expect(document.body.textContent).toContain("You're all set");
+        expect(document.body.textContent).not.toContain(
+            "Save your recovery key",
+        );
         expect(document.body.querySelector("input[type=password]")).toBeNull();
     });
 
@@ -177,13 +239,48 @@ describe("EncryptionSetupDialog", () => {
         component = mount(EncryptionSetupDialog, { target: document.body });
         await settle();
         [...document.body.querySelectorAll("button")]
-            .find((b) => b.textContent?.trim() === "Set up recovery")!
+            .find((b) => b.textContent?.trim() === "Continue")!
             .click();
         await settle();
         expect(h.setupRecovery).not.toHaveBeenCalled();
         expect(
             document.body.querySelector("input[type=password]"),
         ).not.toBeNull();
+    });
+
+    it("unlocks a new device with the sign-in password", async () => {
+        h.onboarding.automatic = true;
+        h.onServer = true;
+        h.status.secretStorageReady = true;
+        h.status.defaultKeyId = "K";
+        h.status.passphraseRecovery = true;
+        h.remembered = "hunter2";
+        h.unlockWithPassphrase.mockResolvedValue({
+            restoring: false,
+            sessionVerified: true,
+        });
+        component = mount(EncryptionSetupDialog, { target: document.body });
+        await settle();
+        expect(h.unlockWithPassphrase).toHaveBeenCalledWith("hunter2");
+        expect(document.body.textContent).toContain("You're all set");
+        expect(document.body.textContent).not.toContain("Confirm it's you");
+    });
+
+    it("falls back to confirmation when the password does not unlock recovery", async () => {
+        h.onboarding.automatic = true;
+        h.onServer = true;
+        h.status.secretStorageReady = true;
+        h.status.defaultKeyId = "K";
+        h.status.passphraseRecovery = true;
+        h.remembered = "hunter2";
+        h.unlockWithPassphrase.mockRejectedValue(new Error("wrong"));
+        component = mount(EncryptionSetupDialog, { target: document.body });
+        await settle();
+        expect(h.unlockWithPassphrase).toHaveBeenCalledWith("hunter2");
+        expect(document.body.textContent).toContain(
+            "Restore your old messages",
+        );
+        expect(document.body.textContent).toContain("Skip");
     });
 
     it("says all set on a verified session opened from the nudge", async () => {

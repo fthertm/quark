@@ -5,6 +5,10 @@ import {
     describeUserAgent,
     supportsPasswordUia,
     accountApprovalStage,
+    idleSessionDeviceIds,
+    IDLE_SESSION_AGE_MS,
+    isWebSession,
+    WEB_SESSION_NAME,
     type DeviceInfo,
 } from "./deviceSessions";
 
@@ -13,6 +17,94 @@ const dev = (
     lastSeenTs?: number,
     displayName?: string,
 ): DeviceInfo => ({ deviceId, lastSeenTs, displayName });
+
+describe("isWebSession — only browser sessions are auto-cleaned", () => {
+    const CHROME =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+    const ELECTRON = `${CHROME} Electron/30.0.9`;
+    const ANDROID_WEBVIEW =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36";
+    const ANDROID_CHROME =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+
+    it("recognizes tagged and legacy browser sessions", () => {
+        expect(
+            isWebSession({
+                displayName: WEB_SESSION_NAME,
+                lastSeenUserAgent: CHROME,
+            }),
+        ).toBe(true);
+        expect(isWebSession({ displayName: WEB_SESSION_NAME })).toBe(true);
+        expect(
+            isWebSession({ displayName: "Quark", lastSeenUserAgent: CHROME }),
+        ).toBe(true);
+        expect(
+            isWebSession({
+                displayName: "Quark",
+                lastSeenUserAgent: ANDROID_CHROME,
+            }),
+        ).toBe(true);
+    });
+
+    it("never treats desktop or Android app sessions as web", () => {
+        expect(
+            isWebSession({
+                displayName: "Quark Desktop",
+                lastSeenUserAgent: ELECTRON,
+            }),
+        ).toBe(false);
+        expect(
+            isWebSession({
+                displayName: "Quark",
+                lastSeenUserAgent: ELECTRON,
+            }),
+        ).toBe(false);
+        expect(
+            isWebSession({
+                displayName: "Quark Android",
+                lastSeenUserAgent: ANDROID_WEBVIEW,
+            }),
+        ).toBe(false);
+        expect(
+            isWebSession({
+                displayName: WEB_SESSION_NAME,
+                lastSeenUserAgent: ANDROID_WEBVIEW,
+            }),
+        ).toBe(false);
+    });
+
+    it("leaves sessions with no identifying metadata alone", () => {
+        expect(isWebSession({ displayName: "Quark" })).toBe(false);
+    });
+});
+
+describe("idleSessionDeviceIds — automatic stale-session cleanup", () => {
+    const NOW = 1_700_000_000_000;
+    const DAY = 86_400_000;
+
+    it("picks sessions idle for at least the age limit", () => {
+        const devices = [
+            dev("CURRENT", NOW - 40 * DAY),
+            dev("IDLE", NOW - IDLE_SESSION_AGE_MS),
+            dev("OLDER", NOW - 90 * DAY),
+            dev("RECENT", NOW - 29 * DAY),
+        ];
+        expect(idleSessionDeviceIds(devices, "CURRENT", NOW)).toEqual([
+            "IDLE",
+            "OLDER",
+        ]);
+    });
+
+    it("never picks the current or unknown-last-seen sessions", () => {
+        const devices = [
+            dev("CURRENT", NOW - 400 * DAY),
+            dev("NEVER"),
+            dev("BAD", Number.NaN),
+            dev("FUTURE", NOW + DAY),
+        ];
+        expect(idleSessionDeviceIds(devices, "CURRENT", NOW)).toEqual([]);
+    });
+});
 
 describe("sortDevices — current session first, then most recently seen", () => {
     it("puts the current device first regardless of last-seen", () => {

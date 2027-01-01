@@ -17,6 +17,8 @@ export interface EncryptionPosture {
     backupRead: SecurityRead | null;
     /** A default secret-storage key exists ("recovery is set up"). */
     recoveryExists: boolean;
+    /** The default 4S key can be unlocked with a passphrase. */
+    passphraseRecovery: boolean;
     thisDeviceVerified: boolean;
     backupExists: boolean;
     backupActive: boolean;
@@ -38,9 +40,14 @@ export type EncryptionSetupPlan =
     /** No recovery yet, and nothing to verify against: create it. */
     | { kind: "setup" }
     /** Prove this session belongs to the account. */
-    | { kind: "confirm"; withRecoveryKey: boolean; withDevice: boolean }
+    | {
+          kind: "confirm";
+          withRecoveryKey: boolean;
+          withDevice: boolean;
+          withPassword: boolean;
+      }
     /** Verified, but this session isn't connected to the message backup. */
-    | { kind: "connect-backup" }
+    | { kind: "connect-backup"; withPassword: boolean }
     /** An unusual state the Security settings page handles. */
     | { kind: "advanced" };
 
@@ -67,12 +74,21 @@ export function planEncryptionSetup(p: EncryptionPosture): EncryptionSetupPlan {
                 kind: "confirm",
                 withRecoveryKey: true,
                 withDevice: p.crossSigningOnServer,
+                withPassword: p.passphraseRecovery,
             };
         if (p.backupExists && !p.backupActive)
-            return { kind: "connect-backup" };
+            return {
+                kind: "connect-backup",
+                withPassword: p.passphraseRecovery,
+            };
         return { kind: "done" };
     }
     if (p.crossSigningOnServer && !p.thisDeviceVerified)
-        return { kind: "confirm", withRecoveryKey: false, withDevice: true };
+        return {
+            kind: "confirm",
+            withRecoveryKey: false,
+            withDevice: true,
+            withPassword: false,
+        };
     return { kind: "setup" };
 }

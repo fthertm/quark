@@ -82,6 +82,7 @@ import {
     isSlidingSyncKnownSupported,
     setSlidingSyncEnabled,
 } from "$lib/matrix/slidingSyncPref";
+import { monitorSlidingSyncStuck } from "$lib/matrix/slidingSyncKeepAlive";
 import {
     discoverOAuthMetadata,
     type PendingOAuth,
@@ -126,6 +127,7 @@ import {
     markSwMediaReady,
     swMediaAuth,
 } from "$lib/stores/mediaAuth.svelte";
+import { auth } from "$lib/stores/auth.svelte";
 import {
     OWNERSHIP_LOST_MESSAGE,
     captureOwnership,
@@ -2226,9 +2228,13 @@ export async function startSync(
     client.on(MatrixEventEvent.Decrypted as never, onDecryptedUnread as never);
     if (onLoggedOut) client.on(HttpApiEvent.SessionLoggedOut, onLoggedOut);
 
+    let stopStuckMonitor: (() => void) | null = null;
     let disposed = false;
     /** Idempotent: safe to call from a teardown path and again on re-sync. */
     const dispose = (): void => {
+        if (disposed) return;
+        disposed = true;
+        stopStuckMonitor?.();
         if (disposed) return;
         disposed = true;
         client.off(ClientEvent.Sync, onSync as never);
@@ -2361,6 +2367,19 @@ export async function startSync(
                     ),
                 ),
         });
+
+        // Monitor for stuck sliding sync during initial sync (before PREPARED).
+        // The SDK silently retries network errors without emitting lifecycle events,
+        // which can leave the UI on "Reconnecting..." forever. This forces a resend
+        // if RECONNECTING/CATCHUP persists for 60s.
+        stopStuckMonitor = null;
+        if (slidingSync) {
+            stopStuckMonitor = monitorSlidingSyncStuck(
+                slidingSync,
+                () => auth.syncState,
+            );
+        }
+
         if (receiptsLoadedClient !== client) {
             receiptsLoadedClient = client;
             receiptsLoaded.reset();
