@@ -1857,7 +1857,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Dokunmatik cihazlarda bir mesajın işlemlerini dokunmak yerine basılı tutarak aç. Kapalıyken dokunma menüyü açar.",
     "messagesMediaSettings.enterKeySends": "Enter tuşu mesaj gönderir",
     "messagesMediaSettings.enterKeySendsDescription":
-        "Mobilde Enter tuşu yeni satır yerine mesajı gönderir. WhatsApp'in \"Enter gönderir\" ayarı gibi. Kapalıyken gönder butonuna basarak gönderirsiniz.",
+        'Mobilde Enter tuşu yeni satır yerine mesajı gönderir. WhatsApp\'in "Enter gönderir" ayarı gibi. Kapalıyken gönder butonuna basarak gönderirsiniz.',
     "messagesMediaSettings.checkSpelling": "Yazımı denetle",
     "messagesMediaSettings.underlineMisspelledWordsAnd":
         "Yazarken yanlış yazılmış sözcüklerin altını çiz ve düzeltmeler öner. Bu cihazdaki mesaj düzenleyicilerinde yazım denetimini ve klavye otomatik düzeltmesini durdurmak için kapat.",
@@ -3156,6 +3156,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "spaceSidebar.collapseSubspaces": "Alt alanları daralt",
     "spaceSidebar.dropRoomHere": "Odayı buraya bırak",
     "spaceSidebar.moveRoomToSpace": "Odayı bu alana taşı",
+    "starredMessages.title": "Yıldızlı Mesajlar",
+    "starredMessages.empty": "Henüz yıldızlı mesaj yok",
+    "starredMessages.emptyDesc":
+        "Bir mesaja uzun basıp Yıldızla diyerek buraya kaydedin.",
+    "starredMessages.unstar": "Yıldızı kaldır",
 
     // src/lib/components/layout/Splash.svelte
     "splash.restoringSession": "Oturum geri yükleniyor…",
@@ -4446,7 +4451,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     // src/lib/utils/messageActionsMenu.ts
     "messageActionsMenu.edit": "Düzenle",
     "messageActionsMenu.unpin": "Sabitlemeyi kaldır",
-    "messageActionsMenu.pin": "PIN Kodu",
+    "messageActionsMenu.pin": "Sabitle",
+    "messageActionsMenu.star": "Yıldızla",
+    "messageActionsMenu.unstar": "Yıldızı kaldır",
     "messageActionsMenu.copyLink": "Mesaj bağlantısını kopyala",
     "messageActionsMenu.copyLinkAddress": "Bağlantı adresini kopyala",
     "messageActionsMenu.openLink": "Bağlantıyı aç",

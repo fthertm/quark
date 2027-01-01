@@ -23,7 +23,8 @@ export type MessageActionKey =
     | "view-source"
     | "report"
     | "redact"
-    | "delete";
+    | "delete"
+    | "star";
 
 export interface MessageActionContext {
     /** Reactions apply (a sent, non-failed event). */
@@ -61,6 +62,10 @@ export interface MessageActionContext {
     canRedact: boolean;
     /** Own message — deletable by the sender. */
     canDelete: boolean;
+    /** The message can be starred (sent, non-failed). */
+    canStar: boolean;
+    /** The message is currently starred. */
+    isStarred: boolean;
 }
 
 export interface MessageActionRow {
@@ -113,6 +118,13 @@ export function messageActionsMenu(
             label: ctx.isPinned
                 ? t("messageActionsMenu.unpin")
                 : t("messageActionsMenu.pin"),
+        });
+    if (ctx.canStar)
+        rows.push({
+            key: "star",
+            label: ctx.isStarred
+                ? t("messageActionsMenu.unstar")
+                : t("messageActionsMenu.star"),
         });
     if (ctx.hasLink)
         rows.push({

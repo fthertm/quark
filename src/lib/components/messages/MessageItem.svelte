@@ -355,6 +355,7 @@
     } from "$lib/stores/interface.svelte";
     import { openProfileCard } from "$lib/stores/profileCard.svelte";
     import { nameColourFor } from "$lib/stores/profileFields.svelte";
+    import { isStarred, toggleStar } from "$lib/stores/starredMessages.svelte";
     import {
         acquirePowerLevelTags,
         effectiveRoomTags,
@@ -1653,6 +1654,9 @@
                 break;
             case "pin":
                 togglePin();
+                break;
+            case "star":
+                void toggleStar(eventId, room.roomId);
                 break;
             case "copy-link":
                 copyMessageLink();
@@ -3116,6 +3120,8 @@
             canReport: !isOwnMessage && !isFailed,
             canRedact: !isOwnMessage && !isFailed && canRedact,
             canDelete: isOwnMessage,
+            canStar: eventId.startsWith("$") && !isFailed,
+            isStarred: isStarred(eventId),
         }),
     );
     // Root summary: this message is a thread ROOT iff other events reply to it.

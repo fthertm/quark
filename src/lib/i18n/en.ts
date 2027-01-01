@@ -1893,7 +1893,7 @@ export const en = {
         "On touch devices, open a message's actions by holding it instead of tapping. When off, a tap opens the menu.",
     "messagesMediaSettings.enterKeySends": "Enter key sends message",
     "messagesMediaSettings.enterKeySendsDescription":
-        "On mobile, the Enter key sends the message instead of inserting a newline. Like WhatsApp's \"Enter is Send\". When off, press the send button to send.",
+        'On mobile, the Enter key sends the message instead of inserting a newline. Like WhatsApp\'s "Enter is Send". When off, press the send button to send.',
     "messagesMediaSettings.checkSpelling": "Check spelling",
     "messagesMediaSettings.underlineMisspelledWordsAnd":
         "Underline misspelled words and offer corrections while you type. Turn off to stop spellcheck and keyboard autocorrect in the message editors on this device.",
@@ -3221,6 +3221,11 @@ export const en = {
     "spaceSidebar.collapseSubspaces": "Collapse sub-spaces",
     "spaceSidebar.dropRoomHere": "Drop room here",
     "spaceSidebar.moveRoomToSpace": "Move room to this space",
+    "starredMessages.title": "Starred Messages",
+    "starredMessages.empty": "No starred messages yet",
+    "starredMessages.emptyDesc":
+        "Long-press a message and tap Star to save it here.",
+    "starredMessages.unstar": "Unstar",
 
     // src/lib/components/layout/Splash.svelte
     "splash.restoringSession": "Restoring session…",
@@ -4570,6 +4575,8 @@ export const en = {
     "messageActionsMenu.edit": "Edit",
     "messageActionsMenu.unpin": "Unpin",
     "messageActionsMenu.pin": "Pin",
+    "messageActionsMenu.star": "Star",
+    "messageActionsMenu.unstar": "Unstar",
     "messageActionsMenu.copyLink": "Copy message link",
     "messageActionsMenu.copyLinkAddress": "Copy link address",
     "messageActionsMenu.openLink": "Open link",
