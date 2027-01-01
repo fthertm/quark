@@ -81,14 +81,21 @@
 {#if token}
     <div
         class="fixed inset-0 z-50 flex"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("starredMessages.title")}
+        tabindex={0}
         onkeydown={handleKeyDown}
-        use:untrack={() => {}}
+        use:untrack
     >
         <!-- Backdrop -->
-        <div
+        <button
+            type="button"
             class="fixed inset-0 bg-black/50 backdrop-blur-sm"
             onclick={() => token && clearModalIfOwner(token)}
-        />
+            aria-label={t("common.close")}
+        >
+        </button>
 
         <!-- Panel -->
         <div
@@ -149,12 +156,20 @@
                         </p>
                     </div>
                 {:else}
-                    <ul class="divide-y divide-quark-divider" role="list">
-                        {#each starred as msg}
-                            <li
-                                class="p-3 hover:bg-quark-messageHover cursor-pointer transition-colors"
+                    <div class="divide-y divide-quark-divider">
+                        {#each starred as msg (msg.eventId)}
+                            <div
+                                class="w-full p-3 hover:bg-quark-messageHover cursor-pointer transition-colors"
+                                role="button"
+                                tabindex={0}
                                 onclick={() =>
                                     goToMessage(msg.eventId, msg.roomId)}
+                                onkeydown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        goToMessage(msg.eventId, msg.roomId);
+                                    }
+                                }}
                             >
                                 <div class="flex items-start gap-3">
                                     <div
@@ -191,6 +206,7 @@
                                                 )}
                                             </p>
                                             <button
+                                                type="button"
                                                 class="p-1.5 rounded hover:bg-quark-danger/10 text-quark-textMuted hover:text-quark-danger transition-colors flex-shrink-0 ml-2"
                                                 onclick={(e) => {
                                                     e.stopPropagation();
@@ -226,9 +242,9 @@
                                         </p>
                                     </div>
                                 </div>
-                            </li>
+                            </div>
                         {/each}
-                    </ul>
+                    </div>
                 {/if}
             </div>
         </div>

@@ -53,7 +53,11 @@ export interface SpaceVoiceSummary {
 /** How many participants the hover card lists before "+N more". */
 export const VOICE_CARD_PREVIEW_COUNT = 6;
 
-const EMPTY: SpaceVoiceSummary = { active: false, live: false, rooms: [] };
+export const EMPTY: SpaceVoiceSummary = {
+    active: false,
+    live: false,
+    rooms: [],
+};
 
 /**
  * Fold rooms into a summary. Rooms are deduped by id (first occurrence wins),

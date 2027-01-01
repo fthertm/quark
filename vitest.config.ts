@@ -10,13 +10,14 @@ export default defineConfig({
     test: {
         environment: "jsdom",
         include: ["src/**/*.{test,spec}.{js,ts}"],
+        setupFiles: ["./vitest.setup.ts"],
     },
     resolve: {
         // Runes modules pull in svelte's client runtime; the browser condition
         // resolves it the same way the app build does.
         conditions: ["browser"],
         alias: {
-            $lib: resolve(__dirname, "./src/lib"),
+            $lib: resolve(import.meta.dirname, "./src/lib"),
         },
     },
 });
