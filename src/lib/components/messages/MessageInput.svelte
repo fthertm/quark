@@ -105,6 +105,7 @@
         replaceEmojiShortcodes,
     } from "$lib/data/emojiShortcodes";
     import EmojiPicker from "$lib/components/ui/LazyEmojiPicker.svelte";
+    import FormattingToolbar from "./FormattingToolbar.svelte";
     import { recordRecentEmoji } from "$lib/stores/recentEmoji.svelte";
     import EmojiSuggestions from "$lib/components/messages/EmojiSuggestions.svelte";
     import { SUGGESTION_LIST_CLASS } from "$lib/components/messages/suggestionList";
@@ -768,14 +769,37 @@
     // text (draft load, send) makes it stale and inserts fall back to appending.
     let savedSelection: (ComposerSelection & { text: string }) | null = null;
 
+    // Formatting toolbar state (mobile: shows on text selection)
+    let formatToolbarPos = $state<{ x: number; y: number } | null>(null);
+
     // Recorded on selectionchange, keyup, pointerup and blur: selectionchange
     // alone was seen to miss caret moves. During blur activeElement has
     // already left the composer, so blur skips the focus check.
     function rememberSelection(requireFocus = true): void {
         if (!textareaEl) return;
-        if (requireFocus && document.activeElement !== textareaEl) return;
+        if (requireFocus && document.activeElement !== textareaEl) {
+            formatToolbarPos = null;
+            return;
+        }
         const sel = selectionOffsets(textareaEl);
-        if (sel) savedSelection = { ...sel, text };
+        if (sel) {
+            savedSelection = { ...sel, text };
+            if (sel.start !== sel.end && interfaceState.isMobile) {
+                // Show formatting toolbar on mobile when there's a selection
+                const range = window.getSelection()?.getRangeAt(0);
+                if (range) {
+                    const rect = range.getBoundingClientRect();
+                    formatToolbarPos = {
+                        x: rect.left + rect.width / 2,
+                        y: rect.top - 8,
+                    };
+                }
+            } else {
+                formatToolbarPos = null;
+            }
+        } else {
+            formatToolbarPos = null;
+        }
     }
 
     onMount(() => {
@@ -810,6 +834,25 @@
         if (interfaceState.isMobile && document.activeElement !== textareaEl)
             return;
         setCaretOffsetIn(textareaEl, offset);
+    }
+
+    function applyFormat(format: "bold" | "italic" | "strikethrough" | "code"): void {
+        const sel = insertionSelection();
+        if (!sel || sel.start === sel.end) return;
+        const markers: Record<string, string> = {
+            bold: "**",
+            italic: "*",
+            strikethrough: "~",
+            code: "`",
+        };
+        const marker = markers[format];
+        const before = text.slice(0, sel.start);
+        const selected = text.slice(sel.start, sel.end);
+        const after = text.slice(sel.end);
+        const nextText = before + marker + selected + marker + after;
+        const newCaret = sel.start + marker.length + selected.length + marker.length;
+        setComposerText(nextText, newCaret);
+        formatToolbarPos = null;
     }
 
     function detectMentionQuery() {
@@ -4191,6 +4234,13 @@
          of this container); the "Enter to send" hint was dropped for a cleaner,
          flush composer. -->
 </div>
+{#if formatToolbarPos}
+    <FormattingToolbar
+        x={formatToolbarPos.x}
+        y={formatToolbarPos.y}
+        applyFormat={applyFormat}
+    />
+{/if}
 
 <style>
     .input-box:focus-within {

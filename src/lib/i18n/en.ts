@@ -5105,6 +5105,11 @@ export const en = {
     "messageInput.directFileHint":
         "Sent directly when you press send, not uploaded.",
     "messageInput.sendDirectly": "Send directly",
+    "messageInput.formattingToolbar": "Formatting",
+    "messageInput.formattingBold": "Bold",
+    "messageInput.formattingItalic": "Italic",
+    "messageInput.formattingStrikethrough": "Strikethrough",
+    "messageInput.formattingCode": "Monospace",
     "messageItem.replyPreviewFileOffer": "File offer",
     "fileOffer.unavailable":
         "This file offer can't be read by this version of Quark.",

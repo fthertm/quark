@@ -4946,6 +4946,11 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messageInput.directFileHint":
         "Gönder'e bastığında doğrudan gönderilir, yüklenmez.",
     "messageInput.sendDirectly": "Doğrudan gönder",
+    "messageInput.formattingToolbar": "Biçimlendirme",
+    "messageInput.formattingBold": "Kalın",
+    "messageInput.formattingItalic": "İtalik",
+    "messageInput.formattingStrikethrough": "Üstü çizili",
+    "messageInput.formattingCode": "Tek yazı tipi",
     "messageItem.replyPreviewFileOffer": "Dosya önerisi",
     "fileOffer.unavailable":
         "Bu dosya önerisi Quark'ın bu sürümü tarafından okunamıyor.",
