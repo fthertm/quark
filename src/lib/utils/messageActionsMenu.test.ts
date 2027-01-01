@@ -76,8 +76,7 @@ describe("messageActionsMenu", () => {
                 hasLink: true,
                 canReport: true,
                 canRedact: true,
-                canStar: true,
-                isStarred: false,
+                // canStar: false — star doesn't apply to others' messages
             }),
         ).toEqual(["copy-link", "report", "redact"]);
     });
@@ -110,6 +109,7 @@ describe("messageActionsMenu", () => {
             "edit",
             "copy-text",
             "pin",
+            "star",
             "copy-link",
             "view-source",
             "report",
@@ -125,8 +125,7 @@ describe("messageActionsMenu", () => {
                 hasLink: true,
                 canMarkUnread: true,
                 canViewSource: true,
-                canStar: true,
-                isStarred: false,
+                // canStar: false — star doesn't apply here
             }),
         ).toEqual(["copy-link", "mark-unread", "view-source"]);
         expect(
