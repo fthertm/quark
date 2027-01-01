@@ -9,11 +9,13 @@
         initStarredMessages,
         unstarMessage,
     } from "$lib/stores/starredMessages.svelte";
-    import { clearModalIfOwner } from "$lib/stores/interface.svelte";
+    import { openModal, clearModalIfOwner } from "$lib/stores/interface.svelte";
     import { showToast } from "$lib/stores/toasts.svelte";
     import { untrack } from "svelte";
 
-    const token = interfaceState.claimModal("starred-messages");
+    const token = openModal("starred-messages", () => {
+        mounted = false;
+    });
 
     let mounted = $state(false);
     let selectedMsg: { eventId: string; roomId: string } | null = null;
@@ -24,7 +26,7 @@
     });
 
     onDestroy(() => {
-        if (token) clearModalIfOwner(token);
+        clearModalIfOwner(token);
     });
 
     const starred = $derived(getStarredMessages());
@@ -36,7 +38,10 @@
 
     function roomAvatar(roomId: string): string | undefined {
         const room = getRoom(roomId);
-        return room ? mxcToHttp(room.getMxcAvatarUrl() ?? "") : undefined;
+        const mxc = room?.getMxcAvatarUrl();
+        if (!mxc) return undefined;
+        const http = mxcToHttp(mxc);
+        return http ?? undefined;
     }
 
     function senderName(roomId: string, eventId: string): string {

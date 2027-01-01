@@ -354,7 +354,9 @@ function normalizeMessageSwipeAction(v: string | null): MessageSwipeAction {
     return v === "none" ? "none" : "reply";
 }
 
-function normalizeMessageDoubleTapAction(v: string | null): MessageDoubleTapAction {
+function normalizeMessageDoubleTapAction(
+    v: string | null,
+): MessageDoubleTapAction {
     return v === "none" ? "none" : "react";
 }
 

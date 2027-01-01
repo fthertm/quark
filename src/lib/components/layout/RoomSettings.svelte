@@ -648,7 +648,9 @@
             }
             const currentTtl = getRoomEphemeralTtl(room);
             if (ephemeralSupported && ephemeralTtlInput !== currentTtl) {
-                promises.push(setRoomEphemeralTtl(room.roomId, ephemeralTtlInput));
+                promises.push(
+                    setRoomEphemeralTtl(room.roomId, ephemeralTtlInput),
+                );
             }
             await Promise.all(promises);
             generalSuccess = true;
@@ -2027,22 +2029,43 @@
                                 <label
                                     for="room-settings-ephemeral"
                                     class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
-                                    >{t("roomSettings.disappearingMessages")}</label
+                                    >{t(
+                                        "roomSettings.disappearingMessages",
+                                    )}</label
                                 >
                                 <select
                                     id="room-settings-ephemeral"
                                     bind:value={ephemeralTtlInput}
-                                    disabled={!canEditState || !ephemeralSupported}
+                                    disabled={!canEditState ||
+                                        !ephemeralSupported}
                                     class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                                 >
-                                    <option value={0}>{t("roomSettings.disappearingOff")}</option>
-                                    <option value={86400000}>{t("roomSettings.disappearing24h")}</option>
-                                    <option value={604800000}>{t("roomSettings.disappearing7d")}</option>
-                                    <option value={7776000000}>{t("roomSettings.disappearing90d")}</option>
+                                    <option value={0}
+                                        >{t(
+                                            "roomSettings.disappearingOff",
+                                        )}</option
+                                    >
+                                    <option value={86400000}
+                                        >{t(
+                                            "roomSettings.disappearing24h",
+                                        )}</option
+                                    >
+                                    <option value={604800000}
+                                        >{t(
+                                            "roomSettings.disappearing7d",
+                                        )}</option
+                                    >
+                                    <option value={7776000000}
+                                        >{t(
+                                            "roomSettings.disappearing90d",
+                                        )}</option
+                                    >
                                 </select>
                                 <p class="text-xs text-quark-textMuted mt-1">
                                     {#if !ephemeralSupported}
-                                        {t("roomSettings.ephemeralNotSupported")}
+                                        {t(
+                                            "roomSettings.ephemeralNotSupported",
+                                        )}
                                     {:else}
                                         {t("roomSettings.disappearingHint")}
                                     {/if}

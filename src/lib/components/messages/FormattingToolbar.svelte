@@ -4,13 +4,35 @@
 
     export let x: number;
     export let y: number;
-    export let applyFormat: (format: "bold" | "italic" | "strikethrough" | "code") => void;
+    export let applyFormat: (
+        format: "bold" | "italic" | "strikethrough" | "code",
+    ) => void;
 
     const buttons = [
-        { format: "bold" as const, icon: Bold, label: "Bold", shortcut: "Ctrl+B" },
-        { format: "italic" as const, icon: Italic, label: "Italic", shortcut: "Ctrl+I" },
-        { format: "strikethrough" as const, icon: Strikethrough, label: "Strikethrough", shortcut: "Ctrl+Shift+X" },
-        { format: "code" as const, icon: Type, label: "Monospace", shortcut: "Ctrl+Shift+C" },
+        {
+            format: "bold" as const,
+            icon: Bold,
+            label: "Bold",
+            shortcut: "Ctrl+B",
+        },
+        {
+            format: "italic" as const,
+            icon: Italic,
+            label: "Italic",
+            shortcut: "Ctrl+I",
+        },
+        {
+            format: "strikethrough" as const,
+            icon: Strikethrough,
+            label: "Strikethrough",
+            shortcut: "Ctrl+Shift+X",
+        },
+        {
+            format: "code" as const,
+            icon: Type,
+            label: "Monospace",
+            shortcut: "Ctrl+Shift+C",
+        },
     ] as const;
 </script>
 

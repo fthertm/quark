@@ -149,7 +149,10 @@
         value: MessageDoubleTapAction;
         label: string;
     }> = [
-        { value: "react", label: t("appearanceSettings.messageDoubleTapReact") },
+        {
+            value: "react",
+            label: t("appearanceSettings.messageDoubleTapReact"),
+        },
         { value: "none", label: t("appearanceSettings.messageDoubleTapNone") },
     ];
 

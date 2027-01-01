@@ -840,7 +840,9 @@
         setCaretOffsetIn(textareaEl, offset);
     }
 
-    function applyFormat(format: "bold" | "italic" | "strikethrough" | "code"): void {
+    function applyFormat(
+        format: "bold" | "italic" | "strikethrough" | "code",
+    ): void {
         const sel = insertionSelection();
         if (!sel || sel.start === sel.end) return;
         const markers: Record<string, string> = {
@@ -854,7 +856,8 @@
         const selected = text.slice(sel.start, sel.end);
         const after = text.slice(sel.end);
         const nextText = before + marker + selected + marker + after;
-        const newCaret = sel.start + marker.length + selected.length + marker.length;
+        const newCaret =
+            sel.start + marker.length + selected.length + marker.length;
         setComposerText(nextText, newCaret);
         formatToolbarPos = null;
     }
@@ -3957,7 +3960,9 @@
             </div>
 
             {#if settingsState.richTextComposer && !disabled}
-                <div class="flex items-center gap-1 px-2 py-1.5 bg-quark-backgroundSecondary border-b border-quark-divider rounded-t-lg">
+                <div
+                    class="flex items-center gap-1 px-2 py-1.5 bg-quark-backgroundSecondary border-b border-quark-divider rounded-t-lg"
+                >
                     <button
                         type="button"
                         class="flex items-center justify-center w-7 h-7 rounded text-quark-textPrimary hover:bg-quark-messageHover hover:text-quark-accent transition-colors"
@@ -4279,7 +4284,7 @@
     <FormattingToolbar
         x={formatToolbarPos.x}
         y={formatToolbarPos.y}
-        applyFormat={applyFormat}
+        {applyFormat}
     />
 {/if}
 

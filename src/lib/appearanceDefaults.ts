@@ -122,7 +122,10 @@ export function parseAppearanceDefaults(raw: unknown): AppearanceDefaults {
             "hidden",
         ]),
         messageSwipeAction: oneOf(r.message_swipe_action, ["none", "reply"]),
-        messageDoubleTapAction: oneOf(r.message_double_tap_action, ["none", "react"]),
+        messageDoubleTapAction: oneOf(r.message_double_tap_action, [
+            "none",
+            "react",
+        ]),
     };
     for (const [key, setting] of Object.entries(BOOLEAN_KEYS)) {
         const value = r[key];
