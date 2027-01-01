@@ -2778,6 +2778,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomSettings.uploadFailed": "Yükleme Başarısız",
     "roomSettings.failedToUpgradeRoom": "Oda güncelleme başarısız",
     "roomSettings.failedToSaveServerAcl": "Sunucu ACL'si kaydedilemedi",
+    "roomSettings.ephemeralNotSupported":
+        "Bu sunucu kendini yok eden mesajları desteklemiyor (MSC3026).",
     "roomSettings.couldNotChangeVisibility": "Görünürlük değiştirilemedi",
     "roomSettings.couldNotLoadThisRoomS": "Bu odanın adresleri yüklenemedi",
     "roomSettings.couldNotAddThatAddress": "Bu adres eklenemedi",

@@ -2836,6 +2836,8 @@ export const en = {
     "roomSettings.uploadFailed": "Upload failed",
     "roomSettings.failedToUpgradeRoom": "Failed to upgrade room",
     "roomSettings.failedToSaveServerAcl": "Failed to save server ACL",
+    "roomSettings.ephemeralNotSupported":
+        "This server doesn't support disappearing messages (MSC3026).",
     "roomSettings.couldNotChangeVisibility": "Could not change visibility",
     "roomSettings.couldNotLoadThisRoomS":
         "Could not load this room's addresses",

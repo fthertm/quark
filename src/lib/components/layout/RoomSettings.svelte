@@ -65,6 +65,7 @@
         getRoomTopic,
         getRoomEphemeralTtl,
         setRoomEphemeralTtl,
+        getEphemeralSupport,
         enableRoomEncryption,
         mxcToHttp,
         upgradeRoomToVersion,
@@ -501,6 +502,17 @@
     // show loading rather than wrong values that a save would then write.
     // Classic /sync has full state, so it is always loaded.
     const stateLoaded = $derived(!isUsingSlidingSync() || stateFetched);
+
+    // Check if server supports ephemeral messages (MSC3026)
+    $effect(() => {
+        if (!ephemeralChecked) {
+            untrack(async () => {
+                const supported = await getEphemeralSupport();
+                ephemeralSupported = supported;
+                ephemeralChecked = true;
+            });
+        }
+    });
     const canEditState = $derived(myPowerLevel >= pl.state_default);
     // May create a pack: new ones go under m.room.image_pack, or under
     // im.ponies.room_emotes when only that level is ours (packWriteTypes).
@@ -600,6 +612,8 @@
     let nameInput = $state(untrack(() => room.name ?? ""));
     let topicInput = $state(untrack(() => getRoomTopic(room) ?? ""));
     let ephemeralTtlInput = $state(untrack(() => getRoomEphemeralTtl(room)));
+    let ephemeralSupported = $state(true);
+    let ephemeralChecked = $state(false);
     let avatarUploading = $state(false);
     let generalSaving = $state(false);
     let generalError = $state("");
@@ -633,7 +647,7 @@
                 promises.push(setRoomTopic(room.roomId, topicInput));
             }
             const currentTtl = getRoomEphemeralTtl(room);
-            if (ephemeralTtlInput !== currentTtl) {
+            if (ephemeralSupported && ephemeralTtlInput !== currentTtl) {
                 promises.push(setRoomEphemeralTtl(room.roomId, ephemeralTtlInput));
             }
             await Promise.all(promises);
@@ -2018,7 +2032,7 @@
                                 <select
                                     id="room-settings-ephemeral"
                                     bind:value={ephemeralTtlInput}
-                                    disabled={!canEditState}
+                                    disabled={!canEditState || !ephemeralSupported}
                                     class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
                                 >
                                     <option value={0}>{t("roomSettings.disappearingOff")}</option>
@@ -2027,7 +2041,11 @@
                                     <option value={7776000000}>{t("roomSettings.disappearing90d")}</option>
                                 </select>
                                 <p class="text-xs text-quark-textMuted mt-1">
-                                    {t("roomSettings.disappearingHint")}
+                                    {#if !ephemeralSupported}
+                                        {t("roomSettings.ephemeralNotSupported")}
+                                    {:else}
+                                        {t("roomSettings.disappearingHint")}
+                                    {/if}
                                 </p>
                             </div>
 

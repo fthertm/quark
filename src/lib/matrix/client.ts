@@ -6975,6 +6975,26 @@ export async function getServerVersions(): Promise<{
     };
 }
 
+/** Whether the server supports MSC3026 (ephemeral messages / disappearing messages). */
+let ephemeralSupportCache: boolean | null = null;
+
+export async function getEphemeralSupport(): Promise<boolean> {
+    if (ephemeralSupportCache !== null) return ephemeralSupportCache;
+    if (!matrixClient) return false;
+    try {
+        const { unstableFeatures } = await getServerVersions();
+        // MSC3026 may be advertised as an unstable feature or capability
+        const supported =
+            unstableFeatures["org.matrix.msc3026"] === true ||
+            unstableFeatures["org.matrix.msc3026.busy_presence"] === true;
+        ephemeralSupportCache = supported;
+        return supported;
+    } catch {
+        ephemeralSupportCache = false;
+        return false;
+    }
+}
+
 export async function getServerCapabilities(): Promise<
     Record<string, Record<string, unknown>>
 > {
@@ -14611,12 +14631,20 @@ export async function setRoomEphemeralTtl(
     ttl: number,
 ): Promise<void> {
     if (!matrixClient) throw new Error(t("client.notLoggedIn"));
-    await (matrixClient as any).sendStateEvent(
-        roomId,
-        "m.room.ephemeral",
-        { ttl },
-        "",
-    );
+    try {
+        await (matrixClient as any).sendStateEvent(
+            roomId,
+            "m.room.ephemeral",
+            { ttl },
+            "",
+        );
+    } catch (e: any) {
+        // Server doesn't support MSC3026 (ephemeral messages)
+        if (e?.errcode === "M_UNSUPPORTED" || e?.errcode === "M_UNRECOGNIZED") {
+            throw new Error(t("roomSettings.ephemeralNotSupported"));
+        }
+        throw e;
+    }
 }
 
 export function getRoomEphemeralTtl(room: Room): number {
