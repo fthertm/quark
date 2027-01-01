@@ -832,6 +832,10 @@ export const settingsState = $state({
      *  Deliberately device-local (readBool/writeBool, no customization sync):
      *  keyboard behavior is a per-device call. */
     enterKeySends: readBool("enterKeySends", false),
+    /** Device-global: show a formatting toolbar in the composer (Bold, Italic,
+     *  Strikethrough, Monospace). Default OFF. Deliberately device-local
+     *  (readBool/writeBool, no customization sync): UI preference per device. */
+    richTextComposer: readBool("richTextComposer", false),
     /** Device-global: check spelling (and autocorrect) in the message editors.
      *  Default ON. Deliberately device-local (readBool/writeBool, no
      *  customization sync): keyboards differ per device, so this is a
@@ -2186,6 +2190,11 @@ export function setHoldToOpenMessageMenu(value: boolean): void {
 export function setEnterKeySends(value: boolean): void {
     settingsState.enterKeySends = value;
     writeBool("enterKeySends", value);
+}
+
+export function setRichTextComposer(value: boolean): void {
+    settingsState.richTextComposer = value;
+    writeBool("richTextComposer", value);
 }
 
 export function setBorderlessWindowCapture(value: boolean): void {

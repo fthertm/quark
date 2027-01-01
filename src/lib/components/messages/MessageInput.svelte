@@ -263,6 +263,10 @@
         SendHorizontal,
         Users,
         Hash,
+        Bold,
+        Italic,
+        Strikethrough,
+        Type,
     } from "lucide-svelte";
     import { parentSpaceMap, spacePathIds } from "$lib/utils/spaceTree";
     import {
@@ -3951,6 +3955,43 @@
                     {/if}
                 {/if}
             </div>
+
+            {#if settingsState.richTextComposer && !disabled}
+                <div class="flex items-center gap-1 px-2 py-1.5 bg-quark-backgroundSecondary border-b border-quark-divider rounded-t-lg">
+                    <button
+                        type="button"
+                        class="flex items-center justify-center w-7 h-7 rounded text-quark-textPrimary hover:bg-quark-messageHover hover:text-quark-accent transition-colors"
+                        aria-label="Bold (Ctrl+B)"
+                        onclick={() => applyFormat("bold")}
+                    >
+                        <Bold class="w-4 h-4" />
+                    </button>
+                    <button
+                        type="button"
+                        class="flex items-center justify-center w-7 h-7 rounded text-quark-textPrimary hover:bg-quark-messageHover hover:text-quark-accent transition-colors"
+                        aria-label="Italic (Ctrl+I)"
+                        onclick={() => applyFormat("italic")}
+                    >
+                        <Italic class="w-4 h-4" />
+                    </button>
+                    <button
+                        type="button"
+                        class="flex items-center justify-center w-7 h-7 rounded text-quark-textPrimary hover:bg-quark-messageHover hover:text-quark-accent transition-colors"
+                        aria-label="Strikethrough (Ctrl+Shift+X)"
+                        onclick={() => applyFormat("strikethrough")}
+                    >
+                        <Strikethrough class="w-4 h-4" />
+                    </button>
+                    <button
+                        type="button"
+                        class="flex items-center justify-center w-7 h-7 rounded text-quark-textPrimary hover:bg-quark-messageHover hover:text-quark-accent transition-colors"
+                        aria-label="Monospace (Ctrl+Shift+C)"
+                        onclick={() => applyFormat("code")}
+                    >
+                        <Type class="w-4 h-4" />
+                    </button>
+                </div>
+            {/if}
 
             <!-- autocapitalize/spellcheck: Android IMEs (Samsung One UI
                  especially) suppress the suggestion strip on a bare

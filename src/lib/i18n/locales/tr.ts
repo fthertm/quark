@@ -1858,6 +1858,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.enterKeySends": "Enter tuşu mesaj gönderir",
     "messagesMediaSettings.enterKeySendsDescription":
         'Mobilde Enter tuşu yeni satır yerine mesajı gönderir. WhatsApp\'in "Enter gönderir" ayarı gibi. Kapalıyken gönder butonuna basarak gönderirsiniz.',
+    "messagesMediaSettings.richTextComposer": "Zengin metin yazıcı",
+    "messagesMediaSettings.richTextComposerDescription":
+        "Yazıcıda Kalın, İtalik, Üstü Çizili ve Tek Yazı Tipi butonları olan bir biçimlendirme araç çubuğu göster. Kapalıyken markdown sözdizimi kullanın (ör. **kalın**).",
     "messagesMediaSettings.checkSpelling": "Yazımı denetle",
     "messagesMediaSettings.underlineMisspelledWordsAnd":
         "Yazarken yanlış yazılmış sözcüklerin altını çiz ve düzeltmeler öner. Bu cihazdaki mesaj düzenleyicilerinde yazım denetimini ve klavye otomatik düzeltmesini durdurmak için kapat.",
