@@ -827,6 +827,11 @@ export const settingsState = $state({
      *  a touch-interaction preference is a per-device call, like reduceMotion.
      *  Item 6 (swipe-to-reply) coexists with this on touch devices. */
     holdToOpenMessageMenu: readBool("holdToOpenMessageMenu", false),
+    /** Device-global (mobile): Enter key sends the message instead of inserting
+     *  a newline. Default OFF (Enter = newline, send button sends). WhatsApp parity.
+     *  Deliberately device-local (readBool/writeBool, no customization sync):
+     *  keyboard behavior is a per-device call. */
+    enterKeySends: readBool("enterKeySends", false),
     /** Device-global: check spelling (and autocorrect) in the message editors.
      *  Default ON. Deliberately device-local (readBool/writeBool, no
      *  customization sync): keyboards differ per device, so this is a
@@ -2176,6 +2181,11 @@ export async function removeCustomFont(): Promise<void> {
 export function setHoldToOpenMessageMenu(value: boolean): void {
     settingsState.holdToOpenMessageMenu = value;
     writeBool("holdToOpenMessageMenu", value);
+}
+
+export function setEnterKeySends(value: boolean): void {
+    settingsState.enterKeySends = value;
+    writeBool("enterKeySends", value);
 }
 
 export function setBorderlessWindowCapture(value: boolean): void {

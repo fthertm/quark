@@ -1891,6 +1891,9 @@ export const en = {
     "messagesMediaSettings.holdToOpenMessageMenu": "Hold to open message menu",
     "messagesMediaSettings.onTouchDevicesOpenAMessage":
         "On touch devices, open a message's actions by holding it instead of tapping. When off, a tap opens the menu.",
+    "messagesMediaSettings.enterKeySends": "Enter key sends message",
+    "messagesMediaSettings.enterKeySendsDescription":
+        "On mobile, the Enter key sends the message instead of inserting a newline. Like WhatsApp's \"Enter is Send\". When off, press the send button to send.",
     "messagesMediaSettings.checkSpelling": "Check spelling",
     "messagesMediaSettings.underlineMisspelledWordsAnd":
         "Underline misspelled words and offer corrections while you type. Turn off to stop spellcheck and keyboard autocorrect in the message editors on this device.",

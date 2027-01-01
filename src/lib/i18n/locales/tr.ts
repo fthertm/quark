@@ -1855,6 +1855,9 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Mesaj menüsünü açmak için bas ve tut",
     "messagesMediaSettings.onTouchDevicesOpenAMessage":
         "Dokunmatik cihazlarda bir mesajın işlemlerini dokunmak yerine basılı tutarak aç. Kapalıyken dokunma menüyü açar.",
+    "messagesMediaSettings.enterKeySends": "Enter tuşu mesaj gönderir",
+    "messagesMediaSettings.enterKeySendsDescription":
+        "Mobilde Enter tuşu yeni satır yerine mesajı gönderir. WhatsApp'in \"Enter gönderir\" ayarı gibi. Kapalıyken gönder butonuna basarak gönderirsiniz.",
     "messagesMediaSettings.checkSpelling": "Yazımı denetle",
     "messagesMediaSettings.underlineMisspelledWordsAnd":
         "Yazarken yanlış yazılmış sözcüklerin altını çiz ve düzeltmeler öner. Bu cihazdaki mesaj düzenleyicilerinde yazım denetimini ve klavye otomatik düzeltmesini durdurmak için kapat.",
