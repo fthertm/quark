@@ -163,7 +163,8 @@
     },
     "overrides": {
         "@capacitor/cli": {
-            "semver": "^7.8.6"
+            "semver": "^7.8.6",
+            "tar": "^8.2.4"
         },
         "@electron/get@5.0.0": {
             "semver": "^7.8.6"
@@ -183,9 +184,11 @@
         "electron-updater": {
             "semver": "^7.8.6"
         },
+        "rimraf@^6.0.0": "^6.1.7",
         "simple-update-notifier": {
             "semver": "^7.8.6"
         },
-        "tar@7.5.22": "8.2.3"
+        "tar@7.5.22": "8.2.3",
+        "ws": "$ws"
     }
 }

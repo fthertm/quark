@@ -1,6 +1,11 @@
 {
     "name": "Quark",
     "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
-    "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+    "features": {
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers/features/node:2": {
+            "version": "22.22.0"
+        }
+    },
     "postCreateCommand": "npm install -g opencode-ai"
 }
