@@ -2578,6 +2578,13 @@ const messages: Partial<Record<MessageKey, string>> = {
     "roomSettings.spaceMembersAnyoneInTheParent":
         "Alan üyeleri - üst alandaki herkes katılabilir",
     "roomSettings.messageHistory": "Mesaj Geçmişi",
+    "roomSettings.disappearingMessages": "Kendini Yok Eden Mesajlar",
+    "roomSettings.disappearingOff": "Kapalı",
+    "roomSettings.disappearing24h": "24 saat",
+    "roomSettings.disappearing7d": "7 gün",
+    "roomSettings.disappearing90d": "90 gün",
+    "roomSettings.disappearingHint":
+        "Mesajlar bu süre sonra otomatik silinir. Sunucu desteği gerektirir (MSC3026).",
     "roomSettings.guestAccess": "Misafir Erişimi",
     "roomSettings.allowGuestsToJoinWithoutAn":
         "Misafirlerin hesapsız katılmasına izin ver",

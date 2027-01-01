@@ -14606,6 +14606,26 @@ export async function setRoomTopic(
     await matrixClient.setRoomTopic(roomId, topic);
 }
 
+export async function setRoomEphemeralTtl(
+    roomId: string,
+    ttl: number,
+): Promise<void> {
+    if (!matrixClient) throw new Error(t("client.notLoggedIn"));
+    await (matrixClient as any).sendStateEvent(
+        roomId,
+        "m.room.ephemeral",
+        { ttl },
+        "",
+    );
+}
+
+export function getRoomEphemeralTtl(room: Room): number {
+    const state = room.getLiveTimeline().getState(EventTimeline.FORWARDS);
+    const event = state?.getStateEvents("m.room.ephemeral", "");
+    const ttl = event?.getContent()?.ttl;
+    return typeof ttl === "number" && ttl > 0 ? ttl : 0;
+}
+
 export async function setRoomAvatar(
     roomId: string,
     mxcUrl: string,

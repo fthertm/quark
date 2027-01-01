@@ -2640,6 +2640,13 @@ export const en = {
     "roomSettings.spaceMembersAnyoneInTheParent":
         "Space members - anyone in the parent space can join",
     "roomSettings.messageHistory": "Message History",
+    "roomSettings.disappearingMessages": "Disappearing Messages",
+    "roomSettings.disappearingOff": "Off",
+    "roomSettings.disappearing24h": "24 hours",
+    "roomSettings.disappearing7d": "7 days",
+    "roomSettings.disappearing90d": "90 days",
+    "roomSettings.disappearingHint":
+        "Messages will be automatically deleted after this time. Requires server support (MSC3026).",
     "roomSettings.guestAccess": "Guest Access",
     "roomSettings.allowGuestsToJoinWithoutAn":
         "Allow guests to join without an account",

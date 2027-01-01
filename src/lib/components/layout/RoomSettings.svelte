@@ -63,6 +63,8 @@
         getRoomMembers,
         getRoomStateAvatar,
         getRoomTopic,
+        getRoomEphemeralTtl,
+        setRoomEphemeralTtl,
         enableRoomEncryption,
         mxcToHttp,
         upgradeRoomToVersion,
@@ -597,6 +599,7 @@
     // ── General tab ────────────────────────────────────────────────────────────
     let nameInput = $state(untrack(() => room.name ?? ""));
     let topicInput = $state(untrack(() => getRoomTopic(room) ?? ""));
+    let ephemeralTtlInput = $state(untrack(() => getRoomEphemeralTtl(room)));
     let avatarUploading = $state(false);
     let generalSaving = $state(false);
     let generalError = $state("");
@@ -628,6 +631,10 @@
             const currentTopic = getRoomTopic(room) ?? "";
             if (topicInput !== currentTopic) {
                 promises.push(setRoomTopic(room.roomId, topicInput));
+            }
+            const currentTtl = getRoomEphemeralTtl(room);
+            if (ephemeralTtlInput !== currentTtl) {
+                promises.push(setRoomEphemeralTtl(room.roomId, ephemeralTtlInput));
             }
             await Promise.all(promises);
             generalSuccess = true;
@@ -1999,6 +2006,29 @@
                                     rows="3"
                                     class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 resize-none disabled:opacity-50"
                                 ></textarea>
+                            </div>
+
+                            <!-- Disappearing Messages -->
+                            <div>
+                                <label
+                                    for="room-settings-ephemeral"
+                                    class="block text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-1.5"
+                                    >{t("roomSettings.disappearingMessages")}</label
+                                >
+                                <select
+                                    id="room-settings-ephemeral"
+                                    bind:value={ephemeralTtlInput}
+                                    disabled={!canEditState}
+                                    class="w-full bg-quark-backgroundTertiary text-quark-textPrimary text-sm rounded px-3 py-2 outline-none border border-transparent focus:border-quark-accent/50 disabled:opacity-50"
+                                >
+                                    <option value={0}>{t("roomSettings.disappearingOff")}</option>
+                                    <option value={86400000}>{t("roomSettings.disappearing24h")}</option>
+                                    <option value={604800000}>{t("roomSettings.disappearing7d")}</option>
+                                    <option value={7776000000}>{t("roomSettings.disappearing90d")}</option>
+                                </select>
+                                <p class="text-xs text-quark-textMuted mt-1">
+                                    {t("roomSettings.disappearingHint")}
+                                </p>
                             </div>
 
                             {#if generalError}<p
