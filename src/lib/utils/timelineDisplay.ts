@@ -16,12 +16,14 @@ export interface TimelineDisplayEvent {
 const SPACING_WINDOWS: Record<MessageSpacing, number> = {
     none: 0,
     compact: 2 * 60 * 1000, // 2 minutes
-    cozy: 5 * 60 * 1000,    // 5 minutes (default)
-    roomy: 15 * 60 * 1000,  // 15 minutes
+    cozy: 5 * 60 * 1000, // 5 minutes (default)
+    roomy: 15 * 60 * 1000, // 15 minutes
 };
 
 function getGroupWindowMs(): number {
-    return SPACING_WINDOWS[settingsState.messageSpacing] ?? SPACING_WINDOWS.cozy;
+    return (
+        SPACING_WINDOWS[settingsState.messageSpacing] ?? SPACING_WINDOWS.cozy
+    );
 }
 
 /**

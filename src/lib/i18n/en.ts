@@ -244,6 +244,38 @@ export const en = {
     "appearanceSettings.spacingCompact": "Compact",
     "appearanceSettings.spacingCozy": "Cozy",
     "appearanceSettings.spacingRoomy": "Roomy",
+    "appearanceSettings.threadPresentation": "Thread presentation",
+    "appearanceSettings.threadPresentationDesc":
+        "How to show threads. Timeline shows replies inline under the parent message. Panel opens threads in a side panel like Discord.",
+    "appearanceSettings.threadPresentationTimeline": "Timeline (inline)",
+    "appearanceSettings.threadPresentationPanel": "Panel (sidebar)",
+    "appearanceSettings.replyPreviewStyle": "Reply preview style",
+    "appearanceSettings.replyPreviewStyleDesc":
+        "How reply previews look. Connected shows a visual link to the parent message. Compact shows minimal info. Expanded shows the full replied message.",
+    "appearanceSettings.replyPreviewConnected": "Connected",
+    "appearanceSettings.replyPreviewCompact": "Compact",
+    "appearanceSettings.replyPreviewExpanded": "Expanded",
+    "appearanceSettings.usernameClickAction": "Click username to",
+    "appearanceSettings.usernameClickActionDesc":
+        "What happens when you click a username in the timeline. Mention inserts @name in the composer. Profile opens the user's profile card.",
+    "appearanceSettings.usernameClickMention": "Mention",
+    "appearanceSettings.usernameClickProfile": "Open profile",
+    "appearanceSettings.timelineEmoteSize": "Emoji & sticker size",
+    "appearanceSettings.timelineEmoteSizeDesc":
+        "Size of emoji and stickers in the message timeline. Default follows the message text size.",
+    "appearanceSettings.emoteSizeDefault": "Default",
+    "appearanceSettings.emoteSize20": "20px",
+    "appearanceSettings.emoteSize24": "24px",
+    "appearanceSettings.emoteSize32": "32px",
+    "appearanceSettings.emoteSize48": "48px",
+    "appearanceSettings.emoteSize64": "64px",
+    "appearanceSettings.captionPosition": "Caption position",
+    "appearanceSettings.captionPositionDesc":
+        "Where to show captions on media messages. Inline shows caption below the media. Above/below places it relative to the message. Hidden shows no caption.",
+    "appearanceSettings.captionAbove": "Above media",
+    "appearanceSettings.captionBelow": "Below media",
+    "appearanceSettings.captionInline": "Inline (after media)",
+    "appearanceSettings.captionHidden": "Hidden",
     "appearanceSettings.highlightMentions": "Highlight mentions",
     "appearanceSettings.highlightMentionsDesc":
         "Show a yellow highlight on messages that mention you, reply to you or match your highlight rules. Turn off to hide the highlight completely.",

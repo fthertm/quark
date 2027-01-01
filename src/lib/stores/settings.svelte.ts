@@ -329,6 +329,51 @@ export type RoomSortOrders = {
     channels: Record<string, RoomSortOrder>;
 };
 
+/** How threads are presented: inline in the timeline or in a side panel. */
+export type ThreadPresentation = "timeline" | "panel";
+
+/** Reply preview visual style. */
+export type ReplyPreviewStyle = "connected" | "compact" | "expanded";
+
+/** What happens when clicking a username. */
+export type UsernameClickAction = "mention" | "profile";
+
+/** Size of emoji/stickers in the timeline. */
+export type TimelineEmoteSize = "default" | "20" | "24" | "32" | "48" | "64";
+
+/** Where media captions are shown. */
+export type CaptionPosition = "above" | "below" | "inline" | "hidden";
+
+function normalizeThreadPresentation(v: string | null): ThreadPresentation {
+    return v === "panel" ? "panel" : "timeline";
+}
+
+function normalizeReplyPreviewStyle(v: string | null): ReplyPreviewStyle {
+    return v === "compact" || v === "expanded" ? v : "connected";
+}
+
+function normalizeUsernameClickAction(v: string | null): UsernameClickAction {
+    return v === "profile" ? "profile" : "mention";
+}
+
+function normalizeTimelineEmoteSize(v: string | null): TimelineEmoteSize {
+    const valid: TimelineEmoteSize[] = [
+        "default",
+        "20",
+        "24",
+        "32",
+        "48",
+        "64",
+    ];
+    return valid.includes(v as TimelineEmoteSize)
+        ? (v as TimelineEmoteSize)
+        : "default";
+}
+
+function normalizeCaptionPosition(v: string | null): CaptionPosition {
+    return v === "above" || v === "below" || v === "hidden" ? v : "inline";
+}
+
 function readRoomSortOrders(): RoomSortOrders {
     const out: RoomSortOrders = { classic: {}, channels: {} };
     const raw = readAccountString("roomSortOrders");
@@ -507,6 +552,41 @@ export const settingsState = $state({
      *  customization sync so it follows the account across devices. */
     messageSpacing: normalizeMessageSpacing(
         readString("messageSpacing") ?? appearance.messageSpacing ?? null,
+    ),
+    /** How threads are presented: inline in the timeline or in a side panel.
+     *  Default "timeline" (Discord-style inline threads). Rides customization sync. */
+    threadPresentation: normalizeThreadPresentation(
+        readAccountString("threadPresentation") ??
+            appearance.threadPresentation ??
+            null,
+    ),
+    /** Reply preview visual style. Default "connected" (visual link to parent).
+     *  Rides customization sync. */
+    replyPreviewStyle: normalizeReplyPreviewStyle(
+        readAccountString("replyPreviewStyle") ??
+            appearance.replyPreviewStyle ??
+            null,
+    ),
+    /** What happens when clicking a username: mention or open profile.
+     *  Default "mention" (Discord convention). Rides customization sync. */
+    usernameClickAction: normalizeUsernameClickAction(
+        readAccountString("usernameClickAction") ??
+            appearance.usernameClickAction ??
+            null,
+    ),
+    /** Size of emoji/stickers in the timeline. Default "default" (CSS size).
+     *  Rides customization sync. */
+    timelineEmoteSize: normalizeTimelineEmoteSize(
+        readAccountString("timelineEmoteSize") ??
+            appearance.timelineEmoteSize ??
+            null,
+    ),
+    /** Where media captions are shown. Default "inline" (below media, above next message).
+     *  Rides customization sync. */
+    captionPosition: normalizeCaptionPosition(
+        readAccountString("captionPosition") ??
+            appearance.captionPosition ??
+            null,
     ),
     /** Yellow highlight on mentions, replies and highlight-rule matches in the
      *  timeline. Default ON. Rides customization sync. */
@@ -1677,6 +1757,36 @@ export function setBubbleAllMessages(value: boolean): void {
 export function setMessageSpacing(value: MessageSpacing): void {
     settingsState.messageSpacing = value;
     writeString("messageSpacing", value);
+    customizationChanged();
+}
+
+export function setThreadPresentation(value: ThreadPresentation): void {
+    settingsState.threadPresentation = value;
+    writeAccountString("threadPresentation", value);
+    customizationChanged();
+}
+
+export function setReplyPreviewStyle(value: ReplyPreviewStyle): void {
+    settingsState.replyPreviewStyle = value;
+    writeAccountString("replyPreviewStyle", value);
+    customizationChanged();
+}
+
+export function setUsernameClickAction(value: UsernameClickAction): void {
+    settingsState.usernameClickAction = value;
+    writeAccountString("usernameClickAction", value);
+    customizationChanged();
+}
+
+export function setTimelineEmoteSize(value: TimelineEmoteSize): void {
+    settingsState.timelineEmoteSize = value;
+    writeAccountString("timelineEmoteSize", value);
+    customizationChanged();
+}
+
+export function setCaptionPosition(value: CaptionPosition): void {
+    settingsState.captionPosition = value;
+    writeAccountString("captionPosition", value);
     customizationChanged();
 }
 

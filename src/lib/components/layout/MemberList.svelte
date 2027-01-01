@@ -5,7 +5,14 @@
     import type { Room, RoomMember } from "matrix-js-sdk";
     import Avatar from "$lib/components/ui/Avatar.svelte";
     import SkeletonRows from "$lib/components/ui/SkeletonRows.svelte";
-    import { ChevronDown, MessageSquare, Phone, UserMinus, UserX, Search } from "lucide-svelte";
+    import {
+        ChevronDown,
+        MessageSquare,
+        Phone,
+        UserMinus,
+        UserX,
+        Search,
+    } from "lucide-svelte";
     import {
         getOwnUserId,
         getRoomMembers,
@@ -177,12 +184,19 @@
 
     // Get custom status text from profile (MSC4544)
     function getCustomStatus(userId: string): string | null {
-        const status = readField(getCachedProfile(userId), PROFILE_FIELDS.status);
-        return typeof status === "string" && status.trim() ? status.trim() : null;
+        const status = readField(
+            getCachedProfile(userId),
+            PROFILE_FIELDS.status,
+        );
+        return typeof status === "string" && status.trim()
+            ? status.trim()
+            : null;
     }
 
     // Get activity from MSC4544 (listening to, playing, etc.)
-    function getActivity(userId: string): { type: string; name: string } | null {
+    function getActivity(
+        userId: string,
+    ): { type: string; name: string } | null {
         const entries = parseRpcField(
             readField(getCachedProfile(userId), PROFILE_FIELDS.rpc),
             Date.now(),
@@ -256,9 +270,10 @@
     const filteredMembers = $derived.by(() => {
         if (!filterQuery.trim()) return members;
         const q = filterQuery.trim().toLowerCase();
-        return members.filter((m) =>
-            m.name.toLowerCase().includes(q) ||
-            m.userId.toLowerCase().includes(q),
+        return members.filter(
+            (m) =>
+                m.name.toLowerCase().includes(q) ||
+                m.userId.toLowerCase().includes(q),
         );
     });
     // A room always has at least its viewer, so an empty roster means the
@@ -541,25 +556,29 @@
         .filter(Boolean)
         .join(" · ")}
     {@const isSelf = member.userId === auth.userId}
-    {@const canModerate = !isSelf && (() => {
-        const pl = getRoomPowerLevels(room);
-        const myLevel = getMyPowerLevel(room);
-        const kickLevel = pl.kick ?? 50;
-        const banLevel = pl.ban ?? 50;
-        const targetLevel = getUserPowerLevel(room, member.userId);
-        return myLevel >= kickLevel && myLevel > targetLevel;
-    })()}
+    {@const canModerate =
+        !isSelf &&
+        (() => {
+            const pl = getRoomPowerLevels(room);
+            const myLevel = getMyPowerLevel(room);
+            const kickLevel = pl.kick ?? 50;
+            const banLevel = pl.ban ?? 50;
+            const targetLevel = getUserPowerLevel(room, member.userId);
+            return myLevel >= kickLevel && myLevel > targetLevel;
+        })()}
     {@const showActions = !isSelf && canInviteToRoom(room.roomId)}
     <div
         onclick={(e) => {
             const target = e.target as HTMLElement;
-            if (!target.closest('[data-action]')) openProfileCard(member.userId, e.currentTarget);
+            if (!target.closest("[data-action]"))
+                openProfileCard(member.userId, e.currentTarget);
         }}
         onkeydown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 const target = e.target as HTMLElement;
-                if (!target.closest('[data-action]')) openProfileCard(member.userId, e.currentTarget);
+                if (!target.closest("[data-action]"))
+                    openProfileCard(member.userId, e.currentTarget);
             }
         }}
         data-user-id={member.userId}
@@ -601,13 +620,23 @@
                 {/each}
             </p>
             {#if customStatus}
-                <p class="text-xs leading-4 text-quark-textMuted truncate italic">
+                <p
+                    class="text-xs leading-4 text-quark-textMuted truncate italic"
+                >
                     "{customStatus}"
                 </p>
             {/if}
             {#if activity}
-                <p class="text-xs leading-4 text-quark-accent truncate flex items-center gap-1">
-                    <span class="text-[10px]">{activity.type === "listening" ? "♪" : activity.type === "playing" ? "▶" : "●"}</span>
+                <p
+                    class="text-xs leading-4 text-quark-accent truncate flex items-center gap-1"
+                >
+                    <span class="text-[10px]"
+                        >{activity.type === "listening"
+                            ? "♪"
+                            : activity.type === "playing"
+                              ? "▶"
+                              : "●"}</span
+                    >
                     <span>{activity.name}</span>
                 </p>
             {/if}
@@ -628,7 +657,9 @@
                 </p>
             {/if}
         </div>
-        <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+        <div
+            class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
+        >
             {#if showActions}
                 <button
                     data-action="dm"
@@ -660,7 +691,9 @@
                     data-action="kick"
                     onclick={(e) => {
                         e.stopPropagation();
-                        kickUser(room.roomId, member.userId).catch(console.error);
+                        kickUser(room.roomId, member.userId).catch(
+                            console.error,
+                        );
                     }}
                     class="p-1.5 rounded hover:bg-quark-danger/10 text-quark-textMuted hover:text-quark-danger transition-colors"
                     aria-label={t("memberList.kick")}
@@ -672,7 +705,9 @@
                     data-action="ban"
                     onclick={(e) => {
                         e.stopPropagation();
-                        banUser(room.roomId, member.userId).catch(console.error);
+                        banUser(room.roomId, member.userId).catch(
+                            console.error,
+                        );
                     }}
                     class="p-1.5 rounded hover:bg-quark-danger/10 text-quark-textMuted hover:text-quark-danger transition-colors"
                     aria-label={t("memberList.ban")}
@@ -739,17 +774,30 @@
                                 <button
                                     onclick={() => {
                                         if (collapsedSections.has(row.key)) {
-                                            collapsedSections = new Set([...collapsedSections].filter((k) => k !== row.key));
+                                            collapsedSections = new Set(
+                                                [...collapsedSections].filter(
+                                                    (k) => k !== row.key,
+                                                ),
+                                            );
                                         } else {
-                                            collapsedSections = new Set([...collapsedSections, row.key]);
+                                            collapsedSections = new Set([
+                                                ...collapsedSections,
+                                                row.key,
+                                            ]);
                                         }
                                     }}
                                     class="p-1 rounded hover:bg-quark-backgroundTertiary text-quark-textMuted hover:text-quark-textPrimary transition-colors"
-                                    aria-label={row.collapsed ? t("memberList.expand") : t("memberList.collapse")}
-                                    title={row.collapsed ? t("memberList.expand") : t("memberList.collapse")}
+                                    aria-label={row.collapsed
+                                        ? t("memberList.expand")
+                                        : t("memberList.collapse")}
+                                    title={row.collapsed
+                                        ? t("memberList.expand")
+                                        : t("memberList.collapse")}
                                 >
                                     {#if row.collapsed}
-                                        <ChevronDown class="w-3.5 h-3.5 rotate-180" />
+                                        <ChevronDown
+                                            class="w-3.5 h-3.5 rotate-180"
+                                        />
                                     {:else}
                                         <ChevronDown class="w-3.5 h-3.5" />
                                     {/if}

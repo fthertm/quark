@@ -52,10 +52,7 @@ export function normalizeDateStyle(v: string | null): DateStyle {
 }
 
 export function normalizeMessageSpacing(v: string | null): MessageSpacing {
-    return v === "none" ||
-        v === "compact" ||
-        v === "cozy" ||
-        v === "roomy"
+    return v === "none" || v === "compact" || v === "cozy" || v === "roomy"
         ? v
         : "cozy";
 }

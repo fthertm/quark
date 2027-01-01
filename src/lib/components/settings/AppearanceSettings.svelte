@@ -18,7 +18,17 @@
         setRoomListStyle,
         setSplitHomeDms,
         setSpaceClickOverview,
+        setThreadPresentation,
+        setReplyPreviewStyle,
+        setUsernameClickAction,
+        setTimelineEmoteSize,
+        setCaptionPosition,
         type RoomListStyle,
+        type ThreadPresentation,
+        type ReplyPreviewStyle,
+        type UsernameClickAction,
+        type TimelineEmoteSize,
+        type CaptionPosition,
         settingsState,
     } from "$lib/stores/settings.svelte";
     import {
@@ -45,11 +55,82 @@
         { value: "classic", label: t("appearanceSettings.roomListClassic") },
     ];
 
-    const messageSpacingOptions: Array<{ value: MessageSpacing; label: string }> = [
+    const messageSpacingOptions: Array<{
+        value: MessageSpacing;
+        label: string;
+    }> = [
         { value: "none", label: t("appearanceSettings.spacingNone") },
         { value: "compact", label: t("appearanceSettings.spacingCompact") },
         { value: "cozy", label: t("appearanceSettings.spacingCozy") },
         { value: "roomy", label: t("appearanceSettings.spacingRoomy") },
+    ];
+
+    const threadPresentationOptions: Array<{
+        value: ThreadPresentation;
+        label: string;
+    }> = [
+        {
+            value: "timeline",
+            label: t("appearanceSettings.threadPresentationTimeline"),
+        },
+        {
+            value: "panel",
+            label: t("appearanceSettings.threadPresentationPanel"),
+        },
+    ];
+
+    const replyPreviewStyleOptions: Array<{
+        value: ReplyPreviewStyle;
+        label: string;
+    }> = [
+        {
+            value: "connected",
+            label: t("appearanceSettings.replyPreviewConnected"),
+        },
+        {
+            value: "compact",
+            label: t("appearanceSettings.replyPreviewCompact"),
+        },
+        {
+            value: "expanded",
+            label: t("appearanceSettings.replyPreviewExpanded"),
+        },
+    ];
+
+    const usernameClickActionOptions: Array<{
+        value: UsernameClickAction;
+        label: string;
+    }> = [
+        {
+            value: "mention",
+            label: t("appearanceSettings.usernameClickMention"),
+        },
+        {
+            value: "profile",
+            label: t("appearanceSettings.usernameClickProfile"),
+        },
+    ];
+
+    const timelineEmoteSizeOptions: Array<{
+        value: TimelineEmoteSize;
+        label: string;
+    }> = [
+        { value: "default", label: t("appearanceSettings.emoteSizeDefault") },
+        { value: "20", label: t("appearanceSettings.emoteSize20") },
+        { value: "24", label: t("appearanceSettings.emoteSize24") },
+        { value: "32", label: t("appearanceSettings.emoteSize32") },
+        { value: "48", label: t("appearanceSettings.emoteSize48") },
+        { value: "64", label: t("appearanceSettings.emoteSize64") },
+    ];
+
+    const captionPositionOptions: Array<{
+        value: CaptionPosition;
+        label: string;
+    }> = [
+        { value: "above", label: t("appearanceSettings.captionAbove") },
+        { value: "below", label: t("appearanceSettings.captionBelow") },
+        { value: "inline", label: t("appearanceSettings.captionInline") },
+        { value: "hidden", label: t("appearanceSettings.captionHidden") },
     ];
 
     let customDraft = $state(settingsState.customDatePattern);
@@ -166,6 +247,101 @@
                 options={messageSpacingOptions}
                 onChange={setMessageSpacing}
                 ariaLabel={t("appearanceSettings.messageSpacing")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-thread-presentation"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.threadPresentation")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.threadPresentationDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.threadPresentation}
+                options={threadPresentationOptions}
+                onChange={setThreadPresentation}
+                ariaLabel={t("appearanceSettings.threadPresentation")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-reply-preview-style"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.replyPreviewStyle")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.replyPreviewStyleDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.replyPreviewStyle}
+                options={replyPreviewStyleOptions}
+                onChange={setReplyPreviewStyle}
+                ariaLabel={t("appearanceSettings.replyPreviewStyle")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-username-click-action"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.usernameClickAction")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.usernameClickActionDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.usernameClickAction}
+                options={usernameClickActionOptions}
+                onChange={setUsernameClickAction}
+                ariaLabel={t("appearanceSettings.usernameClickAction")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-timeline-emote-size"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.timelineEmoteSize")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.timelineEmoteSizeDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.timelineEmoteSize}
+                options={timelineEmoteSizeOptions}
+                onChange={setTimelineEmoteSize}
+                ariaLabel={t("appearanceSettings.timelineEmoteSize")}
+            />
+        </div>
+        <div
+            data-setting-anchor="appearance-caption-position"
+            class="flex flex-col gap-2 py-2 border-b border-quark-divider sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="min-w-0">
+                <p class="text-sm text-quark-textPrimary">
+                    {t("appearanceSettings.captionPosition")}
+                </p>
+                <p class="text-xs text-quark-textMuted">
+                    {t("appearanceSettings.captionPositionDesc")}
+                </p>
+            </div>
+            <OptionSelector
+                value={settingsState.captionPosition}
+                options={captionPositionOptions}
+                onChange={setCaptionPosition}
+                ariaLabel={t("appearanceSettings.captionPosition")}
             />
         </div>
         <div

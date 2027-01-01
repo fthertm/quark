@@ -244,6 +244,39 @@ const messages: Partial<Record<MessageKey, string>> = {
     "appearanceSettings.spacingCompact": "Sıkı",
     "appearanceSettings.spacingCozy": "Rahat",
     "appearanceSettings.spacingRoomy": "Geniş",
+    "appearanceSettings.threadPresentation": "İş parçacığı sunumu",
+    "appearanceSettings.threadPresentationDesc":
+        "İş parçacıklarının nasıl gösterileceği. Zaman çizelgesi yanıtları üst mesajın altına satır içi gösterir. Panel, Discord gibi yan panelde iş parçacıklarını açar.",
+    "appearanceSettings.threadPresentationTimeline":
+        "Zaman çizelgesi (satır içi)",
+    "appearanceSettings.threadPresentationPanel": "Panel (yan çubuğu)",
+    "appearanceSettings.replyPreviewStyle": "Yanıt önizleme stili",
+    "appearanceSettings.replyPreviewStyleDesc":
+        "Yanıt önizlemelerinin nasıl görüneceği. Bağlantılı üst mesaja görsel bir bağlantı gösterir. Kompakt minimal bilgi gösterir. Genişletilmiş yanıtlanan mesajın tamamını gösterir.",
+    "appearanceSettings.replyPreviewConnected": "Bağlantılı",
+    "appearanceSettings.replyPreviewCompact": "Kompakt",
+    "appearanceSettings.replyPreviewExpanded": "Genişletilmiş",
+    "appearanceSettings.usernameClickAction": "Kullanıcı adına tıklandığında",
+    "appearanceSettings.usernameClickActionDesc":
+        "Zaman çizelgesinde bir kullanıcı adına tıklandığında ne olacak. Bahset, yazıcıya @adı ekler. Profil, kullanıcının profil kartını açar.",
+    "appearanceSettings.usernameClickMention": "Bahset",
+    "appearanceSettings.usernameClickProfile": "Profili aç",
+    "appearanceSettings.timelineEmoteSize": "Emoji ve çıkartma boyutu",
+    "appearanceSettings.timelineEmoteSizeDesc":
+        "Mesaj zaman çizelgesindeki emoji ve çıkartma boyutu. Varsayılan mesaj metni boyutunu takip eder.",
+    "appearanceSettings.emoteSizeDefault": "Varsayılan",
+    "appearanceSettings.emoteSize20": "20px",
+    "appearanceSettings.emoteSize24": "24px",
+    "appearanceSettings.emoteSize32": "32px",
+    "appearanceSettings.emoteSize48": "48px",
+    "appearanceSettings.emoteSize64": "64px",
+    "appearanceSettings.captionPosition": "Altyazı konumu",
+    "appearanceSettings.captionPositionDesc":
+        "Medya mesajlarında altyazının nerede gösterileceği. Satır içi, medyanın altındaki altyazıyı gösterir. Yukarı/aşağı mesaja göre konumlandırır. Gizli altyazı göstermez.",
+    "appearanceSettings.captionAbove": "Medyanın üstünde",
+    "appearanceSettings.captionBelow": "Medyanın altında",
+    "appearanceSettings.captionInline": "Satır içi (medya sonrası)",
+    "appearanceSettings.captionHidden": "Gizli",
     "appearanceSettings.highlightMentions": "Bahsetmeleri vurgula",
     "appearanceSettings.highlightMentionsDesc":
         "Sendan bahseden, sana yanıt veren veya vurgulama kurallarına uyan mesajlarda sarı vurgu göster. Vurguyu tamamen gizlemek için kapat.",

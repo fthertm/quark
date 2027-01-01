@@ -27,6 +27,11 @@ export interface AppearanceDefaults {
     customDatePattern?: string;
     alwaysAbsolute?: boolean;
     reduceMotion?: boolean;
+    threadPresentation?: "timeline" | "panel";
+    replyPreviewStyle?: "connected" | "compact" | "expanded";
+    usernameClickAction?: "mention" | "profile";
+    timelineEmoteSize?: "default" | "20" | "24" | "32" | "48" | "64";
+    captionPosition?: "above" | "below" | "inline" | "hidden";
 }
 
 /** config.json key -> setting, for the on/off settings. */
@@ -84,7 +89,36 @@ export function parseAppearanceDefaults(raw: unknown): AppearanceDefaults {
             "custom",
         ]),
         customDatePattern: text(r.custom_date_pattern, 100),
-        messageSpacing: oneOf(r.message_spacing, ["none", "compact", "cozy", "roomy"]),
+        messageSpacing: oneOf(r.message_spacing, [
+            "none",
+            "compact",
+            "cozy",
+            "roomy",
+        ]),
+        threadPresentation: oneOf(r.thread_presentation, ["timeline", "panel"]),
+        replyPreviewStyle: oneOf(r.reply_preview_style, [
+            "connected",
+            "compact",
+            "expanded",
+        ]),
+        usernameClickAction: oneOf(r.username_click_action, [
+            "mention",
+            "profile",
+        ]),
+        timelineEmoteSize: oneOf(r.timeline_emote_size, [
+            "default",
+            "20",
+            "24",
+            "32",
+            "48",
+            "64",
+        ]),
+        captionPosition: oneOf(r.caption_position, [
+            "above",
+            "below",
+            "inline",
+            "hidden",
+        ]),
     };
     for (const [key, setting] of Object.entries(BOOLEAN_KEYS)) {
         const value = r[key];

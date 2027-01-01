@@ -1,7 +1,20 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
     import { t } from "$lib/i18n";
-    import { Image as ImageIcon, Video as VideoIcon, File as FileIcon, Filter, ChevronLeft, ChevronRight, Download, ExternalLink, Grid, List, Calendar, Search } from "lucide-svelte";
+    import {
+        Image as ImageIcon,
+        Video as VideoIcon,
+        File as FileIcon,
+        Filter,
+        ChevronLeft,
+        ChevronRight,
+        Download,
+        ExternalLink,
+        Grid,
+        List,
+        Calendar,
+        Search,
+    } from "lucide-svelte";
     import { untrack } from "svelte";
     import type { Room } from "matrix-js-sdk";
     import {
@@ -95,9 +108,10 @@
     const filteredItems = $derived.by(() => {
         if (!filterQuery.trim()) return allVisible;
         const q = filterQuery.trim().toLowerCase();
-        return allVisible.filter((item) =>
-            item.name.toLowerCase().includes(q) ||
-            item.mimetype?.toLowerCase().includes(q),
+        return allVisible.filter(
+            (item) =>
+                item.name.toLowerCase().includes(q) ||
+                item.mimetype?.toLowerCase().includes(q),
         );
     });
 
@@ -123,11 +137,16 @@
         if (viewMode === "list") return [{ date: null, items: sortedItems }];
         const groups = new Map<string, RoomMediaItem[]>();
         for (const item of sortedItems) {
-            const date = item.ts ? daySeparator(item.ts) : t("roomMediaPanel.unknownDate");
+            const date = item.ts
+                ? daySeparator(item.ts)
+                : t("roomMediaPanel.unknownDate");
             if (!groups.has(date)) groups.set(date, []);
             groups.get(date)!.push(item);
         }
-        return Array.from(groups.entries()).map(([date, items]) => ({ date, items }));
+        return Array.from(groups.entries()).map(([date, items]) => ({
+            date,
+            items,
+        }));
     });
 
     const hasMore = $derived(!exhausted);
@@ -137,8 +156,8 @@
                 ? t("roomMediaPanel.noMediaFoundInTheLast")
                 : t("roomMediaPanel.noFilesFoundInTheLast")
             : tab === "media"
-            ? t("roomMediaPanel.noImagesOrVideosInThis")
-            : t("roomMediaPanel.noFilesInThisRoomYet"),
+              ? t("roomMediaPanel.noImagesOrVideosInThis")
+              : t("roomMediaPanel.noFilesInThisRoomYet"),
     );
 
     const gallery = $derived(split.visual);
@@ -386,7 +405,9 @@
         const gen = blobGen;
         heldFullOf(item)
             .then((held) => keepFull(id, gen, held))
-            .catch(() => { /* stand-in stays up */ });
+            .catch(() => {
+                /* stand-in stays up */
+            });
     });
 
     $effect(() => {
@@ -422,7 +443,9 @@
                 prefetchPending.add(id);
                 heldFullOf(media)
                     .then((held) => keepFull(id, gen, held))
-                    .catch(() => { /* failed prefetch */ })
+                    .catch(() => {
+                        /* failed prefetch */
+                    })
                     .finally(() => {
                         if (gen === blobGen) prefetchPending.delete(id);
                     });
@@ -457,7 +480,8 @@
             ) {
                 const held = await heldFullOf(media);
                 try {
-                    const tile = (await createTileImage(held.blob)) ?? held.blob;
+                    const tile =
+                        (await createTileImage(held.blob)) ?? held.blob;
                     return URL.createObjectURL(tile);
                 } finally {
                     held.release();
@@ -561,8 +585,8 @@
             item.kind !== "image"
                 ? ""
                 : item.encrypted && item.encryptedFile
-                ? decryptedFull[id] ?? ""
-                : mxcToHttp(item.url) ?? "";
+                  ? (decryptedFull[id] ?? "")
+                  : (mxcToHttp(item.url) ?? "");
         return {
             src,
             placeholders: [viewerThumb(item) ?? ""],
@@ -609,29 +633,48 @@
 >
     <div class="flex flex-col h-full">
         <!-- Header -->
-        <div class="flex items-center justify-between p-3 border-b border-quark-divider bg-quark-backgroundSecondary sticky top-0 z-10">
+        <div
+            class="flex items-center justify-between p-3 border-b border-quark-divider bg-quark-backgroundSecondary sticky top-0 z-10"
+        >
             <div class="flex items-center gap-3 min-w-0">
-                <h2 id="media-gallery-title" class="text-base font-semibold text-quark-textPrimary truncate">
+                <h2
+                    id="media-gallery-title"
+                    class="text-base font-semibold text-quark-textPrimary truncate"
+                >
                     {roomName}
                 </h2>
-                <span class="text-xs text-quark-textMuted px-2 py-0.5 rounded bg-quark-backgroundTertiary">
-                    {tab === "media" ? t("roomMediaPanel.media") : t("roomMediaPanel.files")}
+                <span
+                    class="text-xs text-quark-textMuted px-2 py-0.5 rounded bg-quark-backgroundTertiary"
+                >
+                    {tab === "media"
+                        ? t("roomMediaPanel.media")
+                        : t("roomMediaPanel.files")}
                 </span>
             </div>
             <div class="flex items-center gap-2">
                 <!-- View mode toggle -->
-                <div class="flex bg-quark-backgroundTertiary rounded" role="group" aria-label={t("roomMediaPanel.viewMode")}>
+                <div
+                    class="flex bg-quark-backgroundTertiary rounded"
+                    role="group"
+                    aria-label={t("roomMediaPanel.viewMode")}
+                >
                     <button
-                        onclick={() => viewMode = "grid"}
-                        class="p-2 rounded-l text-quark-textMuted hover:text-quark-textPrimary {viewMode === 'grid' ? 'bg-quark-background text-quark-accent' : ''}"
+                        onclick={() => (viewMode = "grid")}
+                        class="p-2 rounded-l text-quark-textMuted hover:text-quark-textPrimary {viewMode ===
+                        'grid'
+                            ? 'bg-quark-background text-quark-accent'
+                            : ''}"
                         aria-pressed={viewMode === "grid"}
                         aria-label={t("roomMediaPanel.gridView")}
                     >
                         <Grid class="w-4 h-4" />
                     </button>
                     <button
-                        onclick={() => viewMode = "list"}
-                        class="p-2 rounded-r text-quark-textMuted hover:text-quark-textPrimary {viewMode === 'list' ? 'bg-quark-background text-quark-accent' : ''}"
+                        onclick={() => (viewMode = "list")}
+                        class="p-2 rounded-r text-quark-textMuted hover:text-quark-textPrimary {viewMode ===
+                        'list'
+                            ? 'bg-quark-background text-quark-accent'
+                            : ''}"
                         aria-pressed={viewMode === "list"}
                         aria-label={t("roomMediaPanel.listView")}
                     >
@@ -644,31 +687,49 @@
                     class="px-2 py-1 text-sm bg-quark-backgroundTertiary border border-quark-divider rounded text-quark-textPrimary focus:outline-none focus:ring-2 focus:ring-quark-accent"
                     aria-label={t("roomMediaPanel.sortBy")}
                 >
-                    <option value="date">{t("roomMediaPanel.sortByDate")}</option>
-                    <option value="name">{t("roomMediaPanel.sortByName")}</option>
-                    <option value="size">{t("roomMediaPanel.sortBySize")}</option>
+                    <option value="date"
+                        >{t("roomMediaPanel.sortByDate")}</option
+                    >
+                    <option value="name"
+                        >{t("roomMediaPanel.sortByName")}</option
+                    >
+                    <option value="size"
+                        >{t("roomMediaPanel.sortBySize")}</option
+                    >
                 </select>
                 <!-- Filter -->
                 <button
-                    onclick={() => showFilter = !showFilter}
-                    class="p-2 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary {showFilter ? 'bg-quark-accent/10 text-quark-accent' : ''}"
+                    onclick={() => (showFilter = !showFilter)}
+                    class="p-2 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary {showFilter
+                        ? 'bg-quark-accent/10 text-quark-accent'
+                        : ''}"
                     aria-expanded={showFilter}
                     aria-label={t("roomMediaPanel.filter")}
                 >
                     <Search class="w-4 h-4" />
                 </button>
                 <!-- Tab switch -->
-                <div class="flex bg-quark-backgroundTertiary rounded mx-2" role="group" aria-label={t("roomMediaPanel.contentType")}>
+                <div
+                    class="flex bg-quark-backgroundTertiary rounded mx-2"
+                    role="group"
+                    aria-label={t("roomMediaPanel.contentType")}
+                >
                     <button
-                        onclick={() => tab = "media"}
-                        class="px-3 py-1.5 text-sm font-medium rounded-l {tab === 'media' ? 'bg-quark-background text-quark-accent' : 'text-quark-textMuted hover:text-quark-textPrimary'}"
+                        onclick={() => (tab = "media")}
+                        class="px-3 py-1.5 text-sm font-medium rounded-l {tab ===
+                        'media'
+                            ? 'bg-quark-background text-quark-accent'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                         aria-pressed={tab === "media"}
                     >
                         {t("roomMediaPanel.media")}
                     </button>
                     <button
-                        onclick={() => tab = "files"}
-                        class="px-3 py-1.5 text-sm font-medium rounded-r {tab === 'files' ? 'bg-quark-background text-quark-accent' : 'text-quark-textMuted hover:text-quark-textPrimary'}"
+                        onclick={() => (tab = "files")}
+                        class="px-3 py-1.5 text-sm font-medium rounded-r {tab ===
+                        'files'
+                            ? 'bg-quark-background text-quark-accent'
+                            : 'text-quark-textMuted hover:text-quark-textPrimary'}"
                         aria-pressed={tab === "files"}
                     >
                         {t("roomMediaPanel.files")}
@@ -686,7 +747,9 @@
 
         <!-- Filter bar -->
         {#if showFilter}
-            <div class="p-3 border-b border-quark-divider bg-quark-backgroundSecondary">
+            <div
+                class="p-3 border-b border-quark-divider bg-quark-backgroundSecondary"
+            >
                 <input
                     type="search"
                     bind:value={filterQuery}
@@ -701,10 +764,14 @@
         <div class="flex-1 overflow-y-auto" bind:this={loadMoreEl}>
             {#if loading}
                 <div class="flex justify-center items-center h-full">
-                    <div class="w-6 h-6 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"></div>
+                    <div
+                        class="w-6 h-6 border-2 border-quark-accent border-t-transparent rounded-full animate-spin"
+                    ></div>
                 </div>
             {:else if error}
-                <div class="flex flex-col items-center justify-center h-full p-4 text-center">
+                <div
+                    class="flex flex-col items-center justify-center h-full p-4 text-center"
+                >
                     <p class="text-sm text-quark-danger mb-4">{error}</p>
                     <button
                         onclick={() => pull(true)}
@@ -714,173 +781,290 @@
                     </button>
                 </div>
             {:else if sortedItems.length === 0}
-                <div class="flex flex-col items-center justify-center h-full p-4 text-center">
+                <div
+                    class="flex flex-col items-center justify-center h-full p-4 text-center"
+                >
                     <p class="text-sm text-quark-textMuted">{emptyMessage}</p>
                 </div>
-            {:else}
-                {#if viewMode === "grid"}
-                    <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-1 p-2">
-                        {#each groupedItems as group}
-                            <div class="col-span-full">
-                                <div class="px-2 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide border-b border-quark-divider">
-                                    {group.date}
-                                </div>
-                                {#each group.items as media (mediaItemKey(media))}
-                                    {@const thumb = tileThumb(media)}
-                                    {@const duration = formatDuration(media.durationMs)}
-                                    <div class="relative group">
-                                        <button
-                                            onclick={() => openViewer(media)}
-                                            use:nearViewport={mediaItemKey(media)}
-                                            class="relative block w-full aspect-square rounded overflow-hidden bg-quark-background hover:opacity-80 transition-opacity"
-                                            title={media.kind === "video"
-                                                ? t("roomMediaPanel.play", { name: media.name })
-                                                : media.name}
-                                        >
-                                            {#if thumb}
-                                                <img
-                                                    src={thumb}
-                                                    alt={media.name}
-                                                    loading="lazy"
-                                                    use:fullImage={() => tileOriginal(media)}
-                                                    data-own-retry
-                                                    class="w-full h-full object-cover"
-                                                    onerror={() => {
-                                                        const id = mediaItemKey(media);
-                                                        if (
-                                                            !media.encrypted &&
-                                                            media.kind === "image" &&
-                                                            !thumbUseFull[id] &&
-                                                            !shouldSkipServerThumbnail(
-                                                                media.mimetype,
-                                                                media.name,
-                                                            )
-                                                        ) {
-                                                            thumbUseFull[id] = true;
-                                                            return;
-                                                        }
-                                                        if (!healTried.has(id) && thumb) {
-                                                            healTried.add(id);
-                                                            const gen = blobGen;
-                                                            const local =
-                                                                thumb.startsWith("blob:") ||
-                                                                thumb.startsWith("data:");
-                                                            const heal = local
-                                                                ? fallbackDecodedUrl(thumb)
-                                                                : authedMediaBlobUrl(
-                                                                      thumb,
-                                                                      imageMimeHint(
-                                                                          media.mimetype,
-                                                                          media.name,
-                                                                      ),
-                                                                  );
-                                                            void heal.then((url) => {
-                                                                if (!url) {
-                                                                    if (gen === blobGen)
-                                                                        thumbFailed[id] = true;
-                                                                    return;
-                                                                }
-                                                                if (gen !== blobGen) {
-                                                                    URL.revokeObjectURL(url);
-                                                                    return;
-                                                                }
-                                                                healedThumbs[id] = url;
-                                                            });
-                                                            return;
-                                                        }
-                                                        thumbFailed[id] = true;
-                                                    }}
-                                                />
-                                            {:else if media.kind === "video"}
-                                                <div class="w-full h-full bg-quark-backgroundTertiary"></div>
-                                            {:else if media.kind === "image" && imageTooLargeForTile(media, currentImageLimits())}
-                                                <span class="w-full h-full flex items-center justify-center bg-quark-backgroundTertiary text-quark-textMuted">
-                                                    <ImageIcon class="w-6 h-6" />
-                                                </span>
-                                            {/if}
-                                            {#if media.kind === "video"}
-                                                <span class="absolute inset-0 flex items-center justify-center">
-                                                    <span class="w-9 h-9 rounded-full bg-black/60 flex items-center justify-center">
-                                                        <svg class="w-4 h-4 text-white ms-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-                                                    </span>
-                                                </span>
-                                                <span class="absolute bottom-1 end-1 px-1 rounded bg-black/60 text-white text-[0.625rem]">{duration || t("roomMediaPanel.video")}</span>
-                                            {/if}
-                                        </button>
-                                        <button
-                                            onclick={() => jumpTo(media)}
-                                            title={t("roomMediaPanel.jumpToMessage")}
-                                            aria-label={t("roomMediaPanel.jumpToMessage")}
-                                            class="absolute top-1 start-1 p-1 rounded bg-black/60 text-white hover:bg-black/80 transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-                                        </button>
-                                    </div>
-                                {/each}
-                            </div>
-                        {/each}
-                    </div>
-                {:else}
-                    <div class="p-2 space-y-1">
-                        {#each groupedItems as group}
-                            <div class="px-2 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide border-b border-quark-divider">
+            {:else if viewMode === "grid"}
+                <div
+                    class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-1 p-2"
+                >
+                    {#each groupedItems as group}
+                        <div class="col-span-full">
+                            <div
+                                class="px-2 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide border-b border-quark-divider"
+                            >
                                 {group.date}
                             </div>
-                            {#each group.items as file (mediaItemKey(file))}
-                                <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-quark-messageHover transition-colors group">
-                                    <div class="w-10 h-10 flex-shrink-0 rounded bg-quark-backgroundTertiary flex items-center justify-center">
-                                        {#if file.kind === "image"}
-                                            <ImageIcon class="w-5 h-5 text-quark-textMuted" />
-                                        {:else if file.kind === "video"}
-                                            <VideoIcon class="w-5 h-5 text-quark-textMuted" />
-                                        {:else if file.kind === "audio"}
-                                            <svg class="w-5 h-5 text-quark-textMuted" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" /></svg>
-                                        {:else}
-                                            <FileIcon class="w-5 h-5 text-quark-textMuted" />
+                            {#each group.items as media (mediaItemKey(media))}
+                                {@const thumb = tileThumb(media)}
+                                {@const duration = formatDuration(
+                                    media.durationMs,
+                                )}
+                                <div class="relative group">
+                                    <button
+                                        onclick={() => openViewer(media)}
+                                        use:nearViewport={mediaItemKey(media)}
+                                        class="relative block w-full aspect-square rounded overflow-hidden bg-quark-background hover:opacity-80 transition-opacity"
+                                        title={media.kind === "video"
+                                            ? t("roomMediaPanel.play", {
+                                                  name: media.name,
+                                              })
+                                            : media.name}
+                                    >
+                                        {#if thumb}
+                                            <img
+                                                src={thumb}
+                                                alt={media.name}
+                                                loading="lazy"
+                                                use:fullImage={() =>
+                                                    tileOriginal(media)}
+                                                data-own-retry
+                                                class="w-full h-full object-cover"
+                                                onerror={() => {
+                                                    const id =
+                                                        mediaItemKey(media);
+                                                    if (
+                                                        !media.encrypted &&
+                                                        media.kind ===
+                                                            "image" &&
+                                                        !thumbUseFull[id] &&
+                                                        !shouldSkipServerThumbnail(
+                                                            media.mimetype,
+                                                            media.name,
+                                                        )
+                                                    ) {
+                                                        thumbUseFull[id] = true;
+                                                        return;
+                                                    }
+                                                    if (
+                                                        !healTried.has(id) &&
+                                                        thumb
+                                                    ) {
+                                                        healTried.add(id);
+                                                        const gen = blobGen;
+                                                        const local =
+                                                            thumb.startsWith(
+                                                                "blob:",
+                                                            ) ||
+                                                            thumb.startsWith(
+                                                                "data:",
+                                                            );
+                                                        const heal = local
+                                                            ? fallbackDecodedUrl(
+                                                                  thumb,
+                                                              )
+                                                            : authedMediaBlobUrl(
+                                                                  thumb,
+                                                                  imageMimeHint(
+                                                                      media.mimetype,
+                                                                      media.name,
+                                                                  ),
+                                                              );
+                                                        void heal.then(
+                                                            (url) => {
+                                                                if (!url) {
+                                                                    if (
+                                                                        gen ===
+                                                                        blobGen
+                                                                    )
+                                                                        thumbFailed[
+                                                                            id
+                                                                        ] =
+                                                                            true;
+                                                                    return;
+                                                                }
+                                                                if (
+                                                                    gen !==
+                                                                    blobGen
+                                                                ) {
+                                                                    URL.revokeObjectURL(
+                                                                        url,
+                                                                    );
+                                                                    return;
+                                                                }
+                                                                healedThumbs[
+                                                                    id
+                                                                ] = url;
+                                                            },
+                                                        );
+                                                        return;
+                                                    }
+                                                    thumbFailed[id] = true;
+                                                }}
+                                            />
+                                        {:else if media.kind === "video"}
+                                            <div
+                                                class="w-full h-full bg-quark-backgroundTertiary"
+                                            ></div>
+                                        {:else if media.kind === "image" && imageTooLargeForTile(media, currentImageLimits())}
+                                            <span
+                                                class="w-full h-full flex items-center justify-center bg-quark-backgroundTertiary text-quark-textMuted"
+                                            >
+                                                <ImageIcon class="w-6 h-6" />
+                                            </span>
                                         {/if}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-sm font-medium text-quark-textPrimary truncate">{file.name}</p>
-                                        <p class="text-xs text-quark-textMuted">
-                                            {formatMediaSize(file.size) ||
-                                                (file.kind === "audio"
-                                                    ? t("roomMediaPanel.audio")
-                                                    : file.kind === "video"
-                                                    ? t("roomMediaPanel.video")
-                                                    : t("roomMediaPanel.file"))}
-                                            {#if file.w && file.h && file.kind === "image"} · {file.w}×{file.h}{/if}
-                                            {#if file.durationMs} · {formatDuration(file.durationMs)}{/if}
-                                        </p>
-                                    </div>
-                                    <div class="flex items-center gap-1">
-                                        <button
-                                            onclick={() => download(file)}
-                                            title={t("roomMediaPanel.download")}
-                                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary"
+                                        {#if media.kind === "video"}
+                                            <span
+                                                class="absolute inset-0 flex items-center justify-center"
+                                            >
+                                                <span
+                                                    class="w-9 h-9 rounded-full bg-black/60 flex items-center justify-center"
+                                                >
+                                                    <svg
+                                                        class="w-4 h-4 text-white ms-0.5"
+                                                        fill="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                        ><path
+                                                            d="M8 5v14l11-7z"
+                                                        /></svg
+                                                    >
+                                                </span>
+                                            </span>
+                                            <span
+                                                class="absolute bottom-1 end-1 px-1 rounded bg-black/60 text-white text-[0.625rem]"
+                                                >{duration ||
+                                                    t(
+                                                        "roomMediaPanel.video",
+                                                    )}</span
+                                            >
+                                        {/if}
+                                    </button>
+                                    <button
+                                        onclick={() => jumpTo(media)}
+                                        title={t(
+                                            "roomMediaPanel.jumpToMessage",
+                                        )}
+                                        aria-label={t(
+                                            "roomMediaPanel.jumpToMessage",
+                                        )}
+                                        class="absolute top-1 start-1 p-1 rounded bg-black/60 text-white hover:bg-black/80 transition-opacity opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                                    >
+                                        <svg
+                                            class="w-4 h-4"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                            ><path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                            /></svg
                                         >
-                                            <Download class="w-4 h-4" />
-                                        </button>
-                                        <button
-                                            onclick={() => jumpTo(file)}
-                                            title={t("roomMediaPanel.jumpToMessage")}
-                                            class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary"
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-                                        </button>
-                                    </div>
+                                    </button>
                                 </div>
                             {/each}
+                        </div>
+                    {/each}
+                </div>
+            {:else}
+                <div class="p-2 space-y-1">
+                    {#each groupedItems as group}
+                        <div
+                            class="px-2 py-1 text-xs font-semibold text-quark-textMuted uppercase tracking-wide border-b border-quark-divider"
+                        >
+                            {group.date}
+                        </div>
+                        {#each group.items as file (mediaItemKey(file))}
+                            <div
+                                class="flex items-center gap-3 p-2 rounded-lg hover:bg-quark-messageHover transition-colors group"
+                            >
+                                <div
+                                    class="w-10 h-10 flex-shrink-0 rounded bg-quark-backgroundTertiary flex items-center justify-center"
+                                >
+                                    {#if file.kind === "image"}
+                                        <ImageIcon
+                                            class="w-5 h-5 text-quark-textMuted"
+                                        />
+                                    {:else if file.kind === "video"}
+                                        <VideoIcon
+                                            class="w-5 h-5 text-quark-textMuted"
+                                        />
+                                    {:else if file.kind === "audio"}
+                                        <svg
+                                            class="w-5 h-5 text-quark-textMuted"
+                                            fill="currentColor"
+                                            viewBox="0 0 24 24"
+                                            ><path
+                                                d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"
+                                            /></svg
+                                        >
+                                    {:else}
+                                        <FileIcon
+                                            class="w-5 h-5 text-quark-textMuted"
+                                        />
+                                    {/if}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p
+                                        class="text-sm font-medium text-quark-textPrimary truncate"
+                                    >
+                                        {file.name}
+                                    </p>
+                                    <p class="text-xs text-quark-textMuted">
+                                        {formatMediaSize(file.size) ||
+                                            (file.kind === "audio"
+                                                ? t("roomMediaPanel.audio")
+                                                : file.kind === "video"
+                                                  ? t("roomMediaPanel.video")
+                                                  : t("roomMediaPanel.file"))}
+                                        {#if file.w && file.h && file.kind === "image"}
+                                            · {file.w}×{file.h}{/if}
+                                        {#if file.durationMs}
+                                            · {formatDuration(
+                                                file.durationMs,
+                                            )}{/if}
+                                    </p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button
+                                        onclick={() => download(file)}
+                                        title={t("roomMediaPanel.download")}
+                                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary"
+                                    >
+                                        <Download class="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onclick={() => jumpTo(file)}
+                                        title={t(
+                                            "roomMediaPanel.jumpToMessage",
+                                        )}
+                                        class="p-1.5 rounded text-quark-textMuted hover:text-quark-textPrimary hover:bg-quark-backgroundTertiary"
+                                    >
+                                        <svg
+                                            class="w-4 h-4"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                            ><path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                                            /></svg
+                                        >
+                                    </button>
+                                </div>
+                            </div>
                         {/each}
-                    </div>
-                {/if}
+                    {/each}
+                </div>
             {/if}
 
             {#if loadMoreError}
-                <p class="text-xs text-quark-danger text-center px-2 pb-1">{loadMoreError}</p>
+                <p class="text-xs text-quark-danger text-center px-2 pb-1">
+                    {loadMoreError}
+                </p>
             {/if}
 
             {#if !loading && !error && hasMore}
-                <div bind:this={loadMoreEl} class="h-8" aria-hidden="true"></div>
+                <div
+                    bind:this={loadMoreEl}
+                    class="h-8"
+                    aria-hidden="true"
+                ></div>
             {/if}
         </div>
 
@@ -909,10 +1093,12 @@
                                 : null
                             : view.poster}
                         filename={view.filename}
-                        encryptedFile={item.encrypted ? item.encryptedFile : undefined}
+                        encryptedFile={item.encrypted
+                            ? item.encryptedFile
+                            : undefined}
                         mimetype={item.mimetype}
                         sizeHint={item.size}
-                        onClose={() => viewerIndex = null}
+                        onClose={() => (viewerIndex = null)}
                         onJumpToMessage={() => jumpTo(item)}
                         onPrev={viewerIndex > 0 ? () => step(-1) : undefined}
                         onNext={viewerIndex < gallery.length - 1
