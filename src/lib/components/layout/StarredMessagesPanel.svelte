@@ -11,7 +11,6 @@
     } from "$lib/stores/starredMessages.svelte";
     import { openModal, clearModalIfOwner } from "$lib/stores/interface.svelte";
     import { showToast } from "$lib/stores/toasts.svelte";
-    import { untrack } from "svelte";
 
     const token = openModal("starred-messages", () => {
         mounted = false;
@@ -86,7 +85,6 @@
         aria-label={t("starredMessages.title")}
         tabindex={0}
         onkeydown={handleKeyDown}
-        use:untrack
     >
         <!-- Backdrop -->
         <button
