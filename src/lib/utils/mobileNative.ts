@@ -4,7 +4,7 @@ import { Capacitor } from "@capacitor/core";
  * True in the Capacitor Android or iOS shell. Native features with a port on
  * both platforms (calls, link previews, file sink, history prefetch, proxy,
  * media saving, debug toggle, plugin sockets) gate on this; Android-only ones
- * (APK/web-bundle updates, UnifiedPush, screen share, native plugin code)
+ * (APK/web-bundle updates, screen share, native plugin code)
  * keep checking for "android".
  */
 export function isMobileNative(): boolean {

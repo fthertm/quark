@@ -430,25 +430,6 @@
                 ? `${pushDebug.fcmToken.slice(0, 12)}…${pushDebug.fcmToken.slice(-6)}`
                 : "(none)",
         ],
-        [t("debugSettings.pushProvider"), pushDebug.provider ?? "(none)"],
-        ...(pushDebug.provider === "unifiedpush"
-            ? ([
-                  [
-                      t("debugSettings.unifiedPushDistributor"),
-                      pushDebug.upDistributor ?? "(none)",
-                  ],
-                  [
-                      t("debugSettings.unifiedPushEndpoint"),
-                      pushDebug.upEndpoint
-                          ? `${pushDebug.upEndpoint.slice(0, 24)}…${pushDebug.upEndpoint.slice(-6)}`
-                          : "(none)",
-                  ],
-                  [
-                      t("debugSettings.unifiedPushGateway"),
-                      pushDebug.upGateway ?? "(none)",
-                  ],
-              ] as [string, string][])
-            : []),
         [
             t("debugSettings.pusherRegisteredThisSession"),
             pushDebug.pusherRegistered
@@ -461,9 +442,7 @@
         pushers?.find(
             (pusher) =>
                 pusher.app_id === activePushAppId() &&
-                (pusher.url === activePushGatewayUrl() ||
-                    (!!pushDebug.upGateway &&
-                        pusher.url === pushDebug.upGateway)),
+                pusher.url === activePushGatewayUrl(),
         ) ?? null,
     );
 
@@ -1288,7 +1267,7 @@
             <p
                 class="text-xs font-semibold text-quark-textMuted uppercase tracking-wide mb-2"
             >
-                {t("debugSettings.gatewaySygnalFirebase")}
+                {t("debugSettings.gatewayCloudflareWorker")}
             </p>
             <p
                 class="text-sm {gateway.reachable

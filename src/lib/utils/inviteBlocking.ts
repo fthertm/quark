@@ -107,7 +107,7 @@ export const INVITE_BLOCK_PUSH_RULE_ID = "im.quark.block_invites";
 /**
  * An override rule with no actions for invites to `userId`. User override
  * rules outrank the server-default `.m.rule.invite_for_me`, so pushes for
- * invites stop on every device (web push, FCM, UnifiedPush) even on a
+ * invites stop on every device (web push, FCM) even on a
  * server that doesn't enforce MSC4380 itself.
  */
 export function buildInviteBlockPushRule(userId: string) {

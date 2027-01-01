@@ -20,11 +20,11 @@ export interface RuntimeConfig {
     defaultHomeserver?: string;
     /** Pin sign-in and registration to `defaultHomeserver`. */
     disableCustomHomeserver?: boolean;
-    /** Sygnal notify endpoint web push pushers are registered against. */
+    /** Worker notify endpoint pushers are registered against. */
     pushGatewayUrl?: string;
     /** VAPID public key; null turns web push off. */
     webPushVapidPublicKey?: string | null;
-    /** app_id of the Sygnal `webpush` app. */
+    /** app_id of the Worker `webpush` app. */
     webPushAppId?: string;
     /** Whether the web build checks GitHub for a newer release. */
     updateCheck?: boolean;

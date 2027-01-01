@@ -153,7 +153,7 @@ function defaultPayload(
 }
 
 /**
- * Build the FCM HTTP v1 data payload, matching what Sygnal's gcm pushkin
+ * Build the FCM HTTP v1 data payload, matching what the Worker's FCM handler
  * sends to this client: string map with event_id / room_id / unread / tag.
  */
 export function buildFcmMessageData(

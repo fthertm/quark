@@ -943,7 +943,8 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.notFound": "bulunamadı",
     "debugSettings.homeserverPusher": "ana sunucu göndericisi: {value}",
     "debugSettings.error": "hata: {error}",
-    "debugSettings.gatewaySygnalFirebase": "Ağ geçidi (Sygnal / Firebase)",
+    "debugSettings.gatewayCloudflareWorker":
+        "Ağ geçidi (Cloudflare Worker / FCM)",
     "debugSettings.gatewayReachable": "Ağ geçidine ulaşılabiliyor",
     "debugSettings.gatewayNotReachable": "Ağ geçidine ulaşılamıyor",
     "debugSettings.nativeSessionPushEnrichment":
@@ -976,9 +977,6 @@ const messages: Partial<Record<MessageKey, string>> = {
     "debugSettings.notificationPermission": "Bildirim izni",
     "debugSettings.fcmToken": "FCM belirteci",
     "debugSettings.pushProvider": "İtme sağlayıcısı",
-    "debugSettings.unifiedPushDistributor": "UnifiedPush dağıtıcısı",
-    "debugSettings.unifiedPushEndpoint": "UnifiedPush uç noktası",
-    "debugSettings.unifiedPushGateway": "UnifiedPush ağ geçidi",
     "debugSettings.pusherRegisteredThisSession":
         "Bu oturumda kayıtlı gönderici",
     "debugSettings.failedToFetchPushersFromHomeserver":
@@ -1937,22 +1935,23 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.pushService": "İtme hizmeti",
     "notificationSettings.pushServiceLabel": "Şununla teslim edilir",
     "notificationSettings.pushServiceDescription":
-        "Uygulama kapalıyken bildirimlerin bu cihaza nasıl ulaşacağı. UnifiedPush, Google hizmetleri olmadan ntfy gibi bir dağıtıcı uygulaması üzerinden çalışır.",
-    "notificationSettings.pushServiceAutomatic": "Otomatik",
-    "notificationSettings.pushServiceFcm": "Google (Firebase)",
-    "notificationSettings.pushServiceFcmUnavailable":
-        "Google (Firebase), burada kullanılamaz",
-    "notificationSettings.pushServiceUnifiedPush": "UnifiedPush: {label}",
-    "notificationSettings.pushServiceNoDistributor":
-        "UnifiedPush dağıtıcısı yüklü değil. Google hizmetleri olmadan bildirim almak için bir tane yükle (örneğin ntfy).",
+        "Bildirimler Quark Cloudflare Worker ağ geçidi üzerinden Firebase (FCM) kullanılarak bu cihaza ulaşır.",
     "notificationSettings.pushServiceActiveFcm":
         "Şu anda Google (Firebase) kullanılıyor.",
-    "notificationSettings.pushServiceActiveUnifiedPush":
-        "Şu anda UnifiedPush ({label}) kullanılıyor.",
     "notificationSettings.pushServiceActiveNone":
-        "Etkin bir itme hizmeti yok, bu yüzden bildirimler yalnızca uygulama açıkken gelir.",
-    "notificationSettings.pushServiceSwitchFailed":
-        "İtme hizmeti değiştirilemedi",
+        "İtme ağ geçidi yapılandırılmadığı için bildirimler yalnızca uygulama açıkken gelir.",
+    "notificationSettings.pushServiceNoGateway":
+        "İtme ağ geçidi URL'si yapılandırılmamış (VITE_PUSH_GATEWAY_URL).",
+
+    "notificationSettings.webPush": "Web Push",
+    "notificationSettings.webPushLabel": "Şununla teslim edilir",
+    "notificationSettings.webPushDescription":
+        "Quark Cloudflare Worker ağ geçidi üzerinden Web Push (VAPID) ile tarayıcıda bildirimler alın.",
+    "notificationSettings.enableWebPush": "Web Push Etkinleştir",
+    "notificationSettings.disableWebPush": "Web Push Devre Dışı Bırak",
+    "notificationSettings.granted": "Verildi",
+    "notificationSettings.denied": "Reddedildi",
+    "notificationSettings.notGranted": "Verilmedi",
     "notificationSettings.sound": "Ses",
     "notificationSettings.notificationSound": "Bildirim sesi",
     "notificationSettings.playASoundForLoudNotifications":
@@ -2016,13 +2015,51 @@ const messages: Partial<Record<MessageKey, string>> = {
     "notificationSettings.failedToUpdateKeyword":
         "Anahtar sözcük güncellenemedi",
     "notificationSettings.failedToDeleteKeyword": "Anahtar sözcük silinemedi",
+
+    "notificationSettings.permission": "İzin",
+    "notificationSettings.notificationPermission": "Bildirim izni",
+    "notificationSettings.requiredForPush":
+        "İtme bildirimleri çalışması için gerekli",
+    "notificationSettings.grantPermission": "İzin ver",
+    "notificationSettings.customMinutes": "Özel…",
+    "notificationSettings.customGraceLabel": "Özel sessiz süre",
+    "notificationSettings.customGraceHint":
+        "Özel sessiz süre, dakika cinsinden (en fazla {MAX_CUSTOM_GRACE_MINUTES})",
+    "notificationSettings.defaultBehavior": "Varsayılan davranış",
+    "notificationSettings.defaultRuleLabel": "Varsayılan kural",
+    "notificationSettings.defaultRuleDescription":
+        "Odalar ve DM'lerde mesajlar için nasıl bildirim gönderileceği",
+    "notificationSettings.ruleAll": "Tüm mesajlar",
+    "notificationSettings.ruleMentions": "Bahsetmeler ve anahtar sözcükler",
+    "notificationSettings.ruleNone": "Bildirim yok",
+    "notificationSettings.keywords": "Anahtar Sözcükler",
+    "notificationSettings.keywordPlaceholder": "Bir anahtar sözcük ekle…",
+    "notificationSettings.addKeyword": "Ekle",
+    "notificationSettings.loadingKeywords": "Anahtar sözcükler yükleniyor…",
+    "notificationSettings.noKeywords":
+        "Henüz anahtar sözcük yok. Mesaj içinde geçtiğinde bildirim almak için bir tane ekle.",
+    "notificationSettings.keywordEnabled": "Etkin",
+    "notificationSettings.keywordBehavior": "Davranış",
+    "notificationSettings.behaviorNotify": "Bildir",
+    "notificationSettings.behaviorHighlight": "Vurgula",
+    "notificationSettings.behaviorMute": "Sessize al",
+    "notificationSettings.removeKeyword": "Anahtar sözcüğü kaldır",
+    "notificationSettings.doNotDisturb": "Rahatsız Etme",
+    "notificationSettings.dndLabel": "Rahatsız Etme",
+    "notificationSettings.dndDescription":
+        "Bu cihazdaki tüm bildirimleri sustur",
+    "notificationSettings.accountNotifications": "Bu hesap için bildirimler",
+    "notificationSettings.accountNotificationsLabel":
+        "Bu hesap için bildirimler",
+    "notificationSettings.accountNotificationsDescription":
+        "Bu hesap için tüm cihazlarda bildirimleri açar veya kapatır",
+
     "notificationSettings.accountNotificationsOff":
         "Bu hesap için bildirimler kapalı",
     "notificationSettings.accountNotificationsOffDetail":
         "Bu hesabın tüm bildirimleri sunucuda kapatılmış, muhtemelen başka bir uygulamadan, bu yüzden aşağıdaki ayarlar ne derse desin hiçbir cihazda bildirim gelmez.",
-    "notificationSettings.accountNotifications": "Bu hesap için bildirimler",
     "notificationSettings.accountNotificationsDetail":
-        "Bu hesap için tüm cihazlarında bildirimleri açar veya kapatır.",
+        "Bu hesap için tüm cihazlarda bildirimleri açar veya kapatır.",
     "notificationSettings.thisDeviceNotifications": "Bu cihazdaki bildirimler",
     "notificationSettings.thisDeviceNotificationsDetail":
         "Yalnızca bu cihazda açılır pencereleri, sesleri ve itmeyi kapatır. Diğer cihazların bildirim göndermeye devam eder.",
@@ -2030,71 +2067,7 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Bildirim ayarları güncellenemedi",
     "notificationSettings.turnOn": "Aç",
     "notificationSettings.couldNotTurnOnNotifications": "Bildirimler açılamadı",
-    "notificationSettings.iosPushTitle": "iOS itme bildirimleri",
-    "notificationSettings.iosPushModeLabel": "İtme aktarıcısı",
-    "notificationSettings.iosPushModeDescription":
-        "Yandan yüklenen iOS yapıları bildirimleri harici bir aktarıcı uygulaması veya eşlik eden web uygulaması üzerinden alır.",
-    "notificationSettings.iosPushModeOff": "Kapalı",
-    "notificationSettings.iosPushModeBark": "Bark (Arama zili için önerilir)",
-    "notificationSettings.iosPushModeNtfy": "ntfy",
-    "notificationSettings.iosPushModePwa":
-        "Eşlik Eden İtme PWA'sı (quark.fatihertem.com/apns_pwa)",
-    "notificationSettings.iosPushBarkUrlLabel": "Bark itme URL'si",
-    "notificationSettings.iosPushBarkUrlPlaceholder":
-        "https://api.day.app/your_device_key",
-    "notificationSettings.iosPushBarkUrlHint":
-        "App Store'dan Bark'ı yükle, sonra Bark sunucu URL'ni ve cihaz anahtarını buraya yapıştır.",
-    "notificationSettings.iosPushNtfyUrlLabel": "ntfy konu URL'si",
-    "notificationSettings.iosPushNtfyUrlPlaceholder":
-        "https://ntfy.sh/your-secret-topic",
-    "notificationSettings.iosPushNtfyUrlHint":
-        "App Store'dan ntfy'yi yükle, tahmin edilmesi zor bir konuya abone ol ve tam URL'sini buraya yapıştır.",
-    "notificationSettings.iosPushNtfyTokenLabel":
-        "Erişim belirteci (isteğe bağlı)",
-    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
-    "notificationSettings.iosPushSave": "Kaydet ve kaydol",
-    "notificationSettings.iosPushSaving": "Kaydediliyor...",
-    "notificationSettings.iosPushSaved": "İtme aktarıcısı kaydedildi.",
-    "notificationSettings.iosPushInvalidBarkUrl":
-        "Cihaz anahtarını içeren geçerli bir https:// Bark URL'si gir.",
-    "notificationSettings.iosPushInvalidNtfyUrl":
-        "Geçerli bir https:// ntfy konu URL'si gir.",
-    "notificationSettings.iosPushInvalidNtfyToken":
-        "Erişim belirteci satır sonu içeremez.",
-    "notificationSettings.iosPushSendUnencryptedLabel":
-        "Şifresiz mesaj ayrıntılarını itme aktarıcısından gönder",
-    "notificationSettings.iosPushSendUnencryptedDescription":
-        "Bark/ntfy başlıklarında genel uyarılar yerine gönderen adlarını, oda adlarını ve şifresiz mesaj metnini ekle.",
-    "notificationSettings.iosPushSendUnencryptedWarning":
-        'Gizlilik uyarısı: Bunu açmak gönderen adlarını, oda adlarını ve şifresiz odalardaki mesaj metnini Sygnal itme ağ geçidi, Bark/ntfy ve Apple APNs üzerinden gönderir. Şifreli odalar yine yalnızca gönderen ve oda üst verisini açığa çıkarır ve "Şifreli mesaj" gösterir. İtmeleri yalnızca olay kimliğiyle tutmak için bunu kapalı bırak.',
-    "notificationSettings.iosPushPwaDescription":
-        "Web Push ile gönderen ve mesaj önizlemeleriyle tam uçtan uca şifreli bildirimler al. Bu bağlantıyı Safari'de aç, Paylaş'a dokun, sonra Ana Ekrana Ekle'ye dokun, ardından oturum açmak, şifrelemeyi doğrulamak ve itmeyi etkinleştirmek için Ana Ekranından Quark Push'u aç.",
-    "notificationSettings.iosPushPwaOpenSafari": "Kurulum bağlantısını aç",
-    "notificationSettings.iosPushPwaCopyLink": "Bağlantıyı kopyala",
-    "notificationSettings.iosPushPwaCopied": "Bağlantı kopyalandı",
-    "notificationSettings.iosPushActiveBark": "Etkin: Bark aktarıcısı kayıtlı.",
-    "notificationSettings.iosPushActiveNtfy": "Etkin: ntfy aktarıcısı kayıtlı.",
-    "notificationSettings.iosPushActivePwa":
-        "Etkin: Eşlik Eden İtme PWA'sı tarafından yönetiliyor.",
-    "notificationSettings.iosPushActiveOff":
-        "Bu iOS cihazında itme bildirimleri kapalı.",
-    "notificationSettings.iosPushCustomHostWarning":
-        "Varsayılan Quark aktarıcısı yalnızca bark.fatihertem.com, api.day.app ve ntfy.sh adreslerine iletir. Özel barındırıcılar allow_arbitrary_hosts etkin kendi barındırdığın bir aktarıcı gerektirir, yoksa teslimat sessizce başarısız olur.",
-    "notificationSettings.iosPushPwaRefresh": "Durumu yenile",
-    "notificationSettings.iosPushPwaChecking": "Denetleniyor...",
-    "notificationSettings.iosPushPwaStep1":
-        "Kurulum bağlantısını Safari'de aç, Paylaş'a dokun ve Ana Ekrana Ekle'yi seç.",
-    "notificationSettings.iosPushPwaStep2Connected":
-        "Quark Push bağlandı ({deviceId}).",
-    "notificationSettings.iosPushPwaStep2Waiting":
-        "Ana Ekranında Quark Push'a oturum açman bekleniyor.",
-    "notificationSettings.iosPushPwaStep3Pending":
-        "Oturum açtıktan sonra Quark Push'u doğrula ki mesaj önizlemelerinin şifresini çözebilsin.",
-    "notificationSettings.iosPushPwaStep3Verified":
-        "Quark Push cihazı şifreli mesajlar için doğrulandı.",
-    "notificationSettings.iosPushPwaStep3Unverified":
-        "Mesaj önizlemelerinin şifresini çözmek için bu Quark Push cihazını doğrula.",
-    "notificationSettings.iosPushPwaVerifyButton": "Oturumu doğrula",
+
     // src/lib/components/layout/NotificationsPanel.svelte
     "notificationsPanel.clearAll": "Hepsini temizle",
     "notificationsPanel.couldNotRefreshServerNotificationsTap":
@@ -2325,6 +2298,13 @@ const messages: Partial<Record<MessageKey, string>> = {
         "Doğrulandı: ana sunucun bildirimleri bu ağ geçidine yönlendiriyor.",
     "pushDiagnostics.noPushNotificationsAreRegisteredOn":
         "Bu hesapta henüz itme bildirimi kayıtlı değil.",
+    "pushDiagnostics.androidTransport": "Android taşıyıcı",
+    "pushDiagnostics.fcmViaCloudflareWorker": "FCM Cloudflare Worker üzerinden",
+    "pushDiagnostics.webTransport": "Web taşıyıcı",
+    "pushDiagnostics.webPushViaCloudflareWorker":
+        "Web Push Cloudflare Worker üzerinden",
+    "pushDiagnostics.pusherActive": "Gönderici etkin",
+    "pushDiagnostics.pusherNotRegistered": "Gönderici kayıtlı değil",
     // src/lib/components/ui/QrCodeImage.svelte
     "qrCodeImage.couldNotRenderTheVerificationCode":
         "Doğrulama kodu oluşturulamadı.",
@@ -4807,7 +4787,7 @@ const messages: Partial<Record<MessageKey, string>> = {
     "settingsSearch.preUploadAttachments": "Göndermeden önce ekleri yükle",
     "settingsSearch.stickyCallMembership": "Sabit arama üyeliği",
     "settingsSearch.pushDiagnostics": "İtme tanılamaları",
-    "settingsSearch.pushService": "İtme hizmeti (UnifiedPush / Firebase)",
+    "settingsSearch.pushService": "İtme hizmeti (Firebase)",
     "settingsSearch.language": "Dil ve bölge",
     // src/lib/utils/slashCommands.ts
     "slashCommands.createAPoll": "Anket oluştur",

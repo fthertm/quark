@@ -4,7 +4,7 @@
  * Several accounts on one device share a push subscription, so every push has
  * to say which account it is for. It used to carry the Matrix user id
  * (`quark_account`), but the homeserver forwards the pusher's whole `data`
- * object to the push gateway (and Sygnal copies `default_payload` into the
+ * object to the push gateway (which copies `default_payload` into the
  * FCM message), so that put the user id in front of the gateway and Google
  * on every message.
  *
@@ -14,7 +14,7 @@
  * (`pushTag` in nativeSessionRecord.ts). It says nothing about the account to
  * anyone without that mapping.
  *
- * `static/sw.js`, `MatrixMessagingService.java` and `UnifiedPushService.java`
+ * `static/sw.js` and `MatrixMessagingService.java`
  * hand-mirror PUSH_TAG_FIELD and LEGACY_PUSH_ACCOUNT_FIELD.
  */
 

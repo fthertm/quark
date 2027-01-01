@@ -7,8 +7,7 @@
         verifyPushGateways,
         activePushGatewayUrl,
     } from "$lib/push";
-    import { isIos } from "$lib/utils/mobileNative";
-    import { IOS_PUSH_PWA_URL } from "$lib/utils/iosSideloadPush";
+    import { Capacitor } from "@capacitor/core";
     import type { PusherGatewayStatus } from "$lib/utils/pusherVerification";
 
     // SEC-L4: after login, re-read the pushers the homeserver actually kept and
@@ -20,6 +19,8 @@
         if (!client) return;
         gatewayStatus = await verifyPushGateways(client).catch(() => null);
     });
+
+    const nativeApp = Capacitor.isNativePlatform();
 </script>
 
 <section data-setting-anchor="debug-push">
@@ -36,11 +37,7 @@
             {t("pushDiagnostics.pushNotificationsAreRelayedThroughThis")}
         </p>
         <p class="text-xs font-mono text-quark-textMuted break-all">
-            {pushDebug.provider === "unifiedpush" && pushDebug.upGateway
-                ? pushDebug.upGateway
-                : isIos() && pushDebug.provider === "pwa"
-                  ? IOS_PUSH_PWA_URL
-                  : activePushGatewayUrl()}
+            {activePushGatewayUrl()}
         </p>
         {#if gatewayStatus?.status === "mismatch"}
             <p class="text-xs text-quark-danger mt-1">
@@ -60,4 +57,34 @@
             </p>
         {/if}
     </div>
+
+    {#if nativeApp}
+        <div class="py-2 border-b border-quark-divider mt-2">
+            <p class="text-sm text-quark-textPrimary">
+                {t("pushDiagnostics.androidTransport")}
+            </p>
+            <p class="text-xs text-quark-textMuted mb-1">
+                {t("pushDiagnostics.fcmViaCloudflareWorker")}
+            </p>
+            <p class="text-xs font-mono text-quark-textMuted break-all">
+                {pushDebug.pusherRegistered
+                    ? t("pushDiagnostics.pusherActive")
+                    : t("pushDiagnostics.pusherNotRegistered")}
+            </p>
+        </div>
+    {:else}
+        <div class="py-2 border-b border-quark-divider mt-2">
+            <p class="text-sm text-quark-textPrimary">
+                {t("pushDiagnostics.webTransport")}
+            </p>
+            <p class="text-xs text-quark-textMuted mb-1">
+                {t("pushDiagnostics.webPushViaCloudflareWorker")}
+            </p>
+            <p class="text-xs font-mono text-quark-textMuted break-all">
+                {pushDebug.pusherRegistered
+                    ? t("pushDiagnostics.pusherActive")
+                    : t("pushDiagnostics.pusherNotRegistered")}
+            </p>
+        </div>
+    {/if}
 </section>

@@ -75,7 +75,7 @@ second reload). All keys optional; invalid values ignored. See
 | --------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
 | `default_homeserver`        | `https://matrix.org`           | Pre-filled on sign-in; `.well-known` delegation works                                  |
 | `disable_custom_homeserver` | `false`                        | Locks homeserver field (convenience, not security)                                     |
-| `push_gateway_url`          | unset = off                    | Push gateway notify endpoint (Cloudflare Worker or Sygnal), must be `https://`         |
+| `push_gateway_url`          | unset = off                    | Push gateway notify endpoint (Cloudflare Worker), must be `https://`                   |
 | `webpush_vapid_public_key`  | unset = off                    | `""` also off                                                                          |
 | `webpush_app_id`            | `com.fatihertem.quark.webpush` | Must match the gateway's web push app id                                               |
 | `update_check`              | `true`                         | Web update banner vs GitHub releases                                                   |
@@ -169,9 +169,8 @@ build time with `VITE_PUSH_GATEWAY_URL` / `VITE_VAPID_PUBLIC_KEY`.
 
 ## Push (Cloudflare Worker gateway)
 
-Three paths: foreground (in-app, no gateway), background PWA (Web Push with
-VAPID), and background/killed Android (FCM). Android can alternatively use a
-UnifiedPush distributor such as ntfy, which needs no gateway or Firebase.
+Two paths: foreground (in-app, no gateway), background PWA (Web Push with
+VAPID), and background/killed Android (FCM).
 Verify any path in Settings > Debug Info (shows compiled gateway, permission,
 and pushers the homeserver actually has). Logout deletes pushers; per-user off
 = never grant notification permission.
@@ -223,14 +222,9 @@ load, otherwise 503. Settings -> Debug shows the result.
 
 For manual local builds use
 `VITE_PUSH_GATEWAY_URL="https://quark.fatihertem.com/_matrix/push/v1/notify?token=..." VITE_VAPID_PUBLIC_KEY=... npm run build`.
-A gateway URL containing `sygnal.example.com` is treated as "not configured"
-(push off sentinel). `config.json` overrides `push_gateway_url`,
+`config.json` overrides `push_gateway_url`,
 `webpush_vapid_public_key` and `webpush_app_id` for the web/PWA only; Android
 and Electron ignore it, so keep the build-time values set for APKs.
-
-Sygnal remains an alternative if you already run it; configure its `gcm` app
-(`api_version: v1`, service account) and `webpush` app (VAPID key) instead of
-this Worker.
 
 Calls need no Quark config: LiveKit SFU is discovered from the homeserver's
 `.well-known` (`org.matrix.msc4143.rtc_foci`).
@@ -253,5 +247,5 @@ Quark only connects to:
 - Your **Homeserver** (and any homeserver it federates with for media).
 - **GitHub** (`api.github.com`) for update checks (optional).
 - **Klipy** (`api.klipy.co`) for the GIF picker (optional).
-- Your **Push Gateway** (Cloudflare Worker or Sygnal) if configured.
+- Your **Push Gateway** (Cloudflare Worker) if configured.
 - **LiveKit** SFU for calls (discovered via homeserver).

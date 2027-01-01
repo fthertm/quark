@@ -1,16 +1,16 @@
 /**
- * Web Push (PWA) notifications via the standard Web Push API + a Sygnal
- * `webpush` app.
+ * Web Push (PWA) notifications via the standard Web Push API + the Quark
+ * Cloudflare Worker gateway.
  *
  * Flow:
  *   1. Ask for Notification permission.
  *   2. Subscribe the service worker's PushManager with the server's VAPID
  *      public key.
  *   3. Register a Matrix HTTP pusher whose pushkey is the subscription p256dh
- *      key and whose data carries endpoint/auth, in the shape Sygnal's webpush
- *      pushkin expects.
+ *      key and whose data carries endpoint/auth, in the shape the Worker's
+ *      webpush endpoint expects.
  *
- * Server side you need a Sygnal `apps` entry of type `webpush` with a matching
+ * Server side you need the Worker configured with a matching
  * `vapid_private_key` / `vapid_contact_email`, and the public key exposed to
  * the client: config.json `webpush_vapid_public_key` at runtime, or
  * VITE_VAPID_PUBLIC_KEY at build time. See OPS.md.
@@ -34,7 +34,7 @@ const BUILD_VAPID_PUBLIC_KEY =
     (import.meta.env as Record<string, string | undefined>)
         .VITE_VAPID_PUBLIC_KEY ?? "";
 
-// app_id for the Sygnal webpush app (distinct from the FCM/Android one).
+// app_id for the Worker webpush app (distinct from the FCM/Android one).
 const BUILD_APP_ID = "com.fatihertem.quark.webpush";
 
 /** The notify endpoint this deployment's web push pushers use. */
@@ -47,7 +47,7 @@ function vapidPublicKey(): string | null {
     return configured === undefined ? BUILD_VAPID_PUBLIC_KEY : configured;
 }
 
-/** The Sygnal app_id this deployment's web push pushers use. */
+/** The Worker app_id this deployment's web push pushers use. */
 export function webPushAppId(): string {
     return runtimeConfig().webPushAppId ?? BUILD_APP_ID;
 }
@@ -196,13 +196,13 @@ async function registerWebPusher(
             // display name stays between client and homeserver; `data` below
             // is forwarded to the push gateway, so the id is not put there.
             device_display_name: webPusherDisplayName(deviceId),
-            // Sygnal's webpush pushkin treats pushkey as the p256dh key.
+            // The Worker's webpush endpoint treats pushkey as the p256dh key.
             pushkey: p256dh,
             lang: navigator.language || "en",
             data: {
                 url: webPushGatewayUrl(),
                 format: "event_id_only",
-                // Sygnal's webpush pushkin reads endpoint/auth from data and
+                // The Worker's webpush endpoint reads endpoint/auth from data and
                 // the p256dh key from the Matrix pusher pushkey.
                 endpoint,
                 auth,
@@ -218,7 +218,7 @@ async function registerWebPusher(
         console.log("[webpush] Pusher registered");
         pusherRegistered = true;
         // A rotated subscription leaves the previous p256dh registered, and
-        // Sygnal then pushes this device twice for every message.
+        // the gateway then pushes this device twice for every message.
         await removeStaleWebPushers(matrixClient, deviceId, p256dh);
         // Re-read the pushers and warn if the homeserver routed us to a gateway
         // other than the one we asked for (SEC-L4). Best-effort: never let a

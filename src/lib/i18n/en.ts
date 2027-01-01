@@ -950,7 +950,8 @@ export const en = {
     "debugSettings.notFound": "not found",
     "debugSettings.homeserverPusher": "homeserver pusher: {value}",
     "debugSettings.error": "error: {error}",
-    "debugSettings.gatewaySygnalFirebase": "Gateway (Sygnal / Firebase)",
+    "debugSettings.gatewayCloudflareWorker":
+        "Gateway (Cloudflare Worker / FCM)",
     "debugSettings.gatewayReachable": "Gateway reachable",
     "debugSettings.gatewayNotReachable": "Gateway not reachable",
     "debugSettings.nativeSessionPushEnrichment":
@@ -983,9 +984,6 @@ export const en = {
     "debugSettings.notificationPermission": "Notification permission",
     "debugSettings.fcmToken": "FCM token",
     "debugSettings.pushProvider": "Push provider",
-    "debugSettings.unifiedPushDistributor": "UnifiedPush distributor",
-    "debugSettings.unifiedPushEndpoint": "UnifiedPush endpoint",
-    "debugSettings.unifiedPushGateway": "UnifiedPush gateway",
     "debugSettings.pusherRegisteredThisSession":
         "Pusher registered this session",
     "debugSettings.failedToFetchPushersFromHomeserver":
@@ -1972,22 +1970,23 @@ export const en = {
     "notificationSettings.pushService": "Push Service",
     "notificationSettings.pushServiceLabel": "Delivered through",
     "notificationSettings.pushServiceDescription":
-        "How notifications reach this device while the app is closed. UnifiedPush works without Google services, through a distributor app such as ntfy.",
-    "notificationSettings.pushServiceAutomatic": "Automatic",
-    "notificationSettings.pushServiceFcm": "Google (Firebase)",
-    "notificationSettings.pushServiceFcmUnavailable":
-        "Google (Firebase), unavailable here",
-    "notificationSettings.pushServiceUnifiedPush": "UnifiedPush: {label}",
-    "notificationSettings.pushServiceNoDistributor":
-        "No UnifiedPush distributor is installed. Install one (for example ntfy) to get notifications without Google services.",
+        "Notifications reach this device through the Quark Cloudflare Worker gateway using Firebase (FCM).",
     "notificationSettings.pushServiceActiveFcm":
         "Currently using Google (Firebase).",
-    "notificationSettings.pushServiceActiveUnifiedPush":
-        "Currently using UnifiedPush ({label}).",
     "notificationSettings.pushServiceActiveNone":
-        "No push service is active, so notifications only arrive while the app is open.",
-    "notificationSettings.pushServiceSwitchFailed":
-        "Couldn't switch push service",
+        "No push gateway configured, so notifications only arrive while the app is open.",
+    "notificationSettings.pushServiceNoGateway":
+        "No push gateway URL configured (VITE_PUSH_GATEWAY_URL).",
+
+    "notificationSettings.webPush": "Web Push",
+    "notificationSettings.webPushLabel": "Delivered through",
+    "notificationSettings.webPushDescription":
+        "Receive notifications in the browser via Web Push (VAPID) through the Quark Cloudflare Worker gateway.",
+    "notificationSettings.enableWebPush": "Enable Web Push",
+    "notificationSettings.disableWebPush": "Disable Web Push",
+    "notificationSettings.granted": "Granted",
+    "notificationSettings.denied": "Denied",
+    "notificationSettings.notGranted": "Not granted",
     "notificationSettings.sound": "Sound",
     "notificationSettings.notificationSound": "Notification sound",
     "notificationSettings.playASoundForLoudNotifications":
@@ -2049,12 +2048,50 @@ export const en = {
     "notificationSettings.failedToAddKeyword": "Failed to add keyword",
     "notificationSettings.failedToUpdateKeyword": "Failed to update keyword",
     "notificationSettings.failedToDeleteKeyword": "Failed to delete keyword",
+
+    "notificationSettings.permission": "Permission",
+    "notificationSettings.notificationPermission": "Notification permission",
+    "notificationSettings.requiredForPush":
+        "Required for push notifications to work",
+    "notificationSettings.grantPermission": "Grant permission",
+    "notificationSettings.customMinutes": "Custom…",
+    "notificationSettings.customGraceLabel": "Custom quiet duration",
+    "notificationSettings.customGraceHint":
+        "Custom quiet duration, in minutes (max {MAX_CUSTOM_GRACE_MINUTES})",
+    "notificationSettings.defaultBehavior": "Default behavior",
+    "notificationSettings.defaultRuleLabel": "Default rule",
+    "notificationSettings.defaultRuleDescription":
+        "How to notify for messages in rooms and DMs",
+    "notificationSettings.ruleAll": "All messages",
+    "notificationSettings.ruleMentions": "Mentions & keywords only",
+    "notificationSettings.ruleNone": "No notifications",
+    "notificationSettings.keywords": "Keywords",
+    "notificationSettings.keywordPlaceholder": "Add a keyword…",
+    "notificationSettings.addKeyword": "Add",
+    "notificationSettings.loadingKeywords": "Loading keywords…",
+    "notificationSettings.noKeywords":
+        "No keywords yet. Add one to get notified when a message contains it.",
+    "notificationSettings.keywordEnabled": "Enabled",
+    "notificationSettings.keywordBehavior": "Behavior",
+    "notificationSettings.behaviorNotify": "Notify",
+    "notificationSettings.behaviorHighlight": "Highlight",
+    "notificationSettings.behaviorMute": "Mute",
+    "notificationSettings.removeKeyword": "Remove keyword",
+    "notificationSettings.doNotDisturb": "Do Not Disturb",
+    "notificationSettings.dndLabel": "Do Not Disturb",
+    "notificationSettings.dndDescription":
+        "Silence all notifications on this device",
+    "notificationSettings.accountNotifications":
+        "Notifications for this account",
+    "notificationSettings.accountNotificationsLabel":
+        "Notifications for this account",
+    "notificationSettings.accountNotificationsDescription":
+        "Turns notifications on or off for this account on all your devices",
+
     "notificationSettings.accountNotificationsOff":
         "Notifications are turned off for this account",
     "notificationSettings.accountNotificationsOffDetail":
         "Every notification for this account is switched off on the server, probably from another app, so nothing notifies on any device whatever the settings below say.",
-    "notificationSettings.accountNotifications":
-        "Notifications for this account",
     "notificationSettings.accountNotificationsDetail":
         "Turns notifications on or off for this account on all your devices.",
     "notificationSettings.thisDeviceNotifications":
@@ -2066,71 +2103,6 @@ export const en = {
     "notificationSettings.turnOn": "Turn on",
     "notificationSettings.couldNotTurnOnNotifications":
         "Couldn't turn notifications on",
-    "notificationSettings.iosPushTitle": "iOS push notifications",
-    "notificationSettings.iosPushModeLabel": "Push relay",
-    "notificationSettings.iosPushModeDescription":
-        "Sideloaded iOS builds receive notifications through an external relay app or the companion web app.",
-    "notificationSettings.iosPushModeOff": "Off",
-    "notificationSettings.iosPushModeBark":
-        "Bark (Recommended for call ringing)",
-    "notificationSettings.iosPushModeNtfy": "ntfy",
-    "notificationSettings.iosPushModePwa":
-        "Companion Push PWA (quark.fatihertem.com/apns_pwa)",
-    "notificationSettings.iosPushBarkUrlLabel": "Bark push URL",
-    "notificationSettings.iosPushBarkUrlPlaceholder":
-        "https://api.day.app/your_device_key",
-    "notificationSettings.iosPushBarkUrlHint":
-        "Install Bark from the App Store, then paste your Bark server URL and device key here.",
-    "notificationSettings.iosPushNtfyUrlLabel": "ntfy topic URL",
-    "notificationSettings.iosPushNtfyUrlPlaceholder":
-        "https://ntfy.sh/your-secret-topic",
-    "notificationSettings.iosPushNtfyUrlHint":
-        "Install ntfy from the App Store, subscribe to a hard-to-guess topic, and paste its full URL here.",
-    "notificationSettings.iosPushNtfyTokenLabel": "Access token (optional)",
-    "notificationSettings.iosPushNtfyTokenPlaceholder": "tk_...",
-    "notificationSettings.iosPushSave": "Save & register",
-    "notificationSettings.iosPushSaving": "Saving...",
-    "notificationSettings.iosPushSaved": "Push relay registered.",
-    "notificationSettings.iosPushInvalidBarkUrl":
-        "Enter a valid https:// Bark URL including your device key.",
-    "notificationSettings.iosPushInvalidNtfyUrl":
-        "Enter a valid https:// ntfy topic URL.",
-    "notificationSettings.iosPushInvalidNtfyToken":
-        "Access token cannot contain line breaks.",
-    "notificationSettings.iosPushSendUnencryptedLabel":
-        "Send unencrypted message details through push relay",
-    "notificationSettings.iosPushSendUnencryptedDescription":
-        "Include sender names, room names, and unencrypted message text in Bark/ntfy banners instead of generic alerts.",
-    "notificationSettings.iosPushSendUnencryptedWarning":
-        'Privacy warning: Turning this on sends sender names, room names, and message text from unencrypted rooms through the Sygnal push gateway, Bark/ntfy, and Apple APNs. Encrypted rooms still only expose sender and room metadata and display "Encrypted message". Leave this off to keep pushes event-ID only.',
-    "notificationSettings.iosPushPwaDescription":
-        "Receive full end-to-end encrypted notifications with sender and message previews via Web Push. Open this link in Safari, tap Share then Add to Home Screen, then open Quark Push from your Home Screen to sign in, verify encryption, and enable push.",
-    "notificationSettings.iosPushPwaOpenSafari": "Open setup link",
-    "notificationSettings.iosPushPwaCopyLink": "Copy link",
-    "notificationSettings.iosPushPwaCopied": "Link copied",
-    "notificationSettings.iosPushActiveBark": "Active: Bark relay registered.",
-    "notificationSettings.iosPushActiveNtfy": "Active: ntfy relay registered.",
-    "notificationSettings.iosPushActivePwa":
-        "Active: managed by the Companion Push PWA.",
-    "notificationSettings.iosPushActiveOff":
-        "Push notifications are turned off on this iOS device.",
-    "notificationSettings.iosPushCustomHostWarning":
-        "The default Quark relay only forwards to bark.fatihertem.com, api.day.app, and ntfy.sh. Custom hosts require a self-hosted relay with allow_arbitrary_hosts enabled, or delivery will fail silently.",
-    "notificationSettings.iosPushPwaRefresh": "Refresh status",
-    "notificationSettings.iosPushPwaChecking": "Checking...",
-    "notificationSettings.iosPushPwaStep1":
-        "Open the setup link in Safari, tap Share, and choose Add to Home Screen.",
-    "notificationSettings.iosPushPwaStep2Connected":
-        "Quark Push connected ({deviceId}).",
-    "notificationSettings.iosPushPwaStep2Waiting":
-        "Waiting for you to sign in to Quark Push on your Home Screen.",
-    "notificationSettings.iosPushPwaStep3Pending":
-        "Verify Quark Push after signing in so it can decrypt message previews.",
-    "notificationSettings.iosPushPwaStep3Verified":
-        "Quark Push device verified for encrypted messages.",
-    "notificationSettings.iosPushPwaStep3Unverified":
-        "Verify this Quark Push device to decrypt message previews.",
-    "notificationSettings.iosPushPwaVerifyButton": "Verify device",
 
     // src/lib/components/layout/NotificationsPanel.svelte
     "notificationsPanel.clearAll": "Clear all",
@@ -2373,6 +2345,13 @@ export const en = {
         "Verified: your homeserver routes notifications to this gateway.",
     "pushDiagnostics.noPushNotificationsAreRegisteredOn":
         "No push notifications are registered on this account yet.",
+    "pushDiagnostics.androidTransport": "Android transport",
+    "pushDiagnostics.fcmViaCloudflareWorker": "FCM via Cloudflare Worker",
+    "pushDiagnostics.webTransport": "Web transport",
+    "pushDiagnostics.webPushViaCloudflareWorker":
+        "Web Push via Cloudflare Worker",
+    "pushDiagnostics.pusherActive": "Pusher active",
+    "pushDiagnostics.pusherNotRegistered": "Pusher not registered",
 
     // src/lib/components/ui/QrCodeImage.svelte
     "qrCodeImage.couldNotRenderTheVerificationCode":
@@ -4957,7 +4936,7 @@ export const en = {
     "settingsSearch.preUploadAttachments": "Upload attachments before sending",
     "settingsSearch.stickyCallMembership": "Sticky call membership",
     "settingsSearch.pushDiagnostics": "Push diagnostics",
-    "settingsSearch.pushService": "Push service (UnifiedPush / Firebase)",
+    "settingsSearch.pushService": "Push service (Firebase)",
     "settingsSearch.language": "Language",
 
     // src/lib/utils/slashCommands.ts

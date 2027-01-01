@@ -55,8 +55,7 @@ now at v1.0.0. UI in English and Turkish.
 - Multi-account (switching reloads the app; every signed-in account still gets
   notifications)
 - Push notifications off by default — no default gateway or VAPID key; enable
-  via `VITE_PUSH_GATEWAY_URL`/`config.json` (Android FCM or UnifiedPush, or
-  PWA web push through Sygnal)
+  via `VITE_PUSH_GATEWAY_URL`/`config.json` (Android FCM, PWA web push)
 - Sliding sync alongside classic sync, sign in with password, SSO, native OAuth
   / OIDC or QR code from a signed-in device
 - Theming — light, dark, true-black AMOLED, plus custom colour presets shared

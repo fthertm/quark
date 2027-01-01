@@ -2,7 +2,7 @@
  * Pure verification of the push-gateway a homeserver actually registered for
  * our pushers.
  *
- * The client asks the homeserver to route pushes to a specific Sygnal gateway
+ * The client asks the homeserver to route pushes to a specific gateway
  * (`data.url`), but a hostile or misconfigured homeserver can register a
  * pusher pointing somewhere else and forward push metadata (event id, room id,
  * sender) to a gateway of its choosing. After registering, the client re-reads
@@ -106,8 +106,8 @@ export function checkPusherGateway(
 }
 
 /**
- * Combine verdicts for pushers checked against different gateways (Sygnal
- * for FCM/webpush, a UnifiedPush device's own gateway). Any mismatch wins;
+ * Combine verdicts for pushers checked against different gateways (Worker
+ * for FCM, Worker for webpush). Any mismatch wins;
  * `expectedUrl` is the first status's.
  */
 export function mergeGatewayStatus(
