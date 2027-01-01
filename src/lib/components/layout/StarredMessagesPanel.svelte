@@ -3,10 +3,7 @@
     import { t } from "$lib/i18n";
     import { interfaceState } from "$lib/stores/interface.svelte";
     import { roomsState } from "$lib/stores/rooms.svelte";
-    import { getRoom } from "$lib/matrix/client";
-    import { avatar } from "$lib/utils/avatar";
-    import { memberDisplayName } from "$lib/matrix/client";
-    import { mxcToHttp } from "$lib/matrix/client";
+    import { getRoom, mxcToHttp } from "$lib/matrix/client";
     import {
         getStarredMessages,
         initStarredMessages,

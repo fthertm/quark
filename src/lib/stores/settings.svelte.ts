@@ -862,6 +862,9 @@ export const settingsState = $state({
      *  on this device. It is deliberately NOT part of ClientCustomization
      *  either — this is a per-device trust decision, not a look-and-feel one. */
     linkPreviewMedia: normalizeLinkPreviewMedia(readString("linkPreviewMedia")),
+    /** Device-global: show compact link previews (title + domain only, no description,
+     *  smaller thumbnail). Default OFF. Same device-global storage rule. */
+    compactEmbeds: readBool("compactEmbeds", false),
     /** Device-global: where the GIF picker loads Tenor/GIPHY/KLIPY favourite
      *  tiles from. "direct" (default) asks the site itself, falling back to
      *  the stored copy; "homeserver" only loads the stored copy (usually the
@@ -2222,6 +2225,11 @@ export function setLinkPreviewMedia(value: LinkPreviewMedia): void {
     const next = normalizeLinkPreviewMedia(value);
     settingsState.linkPreviewMedia = next;
     writeString("linkPreviewMedia", next);
+}
+
+export function setCompactEmbeds(value: boolean): void {
+    settingsState.compactEmbeds = value;
+    writeBool("compactEmbeds", value);
 }
 
 export function setGifPickerMedia(value: GifPickerMedia): void {

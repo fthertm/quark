@@ -20,6 +20,7 @@
         setRichTextComposer,
         setSpellCheckEnabled,
         setLinkPreviewsEnabled,
+        setCompactEmbeds,
         setSendLinkPreviews,
         setPauseVideoOnScrollOff,
         setAutoplayGifVideos,
@@ -256,6 +257,23 @@
                 checked={settingsState.linkPreviewsEnabled}
                 onChange={setLinkPreviewsEnabled}
                 label={t("messagesMediaSettings.linkPreviews")}
+            />
+        </div>
+        <div
+            class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+            <div class="flex-1 min-w-0">
+                <span class="text-sm text-quark-textPrimary"
+                    >{t("messagesMediaSettings.compactEmbeds")}</span
+                >
+                <p class="text-xs text-quark-textMuted">
+                    {t("messagesMediaSettings.compactEmbedsDescription")}
+                </p>
+            </div>
+            <ToggleSwitch
+                checked={settingsState.compactEmbeds}
+                onChange={setCompactEmbeds}
+                label={t("messagesMediaSettings.compactEmbeds")}
             />
         </div>
         <div

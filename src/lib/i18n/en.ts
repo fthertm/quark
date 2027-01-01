@@ -1903,6 +1903,9 @@ export const en = {
     "messagesMediaSettings.linkPreviews": "Link previews",
     "messagesMediaSettings.whenOffNoLinkPreviewIs":
         "When off, no link preview is loaded and your homeserver never fetches the linked page on your behalf. Control where preview media loads from in Privacy & Safety.",
+    "messagesMediaSettings.compactEmbeds": "Compact link previews",
+    "messagesMediaSettings.compactEmbedsDescription":
+        "Show smaller link previews with just title and domain, no description, and a smaller thumbnail. Like WhatsApp's inline previews.",
     "messagesMediaSettings.sendLinkPreviews":
         "Attach link previews to messages I send",
     "messagesMediaSettings.sendLinkPreviewsDescription":

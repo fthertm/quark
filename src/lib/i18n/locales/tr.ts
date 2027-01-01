@@ -1867,6 +1867,9 @@ const messages: Partial<Record<MessageKey, string>> = {
     "messagesMediaSettings.linkPreviews": "Bağlantı önizlemeleri",
     "messagesMediaSettings.whenOffNoLinkPreviewIs":
         "Kapalıyken hiçbir bağlantı önizlemesi yüklenmez ve ana sunucun senin adına bağlantılı sayfayı asla getirmez. Önizleme medyasının nereden yüklenileceğini Gizlilik ve Güvenlik bölümünde denetle.",
+    "messagesMediaSettings.compactEmbeds": "Kompakt önizlemeler",
+    "messagesMediaSettings.compactEmbedsDescription":
+        "Sadece başlık ve alan adı gösteren, açıklamasız ve küçük resmi olan daha küçük bağlantı önizlemeleri göster. WhatsApp'ın satır içi önizlemeleri gibi.",
     "messagesMediaSettings.sendLinkPreviews":
         "Gönderdiğim mesajlara bağlantı önizlemeleri ekle",
     "messagesMediaSettings.sendLinkPreviewsDescription":

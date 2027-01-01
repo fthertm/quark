@@ -1094,7 +1094,7 @@
                             {preview.title}
                         </a>
                     {/if}
-                    {#if preview.description}
+                    {#if preview.description && !settingsState.compactEmbeds}
                         <p
                             class="text-xs text-quark-textSecondary leading-relaxed line-clamp-4 whitespace-pre-wrap"
                         >
@@ -1220,7 +1220,7 @@
                                 {preview.title}
                             </p>
                         {/if}
-                        {#if preview.description}
+                        {#if preview.description && !settingsState.compactEmbeds}
                             <p
                                 class="text-xs text-quark-textSecondary mt-1 leading-relaxed line-clamp-3"
                             >
