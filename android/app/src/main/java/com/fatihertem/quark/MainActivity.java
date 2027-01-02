@@ -107,7 +107,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MediaSaverPlugin.class);
         registerPlugin(FileTransferPlugin.class);
         registerPlugin(CallServicePlugin.class);
-        registerPlugin(UnifiedPushPlugin.class);
         registerPlugin(PushDecryptPlugin.class);
         registerPlugin(PluginNativePlugin.class);
         registerPlugin(DebugToolsPlugin.class);
